@@ -1,0 +1,79 @@
+// Cenas ilustradas dos menus: tela de título, acampamento e palco do grupo.
+import * as S from './sprites.js';
+import * as D from './data.js';
+const TAU = Math.PI * 2, { sin, cos, min, max } = Math;
+
+function portal(c, x, y, r, t, col = '#62f0c4', core = '#eafff6') {
+  c.drawImage(S.glow(col, 0.9), x - r * 2.5, y - r * 2.5, r * 5, r * 5);
+  c.save(); c.translate(x, y); c.scale(0.86, 1);
+  c.fillStyle = '#071013'; c.beginPath(); c.arc(0, 0, r * 1.02, 0, TAU); c.fill();
+  const g = c.createRadialGradient(0, 0, r * 0.05, 0, 0, r); g.addColorStop(0, core); g.addColorStop(0.22, S.lite(col, 0.35)); g.addColorStop(0.62, S.mix(col, '#0b3b3a', 0.55)); g.addColorStop(1, '#082022'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 0.95, 0, TAU); c.fill();
+  c.lineCap = 'round'; for (let i = 0; i < 11; i++) { const q = 0.2 + i * 0.075, a = t * (0.9 - i * 0.055) + i * 1.9; c.strokeStyle = S.alpha(i % 3 ? S.lite(col, 0.25) : '#ffffff', 0.25 + 0.3 * (1 - i / 11)); c.lineWidth = r * (0.055 - i * 0.003); c.beginPath(); c.ellipse(0, 0, r * q, r * q * 0.94, i * 0.4, a, a + 2 + sin(i) * 0.6); c.stroke(); }
+  // anel de pedra rúnica
+  const n = 14; for (let i = 0; i < n; i++) { const a = i * TAU / n + 0.1, b = TAU / n * 0.9, R1 = r * 0.96, R2 = r * (1.17 + (i % 3 === 0 ? 0.07 : 0)); const pt = (A, R) => `${(cos(A) * R).toFixed(1)} ${(sin(A) * R).toFixed(1)}`; S.S(c, `M${pt(a, R1)}L${pt(a + 0.02, R2)}L${pt(a + b - 0.02, R2)}L${pt(a + b, R1)}z`, S.mix('#33464c', '#1c2a30', (i % 4) / 4), { ox: -r * 0.02, oy: -r * 0.02, lw: max(1.5, r * 0.014) }); const m = a + b / 2, k = 0.45 + 0.55 * sin(t * 1.6 + i * 1.3); c.save(); c.translate(cos(m) * r * 1.07, sin(m) * r * 1.07); c.rotate(m); c.strokeStyle = S.alpha(col, 0.35 + 0.6 * max(0, k)); c.lineWidth = r * 0.018; c.beginPath(); c.moveTo(-r * 0.035, -r * 0.05); c.lineTo(r * 0.03, 0); c.lineTo(-r * 0.03, r * 0.05); if (i % 2) { c.moveTo(-r * 0.04, 0); c.lineTo(r * 0.04, 0); } c.stroke(); c.restore(); }
+  c.restore();
+}
+const M = Array.from({ length: 46 }, (_, i) => [Math.random(), Math.random(), 0.3 + Math.random() * 0.7, i]);
+function motes(c, w, h, t, col) { for (const [x, y, s, i] of M) { const X = (x * w + sin(t * 0.5 + i) * 16), Y = ((y * h - t * 14 * s) % h + h) % h; c.globalAlpha = 0.2 + 0.6 * Math.abs(sin(t * 0.8 + i)); c.fillStyle = col; c.beginPath(); c.arc(X, Y, 0.8 + s * 1.7, 0, TAU); c.fill(); } c.globalAlpha = 1; }
+function ridge(c, w, h, y, amp, seed, col, step = 26) { const R = S.rng(seed); c.fillStyle = col; c.beginPath(); c.moveTo(0, h); c.lineTo(0, y); for (let x = 0; x <= w + step; x += step) c.lineTo(x, y - amp * R() * (0.35 + 0.65 * Math.abs(x / w - 0.5) * 2)); c.lineTo(w, h); c.fill(); }
+
+// caçador de costas, em silhueta com luz do portal
+function backHunter(c, t) {
+  const w = sin(t * 1.5) * 4, v = sin(t * 1.5 + 1) * 5, body = '#0b171b';
+  const cape = `M-24 -128C-46 -96 -56 -44 ${-66 + w} 0L${-48 + w} -9L${-38 + w} 5L${-22 + v} -7L${-8 + v} 6L${8 + v} -8L${24 + v} 5L${40 + w} -8L${62 + v} 2C52 -46 44 -98 24 -128z`;
+  c.fillStyle = '#071013'; c.fillRect(-24, -26, 17, 32); c.fillRect(8, -26, 17, 32);
+  c.save(); c.translate(38, -66); c.rotate(1.12); S.drawWeapon(c, 'vazio', 0, t); c.restore();
+  c.fillStyle = body; const p = new Path2D(cape); c.fill(p); c.save(); c.clip(p); c.fillStyle = '#122a2e'; for (const x of [-34, -10, 16, 38]) { c.beginPath(); c.moveTo(x * 0.45, -124); c.quadraticCurveTo(x, -60, x * 1.25 + w, 8); c.lineTo(x * 1.25 + 7 + w, 8); c.quadraticCurveTo(x + 5, -60, x * 0.45 + 3, -124); c.fill(); } c.restore();
+  c.strokeStyle = '#8ffbdc'; c.lineWidth = 2.4; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-24, -128); c.bezierCurveTo(-46, -96, -56, -44, -66 + w, 0); c.moveTo(24, -128); c.bezierCurveTo(44, -98, 52, -46, 62 + v, 2); c.stroke();
+  const hood = new Path2D('M-25 -122C-34 -160 -18 -184 2 -186C22 -184 34 -158 25 -122C12 -112 -12 -112 -25 -122z'); c.fillStyle = body; c.fill(hood); c.stroke(hood); c.fillStyle = '#122a2e'; c.beginPath(); c.moveTo(2, -186); c.quadraticCurveTo(12, -150, 4, -116); c.quadraticCurveTo(-2, -150, 2, -186); c.fill();
+  c.strokeStyle = '#ff5238'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-20, -124); c.bezierCurveTo(-46, -126, -70, -112 + w, -92, -122 + v * 2); c.stroke(); c.lineWidth = 5; c.beginPath(); c.moveTo(-20, -121); c.bezierCurveTo(-42, -114, -60, -98 + v, -78, -100 + w * 2); c.stroke();
+}
+
+export function title(c, w, h, t) {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b1418'); g.addColorStop(0.45, '#12343a'); g.addColorStop(0.75, '#1a5450'); g.addColorStop(1, '#0a1518'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const cx = w / 2, cy = h * 0.47, r = min(w * 0.36, h * 0.2), gy = h * 0.74; const R = S.rng(77); c.fillStyle = '#cfeee4'; for (let i = 0; i < 70; i++) { c.globalAlpha = 0.15 + 0.5 * Math.abs(sin(t * 0.7 + i * 2)); const s = R() * 1.5 + 0.4; c.fillRect(R() * w, R() * h * 0.5, s, s); } c.globalAlpha = 1;
+  ridge(c, w, h, h * 0.62, h * 0.24, 11, '#154147', 30); ridge(c, w, h, h * 0.68, h * 0.2, 23, '#103237', 40);
+  portal(c, cx, cy, r, t);
+  // raios de luz no chão
+  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.24; const lg = c.createLinearGradient(0, gy, 0, h); lg.addColorStop(0, '#62f0c4'); lg.addColorStop(1, 'rgba(98,240,196,0)'); c.fillStyle = lg; c.beginPath(); c.moveTo(cx - r * 0.7, gy); c.lineTo(cx + r * 0.7, gy); c.lineTo(cx + r * 2.2, h); c.lineTo(cx - r * 2.2, h); c.fill(); c.restore();
+  c.fillStyle = '#0c2227'; c.beginPath(); c.moveTo(0, h); c.lineTo(0, gy + 8); c.quadraticCurveTo(cx, gy - 18, w, gy + 8); c.lineTo(w, h); c.fill();
+  // exército: silhuetas com olhos acesos
+  const q = min(w / 400, h / 760), army = [['golem', 0.12, 0.72, 1.5], ['reiesp', 0.88, 0.72, 1.5], ['cobra', 0.3, 0.73, 1.05], ['furia', 0.73, 0.73, 1.05], ['senhororc', 0.02, 0.79, 1.7], ['banshee', 0.99, 0.79, 1.7], ['jacare', 0.21, 0.81, 1.25], ['caosz', 0.81, 0.82, 1.55]];
+  for (const [k, x, y, s] of army) { const o = S.sprite(k, Math.floor(t * 2 + x * 9) % 8, 's', 1); S.blit(c, o, x * w, y * h + sin(t * 1.3 + x * 9) * 2, x < 0.5 ? 1 : -1, s * q * 1.12, s * q * 1.12); }
+  c.save(); c.translate(cx, h * 0.845); c.scale(q * 1.02, q * 1.02); c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(0, 4, 82, 15, 0, 0, TAU); c.fill(); backHunter(c, t); c.restore();
+  const f = c.createLinearGradient(0, h * 0.8, 0, h); f.addColorStop(0, 'rgba(7,13,16,0)'); f.addColorStop(0.5, 'rgba(7,13,16,.86)'); f.addColorStop(1, '#070d10'); c.fillStyle = f; c.fillRect(0, h * 0.78, w, h * 0.22); const f2 = c.createLinearGradient(0, 0, 0, h * 0.3); f2.addColorStop(0, 'rgba(7,13,16,.72)'); f2.addColorStop(1, 'rgba(7,13,16,0)'); c.fillStyle = f2; c.fillRect(0, 0, w, h * 0.3); motes(c, w, h, t, '#a8ffe2');
+}
+
+export function hunterBig(c, x, y, k, card, t, fl = 1) {
+  c.save(); c.translate(x, y); c.scale(k * fl, k); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(1, 1, 19, 5.5, 0, 0, TAU); c.fill(); const f = (t * 0.32) % 1; S.hero(c, { look: card.look, ak: card.ak, f, idle: true });
+  const long = ['lanca', 'foice'].includes(card.wcls); c.save(); c.translate(11.4, -13.6 + sin(f * TAU) * 0.7); c.rotate((long ? -1.3 : -0.8) + sin(t * 2) * 0.02); c.scale(0.9, 0.9); S.drawWeapon(c, card.wk, card.wstar || 0, t); S.S(c, 'M-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z', S.dark(D.LOOK.skin[card.look.skin], 0.1), { lw: 1.4 }); c.restore(); c.restore();
+}
+
+// acampamento da guilda: fogueira, tendas, portal ao longe
+export function camp(c, w, h, t, card, team, tier) {
+  const b = D.BIOMES[tier], g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#101d26'); g.addColorStop(0.5, '#23454f'); g.addColorStop(0.72, '#5b6f62'); g.addColorStop(1, '#1a2826'); c.fillStyle = g; c.fillRect(0, 0, w, h); const gy = h * 0.7, q = min(w / 400, h / 480);
+  const R = S.rng(41); c.fillStyle = '#fff'; for (let i = 0; i < 46; i++) { c.globalAlpha = 0.15 + 0.5 * Math.abs(sin(t * 0.6 + i)); c.fillRect(R() * w, R() * h * 0.42, 1.5, 1.5); } c.globalAlpha = 1;
+  ridge(c, w, h, h * 0.6, h * 0.3, 5, '#24474f', 34); portal(c, w * 0.82, h * 0.4, 34 * q, t, tier === 8 ? '#f3ecdb' : b.glow, '#fff'); ridge(c, w, h, h * 0.68, h * 0.16, 19, '#1a363b', 28);
+  c.fillStyle = '#2b3a30'; c.beginPath(); c.moveTo(0, h); c.lineTo(0, gy); c.quadraticCurveTo(w * 0.5, gy - 22 * q, w, gy + 4); c.lineTo(w, h); c.fill(); c.fillStyle = '#223027'; c.beginPath(); c.ellipse(w * 0.5, gy + 52 * q, w * 0.62, 42 * q, 0, 0, TAU); c.fill();
+  // tendas e estandarte
+  const tent = (x, y, s, col) => { c.save(); c.translate(x, y); c.scale(s, s); S.S(c, 'M-62 0L-4 -78L6 -78L58 0z', col, { ox: -9, oy: -3, lw: 2.4 }); S.S(c, 'M-14 0L0 -58L16 0z', '#141c1f', { lw: 2 }); S.S(c, 'M-14 0L0 -58L-22 -4z', S.lite(col, 0.18), { lw: 1.8 }); c.strokeStyle = S.INK; c.lineWidth = 3; c.beginPath(); c.moveTo(1, -78); c.lineTo(1, -94); c.stroke(); S.S(c, `M2 -94L${22 + sin(t * 3) * 2} -89L2 -83z`, '#ff5238', { lw: 1.5 }); c.restore(); };
+  tent(w * 0.13, gy + 8 * q, q * 1.15, '#8a5a3a'); tent(w * 0.97, gy + 14 * q, q * 0.95, '#4a6a6a');
+  c.save(); c.translate(w * 0.31, gy + 4 * q); c.scale(q, q); c.strokeStyle = S.INK; c.lineWidth = 6; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -108); c.stroke(); c.strokeStyle = '#8a6038'; c.lineWidth = 3; c.stroke(); const s = sin(t * 1.7) * 3; S.S(c, `M2 -104L34 -104L${34 + s} -52L${18 + s} -62L${2 + s * 0.4} -52z`, '#a8281e', { lw: 2 }); S.S(c, `M18 ${-94}L24 -84L18 -74L12 -84z`, '#ffc24d', { lw: 1.4 }); c.restore();
+  // fogueira
+  const fx = w * 0.79, fy = gy + 40 * q, fl = 0.8 + 0.2 * sin(t * 11) * sin(t * 7.3); c.globalAlpha = 0.6 * fl; c.drawImage(S.glow('#ff9a3c', 0.9), fx - 130 * q, fy - 120 * q, 260 * q, 210 * q); c.globalAlpha = 1; c.save(); c.translate(fx, fy); c.scale(q, q); S.S(c, 'M-24 2L18 -9L21 -3L-21 8z', '#6a4428', { lw: 1.8 }); S.S(c, 'M24 2L-18 -9L-21 -3L21 8z', '#7a5030', { lw: 1.8 }); for (const [a, col] of [[1, '#ff5a2a'], [0.68, '#ffa03c'], [0.36, '#ffe9a0']]) { c.fillStyle = col; c.beginPath(); c.moveTo(-15 * a, -3); c.bezierCurveTo(-19 * a, -20 * a, -6 * a, -24 * a, (-3 + sin(t * 9) * 4) * a, -46 * a * fl - 4); c.bezierCurveTo(3 * a, -32 * a, 19 * a, -24 * a, 15 * a, -3); c.fill(); } c.restore();
+  for (let i = 0; i < 9; i++) { const k = (t * 0.45 + i / 9) % 1; c.globalAlpha = 1 - k; c.fillStyle = '#ffb45a'; c.beginPath(); c.arc(fx + sin(i * 5 + t) * 15 * q, fy - 20 * q - k * 120 * q, 1.7 * q, 0, TAU); c.fill(); } c.globalAlpha = 1;
+  // sombras atrás do caçador
+  const pos = [[0.27, 34, 1.5], [0.68, 28, 1.45], [0.12, 58, 1.6], [0.9, 78, 1.6], [0.38, 12, 1.2], [0.6, 8, 1.2]]; team.slice(0, 6).map((s, i) => [s, ...pos[i]]).sort((a, b2) => a[2] - b2[2]).forEach(([s, x, y, k], i) => S.blit(c, S.sprite(s.b, Math.floor(t * 2.2 + i * 3) % 8, ['s', 's1', 's2'][s.star], 1), x * w, gy + y * q, x < 0.5 ? 1 : -1, k * q, k * q));
+  hunterBig(c, w * 0.49, gy + 82 * q, 3.15 * q, card, t);
+  const f = c.createLinearGradient(0, h * 0.82, 0, h); f.addColorStop(0, 'rgba(11,18,22,0)'); f.addColorStop(1, '#0d161a'); c.fillStyle = f; c.fillRect(0, h * 0.82, w, h * 0.2);
+}
+
+// palco do grupo no lobby
+export function stage(c, w, h, t, cards, tier) {
+  S.landscape(c, w, h, tier, t); c.fillStyle = 'rgba(8,14,18,.35)'; c.fillRect(0, 0, w, h); const n = 4, gy = h * 0.86;
+  for (let i = 0; i < n; i++) { const x = w * (0.14 + i * 0.24), y = gy + (i % 2 ? 0 : 7); c.fillStyle = 'rgba(8,14,18,.72)'; c.beginPath(); c.ellipse(x, y + 3, w * 0.105, h * 0.052, 0, 0, TAU); c.fill(); c.strokeStyle = cards[i] ? (cards[i].ready ? '#62f0c4' : '#ffc24d') : 'rgba(243,236,219,.3)'; c.lineWidth = 2; if (!cards[i]) c.setLineDash([5, 5]); c.stroke(); c.setLineDash([]); if (cards[i]) hunterBig(c, x - 5, y, min(w / 215, h / 98), cards[i], t + i, 1); }
+}
+export function portrait(c, w, h, card, t = 0) {
+  const b = D.BANNERS[card.prof?.banner || 0], g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, b[1]); g.addColorStop(1, b[2]); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = S.alpha(b[3], 0.16); c.lineWidth = h * 0.05; for (let i = -2; i < 9; i++) { c.beginPath(); c.moveTo(i * w * 0.2, h); c.lineTo(i * w * 0.2 + h * 0.8, 0); c.stroke(); }
+  hunterBig(c, w * 0.47, h * 1.46, h / 40, card, t);
+}

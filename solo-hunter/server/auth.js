@@ -1,0 +1,14 @@
+import { scrypt, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
+import { promisify } from 'node:util';
+const kdf = promisify(scrypt), P = { N: 16384, r: 8, p: 1 };
+export const hashPass = async p => { const s = randomBytes(16); return s.toString('hex') + ':' + (await kdf(p.normalize('NFKC'), s, 32, P)).toString('hex'); };
+const DUMMY = await hashPass(randomBytes(12).toString('hex'));
+// Sempre calcula o hash, exista ou não o usuário, para não revelar quem tem conta pelo tempo de resposta.
+export async function checkPass(p, h) { const [s, k] = (h || DUMMY).split(':'), d = await kdf(p.normalize('NFKC'), Buffer.from(s, 'hex'), 32, P); return timingSafeEqual(d, Buffer.from(k, 'hex')) && !!h; }
+export const sha = t => createHash('sha256').update(t).digest('hex');
+export const newToken = () => randomBytes(32).toString('base64url');
+export const newRecovery = () => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = randomBytes(16); return Array.from(b, (v, i) => (i && i % 4 === 0 ? '-' : '') + A[v % A.length]).join(''); };
+export function limiter(max, ms) {
+  const m = new Map(); setInterval(() => { const t = Date.now(); for (const [k, v] of m) if (v.t < t) m.delete(k); }, 60000).unref();
+  return { hit(k) { const t = Date.now(); let v = m.get(k); if (!v || v.t < t) m.set(k, v = { n: 0, t: t + ms }); return ++v.n > max; }, full(k) { const v = m.get(k); return !!v && v.t > Date.now() && v.n >= max; }, clear(k) { m.delete(k); } };
+}

@@ -1,0 +1,117 @@
+// Salas co-op. A luta inteira roda aqui; o celular só manda movimento e botões.
+import * as D from '../public/js/data.js';
+import { cleanSave, derive, publicCard, clamp, usePotions, potion } from '../public/js/rules.js';
+import { createRun, makePlayer, step, castSkill, castUlt, startDodge, chooseBoon, W, H, MOVE } from '../public/js/engine.js';
+import { drive } from '../public/js/bot.js';
+
+const TICK = 1 / 30, MAX = 4, GRACE = 25000, A = 'ABCDEFGHJKLMNPQRSTUVWXYZ', r1 = v => Math.round(v * 10) / 10;
+export const rooms = new Map();
+export const online = new Map(); // uid -> cliente
+const send = (c, m) => { if (c.ws?.readyState === 1 && c.ws.bufferedAmount < 400000) c.ws.send(typeof m === 'string' ? m : JSON.stringify(m)); };
+const all = (room, m) => { const s = JSON.stringify(m); for (const c of room.m.values()) send(c, s); };
+
+export function population() { const n = Object.fromEntries(D.SERVERS.map(s => [s.id, 0])); for (const c of online.values()) if (n[c.realm] != null) n[c.realm]++; return n; }
+const need = r => r.mode === 'castle' ? D.CASTLES[r.castle].rank : r.mode === 'abyss' ? 1 : r.tier;
+const info = r => ({ code: r.code, mode: r.mode, tier: r.tier, castle: r.castle, n: r.m.size, max: MAX, host: r.m.get(r.host)?.card.name, run: !!r.run, need: need(r) });
+export const list = realm => [...rooms.values()].filter(r => r.realm === realm && r.pub && !r.run && r.m.size < MAX).slice(0, 40).map(info);
+function push(r) { all(r, { t: 'room', ...info(r), pub: r.pub, hostId: r.host, m: [...r.m.values()].map(c => ({ id: c.id, card: c.card, ready: c.ready || c.id === r.host, off: !c.ws })) }); }
+
+function goal(o) {
+  const mode = ['portal', 'castle', 'abyss'].includes(o?.mode) ? o.mode : 'portal';
+  return { mode, tier: clamp(Math.floor(+o?.tier || 0), 0, 8), castle: mode === 'castle' ? (Object.hasOwn(D.CASTLES, o.castle) ? o.castle : 'sombrio') : null, pub: o?.pub !== false };
+}
+function create(c, o) {
+  const g = goal(o); if (c.card.rank < need(g)) return send(c, { t: 'err', m: 'Você precisa ser rank ' + D.RANKS[need(g)] });
+  leave(c); let code; do code = Array.from({ length: 4 }, () => A[Math.floor(Math.random() * A.length)]).join(''); while (rooms.has(code));
+  const r = { code, realm: c.realm, host: c.id, ...g, m: new Map(), run: null, tick: 0 }; rooms.set(code, r); join(c, code);
+}
+function join(c, code) {
+  const r = rooms.get(String(code || '').toUpperCase().trim()); if (!r) return send(c, { t: 'err', m: 'Sala não encontrada' });
+  if (r.m.has(c.id)) return push(r); if (r.run) return send(c, { t: 'err', m: 'A partida dessa sala já começou' }); if (r.m.size >= MAX) return send(c, { t: 'err', m: 'Sala cheia' });
+  if (c.card.rank < need(r)) return send(c, { t: 'err', m: 'Essa sala exige rank ' + D.RANKS[need(r)] });
+  leave(c); c.room = r; c.ready = false; r.m.set(c.id, c); push(r);
+}
+export function leave(c) {
+  const r = c.room; if (!r) return; c.room = null; r.m.delete(c.id); const p = r.run?.players.find(q => q.id === c.id); if (p) p.gone = true;
+  if (!r.m.size) { rooms.delete(r.code); return; } if (r.host === c.id) r.host = [...r.m.keys()][0]; push(r);
+}
+
+async function start(c, store) {
+  const r = c.room; if (!r || r.run || r.busy || r.host !== c.id) return; const ms = [...r.m.values()];
+  if (ms.some(m => m.id !== r.host && !m.ready)) return send(c, { t: 'err', m: 'Nem todos estão prontos' });
+  r.busy = true;
+  try {
+    const ps = [];
+    for (const [i, m] of ms.entries()) { const u = await store.byId(m.id); if (!u) continue; const S = cleanSave(JSON.parse(u.save), u.name); m.card = publicCard(S); if (S.rank < need(r)) { send(c, { t: 'err', m: `${S.name} ainda não é rank ${D.RANKS[need(r)]}` }); return; } const st = derive(S); st.atk *= potion(S, 'forca'); const p = makePlayer(m.id, S.name, S.look, st, i); p.kCash = potion(S, 'cash'); p.kExp = potion(S, 'exp'); p.remote = true; p.bud = 170; ps.push(p); }
+    if (!rooms.has(r.code) || !ps.length) return;
+    r.run = createRun({ mode: r.mode, tier: r.tier, castle: r.castle, floor: 1, players: ps, co: true }); r.tick = 0; r.t0 = Date.now(); r.end = 0;
+    for (const m of ms) { m.ready = false; sendInit(r, m); }
+  } finally { r.busy = false; }
+}
+function sendInit(r, c) { const R = r.run; send(c, { t: 'run', me: c.id, mode: R.mode, tier: R.tier, castle: R.castle, floor: R.floor, waves: R.waves, ob: R.ob, players: R.players.map(p => ({ id: p.id, name: p.name, look: p.look, st: p.st, slot: p.slot, x: p.x, y: p.y, bl: p.bl, gone: p.gone })) }); if (R.offers[c.id]) send(c, { t: 'boons', o: R.offers[c.id], s: R.stT }); }
+const lootOf = p => ({ ...p.loot, cash: Math.round(p.loot.cash), exp: Math.round(p.loot.exp), ess: Math.round(p.loot.ess) });
+
+function snapshot(r) {
+  const R = r.run, base = { t: 's', n: r.tick, st: R.state, sT: r1(R.stT), w: R.wave, f: R.floor, bk: R.bossKey, b: R.boss?.id || 0,
+    e: R.en.map(e => [e.id, e.key, r1(e.x), r1(e.y), Math.round(e.hp), Math.round(e.max), e.fl, e.st, r1(Math.max(0, e.born)), e.elite || 0, r1(e.z || 0), e.fz > 0 ? 1 : 0, e.burn > 0 ? 1 : 0, e.ph || 0, e.sc]),
+    p: R.players.map(p => [p.id, r1(p.x), r1(p.y), p.fl, Math.round(p.hp), p.max, Math.round(p.shield), p.down ? 1 : 0, r1(p.rev), p.gone ? 1 : 0, r1(p.ultT), r1(p.fren), r1(p.focus), r1(p.ifr), Math.round(p.dmg)]),
+    h: R.sh.map(s => [s.id, s.own, s.b, r1(s.x), r1(s.y), r1(s.hp / s.max), s.fl, s.down > 0 ? 1 : 0, s.star, s.mob ? 1 : 0]) };
+  const v = R.ev; R.ev = []; const body = JSON.stringify(base).slice(0, -1) + ',"v":' + JSON.stringify(v);
+  for (const c of r.m.values()) { const p = R.players.find(q => q.id === c.id); if (!p) continue; const me = { d: r1(p.dodge), u: Math.round(p.ult), c: p.cds.map(r1), m: (p.cdm || []).map(r1) }; send(c, body + ',"me":' + JSON.stringify(me) + (r.tick % 30 === 0 ? ',"l":' + JSON.stringify(lootOf(p)) : '') + '}'); }
+}
+
+function finish(r) {
+  const R = r.run, won = R.state === 'won', secs = Math.round((Date.now() - r.t0) / 1000), table = R.players.map(p => ({ id: p.id, name: p.name, dmg: Math.round(p.dmg), kills: Object.values(p.loot.kills).reduce((a, b) => a + b, 0), rev: p.loot.revives })).sort((a, b) => b.dmg - a.dmg);
+  for (const c of r.m.values()) { const p = R.players.find(q => q.id === c.id); if (p) send(c, { t: 'end', won, boss: R.lastBoss || null, wave: R.wave, floor: R.floor, secs, l: lootOf(p), table, n: R.n }); }
+  r.run = null; for (const c of [...r.m.values()]) if (!c.ws) leave(c); if (rooms.has(r.code)) push(r);
+}
+
+let lastT = Date.now(), acc = 0;
+export function loop() {
+  const t = Date.now(); acc = Math.min(0.25, acc + (t - lastT) / 1000); lastT = t;
+  while (acc >= TICK) {
+    acc -= TICK;
+    for (const r of rooms.values()) if (r.run) {
+      const R = r.run; r.tick++;
+      try {
+        for (const p of R.players) { if (p.auto && !p.down && !p.gone) drive(R, p, TICK, 0.6); p.bud = Math.min(190, (p.bud || 0) + p.st.spd * 1.35 * TICK); if (p.lock > 0) p.lock -= TICK; }
+        const was = R.state; step(R, TICK); if (R.state === 'bless' && was !== 'bless') for (const c of r.m.values()) if (R.offers[c.id]) send(c, { t: 'boons', o: R.offers[c.id], s: 16 });
+        for (const e of R.ev) if (e[0] === 'tp') { const p = R.players.find(q => q.id === e[1]); if (p) p.lock = 0.3; }
+        if (r.tick % 2 === 0) snapshot(r);
+        if ((R.state === 'won' || R.state === 'lost') && ++r.end > (R.state === 'won' ? 20 : 50)) finish(r);
+      } catch (e) { console.error('sala', r.code, e); finish(r); }
+    }
+  }
+}
+
+export async function onMessage(c, d, store) {
+  const r = c.room, p = r?.run?.players.find(q => q.id === c.id);
+  switch (d.t) {
+    case 'i': { if (!p || p.down || p.lock > 0) return; const [x, y, mx, my, fl] = d.v || []; if (![x, y, mx, my].every(Number.isFinite)) return; p.mx = clamp(mx, -1, 1); p.my = clamp(my, -1, 1); p.fl = fl < 0 ? -1 : 1; if (Math.hypot(mx, my) > 0.15) p.face = Math.atan2(my, mx); const dx = x - p.x, dy = y - p.y, l = Math.hypot(dx, dy), k = l > p.bud ? p.bud / l : 1; p.x = clamp(p.x + dx * k, 22, W - 22); p.y = clamp(p.y + dy * k, 34, H - 20); p.bud -= l * k; return; }
+    case 'dodge': if (p) { p.mx = clamp(+d.x || 0, -1, 1); p.my = clamp(+d.y || 0, -1, 1); if (startDodge(r.run, p)) p.bud += MOVE.dashV * MOVE.dashT + 20; } return;
+    case 'sk': if (p && castSkill(r.run, p, clamp(d.i | 0, 0, 2)) && p.dashT > 0.2) p.bud += 190; return;
+    case 'ult': if (p) castUlt(r.run, p); return;
+    case 'boon': if (p) chooseBoon(r.run, c.id, clamp(d.i | 0, 0, 2)); return;
+    case 'rooms': send(c, { t: 'rooms', l: list(c.realm), pop: population() }); return;
+    case 'create': create(c, d); return;
+    case 'join': join(c, d.code); return;
+    case 'quick': { const o = list(c.realm).filter(q => q.need <= c.card.rank).sort((a, b) => b.need - a.need || b.n - a.n)[0]; if (o) join(c, o.code); else create(c, { mode: 'portal', tier: c.card.rank, pub: true }); return; }
+    case 'leave': leave(c); send(c, { t: 'left' }); return;
+    case 'ready': if (r && !r.run) { c.ready = !!d.v; push(r); } return;
+    case 'set': if (r && !r.run && r.host === c.id) { const g = goal({ ...r, ...d }); if ([...r.m.values()].some(m => m.card.rank < need(g))) return send(c, { t: 'err', m: 'Alguém do grupo não tem rank para isso' }); Object.assign(r, g); for (const m of r.m.values()) m.ready = false; push(r); } return;
+    case 'kick': if (r && !r.run && r.host === c.id && d.id !== c.id) { const m = r.m.get(d.id); if (m) { leave(m); send(m, { t: 'left', m: 'Você foi removido da sala' }); } } return;
+    case 'start': await start(c, store); return;
+    case 'say': { const t = Date.now(); if (r && t - (c.sayT || 0) > 1200 && D.PHRASES[d.i]) { c.sayT = t; all(r, { t: 'say', id: c.id, i: d.i }); } return; }
+    case 'card': { const u = await store.byId(c.id); if (u) { c.card = JSON.parse(u.card); if (r) push(r); } return; }
+  }
+}
+export function attach(c) { // entrou ou voltou
+  const old = online.get(c.id);
+  if (old && old !== c) { if (old.ws) { send(old, { t: 'bye', m: 'Sua conta entrou em outro aparelho' }); old.ws.close(4001); } clearTimeout(old.gone); if (old.room) { c.room = old.room; c.ready = old.ready; c.realm = old.realm; c.room.m.set(c.id, c); old.room = null; } }
+  online.set(c.id, c); const r = c.room, p = r?.run?.players.find(q => q.id === c.id); if (p) { p.auto = false; p.remote = true; sendInit(r, c); } else if (r) push(r);
+}
+export function detach(c) {
+  if (online.get(c.id) !== c) return; c.ws = null; const r = c.room; if (!r) { online.delete(c.id); return; }
+  const p = r.run?.players.find(q => q.id === c.id); if (p) { p.auto = true; p.remote = false; } push(r); // o piloto automático segura a vaga
+  c.gone = setTimeout(() => { if (online.get(c.id) === c) { leave(c); online.delete(c.id); } }, GRACE);
+}
