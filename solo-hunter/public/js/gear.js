@@ -184,7 +184,7 @@ const REL = {
 // ícone para inventário, loja e fichas
 export function drawItem(c, key, s, star = 0, t = 0) {
   const i = ITEMS[key]; c.save(); c.translate(s / 2, s / 2);
-  if (i.t === 'w') { const L = { adaga: [9, 48], espada: [18, 62], katana: [20, 66], foice: [10, 88], lanca: [20, 104], marreta: [16, 78] }[i.cls], k = s / (L[1] + (i.r >= 6 ? 14 : 4)); c.rotate(i.cls === 'foice' ? -PI / 2 + 0.35 : -PI / 4); c.scale(k, k); c.translate(-L[0], i.cls === 'foice' ? -12 : 0); drawWeapon(c, key, star, t); }
+  if (i.t === 'w') { const L = { adaga: [9, 48], espada: [18, 62], katana: [20, 66], foice: [10, 88], lanca: [20, 104], marreta: [16, 78] }[i.cls], k = s / (L[1] + (i.r >= 8 && i.cls !== 'foice' ? 28 : i.r >= 6 ? 14 : 4)); c.rotate(i.cls === 'foice' ? -PI / 2 + 0.35 : -PI / 4); c.scale(k, k); c.translate(-L[0], i.cls === 'foice' ? -12 : 0); drawWeapon(c, key, star, t); }
   else if (i.t === 'a') { const k = s / (ARM[key]?.crown ? 58 : 46); c.scale(k, k); c.translate(-1, ARM[key]?.crown ? 25 : 21); if (star) halo(c, 0, -20, 26, star === 1 ? '#ffc83d' : '#ff8ae0', 0.7); armorBack(c, key, i.c1, i.c2, t); pauldron(c, key, i.c1, i.c2, -1, t); armorBody(c, key, i.c1, i.c2, 0); pauldron(c, key, i.c1, i.c2, 1, t); }
   else { const k = s / 74; c.scale(k, k); if (star) halo(c, 0, 0, 36, '#ffc83d', 0.7); REL[key](c, t); }
   c.restore();
