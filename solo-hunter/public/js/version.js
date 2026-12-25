@@ -2,6 +2,26 @@
 // Ao lançar: some uma entrada no topo e suba NET só quando celular antigo e servidor novo não puderem lutar juntos.
 export const NEWS = [
   {
+    v: '3.0.0', d: '25/12/2026', t: 'Renascer',
+    l: [
+      ['Novo', 'Vestiário completo: trajes que cobrem a armadura, temas de arma, presenças, entradas no portal, cor das sombras e capas refeitas. Prove tudo antes de comprar. É só estilo, ninguém fica mais forte.'],
+      ['Novo', 'Copiar aparência: use de graça o visual de qualquer arma ou armadura que você já teve.'],
+      ['Novo', 'Títulos difíceis brilham, queimam ou piscam. A licença ganhou molduras.'],
+      ['Novo', 'Boss da semana: todos entram com a mesma força e o melhor tempo aparece no ranking.'],
+      ['Novo', 'Missões da semana e 14 conquistas novas.'],
+      ['Novo', 'Renascer: no nível 130 e no rank N, volte ao começo com bônus que ficam para sempre.'],
+      ['Novo', 'Quatro habilidades: Coração da Tempestade, Contra-ataque, Ecos do Caçador e Dragão Espectral.'],
+      ['Novo', 'Dois castelos para os ranks G e N, com inimigos, bosses, armas e relíquias inéditos.'],
+      ['Novo', 'Famílias: use 2 ou 3 peças que combinam e ganhe um bônus.'],
+      ['Novo', 'Três conjuntos salvos. Troque equipamento, sombras, habilidades e visual com um toque.'],
+      ['Melhor', 'Veja lado a lado o que muda antes de trocar um equipamento, filtre por tipo e marque favoritas para não vender sem querer.'],
+      ['Melhor', 'A luta não engasga mais no começo, e a qualidade se ajusta sozinha em celular mais fraco.'],
+      ['Corrigido', 'Fechar o jogo na tela “Desperte!” não perde mais a sombra. No Abismo e nos castelos, todas as sombras são pagas.'],
+      ['Corrigido', 'As novidades agora mostram todas as versões que você perdeu, não só a última.'],
+      ['Mudou', 'O servidor confere se os ganhos combinam com o tempo de jogo. Seu progresso atual não muda.']
+    ]
+  },
+  {
     v: '2.2.2', d: '25/12/2026', t: 'Um passo para trás',
     l: [
       ['Corrigido', 'No computador, o caçador aparecia perto demais na tela, com a arma cortada.']

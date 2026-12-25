@@ -19,14 +19,14 @@ export function bank(S, res) { const L = res.p.loot; S.cash += Math.round(L.cash
 export function autoSpend(S) {
   while (S.pts > 0) { for (const [k, w] of [['str', 2], ['vit', 2], ['def', 1], ['agi', 1], ['dom', 1]]) for (let i = 0; i < w && S.pts > 0; i++) { S.attr[k]++; S.pts--; } }
   while (S.sp > 0) { const k = S.slots.filter(Boolean).sort((a, b) => S.skills[a] - S.skills[b])[0]; if (!k || !R.upSkill(S, k)) break; }
-  const best = t => S.inv.filter(i => D.ITEMS[i.k].t === t).sort((a, b) => R.itemPow(b) - R.itemPow(a))[0];
+  const best = t => S.inv.filter(i => D.ITEMS[i.k].t === t && !R.sealed(S, i)).sort((a, b) => R.itemPow(b) - R.itemPow(a))[0];
   const wear = () => { for (const t of ['w', 'a', 'r']) { const b = best(t); if (b && S.eq[t] !== b.id) R.equip(S, b.id); } }; wear();
   for (const g of R.fuseGroups(S, 'gear')) if (g.length >= 3) R.fuse(S, 'gear', g[0].k + '|' + g[0].star);
   for (const g of R.fuseGroups(S, 'shadow')) if (g.length >= 3) R.fuse(S, 'shadow', g[0].b + '|' + g[0].star); wear();
   for (const [t, L] of [['w', D.SHOP_W], ['a', D.SHOP_A]]) for (const k of [...L].reverse()) { const it = D.ITEMS[k]; if (it.r <= S.rank && (it.atk || it.def) > R.itemPow(best(t)) * 1.12) { if (S.cash >= it.price) { R.buy(S, k); wear(); } break; } }
   for (let g = 0; g < 9; g++) for (const t of ['w', 'a']) { const i = R.item(S, S.eq[t]); if (i.plus < 6 && R.enhanceCost(i).cash < S.cash * 0.3) R.enhance(S, i.id); }
-  for (const i of [...S.inv]) if (!R.equipped(S, i.id) && R.itemPow(i) < R.itemPow(best(D.ITEMS[i.k].t)) && S.inv.filter(z => z.k === i.k).length < 2) R.sell(S, i.id);
-  S.team = [...S.shadows].sort((a, b) => R.shadowStats(S, b).atk - R.shadowStats(S, a).atk).slice(0, D.TEAM_SLOTS[S.rank]).map(s => s.id);
+  for (const i of [...S.inv]) if (!R.equipped(S, i.id) && !R.sealed(S, i) && best(D.ITEMS[i.k].t) && R.itemPow(i) < R.itemPow(best(D.ITEMS[i.k].t)) && S.inv.filter(z => z.k === i.k).length < 2) R.sell(S, i.id);
+  S.team = S.shadows.filter(z => !R.sealedZ(S, z)).sort((a, b) => R.shadowStats(S, b).atk - R.shadowStats(S, a).atk).slice(0, D.TEAM_SLOTS[S.rank]).map(s => s.id);
   for (let g = 0; g < 20; g++) for (const id of S.team) { const s = S.shadows.find(z => z.id === id); if (R.shadowCost(s) < S.ess * 0.5) R.levelShadow(S, id); }
 }
 if (process.argv[1]?.endsWith('balance.js')) {

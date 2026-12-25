@@ -54,6 +54,11 @@ function frame(n) {
 net.on.change = soft => { if (!play.run && ui.name === 'coop' && !document.activeElement?.matches?.('#rcode') && !st.classList.contains('play')) { if (soft && (net.room || $('#sheet').className)) return; draw(); } };
 net.on.toast = (m, k) => K.toast(m, k);
 A.onConflict = r => { if (ui.name === 'boot') late = r; else conflict(r); }; A.onLogout = () => { net.close(); K.toast('Sua sessão expirou. Entre de novo', 'bad'); if (ui.name === 'boot') return; if (!play.run) go('title', null, true); else play.after = () => go('title', null, true); };
+A.onFix = n => { K.toast('O servidor ajustou um valor que não bateu com o tempo de jogo'); if (!play.run && ui.name !== 'boot') draw(); };
+const other = () => { if (!A.stale) return; if (play.run) { const f = play.after; play.after = () => { f?.(); other(); }; return; } K.sheet(`<h2>Aberto em outra janela</h2><p class="lead" style="margin-bottom:.9rem">Seu caçador avançou em outra janela ou aba. Recarregue para continuar daqui.</p>${K.btn('Recarregar', 'reload', { c: 'mint', k: 'w100' })}`, { c: 'small', w: 'mid', lock: 1 }); };
+// Jogo aberto há muito tempo, com regras antigas: o servidor só aceita salvar depois de atualizar.
+const old = () => { if (play.run) { const f = play.after; play.after = () => { f?.(); old(); }; return; } K.sheet(`<h2>Atualize para continuar</h2><p class="lead" style="margin-bottom:.9rem">Saiu uma versão nova e esta não consegue mais salvar na nuvem. O que você ganhou fica guardado aqui e sobe em seguida.</p>${K.btn('Atualizar', 'reload', { c: 'mint', k: 'w100' })}`, { c: 'small', w: 'mid', lock: 1 }); };
+A.onOld = old; A.onOtherTab = other; K.actions.reload = () => location.reload();
 setGo(go); play.conf = confBody;
 
 addEventListener('resize', size); visualViewport?.addEventListener('resize', size);

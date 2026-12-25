@@ -35,8 +35,8 @@ test('bênçãos quase esgotadas não travam a partida', () => {
 });
 test('inimigo congelado ou abatido não completa o golpe', () => {
   for (const how of ['gelo', 'morte']) {
-    const p = hero(R.newSave('t')), r = createRun({ mode: 'portal', tier: 0, players: [p] }); p.st.atk = how === 'morte' ? 1e9 : 0; p.hp = p.max = 1e6; let e, i = 0;
-    p.atkCd = 1e9; for (; i < 3000 && !e; i++) { step(r, 1 / 60); e = r.en.find(q => q.st === 1 && r.zones.some(z => z.src === q)); } assert.ok(e);
+    let p, r, e; // sorteia de novo quando a primeira onda não traz ninguém que prepara golpe no chão
+    for (let n = 0; n < 12 && !e; n++) { p = hero(R.newSave('t')); r = createRun({ mode: 'portal', tier: 0, players: [p] }); p.st.atk = how === 'morte' ? 1e9 : 0; p.hp = p.max = 1e6; p.atkCd = 1e9; for (let i = 0; i < 1200 && !e; i++) { step(r, 1 / 60); e = r.en.find(q => q.st === 1 && r.zones.some(z => z.src === q)); } } assert.ok(e);
     if (how === 'morte') { p.atkCd = 0; p.x = e.x + e.r; p.y = e.y; } else { p.x = e.x + e.r; p.y = e.y; p.cds = [0, 0, 0]; p.st.skills[0] = { k: 'nova', lv: 1 }; castSkill(r, p, 0); }
     for (let k = 0; k < 9; k++) step(r, 1 / 60); assert.ok(how === 'morte' ? e.dead : e.fz > 0, how); assert.ok(!r.zones.some(z => z.src === e), how);
   }
