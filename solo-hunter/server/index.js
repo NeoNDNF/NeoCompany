@@ -9,6 +9,7 @@ import { hashPass, checkPass, sha, newToken, newRecovery, limiter, certify, cert
 import { newSave, cleanSave, publicCard, week, weekEnd } from '../public/js/rules.js';
 import { guard, rewind, coSum, WEEK_MIN, CREDIT_MAX, BURST, LOOSE_MAX } from '../public/js/guard.js';
 import { SERVERS } from '../public/js/data.js';
+import { pack } from './zip.js';
 import { VERSION, NET } from '../public/js/version.js';
 import { loop, drain, onMessage, attach, detach, population, list, online, coLoot, coDone } from './rooms.js';
 
@@ -98,9 +99,7 @@ const http = createServer(async (q, s) => {
   } catch (e) { if (s.headersSent) return s.end(); if (!e.code || typeof e.code !== 'number') { console.error(e); return json(500, { err: 'O servidor tropeçou. Tente de novo' }); } json(e.code, { err: e.message }); }
 });
 
-// Lutas em grupo viajam compactadas (uns 14% do tamanho). ZIP=0 no ambiente desliga.
-const ZIP = process.env.ZIP !== '0' && { threshold: 200, serverMaxWindowBits: 13, clientMaxWindowBits: 10, clientNoContextTakeover: true, zlibDeflateOptions: { level: 1, memLevel: 7 }, concurrencyLimit: 1 };
-const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: 8192, perMessageDeflate: ZIP });
+const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: 8192 });
 wss.on('connection', (ws, q) => {
   // só aceita páginas servidas por este mesmo endereço
   const o = q.headers.origin; if (o) { let h; try { h = new URL(o).host; } catch { h = ''; } if (h !== q.headers.host) return ws.close(4003); }
@@ -108,7 +107,7 @@ wss.on('connection', (ws, q) => {
   ws.on('message', async m => {
     if (++n > 90) return ws.close(4008); let d; try { d = JSON.parse(m); } catch { return; } if (!d || typeof d !== 'object') return;
     try {
-      if (!c) { if (d.t !== 'hi' || busy) return; busy = true; if (d.n !== NET) { clearTimeout(kill); ws.send(JSON.stringify({ t: 'bye', m: 'O jogo foi atualizado. Feche e abra de novo para jogar em grupo' })); return ws.close(4001); } const u = await auth(String(d.token || '')); clearTimeout(kill); if (ws.readyState !== 1) return; c = { id: u.id, ws, realm: SERVERS.some(s => s.id === d.realm) ? d.realm : SERVERS[0].id, card: publicCard(cleanSave(JSON.parse(u.save), u.name)), room: null, ready: false }; ws.send(JSON.stringify({ t: 'hi', id: c.id, realm: c.realm, rooms: list(c.realm), pop: population() })); attach(c); return; }
+      if (!c) { if (d.t !== 'hi' || busy) return; busy = true; if (d.n !== NET) { clearTimeout(kill); ws.send(JSON.stringify({ t: 'bye', m: 'O jogo foi atualizado. Feche e abra de novo para jogar em grupo' })); return ws.close(4001); } const u = await auth(String(d.token || '')); clearTimeout(kill); if (ws.readyState !== 1) return; c = { id: u.id, ws, realm: SERVERS.some(s => s.id === d.realm) ? d.realm : SERVERS[0].id, card: publicCard(cleanSave(JSON.parse(u.save), u.name)), room: null, ready: false, zip: d.z && process.env.ZIP !== '0' ? pack(ws) : null }; ws.send(JSON.stringify({ t: 'hi', id: c.id, realm: c.realm, rooms: list(c.realm), pop: population() })); attach(c); return; }
       await onMessage(c, d, store);
     } catch (e) { if (e.code === 401) ws.close(4004); else console.error('ws', e); }
   });

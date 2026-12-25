@@ -8,15 +8,23 @@ const def = k => D.MOBS[k] || D.BOSSES[k], hyp = Math.hypot;
 export const net = { ws: null, ready: false, room: null, rooms: [], pop: {}, id: null, err: '', run: null, lost: 0, tries: 0, on: {} };
 let sendT = 0, tm = null, want = false, wait = null;
 
+// O servidor manda as lutas compactadas numa linha contínua, uma mensagem por linha. Navegador sem suporte recebe em texto.
+let canZip = false; try { new DecompressionStream('deflate-raw'); canZip = true; } catch { /* navegador antigo */ }
+function unzip(line, fail) {
+  const d = new DecompressionStream('deflate-raw'), w = d.writable.getWriter(), rd = d.readable.getReader(), T = new TextDecoder(); let rest = '';
+  (async () => { for (;;) { const { done, value } = await rd.read(); if (done) return; const L = (rest + T.decode(value, { stream: true })).split('\n'); rest = L.pop(); for (const l of L) try { line(l); } catch (e) { setTimeout(() => { throw e; }); } } })().catch(fail);
+  return { add: b => { w.write(new Uint8Array(b)).catch(fail); }, end: () => { w.abort().catch(() => {}); } };
+}
 net.open = () => {
   if (net.ws || !A.acc) return; want = true; net.err = ''; clearTimeout(tm);
   const u = new URL('ws', location.href); u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:'; let s;
   try { s = new WebSocket(u); } catch { net.err = 'Não consegui conectar ao servidor'; net.on.change?.(); return; }
+  s.binaryType = 'arraybuffer'; let z = null; const take = d => { if (net.ws !== s) return; let m; try { m = JSON.parse(d); } catch { return; } H_[m.t]?.(m); }, bad = () => { if (net.ws === s) { canZip = false; s.close(); } }; // se falhar, volta sem compactar
   net.ws = s; const slow = setTimeout(() => s.close(), 12000);
-  s.onopen = () => s.send(JSON.stringify({ t: 'hi', n: NET, token: A.acc?.token, realm: A.set.realm }));
-  s.onmessage = e => { if (net.ws !== s) return; clearTimeout(slow); let m; try { m = JSON.parse(e.data); } catch { return; } H_[m.t]?.(m); };
+  s.onopen = () => s.send(JSON.stringify({ t: 'hi', n: NET, token: A.acc?.token, realm: A.set.realm, ...(canZip ? { z: 1 } : {}) }));
+  s.onmessage = e => { if (net.ws !== s) return; clearTimeout(slow); if (typeof e.data === 'string') take(e.data); else (z ||= unzip(take, bad)).add(e.data); };
   s.onclose = e => {
-    clearTimeout(slow); if (net.ws !== s) return; net.ws = null; net.ready = false; if (!want) return;
+    clearTimeout(slow); z?.end(); if (net.ws !== s) return; net.ws = null; net.ready = false; if (!want) return;
     if ([4001, 4002, 4004].includes(e.code)) { want = false; net.err ||= e.code === 4004 ? 'Sua sessão expirou. Entre de novo' : 'Conexão encerrada'; drop(net.err); return; }
     const active = net.run || net.room; net.lost ||= Date.now();
     if (active ? Date.now() - net.lost < 26000 : net.tries < 3) { net.tries++; tm = setTimeout(net.open, active ? 1200 : 2500); net.on.change?.(); }

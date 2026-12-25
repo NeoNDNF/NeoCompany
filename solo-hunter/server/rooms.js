@@ -15,7 +15,7 @@ export const coLoot = (id, rid) => { const k = pays.get(pkey(id, rid)); if (k) r
 export const coDone = (id, rid) => { pays.set(pkey(id, rid), { used: true, t: Date.now() }); };
 function settle(r, p) { const k = pkey(p.id, r.rid); if (pays.has(k)) return; const l = payOf(r, p); pays.set(k, { l, t: Date.now() }); r.store?.addPay?.(p.id, r.rid, l)?.catch?.(e => console.error('saque', e.message)); }
 setInterval(() => { const t = Date.now() - 36e5; for (const [k, v] of pays) if (v.t < t) pays.delete(k); }, 6e5).unref();
-const send = (c, m) => { if (c.ws?.readyState === 1 && c.ws.bufferedAmount < 400000) c.ws.send(typeof m === 'string' ? m : JSON.stringify(m)); };
+const send = (c, m) => { if (c.ws?.readyState === 1 && c.ws.bufferedAmount < 400000) { const s = typeof m === 'string' ? m : JSON.stringify(m); if (c.zip && m.t !== 'bye') c.zip(s); else c.ws.send(s); } }; // a despedida vai solta: a conexão fecha logo depois
 const all = (room, m) => { const s = JSON.stringify(m); for (const c of room.m.values()) send(c, s); };
 
 export function population() { const n = Object.fromEntries(D.SERVERS.map(s => [s.id, 0])); for (const c of online.values()) if (n[c.realm] != null) n[c.realm]++; return n; }
