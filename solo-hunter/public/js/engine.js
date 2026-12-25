@@ -18,7 +18,7 @@ export function makePlayer(id, name, look, st, slot = 0) {
     id, name, look, st, slot, x: W / 2 + (slot % 2 ? 34 : -34) * (slot ? 1 : 0), y: H * 0.72 + (slot > 1 ? 30 : 0), mx: 0, my: 0, face: -Math.PI / 2, fl: 1,
     hp: st.hp, max: st.hp, shield: 0, shT: 0, ifr: 0, dashT: 0, dx: 0, dy: 0, dodge: st.dodge, dodgeCd: 0, perf: 0, focus: 0,
     atkCd: 0, kCash: 1, kExp: 1, combo: 0, comboT: 0, hits: 0, cds: [0, 0, 0], fren: 0, ult: 0, ultT: 0, bl: {}, down: false, rev: 0, gone: false, orb: 0, offCd: 0, pullX: 0, pullY: 0,
-    loot: { cash: 0, exp: 0, ess: 0, gems: 0, items: [], kills: {}, perfect: 0, skills: 0, bosses: [], floors: 0, revives: 0 }, dmg: 0
+    loot: { cash: 0, exp: 0, ess: 0, gems: 0, items: [], kills: {}, perfect: 0, skills: 0, bosses: [], floors: 0, revives: 0, pots: 1 }, dmg: 0
   };
 }
 
@@ -582,4 +582,8 @@ function endWave(r) {
   for (const p of r.players) if (!p.gone) { if (!p.down) heal(r, p, p.max * (r.mode === 'portal' ? 0.1 : 0.07), true); if (r.mode !== 'portal') p.loot.floors++; if (p.shT > 500) p.shield = 0; }
   if (r.mode === 'castle' && r.floor >= D.CASTLES[r.castle].floors) { r.state = 'won'; ev(r, 'won', r.lastBoss); }
 }
-function next(r) { for (const o of r.orbs) ev(r, 'orbx', o.id, r.players[0].id); r.orbs = []; planWave(r); r.state = 'ready'; r.stT = r.bossKey ? 0.9 : 1.1; ev(r, 'next', r.wave, r.floor, r.bossKey); }
+const POT_FLOORS = 10;
+function sip(r, p) {
+  p.loot.pots++; for (const k in p.pot) if (p.pot[k][1] < p.loot.pots) { if (k === 'forca') p.st.atk /= p.pot[k][0]; else p[k === 'exp' ? 'kExp' : 'kCash'] = 1; delete p.pot[k]; ev(r, 'pot', p.id, k); }
+}
+function next(r) { for (const p of r.players) if (!p.gone && p.loot.floors && p.loot.floors % POT_FLOORS === 0) sip(r, p); for (const o of r.orbs) ev(r, 'orbx', o.id, r.players[0].id); r.orbs = []; planWave(r); r.state = 'ready'; r.stT = r.bossKey ? 0.9 : 1.1; ev(r, 'next', r.wave, r.floor, r.bossKey); }

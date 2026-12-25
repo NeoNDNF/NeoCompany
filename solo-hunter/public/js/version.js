@@ -2,6 +2,13 @@
 // Ao lançar: some uma entrada no topo e suba NET só quando celular antigo e servidor novo não puderem lutar juntos.
 export const NEWS = [
   {
+    v: '2.2.1', d: '25/12/2026', t: 'Dose certa',
+    l: [
+      ['Mudou', 'Poções agora gastam um uso a cada 10 andares de castelo ou Abismo. Antes, um castelo inteiro gastava só um. Nos portais, nada mudou.'],
+      ['Novo', 'O jogo avisa quando a poção acaba no meio da subida.']
+    ]
+  },
+  {
     v: '2.2.0', d: '25/12/2026', t: 'Do seu jeito',
     l: [
       ['Novo', 'Solo Hunter no computador: tela larga, teclado, mouse e controle de videogame. A conta é a mesma do celular.'],

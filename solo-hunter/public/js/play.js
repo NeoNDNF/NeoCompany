@@ -21,7 +21,7 @@ const root = () => $('#hud'), stage = () => $('#stage');
 
 // ---------- começo ----------
 play.start = o => {
-  const s = A.S, st = R.derive(s); st.atk *= R.potion(s, 'forca'); const p = makePlayer('me', s.name, s.look, st, 0); p.kCash = R.potion(s, 'cash'); p.kExp = R.potion(s, 'exp');
+  const s = A.S, p = R.drink(s, makePlayer('me', s.name, s.look, R.derive(s), 0));
   play.o = o; // as três primeiras vitórias ensinam o jogo com inimigos mais brandos
   const ease = o.mode === 'portal' && o.tier === 0 && !o.night && !o.mod ? [0.45, 0.65, 0.85][s.portals[0]?.c || 0] || 1 : 1;
   begin(createRun({ ...o, ease, players: [p] }), 'me', false);
@@ -129,7 +129,8 @@ function flow(r, me, dt) {
 }
 function hear(r, e) {
   if (e[0] === 'clear' || e[0] === 'won') stash();
-  if (e[0] === 'boss') { const b = D.BOSSES[e[1]]; music('boss', Math.round(r.biome % 5) - 2); ban(b.n, b.ttl, 'boss'); }
+  if (e[0] === 'pot') { if (e[1] === play.me.id) K.toast(`Sua poção de ${D.POTIONS[e[2]].n} acabou`, 'gold'); }
+  else if (e[0] === 'boss') { const b = D.BOSSES[e[1]]; music('boss', Math.round(r.biome % 5) - 2); ban(b.n, b.ttl, 'boss'); }
   else if (e[0] === 'wave') { if (r.mode === 'portal') ban(e[1] === r.waves ? 'Última onda' : `Onda ${e[1]}`, e[1] === 1 ? D.BIOMES[r.biome].n : ''); else ban(r.mode === 'abyss' ? `Profundidade ${e[2]}` : `Andar ${e[2]}`, ''); music('battle', Math.round((r.biome || 0) % 5) - 2); }
   else if (e[0] === 'won') { music(null); ban(r.mode === 'exam' ? 'Aprovado' : r.mode === 'castle' ? 'Castelo conquistado' : 'Portal fechado', ''); sfx('rank'); } else if (e[0] === 'lost') { music(null); sfx('fail'); ban('Você caiu', ''); }
 }
@@ -191,7 +192,7 @@ function bank(won, x) {
   if (o.mode === 'portal' && won) { const p = s.portals[o.tier] ||= { c: 0, n: 0, best: 0 }, t = Math.round(x.secs); if (o.night) p.n++; else p.c++; if (!p.best || t < p.best) { if (p.best) rec = 'Seu melhor tempo aqui'; p.best = t; } }
   if (o.mode === 'castle') { const f = won ? D.CASTLES[o.castle].floors : Math.max(0, x.floor - 1), q = s.castles[o.castle] || 0; if (f > q && L.floors) { s.castles[o.castle] = f; rec = 'Andar mais alto até agora'; } }
   if (o.mode === 'abyss') { const f = Math.max(0, x.floor - 1); if (f > s.abyss) { s.abyss = f; rec = 'Novo recorde no Abismo'; } }
-  if (o.mode === 'exam' && won) s.rank = Math.min(8, s.rank + 1); R.usePotions(s); if (won) s.flags.tut = 1; commit();
+  if (o.mode === 'exam' && won) s.rank = Math.min(8, s.rank + 1); R.usePotions(s, L.pots); if (won) s.flags.tut = 1; commit();
   return { up, before, sold, rec, sk: Object.keys(s.skills).filter(k => !before.sk.includes(k)), kills: sum };
 }
 function end(won, x) {

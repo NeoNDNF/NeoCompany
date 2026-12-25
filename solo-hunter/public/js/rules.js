@@ -237,7 +237,9 @@ export function buyPotion(S, kind, i) {
   S.pots[kind] = cur && cur[0] === m ? [m, Math.min(99, cur[1] + n)] : [m, n]; return null;
 }
 export const potion = (S, k) => S.pots[k] ? S.pots[k][0] : 1;
-export function usePotions(S) { for (const k in S.pots) if (--S.pots[k][1] <= 0) delete S.pots[k]; }
+// Cada partida gasta um uso; em castelo e Abismo, mais um a cada 10 andares vencidos (engine.js, next).
+export function drink(S, p) { p.pot = structuredClone(S.pots); p.kCash = potion(S, 'cash'); p.kExp = potion(S, 'exp'); p.st.atk *= potion(S, 'forca'); return p; }
+export function usePotions(S, n = 1) { for (const k in S.pots) if ((S.pots[k][1] -= n) <= 0) delete S.pots[k]; }
 export const upSkill = (S, k) => { if (!S.skills[k] || S.skills[k] >= D.SKILL_MAX || S.sp < 1) return false; S.sp--; S.skills[k]++; return true; };
 // Força real de cada habilidade: vem dos testes do motor (data.js, rt) e cresce com o nível.
 export function skillNote(k, lv = 1) {

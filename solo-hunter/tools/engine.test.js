@@ -41,3 +41,11 @@ test('inimigo congelado ou abatido não completa o golpe', () => {
     for (let k = 0; k < 9; k++) step(r, 1 / 60); assert.ok(how === 'morte' ? e.dead : e.fz > 0, how); assert.ok(!r.zones.some(z => z.src === e), how);
   }
 });
+test('poção gasta um uso a cada 10 andares e o efeito acaba junto', () => {
+  const S = R.newSave('t'); S.pots = { exp: [3, 2], cash: [2, 9], forca: [1.6, 1] }; const base = R.derive(S).atk, p = R.drink(S, hero(S)); p.st.atk = 3e6; p.hp = p.max = p.st.hp = 1e9;
+  const r = createRun({ mode: 'castle', castle: 'sombrio', floor: 1, players: [p] }); let t = 0; const at = {};
+  while (r.floor < 22 && r.state !== 'won' && t < 600) { drive(r, p, 1 / 30, 0.8); step(r, 1 / 30); t += 1 / 30; r.ev.length = 0; if (r.offers[0]) chooseBoon(r, 0, 0); at[r.floor] = [p.kExp, p.kCash, p.loot.pots, Math.round(p.st.atk)]; }
+  assert.deepEqual(at[10], [3, 2, 1, 3e6]); assert.deepEqual(at[11], [3, 2, 2, 1875000]); assert.deepEqual(at[21], [1, 2, 3, 1875000]);
+  R.usePotions(S, p.loot.pots); assert.deepEqual(S.pots, { cash: [2, 6] }); assert.ok(base > 0);
+  const Q = R.newSave('t'); Q.pots = { exp: [3, 5] }; R.usePotions(Q); assert.deepEqual(Q.pots, { exp: [3, 4] });
+});

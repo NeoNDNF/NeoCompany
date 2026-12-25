@@ -1,6 +1,6 @@
 // Salas co-op. A luta inteira roda aqui; o celular só manda movimento e botões.
 import * as D from '../public/js/data.js';
-import { cleanSave, derive, publicCard, clamp, usePotions, potion } from '../public/js/rules.js';
+import { cleanSave, derive, publicCard, clamp, drink } from '../public/js/rules.js';
 import { createRun, makePlayer, step, castSkill, castUlt, startDodge, chooseBoon, W, H, MOVE } from '../public/js/engine.js';
 import { drive } from '../public/js/bot.js';
 
@@ -42,7 +42,7 @@ async function start(c, store) {
   r.busy = true;
   try {
     const ps = [];
-    for (const [i, m] of ms.entries()) { const u = await store.byId(m.id); if (!u) continue; const S = cleanSave(JSON.parse(u.save), u.name); m.card = publicCard(S); if (S.rank < need(r)) { send(c, { t: 'err', m: `${S.name} ainda não é rank ${D.RANKS[need(r)]}` }); return; } const st = derive(S); st.atk *= potion(S, 'forca'); const p = makePlayer(m.id, S.name, S.look, st, i); p.kCash = potion(S, 'cash'); p.kExp = potion(S, 'exp'); p.remote = true; p.bud = 170; ps.push(p); }
+    for (const [i, m] of ms.entries()) { const u = await store.byId(m.id); if (!u) continue; const S = cleanSave(JSON.parse(u.save), u.name); m.card = publicCard(S); if (S.rank < need(r)) { send(c, { t: 'err', m: `${S.name} ainda não é rank ${D.RANKS[need(r)]}` }); return; } const p = drink(S, makePlayer(m.id, S.name, S.look, derive(S), i)); p.remote = true; p.bud = 170; ps.push(p); }
     if (!rooms.has(r.code) || !ps.length) return;
     r.run = createRun({ mode: r.mode, tier: r.tier, castle: r.castle, floor: 1, players: ps, co: true }); r.tick = 0; r.t0 = Date.now(); r.end = 0;
     for (const m of ms) { m.ready = false; sendInit(r, m); }
