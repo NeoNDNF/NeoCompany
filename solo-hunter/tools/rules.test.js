@@ -58,3 +58,24 @@ test('usar as melhores: habilidades e sombras nunca pioram', () => {
   for (let i = 0; i < 60; i++) { const L = [...S.shadows].sort(() => Math.random() - 0.5).slice(0, T.length).map(z => z.id); assert.ok(R.derive({ ...S, team: L }).power <= p1, 'achou equipe melhor ao acaso'); }
   const out = T[0], inn = S.shadows.find(z => !T.includes(z.id)).id; assert.ok(R.swapTeam(S, out, inn)); assert.equal(S.team[0], inn); assert.equal(R.swapTeam(S, out, inn), false);
 });
+test('almas esperando sobrevivem a fechar o jogo, e lixo não entra', () => {
+  const S = R.newSave('t'); S.souls = [{ b: 'golem', n: 2 }, { b: 'nada', n: 3 }, { b: 'cobra', n: 99 }]; const Z = R.cleanSave(JSON.parse(JSON.stringify(S)), 't');
+  assert.deepEqual(Z.souls, [{ b: 'golem', n: 2 }, { b: 'cobra', n: 3 }]);
+});
+test('Renascer guarda o que é do jogador, sela o que é forte demais e soma o bônus', () => {
+  const S = rich(); S.lvl = D.MAX_LVL; S.rank = 8; assert.ok(R.canRe(S)); const w = R.makeItem('nulidade'); S.inv.push(w); R.equip(S, w.id); const n = S.inv.length, cash = S.cash; assert.ok(R.reborn(S));
+  assert.deepEqual([S.lvl, S.rank, S.re, S.pts, S.cash], [1, 0, 1, D.RE_BONUS.pts, cash]); assert.ok(S.inv.length >= n && S.inv.includes(w)); assert.ok(R.sealed(S, w)); R.equip(S, w.id); assert.notEqual(S.eq.w, w.id);
+  const Z = R.cleanSave(JSON.parse(JSON.stringify(S)), 't'); assert.equal(Z.eq.w, S.eq.w); assert.equal(R.derive(Z).power, R.derive(S).power); assert.equal(R.reborn(S), false);
+});
+test('conjunto salvo volta igual, e item vendido não quebra nada', () => {
+  const S = rich(); S.lvl = 60; S.rank = 5; const a = R.makeItem('espectral'), b = R.makeItem('ferro'); S.inv.push(a, b); R.equip(S, a.id); R.saveSet(S, 0); R.equip(S, b.id); assert.ok(R.useSet(S, 0)); assert.equal(S.eq.w, a.id);
+  R.equip(S, b.id); S.inv = S.inv.filter(i => i !== a); assert.ok(R.useSet(S, 0)); assert.equal(S.eq.w, b.id); assert.equal(R.useSet(S, 2), false);
+});
+test('favorito não é vendido, e o boss da semana paga uma vez só', () => {
+  const S = rich(), i = R.makeItem('ferro'); i.fv = 1; S.inv.push(i); assert.equal(R.sell(S, i.id), 0); const g = S.gems;
+  assert.ok(R.weekWin(S, 50000).first); const x = R.weekWin(S, 40000); assert.ok(!x.first && x.best); assert.equal(S.wk.ms, 40000); assert.equal(S.gems, g + D.WEEK_PAY.boss); assert.equal(R.weekWin(S, 60000).best, false);
+});
+test('vitrine é igual para todos, dá desconto e visual não muda a força', () => {
+  const S = rich(); S.gems = 5000; const L = R.shopWeek(100); assert.deepEqual(L, R.shopWeek(100)); assert.equal(new Set(L.map(String)).size, 4); for (const [k, i] of L) assert.ok(R.lookPrice(k, i, 100) < D.LOOK_REQ[k][i].g);
+  const pw = R.derive(S).power; assert.ok(R.buyLook(S, 'fit', 5)); S.look.fit = 5; S.look.ws = 3; S.look.au = 2; assert.equal(R.derive(S).power, pw); assert.equal(R.buyLook(S, 'fit', 7), false);
+});
