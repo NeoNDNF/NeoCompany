@@ -29,19 +29,19 @@ function backHunter(c, t) {
   c.strokeStyle = '#ff5238'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-20, -124); c.bezierCurveTo(-46, -126, -70, -112 + w, -92, -122 + v * 2); c.stroke(); c.lineWidth = 5; c.beginPath(); c.moveTo(-20, -121); c.bezierCurveTo(-42, -114, -60, -98 + v, -78, -100 + w * 2); c.stroke();
 }
 
-export function title(c, w, h, t) {
+export function title(c, w, h, t, land) {
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b1418'); g.addColorStop(0.45, '#12343a'); g.addColorStop(0.75, '#1a5450'); g.addColorStop(1, '#0a1518'); c.fillStyle = g; c.fillRect(0, 0, w, h);
-  const cx = w / 2, cy = h * 0.47, r = min(w * 0.36, h * 0.2), gy = h * 0.74; const R = S.rng(77); c.fillStyle = '#cfeee4'; for (let i = 0; i < 70; i++) { c.globalAlpha = 0.15 + 0.5 * Math.abs(sin(t * 0.7 + i * 2)); const s = R() * 1.5 + 0.4; c.fillRect(R() * w, R() * h * 0.5, s, s); } c.globalAlpha = 1;
+  const cx = land ? w * 0.7 : w / 2, cy = h * (land ? 0.42 : 0.47), r = land ? h * 0.33 : min(w * 0.36, h * 0.2), gy = h * (land ? 0.8 : 0.74); const R = S.rng(77); c.fillStyle = '#cfeee4'; for (let i = 0; i < 70; i++) { c.globalAlpha = 0.15 + 0.5 * Math.abs(sin(t * 0.7 + i * 2)); const s = R() * 1.5 + 0.4; c.fillRect(R() * w, R() * h * 0.5, s, s); } c.globalAlpha = 1;
   ridge(c, w, h, h * 0.62, h * 0.24, 11, '#154147', 30); ridge(c, w, h, h * 0.68, h * 0.2, 23, '#103237', 40);
   portal(c, cx, cy, r, t);
   // raios de luz no chão
   c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.24; const lg = c.createLinearGradient(0, gy, 0, h); lg.addColorStop(0, '#62f0c4'); lg.addColorStop(1, 'rgba(98,240,196,0)'); c.fillStyle = lg; c.beginPath(); c.moveTo(cx - r * 0.7, gy); c.lineTo(cx + r * 0.7, gy); c.lineTo(cx + r * 2.2, h); c.lineTo(cx - r * 2.2, h); c.fill(); c.restore();
   c.fillStyle = '#0c2227'; c.beginPath(); c.moveTo(0, h); c.lineTo(0, gy + 8); c.quadraticCurveTo(cx, gy - 18, w, gy + 8); c.lineTo(w, h); c.fill();
   // exército: silhuetas com olhos acesos
-  const q = min(w / 400, h / 760), army = [['golem', 0.12, 0.72, 1.5], ['reiesp', 0.88, 0.72, 1.5], ['cobra', 0.3, 0.73, 1.05], ['furia', 0.73, 0.73, 1.05], ['senhororc', 0.02, 0.79, 1.7], ['banshee', 0.99, 0.79, 1.7], ['jacare', 0.21, 0.81, 1.25], ['caosz', 0.81, 0.82, 1.55]];
-  for (const [k, x, y, s] of army) { const o = S.sprite(k, Math.floor(t * 2 + x * 9) % 8, 's', 1); S.blit(c, o, x * w, y * h + sin(t * 1.3 + x * 9) * 2, x < 0.5 ? 1 : -1, s * q * 1.12, s * q * 1.12); }
-  c.save(); c.translate(cx, h * 0.845); c.scale(q * 1.02, q * 1.02); c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(0, 4, 82, 15, 0, 0, TAU); c.fill(); backHunter(c, t); c.restore();
-  const f = c.createLinearGradient(0, h * 0.8, 0, h); f.addColorStop(0, 'rgba(7,13,16,0)'); f.addColorStop(0.5, 'rgba(7,13,16,.86)'); f.addColorStop(1, '#070d10'); c.fillStyle = f; c.fillRect(0, h * 0.78, w, h * 0.22); const f2 = c.createLinearGradient(0, 0, 0, h * 0.3); f2.addColorStop(0, 'rgba(7,13,16,.72)'); f2.addColorStop(1, 'rgba(7,13,16,0)'); c.fillStyle = f2; c.fillRect(0, 0, w, h * 0.3); motes(c, w, h, t, '#a8ffe2');
+  const q = land ? h / 460 : min(w / 400, h / 760), aw = land ? min(w * 0.58, h * 1.25) : w, ay = land ? 0.07 : 0, army = [['golem', 0.12, 0.72, 1.5], ['reiesp', 0.88, 0.72, 1.5], ['cobra', 0.3, 0.73, 1.05], ['furia', 0.73, 0.73, 1.05], ['senhororc', 0.02, 0.79, 1.7], ['banshee', 0.99, 0.79, 1.7], ['jacare', 0.21, 0.81, 1.25], ['caosz', 0.81, 0.82, 1.55]];
+  for (const [k, x, y, s] of army) { const o = S.sprite(k, Math.floor(t * 2 + x * 9) % 8, 's', 1); S.blit(c, o, cx + (x - 0.5) * aw, (y + ay) * h + sin(t * 1.3 + x * 9) * 2, x < 0.5 ? 1 : -1, s * q * 1.12, s * q * 1.12); }
+  c.save(); c.translate(cx, h * (land ? 0.95 : 0.845)); c.scale(q * 1.02, q * 1.02); c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(0, 4, 82, 15, 0, 0, TAU); c.fill(); backHunter(c, t); c.restore();
+  if (land) { const f = c.createLinearGradient(0, 0, w * 0.5, 0); f.addColorStop(0, 'rgba(7,13,16,.8)'); f.addColorStop(1, 'rgba(7,13,16,0)'); c.fillStyle = f; c.fillRect(0, 0, w * 0.5, h); } else { const f = c.createLinearGradient(0, h * 0.8, 0, h); f.addColorStop(0, 'rgba(7,13,16,0)'); f.addColorStop(0.5, 'rgba(7,13,16,.86)'); f.addColorStop(1, '#070d10'); c.fillStyle = f; c.fillRect(0, h * 0.78, w, h * 0.22); } const f2 = c.createLinearGradient(0, 0, 0, h * 0.3); f2.addColorStop(0, 'rgba(7,13,16,.72)'); f2.addColorStop(1, 'rgba(7,13,16,0)'); c.fillStyle = f2; c.fillRect(0, 0, w, h * 0.3); motes(c, w, h, t, '#a8ffe2');
 }
 
 // ícone do aplicativo (tools/icon.html gera os PNG)
@@ -57,7 +57,7 @@ export function hunterBig(c, x, y, k, card, t, fl = 1) {
 
 // acampamento da guilda: fogueira, tendas, portal ao longe
 export function camp(c, w, h, t, card, team, tier) {
-  const b = D.BIOMES[tier], g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#101d26'); g.addColorStop(0.5, '#23454f'); g.addColorStop(0.72, '#5b6f62'); g.addColorStop(1, '#1a2826'); c.fillStyle = g; c.fillRect(0, 0, w, h); const q = min(w / 400, h / 480), gy = min(h * 0.545, h - 330 * q);
+  const b = D.BIOMES[tier], g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#101d26'); g.addColorStop(0.5, '#23454f'); g.addColorStop(0.72, '#5b6f62'); g.addColorStop(1, '#1a2826'); c.fillStyle = g; c.fillRect(0, 0, w, h); const q = min(w / 400, h / 480), gy = min(h * 0.545, w > h ? h * 0.6 : h - 330 * q);
   const R = S.rng(41); c.fillStyle = '#fff'; for (let i = 0; i < 46; i++) { c.globalAlpha = 0.15 + 0.5 * Math.abs(sin(t * 0.6 + i)); c.fillRect(R() * w, R() * h * 0.42, 1.5, 1.5); } c.globalAlpha = 1;
   ridge(c, w, h, h * 0.47, h * 0.26, 5, '#24474f', 34); portal(c, w * 0.5, h * 0.335, 52 * q, t, tier === 8 ? '#f3ecdb' : b.glow, '#fff'); ridge(c, w, h, h * 0.54, h * 0.14, 19, '#1a363b', 28);
   c.fillStyle = '#2b3a30'; c.beginPath(); c.moveTo(0, h); c.lineTo(0, gy); c.quadraticCurveTo(w * 0.5, gy - 22 * q, w, gy + 4); c.lineTo(w, h); c.fill(); c.fillStyle = '#223027'; c.beginPath(); c.ellipse(w * 0.5, gy + 52 * q, w * 0.62, 42 * q, 0, 0, TAU); c.fill();

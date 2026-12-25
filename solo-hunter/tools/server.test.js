@@ -7,10 +7,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
+import { NET, VERSION } from '../public/js/version.js';
 
 const PORT = 20000 + Math.floor(Math.random() * 20000), U = `http://127.0.0.1:${PORT}`; let srv, dir;
 before(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'sh-')); const env = { ...process.env, PORT, SQLITE_FILE: join(dir, 't.db') }; delete env.DATABASE_URL; if (process.env.TEST_DATABASE_URL) env.DATABASE_URL = process.env.TEST_DATABASE_URL; // use um banco vazio, só de teste
+  dir = mkdtempSync(join(tmpdir(), 'sh-')); const env = { ...process.env, PORT, SQLITE_FILE: join(dir, 't.db'), DRAIN_MS: 500 }; delete env.DATABASE_URL; if (process.env.TEST_DATABASE_URL) env.DATABASE_URL = process.env.TEST_DATABASE_URL; // use um banco vazio, só de teste
   srv = spawn(process.execPath, ['--no-warnings', fileURLToPath(new URL('../server/index.js', import.meta.url))], { env }); srv.stderr.pipe(process.stderr);
   await new Promise((ok, no) => { srv.stdout.once('data', d => { console.log(String(d).trim()); ok(); }); srv.once('exit', () => no(new Error('servidor não abriu'))); });
 });
@@ -19,7 +20,7 @@ after(async () => { const gone = new Promise(r => srv.once('exit', r)); srv.kill
 const call = async (p, o, tok) => { const r = await fetch(U + '/api/' + p, { method: o ? 'POST' : 'GET', headers: tok ? { authorization: 'Bearer ' + tok } : {}, body: o && JSON.stringify(o) }); return { s: r.status, ...await r.json() }; };
 const reg = (user, save) => call('register', { user, pass: 'segredo1', save });
 class Cli { // cliente de WebSocket que guarda tudo e espera por tipo
-  constructor(tok) { this.q = []; this.w = []; this.ws = new WebSocket(U.replace('http', 'ws') + '/ws'); this.closed = new Promise(r => this.ws.on('close', c => { this.code = c; r(c); })); this.ws.on('open', () => this.send({ t: 'hi', token: tok, realm: 'alvorada' })); this.ws.on('message', d => { const m = JSON.parse(d); this.last = m; const i = this.w.findIndex(w => w.f(m)); if (i >= 0) this.w.splice(i, 1)[0].ok(m); else if (m.t !== 's') this.q.push(m); }); }
+  constructor(tok, n = NET) { this.q = []; this.w = []; this.ws = new WebSocket(U.replace('http', 'ws') + '/ws'); this.closed = new Promise(r => this.ws.on('close', c => { this.code = c; r(c); })); this.ws.on('open', () => this.send({ t: 'hi', n, token: tok, realm: 'alvorada' })); this.ws.on('message', d => { const m = JSON.parse(d); this.last = m; const i = this.w.findIndex(w => w.f(m)); if (i >= 0) this.w.splice(i, 1)[0].ok(m); else if (m.t !== 's') this.q.push(m); }); }
   send(m) { this.ws.send(JSON.stringify(m)); }
   get(t, f = () => true, ms = 5000) { const g = m => m.t === t && f(m), i = this.q.findIndex(g); if (i >= 0) return Promise.resolve(this.q.splice(i, 1)[0]); return new Promise((ok, no) => { const h = setTimeout(() => no(new Error('esperando ' + t)), ms); this.w.push({ f: g, ok: m => { clearTimeout(h); ok(m); } }); }); }
 }
@@ -58,4 +59,8 @@ test('grupo: sala, luta junta, queda, volta e troca de aparelho', async () => {
 });
 test('conexão sem login ou de outro site é fechada', async () => {
   const x = new Cli('falso'); assert.equal(await x.closed, 4004); const w = new WebSocket(U.replace('http', 'ws') + '/ws', { origin: 'https://outro.exemplo' }); assert.equal(await new Promise(r => w.on('close', r)), 4003);
+});
+test('versão: o servidor diz qual está no ar e recusa grupo com jogo antigo', async () => {
+  const r = await fetch(U + '/api/status'); assert.equal(r.headers.get('x-game-version'), VERSION); assert.equal((await r.json()).v, VERSION);
+  const v = await reg('Antigo'), x = new Cli(v.token, null); assert.match((await x.get('bye')).m, /atualizado/); assert.equal(await x.closed, 4001);
 });

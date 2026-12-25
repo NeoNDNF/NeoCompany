@@ -269,7 +269,7 @@ function stepZones(r, dt) {
         z.tick = (z.tick || 0) - dt; if (z.tick <= 0) {
           z.tick = 0.4;
           if (z.foe) { for (const p of r.players) if (inZone(z, p.x, p.y, 4)) hitPlayer(r, p, z.dmg, null); }
-          else { const p = byId(r, z.own); for (const e of r.en) if (inZone(z, e.x, e.y, e.r)) hitEnemy(r, e, z.dps * 0.4, { p, kind: 5, nocrit: 1 }); }
+          else { const p = byId(r, z.own); for (const e of r.en) if (inZone(z, e.x, e.y, e.r)) hitEnemy(r, e, z.dps * 0.4, { p, kind: 5, nocrit: 1 }); if (z.heal) for (const q of alive(r)) if (inZone(z, q.x, q.y, PR)) heal(r, q, q.max * z.heal * 0.4, true); }
         }
       }
     } else if (z.k === 'wave') {
@@ -334,7 +334,7 @@ function autoAttack(r, p) {
   if (p.atkCd > 0 || p.dashT > 0) return;
   const c = CLASSES[p.st.cls], range = c.range * (1 + 0.15 * (p.bl.alcance || 0)), e = near(r, p.x, p.y, range * 0.92);
   if (!e) return;
-  const sp = p.st.aspd * (1 + 0.12 * (p.bl.pressa || 0)) * (p.fren > 0 ? 1.55 : 1);
+  const sp = p.st.aspd * (1 + 0.12 * (p.bl.pressa || 0)) * (p.fren > 0 ? 2 : 1);
   p.atkCd = 1 / (c.rate * sp); p.combo = p.combo % 3 + 1; p.comboT = 1.4;
   const a = atan(e.y - p.y, e.x - p.x); p.face = a; if (Math.abs(Math.cos(a)) > 0.15) p.fl = Math.cos(a) < 0 ? -1 : 1;
   swing(r, p, a, c, range, p.combo === 3 ? 1.5 : 1, p.combo, p.st.c1);
@@ -368,18 +368,22 @@ export function castSkill(r, p, i) {
   const s = p.st.skills[i];
   if (!s || p.cds[i] > 0 || p.down || r.state !== 'fight') return false;
   const K = SKILLS[s.k], e = near(r, p.x, p.y), a = e ? atan(e.y - p.y, e.x - p.x) : p.face, dm = pAtk(r, p) * K.m * D.skillMul(s.lv), rg = 1 + 0.15 * (p.bl.alcance || 0);
-  if (!e && s.k !== 'egide' && s.k !== 'frenesi') return false;
+  if (!e && s.k !== 'frenesi') return false;
   p.cds[i] = K.cd * (1 - p.st.cdr) * Math.pow(0.86, p.bl.foco || 0); p.cdm ||= []; p.cdm[i] = p.cds[i]; p.loot.skills++;
   ev(r, 'skill', p.id, s.k, r1(p.x), r1(p.y), r1(a * 100) / 100);
   if (s.k === 'giro') for (let q = 0; q < 2; q++) addZone(r, { k: 'c', x: p.x, y: p.y, r: 88 * rg, tel: 0.06 + q * 0.2, dmg: dm / 1.6, own: p.id, col: p.st.c1, st: 'spin' });
   else if (s.k === 'estocada') { p.dx = Math.cos(a); p.dy = Math.sin(a); p.dashT = 0.3; p.ifr = Math.max(p.ifr, 0.45); addZone(r, { k: 'l', x: p.x, y: p.y, a, len: 185, w: 58, tel: 0.12, dmg: dm, own: p.id, col: '#62f0c4', st: 'thrust' }); ev(r, 'dash', p.id, r1(a * 100) / 100, 0.3); }
   else if (s.k === 'laminas') for (let q = 0; q < 6; q++) shoot(r, p.x, p.y - 10, a + (q - 2.5) * 0.42, 260, { r: 8, life: 2.2, dmg: dm, own: p.id, col: '#7fd8ff', st: 'blade', home: 7 });
   else if (s.k === 'nova') addZone(r, { k: 'c', x: p.x, y: p.y, r: 135 * rg, tel: 0.1, dmg: dm, own: p.id, col: '#b7ecff', st: 'nova', fz: 1.6 });
-  else if (s.k === 'egide') { for (const q of alive(r)) if (q === p || hyp(q.x - p.x, q.y - p.y) < 170) { q.shT = q.shield > 0 ? Math.max(q.shT, 6) : 6; q.shield = Math.max(q.shield, q.max * 0.28 * D.skillMul(s.lv)); ev(r, 'fx', 'shield', r1(q.x), r1(q.y)); } }
+  else if (s.k === 'solar') { // cai no mais resistente por perto; o chão sagrado fica
+    const z = r.en.filter(q => !q.dead && q.born <= 0 && hyp(q.x - p.x, q.y - p.y) < 300).sort((u, v) => v.hp - u.hp)[0] || e, R = 92 * rg;
+    addZone(r, { k: 'c', x: z.x, y: z.y, r: R, tel: 0.38, dmg: dm, own: p.id, col: '#ffc83d', st: 'solar' });
+    addZone(r, { k: 'pool', x: z.x, y: z.y, r: R, tel: 0.45, dur: 4, dps: dm * 0.13, heal: 0.03 * D.skillMul(s.lv), own: p.id, col: '#ffc83d', st: 'holy' });
+  }
   else if (s.k === 'chuva') addZone(r, { k: 'swords', x: p.x, y: p.y, n: 9, dur: 1.6, dmg: dm, own: p.id });
   else if (s.k === 'passo') { const L = r.en.filter(z => !z.dead && z.born <= 0).sort((u, v) => hyp(u.x - p.x, u.y - p.y) - hyp(v.x - p.x, v.y - p.y)).slice(0, 4); p.ifr = Math.max(p.ifr, 0.7); const reps = L.length < 4 && L[0]?.boss ? [L[0], L[0], L[0], ...L.slice(1)] : L; for (const z of reps) { ev(r, 'cut', r1(z.x), r1(z.y), r1(rnd(0, TAU))); hitEnemy(r, z, dm, { p, crit: 100 }); } const z = L[0]; if (z) { p.x = clamp(z.x - Math.cos(a) * -(z.r + 24), 40, W - 40); p.y = clamp(z.y - Math.sin(a) * -(z.r + 24), 50, H - 40); bound(r, p, PR); ev(r, 'tp', p.id, r1(p.x), r1(p.y)); } }
   else if (s.k === 'buraco') addZone(r, { k: 'hole', x: e.x, y: e.y, r: 74 * rg, dur: 3, dmg: dm, own: p.id, col: '#8a6bff' });
-  else if (s.k === 'frenesi') p.fren = 6 + 0.3 * s.lv;
+  else if (s.k === 'frenesi') p.fren = 8 + 0.3 * s.lv;
   return true;
 }
 export function castUlt(r, p) {

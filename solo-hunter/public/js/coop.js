@@ -2,6 +2,7 @@
 import * as D from './data.js';
 import { makePlayer, movePlayer, moveShot, startDodge, zoneLife, MOVE, W, H } from './engine.js';
 import { A, push } from './app.js';
+import { NET } from './version.js';
 
 const def = k => D.MOBS[k] || D.BOSSES[k], hyp = Math.hypot;
 export const net = { ws: null, ready: false, room: null, rooms: [], pop: {}, id: null, err: '', run: null, lost: 0, tries: 0, on: {} };
@@ -12,7 +13,7 @@ net.open = () => {
   const u = new URL('ws', location.href); u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:'; let s;
   try { s = new WebSocket(u); } catch { net.err = 'Não consegui conectar ao servidor'; net.on.change?.(); return; }
   net.ws = s; const slow = setTimeout(() => s.close(), 12000);
-  s.onopen = () => s.send(JSON.stringify({ t: 'hi', token: A.acc?.token, realm: A.set.realm }));
+  s.onopen = () => s.send(JSON.stringify({ t: 'hi', n: NET, token: A.acc?.token, realm: A.set.realm }));
   s.onmessage = e => { if (net.ws !== s) return; clearTimeout(slow); let m; try { m = JSON.parse(e.data); } catch { return; } H_[m.t]?.(m); };
   s.onclose = e => {
     clearTimeout(slow); if (net.ws !== s) return; net.ws = null; net.ready = false; if (!want) return;
@@ -35,7 +36,7 @@ const H_ = {
   rooms(m) { net.rooms = m.l; net.pop = m.pop; net.on.change?.(1); },
   room(m) { net.stale = false; net.room = m; net.on.change?.(); },
   left(m) { net.room = null; if (net.run) { net.run = null; net.on.abort?.(''); } if (m.m) net.on.toast?.(m.m, 'bad'); net.on.change?.(); },
-  err(m) { net.on.toast?.(m.m, 'bad'); }, bye(m) { net.err = m.m; },
+  err(m) { net.on.toast?.(m.m, m.k || 'bad'); }, bye(m) { net.err = m.m; },
   say(m) { net.on.say?.(m.id, D.PHRASES[m.i]); },
   run(m) { net.stale = false; net.run = mirror(m); net.on.run?.(net.run, m.me); },
   boons(m) { const r = net.run; if (r) { r.offers[net.id] = m.o; r.stT = m.s; r.state = 'bless'; } },

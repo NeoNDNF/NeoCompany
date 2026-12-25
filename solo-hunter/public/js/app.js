@@ -2,9 +2,10 @@
 import { newSave, cleanSave, rollDaily, publicCard, derive } from './rules.js';
 import { vol, setVol } from './audio.js';
 import { opts } from './view.js';
+import { VERSION } from './version.js';
 
 const ls = { get(k) { try { return JSON.parse(localStorage.getItem('sh.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('sh.' + k, JSON.stringify(v)); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem('sh.' + k); } catch { /* sem armazenamento */ } } };
-const DEF = { music: 0.6, sfx: 0.8, buzz: true, shake: true, nums: true, q: 2, fixed: false, left: false, autosk: false, realm: 'alvorada', un: 0 };
+const DEF = { music: 0.6, sfx: 0.8, buzz: true, shake: true, nums: true, q: 2, fixed: false, left: false, autosk: false, land: 'p', seen: '', realm: 'alvorada', un: 0 };
 export const A = { S: null, acc: ls.get('acc'), set: { ...DEF, ...ls.get('set') }, online: false, sync: 'local', onConflict: null, onLogout: null };
 export const hasGuest = () => !!ls.get('save.guest');
 const key = () => 'save.' + (A.acc?.id || 'guest');
@@ -31,11 +32,14 @@ export async function push() {
 export function resolve(r, cloud) { A.acc.rev = r.rev; ls.set('acc', A.acc); if (cloud) fromCloud(r); else commit(); }
 function fromCloud(r) { A.acc.rev = r.rev; A.acc.dirty = 0; ls.set('acc', A.acc); A.sync = 'cloud'; A.S = cleanSave(r.save, A.acc.name); rollDaily(A.S, true); ls.set(key(), A.S); }
 
+// Toda resposta do servidor diz a versão que está no ar: se for outra, avisa sem interromper nada.
+const newer = v => { const a = v.split('.').map(Number), b = VERSION.split('.').map(Number); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i]; return false; };
+function seen(v) { if (v && /^\d+\.\d+\.\d+$/.test(v) && newer(v) && A.newV !== v) { A.newV = v; A.onNew?.(v); } }
 export async function api(path, body, wait = 12000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), wait); let r;
   try { r = await fetch('api/' + path, { method: body ? 'POST' : 'GET', headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(A.acc ? { Authorization: 'Bearer ' + A.acc.token } : {}) }, body: body && JSON.stringify(body), signal: c.signal }); }
   catch { throw Object.assign(new Error('Sem conexão com o servidor'), { code: 0 }); } finally { clearTimeout(t); }
-  let j; try { j = await r.json(); } catch { throw Object.assign(new Error('Resposta inválida do servidor'), { code: r.status }); }
+  seen(r.headers.get('X-Game-Version')); let j; try { j = await r.json(); } catch { throw Object.assign(new Error('Resposta inválida do servidor'), { code: r.status }); }
   if (!r.ok) throw Object.assign(new Error(j.err || 'Algo deu errado'), { code: r.status }); return j;
 }
 // O servidor grátis dorme: a primeira resposta pode levar quase um minuto.

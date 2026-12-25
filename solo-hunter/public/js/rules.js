@@ -57,10 +57,11 @@ export function cleanSave(raw, name) {
   S.team = (Array.isArray(raw.team) ? [...new Set(raw.team)] : []).filter(id => S.shadows.some(s => s.id === id)).slice(0, D.TEAM_SLOTS[S.rank]);
   let sp = S.lvl - 1;
   S.skills = {};
-  for (const k in SKILLS) if (S.lvl >= SKILLS[k].lvl) { const lv = clamp(int(raw.skills?.[k], 1, D.SKILL_MAX, 1), 1, 1 + Math.max(0, sp)); S.skills[k] = lv; sp -= lv - 1; }
+  const had = { ...raw.skills }; for (const o in D.SKILL_OLD) if (had[o] != null) { const n = D.SKILL_OLD[o]; had[n] = Math.max(int(had[o], 1, D.SKILL_MAX, 1), int(had[n], 1, D.SKILL_MAX, 1)); }
+  for (const k in SKILLS) if (S.lvl >= SKILLS[k].lvl) { const lv = clamp(int(had[k], 1, D.SKILL_MAX, 1), 1, 1 + Math.max(0, sp)); S.skills[k] = lv; sp -= lv - 1; }
   S.sp = Math.max(0, sp);
   const used = new Set();
-  S.slots = [0, 1, 2].map(i => { const k = raw.slots?.[i]; return S.skills[k] && !used.has(k) && used.add(k) ? k : null; });
+  S.slots = [0, 1, 2].map(i => { const q = raw.slots?.[i], k = Object.hasOwn(D.SKILL_OLD, q) ? D.SKILL_OLD[q] : q; return S.skills[k] && !used.has(k) && used.add(k) ? k : null; });
   if (!S.slots.some(Boolean)) S.slots[0] = 'giro';
   for (const k in D.POTIONS) { const p = raw.pots?.[k]; if (Array.isArray(p) && p[1] > 0) { const m = D.POTIONS[k].opts.find(o => o[0] === +p[0]); if (m) S.pots[k] = [m[0], int(p[1], 1, 99)]; } }
   for (let i = 0; i < 9; i++) { const p = raw.portals?.[i]; if (p) S.portals[i] = { c: int(p.c, 0, 1e6, 0), n: int(p.n, 0, 1e6, 0), best: int(p.best, 0, 1e5, 0) }; }
@@ -209,6 +210,14 @@ export function toggleTeam(S, id) {
   if (S.team.length >= D.TEAM_SLOTS[S.rank]) return false;
   S.team.push(id); return true;
 }
+// A equipe que mais aumenta o poder do caçador, contando o dano e a aura de cada sombra.
+export function bestTeam(S) {
+  const n = D.TEAM_SLOTS[S.rank], P = [...S.shadows].sort((a, b) => shadowStats(S, b).atk - shadowStats(S, a).atk), C = new Set(P.slice(0, n + 8));
+  for (const k of new Set(P.map(z => BOSSES[z.b].aura[0]))) P.filter(z => BOSSES[z.b].aura[0] === k).sort((a, b) => auraVal(b) - auraVal(a)).slice(0, 2).forEach(z => C.add(z));
+  const T = []; while (T.length < n && C.size) { let b = null, bp = -1; for (const z of C) { const p = derive({ ...S, team: [...T, z.id] }).power; if (p > bp) { bp = p; b = z; } } T.push(b.id); C.delete(b); }
+  return S.team.length >= T.length && derive(S).power >= derive({ ...S, team: T }).power ? [...S.team] : T;
+}
+export function swapTeam(S, out, id) { const i = S.team.indexOf(out); if (i < 0 || S.team.includes(id) || !S.shadows.some(z => z.id === id)) return false; S.team[i] = id; return true; }
 export const absorbGain = b => ({ gems: 4 + 3 * Math.floor(BOSSES[b].t), ess: Math.round(18 * Math.pow(Math.floor(BOSSES[b].t) + 1, 1.35)) });
 export function absorb(S, b) { const g = absorbGain(b); S.gems += g.gems; S.ess += g.ess; track(S, 'shadow', 1); return g; }
 export function releaseShadow(S, id) {
@@ -230,6 +239,16 @@ export function buyPotion(S, kind, i) {
 export const potion = (S, k) => S.pots[k] ? S.pots[k][0] : 1;
 export function usePotions(S) { for (const k in S.pots) if (--S.pots[k][1] <= 0) delete S.pots[k]; }
 export const upSkill = (S, k) => { if (!S.skills[k] || S.skills[k] >= D.SKILL_MAX || S.sp < 1) return false; S.sp--; S.skills[k]++; return true; };
+// Força real de cada habilidade: vem dos testes do motor (data.js, rt) e cresce com o nível.
+export function skillNote(k, lv = 1) {
+  const f = n => k === 'frenesi' ? 8 + 0.3 * n : D.skillMul(n), q = f(lv) / f(5), [a, b] = SKILLS[k].rt;
+  return { mob: Math.round(a * q), boss: Math.round(b * q), all: Math.round((a * 0.55 + b * 0.45) * q) };
+}
+export function skillDmg(st, k, lv) { const z = SKILLS[k]; return Math.round(st.atk * z.m * z.x * D.skillMul(lv) * (k === 'passo' ? 1 + st.critd / 100 : 1)); }
+export const rankSkills = S => Object.keys(S.skills).sort((a, b) => skillNote(b, S.skills[b]).all - skillNote(a, S.skills[a]).all);
+export const bestSkills = S => rankSkills(S).slice(0, 3);
+export function equipBestSkills(S) { const B = bestSkills(S), out = B.filter(k => !S.slots.includes(k)); S.slots = S.slots.map(k => B.includes(k) ? k : out.shift() || null); }
+export function spendSkill(S) { let n = 0; while (S.sp > 0) { const k = S.slots.filter(q => q && S.skills[q] < D.SKILL_MAX).sort((a, b) => skillNote(b, S.skills[b] + 1).all - skillNote(b, S.skills[b]).all - skillNote(a, S.skills[a] + 1).all + skillNote(a, S.skills[a]).all)[0]; if (!k || !upSkill(S, k)) break; n++; } return n; }
 export function setSlot(S, i, k) { const j = S.slots.indexOf(k); if (j >= 0) S.slots[j] = S.slots[i]; S.slots[i] = k; }
 export function respec(S) { if (!spend(S, { gems: 50 })) return false; S.pts = 3 * (S.lvl - 1); for (const k in S.attr) S.attr[k] = 0; S.sp = S.lvl - 1; for (const k in S.skills) S.skills[k] = 1; return true; }
 export const canRank = S => S.rank < 8 && S.lvl >= D.RANK_LVL[S.rank + 1];

@@ -24,7 +24,7 @@ play.start = o => {
   begin(createRun({ ...o, ease, players: [p] }), 'me', false);
 };
 net.on.run = (run, id) => { const again = play.run && play.co; play.o = { mode: run.mode, tier: run.tier, castle: run.castle }; begin(run, id, true, again); };
-net.on.end = (m, r) => { if (!play.run && !r) return; const run = play.run || r; run.lastBoss = m.boss; if (play.run) play.me.loot = m.l; end(m.won, { loot: m.l, secs: m.secs, floor: m.floor, table: m.table, n: m.n, run, me: play.me }); };
+net.on.end = (m, r) => { if (!play.run && !r) return; const run = play.run || r; run.lastBoss = m.boss; if (play.run) play.me.loot = m.l; end(m.won, { loot: m.l, secs: m.secs, floor: m.floor, table: m.table, n: m.n, note: m.note, run, me: play.me }); };
 net.on.abort = m => { if (!play.run) return; const run = play.run, me = play.me; end(false, { loot: me.loot, secs: run.t, floor: run.floor, n: run.n, run, me, note: m || 'Você saiu da partida' }); };
 net.on.say = (id, i) => { if (play.run && view) { const v = view.vis[id] ||= {}; v.say = 2.5; v.sayS = i; sfx('tap'); } else { const m = net.room?.m.find(q => q.id === id); if (m) K.toast(`${m.card.name}: ${i}`); } };
 
@@ -36,7 +36,7 @@ function begin(run, id, co, again) {
 function iris() { const e = document.createElement('div'); e.className = 'iris'; stage().append(e); const t = performance.now(); const f = () => { const k = (performance.now() - t) / 480; e.style.setProperty('--r', (k * k * 95).toFixed(1) + '%'); if (k < 1.1 && e.isConnected) requestAnimationFrame(f); else e.remove(); }; sfx('blink'); f(); }
 
 play.layout = q => { const e = $('#stage'); e.classList.toggle('left', A.set.left); if (view && play.run) { view.resize(e.clientWidth, e.clientHeight); if (q) view.floor = null; joyFixed(); } };
-const joyFixed = () => { const j = hud.joy; if (!j) return; if (A.set.fixed && !joy) { j.style.display = 'block'; const r = root(), x = A.set.left ? r.clientWidth * 0.76 : r.clientWidth * 0.24; j.style.left = x + 'px'; j.style.top = r.clientHeight - 118 + 'px'; j.firstChild.style.transform = ''; } else if (!joy) j.style.display = 'none'; };
+const joyFixed = () => { const j = hud.joy; if (!j) return; if (A.set.fixed && !joy) { j.style.display = 'block'; const r = root(), q = r.clientWidth > r.clientHeight ? 0.15 : 0.24, x = r.clientWidth * (A.set.left ? 1 - q : q); j.style.left = x + 'px'; j.style.top = r.clientHeight - 118 + 'px'; j.firstChild.style.transform = ''; } else if (!joy) j.style.display = 'none'; };
 
 const canAuto = () => { const o = play.o, s = A.S; return !play.co && !o.mod && (o.mode === 'portal' ? (o.night ? s.portals[o.tier]?.n : s.portals[o.tier]?.c) > 0 : o.mode === 'castle' && (s.castles[o.castle] || 0) >= D.CASTLES[o.castle].floors); };
 function build() {
@@ -82,7 +82,7 @@ play.frame = dt => {
   const ev = r.ev; r.ev = []; for (const e of ev) hear(r, e); view.consume(r, ev, me.id); view.draw(r, play.paused && !play.co ? 0 : dt, me.id); tick(r, me);
 };
 let autoT = 0;
-function autoNet(r, me) { const t = performance.now(); if (t < autoT || me.down) return; const e = r.en.some(q => !q.born && Math.hypot(q.x - me.x, q.y - me.y) < 130); if (!e) return; for (let i = 0; i < 3; i++) if (me.st.skills[i] && me.cds[i] <= 0 && !(me.st.skills[i].k === 'egide' && me.hp > me.max * 0.7)) { net.send({ t: 'sk', i }); autoT = t + 400; return; } }
+function autoNet(r, me) { const t = performance.now(); if (t < autoT || me.down) return; const e = r.en.some(q => !q.born && Math.hypot(q.x - me.x, q.y - me.y) < 130); if (!e) return; for (let i = 0; i < 3; i++) if (me.st.skills[i] && me.cds[i] <= 0) { net.send({ t: 'sk', i }); autoT = t + 400; return; } }
 function flow(r, me, dt) {
   if (r.offers[me.id]) { if (!offered) { offered = true; boonSheet(r, me); } else if (play.co) { const c = $('#bt'); if (c) c.textContent = Math.max(0, Math.ceil(r.stT)); } } else if (offered) { offered = false; if ($('.boons')) shut(true); }
   if (tut) tutStep(r, me);
@@ -183,7 +183,8 @@ actions.absorb = () => { const e = ext; if (!e || e.st !== 'wait') return; const
 const extStart0 = () => { if (rez.q.length) extStart(); else results(); };
 actions.extOk = () => extStart0();
 function extFrame(dt) {
-  const e = ext, { c, w, h } = e; e.t += e.st === 'wait' ? dt : 0; e.ph += dt; e.stT += dt; c.setTransform(e.d, 0, 0, e.d, 0, 0); const cx = w / 2, cy = h * 0.5, B = D.BOSSES[e.b], up = e.st === 'up' || e.st === 'done', k = up ? Math.min(1, e.stT / 1.2) : 0, R0 = Math.min(w * 0.27, h * 0.15);
+  const e = ext, X = $('#xc'); if (X && (X.clientWidth !== e.w || X.clientHeight !== e.h)) { e.w = X.clientWidth; e.h = X.clientHeight; X.width = e.w * e.d; X.height = e.h * e.d; }
+  const { c, w, h } = e; e.t += e.st === 'wait' ? dt : 0; e.ph += dt; e.stT += dt; c.setTransform(e.d, 0, 0, e.d, 0, 0); const cx = w / 2, cy = h * 0.5, B = D.BOSSES[e.b], up = e.st === 'up' || e.st === 'done', k = up ? Math.min(1, e.stT / 1.2) : 0, R0 = Math.min(w * 0.27, h * 0.15);
   c.fillStyle = '#070d10'; c.fillRect(0, 0, w, h); const g = c.createRadialGradient(cx, cy, 0, cx, cy, h * 0.42); g.addColorStop(0, up ? '#1f7d68' : '#12383a'); g.addColorStop(1, 'rgba(7,13,16,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
   c.save(); c.translate(cx, cy + R0 * 0.9); c.scale(1, 0.34); c.strokeStyle = '#62f0c4'; c.rotate(e.ph * 0.25); c.globalAlpha = 0.35 + 0.5 * k; c.lineWidth = 3; for (const q of [1.9, 1.7, 1]) { c.beginPath(); c.arc(0, 0, R0 * q, 0, 7); c.stroke(); } for (let i = 0; i < 7; i++) { const a = i * 0.8976, b = a + 0.8976 * 3; c.beginPath(); c.moveTo(Math.cos(a) * R0 * 1.7, Math.sin(a) * R0 * 1.7); c.lineTo(Math.cos(b) * R0 * 1.7, Math.sin(b) * R0 * 1.7); c.stroke(); } c.restore();
   if (e.fx.length < (up ? 90 : 34)) e.fx.push({ x: cx + (Math.random() - 0.5) * R0 * 3.4, y: cy + R0, v: 30 + Math.random() * (up ? 240 : 60), s: 6 + Math.random() * 16, t: 0, l: 0.8 + Math.random() * 1.4 });

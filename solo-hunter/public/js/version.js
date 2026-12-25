@@ -1,0 +1,26 @@
+// Versão do jogo e o que mudou em cada uma. A primeira da lista é a que está no ar.
+// Ao lançar: some uma entrada no topo e suba NET só quando celular antigo e servidor novo não puderem lutar juntos.
+export const NEWS = [
+  {
+    v: '2.1.0', d: '25/12/2026', t: 'Lâmina afiada',
+    l: [
+      ['Novo', 'Jogue deitado: em Ajustes, escolha a posição da tela.'],
+      ['Novo', 'Pilar Solar entra no lugar da Égide. Quem tinha a Égide recebeu a nova no mesmo nível e no mesmo espaço.'],
+      ['Novo', 'Novidades de cada versão, com aviso quando sair uma atualização.'],
+      ['Melhor', 'Habilidades com nota, comparação contra grupos e boss, e um botão para usar as três melhores.'],
+      ['Melhor', 'Sombras: equipe e reserva separadas, troca direta e botão de equipar as melhores.'],
+      ['Melhor', 'Buraco Negro e Frenesi ficaram mais fortes.'],
+      ['Corrigido', 'Espadas curvas estavam com o fio para trás. Agora toda arma corta com o lado certo, também no golpe de volta.'],
+      ['Corrigido', 'O Abismo podia travar na escolha de bênção, e uma compra com o inventário cheio podia sumir.'],
+      ['Corrigido', 'Se o celular fechar o jogo no meio da caçada, o saque volta para você.']
+    ]
+  },
+  {
+    v: '2.0.0', d: '25/12/2026', t: 'O primeiro portal',
+    l: [
+      ['Novo', 'Nove portais, castelos e o Abismo, sozinho ou em grupo de até quatro.'],
+      ['Novo', 'Sombras, forja, fusão, missões, ranking e contas com progresso na nuvem.']
+    ]
+  }
+];
+export const VERSION = NEWS[0].v, NET = 2;

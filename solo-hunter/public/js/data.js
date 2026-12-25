@@ -134,17 +134,20 @@ export const ATTR = {
 };
 
 // ---------- Habilidades ----------
+// x: golpes por uso num mesmo alvo. rt: quanto acelera as ondas e o boss, em %, medido no nível 5.
 export const SKILLS = {
-  giro:     { n: 'Corte Giratório', lvl: 1, cd: 6, m: 2.0, d: 'Gira a lâmina e acerta tudo ao redor.', col: '#ffd9a0' },
-  estocada: { n: 'Estocada Sombria', lvl: 4, cd: 8, m: 2.6, d: 'Avança em linha, atravessando inimigos sem levar dano.', col: '#62f0c4' },
-  laminas:  { n: 'Lâminas Espectrais', lvl: 8, cd: 9, m: 0.95, d: 'Dispara 6 lâminas que perseguem alvos.', col: '#7fd8ff' },
-  nova:     { n: 'Nova Gélida', lvl: 14, cd: 13, m: 1.7, d: 'Explosão de gelo que congela por 1,6 s.', col: '#b7ecff' },
-  egide:    { n: 'Égide', lvl: 20, cd: 17, m: 0, d: 'Escudo de 28% da vida por 6 s para você e aliados próximos.', col: '#ffc83d' },
-  chuva:    { n: 'Chuva de Espadas', lvl: 28, cd: 14, m: 1.05, d: '9 espadas caem sobre os inimigos.', col: '#fff0c9' },
-  passo:    { n: 'Passo do Vazio', lvl: 38, cd: 12, m: 1.5, d: 'Surge atrás de até 4 inimigos e corta cada um com crítico.', col: '#b58cff' },
-  buraco:   { n: 'Buraco Negro', lvl: 50, cd: 20, m: 0.42, d: 'Puxa e esmaga inimigos por 3 s.', col: '#8a6bff' },
-  frenesi:  { n: 'Frenesi', lvl: 65, cd: 24, m: 0, d: '+55% de vel. de ataque e cura por golpe durante 6 s.', col: '#ff5a4a' }
+  giro:     { n: 'Corte Giratório', lvl: 1, cd: 6, m: 2.0, x: 1.25, rt: [21, 25], tag: 'Em volta de você', d: 'Gira a lâmina e acerta tudo ao redor.', col: '#ffd9a0' },
+  estocada: { n: 'Estocada Sombria', lvl: 4, cd: 8, m: 2.6, x: 1, rt: [19, 21], tag: 'Em linha', d: 'Avança em linha, atravessando inimigos sem levar dano.', col: '#62f0c4' },
+  laminas:  { n: 'Lâminas Espectrais', lvl: 8, cd: 9, m: 0.95, x: 6, rt: [31, 48], tag: 'Persegue alvos', d: 'Dispara 6 lâminas que perseguem alvos.', col: '#7fd8ff' },
+  nova:     { n: 'Nova Gélida', lvl: 14, cd: 13, m: 1.7, x: 1, rt: [15, 11], tag: 'Congela em volta', d: 'Explosão de gelo que congela por 1,6 s.', col: '#b7ecff' },
+  solar:    { n: 'Pilar Solar', lvl: 20, cd: 13, m: 4, x: 1.52, rt: [36, 38], tag: 'Área e cura', d: 'Um pilar de luz esmaga o inimigo mais forte e deixa um chão sagrado que queima os inimigos e cura o grupo.', col: '#ffc83d' },
+  chuva:    { n: 'Chuva de Espadas', lvl: 28, cd: 14, m: 1.05, x: 9, rt: [43, 54], tag: 'Vários alvos', d: '9 espadas caem sobre os inimigos.', col: '#fff0c9' },
+  passo:    { n: 'Passo do Vazio', lvl: 38, cd: 12, m: 1.5, x: 1, rt: [34, 47], tag: 'Crítico certo', d: 'Surge atrás de até 4 inimigos e corta cada um com crítico.', col: '#b58cff' },
+  buraco:   { n: 'Buraco Negro', lvl: 50, cd: 18, m: 0.8, x: 10, rt: [36, 32], tag: 'Puxa e prende', d: 'Puxa e esmaga inimigos por 3 s.', col: '#8a6bff' },
+  frenesi:  { n: 'Frenesi', lvl: 65, cd: 20, m: 0, x: 0, rt: [27, 37], tag: 'Reforço e cura', d: 'Por 8 s, ataca duas vezes mais rápido e cada golpe cura você.', col: '#ff5a4a' }
 };
+// Habilidades aposentadas: quem tinha recebe a nova no mesmo nível e no mesmo espaço.
+export const SKILL_OLD = { egide: 'solar' };
 export const SKILL_MAX = 10;
 export const skillMul = lv => 1 + 0.13 * (lv - 1);
 

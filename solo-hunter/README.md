@@ -62,3 +62,11 @@ Abra <http://localhost:8080>. Sem `DATABASE_URL`, as contas ficam no arquivo `da
 - As partidas ficam na memória do servidor. Se ele reiniciar, a luta em andamento se perde, mas as contas não.
 
 Fontes: Grenze Gotisch e Barlow, licença OFL.
+
+## Lançar uma versão
+
+1. Em `public/js/version.js`, ponha uma entrada nova no topo de `NEWS` e repita o número em `package.json`. O jogo mostra essa lista uma vez para cada jogador.
+2. Se celular antigo e servidor novo não puderem lutar juntos, suba também `NET`.
+3. Envie para o GitHub. O Render publica sozinho em alguns minutos.
+
+Quem está em grupo recebe um aviso, joga mais 20 segundos (`DRAIN_MS`) e fica com o saque. Quem está sozinho não percebe nada e atualiza pela faixa na Base ou ao abrir o jogo de novo.

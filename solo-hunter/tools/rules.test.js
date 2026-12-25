@@ -43,3 +43,18 @@ test('missões e conquistas pagam uma vez só', () => {
 });
 test('redistribuir devolve exatamente os pontos do nível', () => { const S = rich(); R.upSkill(S, 'giro'); S.attr.str = S.pts; S.pts = 0; R.respec(S); assert.equal(S.pts, 3 * (S.lvl - 1)); assert.equal(S.sp, S.lvl - 1); });
 test('com o inventário cheio a loja recusa em vez de perder o item', () => { const S = R.newSave('t'); while (S.inv.length < 200) S.inv.push(R.makeItem('faca')); S.cash = 1e6; assert.match(R.buy(S, 'ferro'), /cheio/); assert.equal(S.cash, 1e6); assert.equal(S.inv.length, 200); });
+test('a Égide vira Pilar Solar no mesmo nível e no mesmo espaço', () => {
+  const old = { lvl: 30, skills: { giro: 3, estocada: 2, laminas: 1, nova: 1, egide: 6, chuva: 1 }, slots: ['giro', 'egide', 'nova'] }, S = R.cleanSave(old, 'x');
+  assert.equal(S.skills.solar, 6); assert.equal(S.skills.egide, undefined); assert.deepEqual(S.slots, ['giro', 'solar', 'nova']); assert.equal(S.sp, 29 - 2 - 1 - 5, 'os pontos gastos continuam contados');
+  const T = R.cleanSave({ ...old, skills: { ...old.skills, solar: 4 }, slots: ['solar', 'egide', null] }, 'x'); assert.equal(T.skills.solar, 6); assert.deepEqual(T.slots, ['solar', null, null]);
+  assert.deepEqual(strip(R.cleanSave(S, 'x')), strip(S));
+});
+test('usar as melhores: habilidades e sombras nunca pioram', () => {
+  const S = rich(); for (const k in S.skills) S.skills[k] = 1; S.skills.giro = 10; S.slots = ['nova', null, 'estocada'];
+  const B = R.bestSkills(S); R.equipBestSkills(S); assert.deepEqual([...S.slots].sort(), [...B].sort()); assert.equal(R.rankSkills(S)[0], B[0]); assert.ok(R.skillNote('solar', 6).all > R.skillNote('solar', 5).all);
+  S.sp = 7; assert.equal(R.spendSkill(S), 7); assert.equal(S.sp, 0);
+  const Bs = Object.keys(D.BOSSES).filter(b => D.BOSSES[b].aura); for (let i = 0; i < 30; i++) R.awaken(S, Bs[i * 7 % Bs.length]); S.shadows.forEach((z, i) => { z.lv = 1 + i * 5 % 19; });
+  S.team = S.shadows.slice(0, 2).map(z => z.id); const p0 = R.derive(S).power, T = R.bestTeam(S); S.team = T; const p1 = R.derive(S).power; assert.ok(p1 > p0); assert.equal(T.length, D.TEAM_SLOTS[S.rank]); assert.equal(new Set(T).size, T.length);
+  for (let i = 0; i < 60; i++) { const L = [...S.shadows].sort(() => Math.random() - 0.5).slice(0, T.length).map(z => z.id); assert.ok(R.derive({ ...S, team: L }).power <= p1, 'achou equipe melhor ao acaso'); }
+  const out = T[0], inn = S.shadows.find(z => !T.includes(z.id)).id; assert.ok(R.swapTeam(S, out, inn)); assert.equal(S.team[0], inn); assert.equal(R.swapTeam(S, out, inn), false);
+});

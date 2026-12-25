@@ -8,7 +8,8 @@ import { openStore } from './store.js';
 import { hashPass, checkPass, sha, newToken, newRecovery, limiter } from './auth.js';
 import { newSave, cleanSave, publicCard } from '../public/js/rules.js';
 import { SERVERS } from '../public/js/data.js';
-import { loop, onMessage, attach, detach, population, list, online } from './rooms.js';
+import { VERSION, NET } from '../public/js/version.js';
+import { loop, drain, onMessage, attach, detach, population, list, online } from './rooms.js';
 
 const PUB = fileURLToPath(new URL('../public/', import.meta.url)), PORT = +(process.env.PORT || 8080), DAY = 864e5;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
@@ -25,7 +26,7 @@ async function open(id) { const t = newToken(); await store.addSession(sha(t), i
 const okLogin = u => typeof u === 'string' && /^[\p{L}\p{N}_]{3,14}$/u.test(u), okPass = p => typeof p === 'string' && p.length >= 6 && p.length <= 100;
 
 const API = {
-  'GET /api/status': async () => ({ ok: true, servers: SERVERS.map(s => ({ ...s, on: population()[s.id] })) }),
+  'GET /api/status': async () => ({ ok: true, v: VERSION, servers: SERVERS.map(s => ({ ...s, on: population()[s.id] })) }),
   'POST /api/register': async q => {
     const d = await body(q); if (!okLogin(d.user)) throw new Err(400, 'Use de 3 a 14 letras, números ou _'); if (!okPass(d.pass)) throw new Err(400, 'A senha precisa ter pelo menos 6 caracteres'); if (ipReg.hit(ip(q))) throw new Err(429, 'Muitas contas criadas daqui. Tente mais tarde');
     const rec = newRecovery(), S = d.save ? cleanSave(d.save, d.user) : newSave(d.user); S.name = d.user; const id = await store.create(d.user, await hashPass(d.pass), await hashPass(rec), S, publicCard(S)); if (!id) throw new Err(409, 'Esse nome de caçador já existe');
@@ -52,7 +53,7 @@ const API = {
 };
 
 const http = createServer(async (q, s) => {
-  const url = new URL(q.url, 'http://x'), json = (c, o) => { s.writeHead(c, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store', ...SEC }); s.end(JSON.stringify(o)); };
+  const url = new URL(q.url, 'http://x'), json = (c, o) => { s.writeHead(c, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store', 'X-Game-Version': VERSION, ...SEC }); s.end(JSON.stringify(o)); };
   try {
     if (url.pathname.startsWith('/api/')) { if (ipAny.hit(ip(q))) throw new Err(429, 'Devagar aí'); const f = API[q.method + ' ' + url.pathname]; if (!f) throw new Err(404, 'Não existe'); return json(200, await f(q, url)); }
     if (q.method !== 'GET' && q.method !== 'HEAD') throw new Err(405, 'Método inválido');
@@ -70,7 +71,7 @@ wss.on('connection', (ws, q) => {
   ws.on('message', async m => {
     if (++n > 90) return ws.close(4008); let d; try { d = JSON.parse(m); } catch { return; } if (!d || typeof d !== 'object') return;
     try {
-      if (!c) { if (d.t !== 'hi' || busy) return; busy = true; const u = await auth(String(d.token || '')); clearTimeout(kill); if (ws.readyState !== 1) return; c = { id: u.id, ws, realm: SERVERS.some(s => s.id === d.realm) ? d.realm : SERVERS[0].id, card: publicCard(cleanSave(JSON.parse(u.save), u.name)), room: null, ready: false }; ws.send(JSON.stringify({ t: 'hi', id: c.id, realm: c.realm, rooms: list(c.realm), pop: population() })); attach(c); return; }
+      if (!c) { if (d.t !== 'hi' || busy) return; busy = true; if (d.n !== NET) { clearTimeout(kill); ws.send(JSON.stringify({ t: 'bye', m: 'O jogo foi atualizado. Feche e abra de novo para jogar em grupo' })); return ws.close(4001); } const u = await auth(String(d.token || '')); clearTimeout(kill); if (ws.readyState !== 1) return; c = { id: u.id, ws, realm: SERVERS.some(s => s.id === d.realm) ? d.realm : SERVERS[0].id, card: publicCard(cleanSave(JSON.parse(u.save), u.name)), room: null, ready: false }; ws.send(JSON.stringify({ t: 'hi', id: c.id, realm: c.realm, rooms: list(c.realm), pop: population() })); attach(c); return; }
       await onMessage(c, d, store);
     } catch (e) { if (e.code === 401) ws.close(4004); else console.error('ws', e); }
   });
@@ -79,4 +80,7 @@ wss.on('connection', (ws, q) => {
 setInterval(() => { for (const w of wss.clients) { if (!w.alive) { w.terminate(); continue; } w.alive = false; w.ping(); } }, 20000).unref();
 setInterval(loop, 1000 / 60);
 http.listen(PORT, () => console.log(`Solo Hunter em http://localhost:${PORT} (banco: ${store.kind})`));
-const stop = () => { for (const w of wss.clients) w.close(1012); http.close(); setTimeout(() => store.close().finally(() => process.exit(0)), 300); }; process.on('SIGTERM', stop); process.on('SIGINT', stop);
+// Atualização no ar: avisa os grupos, dá um tempo e encerra as lutas entregando o saque de cada um.
+let ending = false;
+const bye = async () => { if (ending) return; ending = true; await drain(+(process.env.DRAIN_MS || 20000)); stop(); };
+const stop = () => { for (const w of wss.clients) w.close(1012); http.close(); setTimeout(() => store.close().finally(() => process.exit(0)), 300); }; process.on('SIGTERM', bye); process.on('SIGINT', stop);

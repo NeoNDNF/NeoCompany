@@ -35,6 +35,6 @@ export function drive(r, p, dt, skill = 1) {
 }
 export function autoCast(r, p) {
   if (r.state !== 'fight') return;
-  for (let i = 0; i < 3; i++) if (p.st.skills[i] && p.cds[i] <= 0) { const k = p.st.skills[i].k; if (k === 'egide' && p.hp > p.max * 0.7) continue; castSkill(r, p, i); return; }
+  for (let i = 0; i < 3; i++) if (p.st.skills[i] && p.cds[i] <= 0) { castSkill(r, p, i); return; }
   if (p.ult >= 100 && r.en.length > (r.boss ? 0 : 3)) castUlt(r, p);
 }

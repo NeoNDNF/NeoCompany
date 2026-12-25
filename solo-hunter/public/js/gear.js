@@ -6,9 +6,10 @@ const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b
 const al = (c, a) => `rgba(${hx(c).join(',')},${a})`, dk = (c, t) => mix(c, '#0a0f16', t), lt = (c, t) => mix(c, '#ffffff', t);
 const memo = new Map(), P = d => { let p = memo.get(d); if (!p) memo.set(d, p = new Path2D(d)); return p; };
 
+let MIR = false; // peça espelhada: a luz continua vindo de cima
 // metal: degradê transversal, meia-lâmina escura, fio claro e brilho especular
 function metal(c, d, col, o = {}) {
-  const p = P(d), y0 = o.y0 ?? -8, y1 = o.y1 ?? 8, g = o.v ? c.createLinearGradient(o.x0 ?? 0, 0, o.x1 ?? 40, 0) : c.createLinearGradient(0, y0, 0, y1);
+  const p = P(d), y0 = MIR ? o.y1 ?? 8 : o.y0 ?? -8, y1 = MIR ? o.y0 ?? -8 : o.y1 ?? 8, g = o.v ? c.createLinearGradient(o.x0 ?? 0, 0, o.x1 ?? 40, 0) : c.createLinearGradient(0, y0, 0, y1);
   g.addColorStop(0, lt(col, 0.55)); g.addColorStop(0.42, col); g.addColorStop(0.56, dk(col, 0.28)); g.addColorStop(1, dk(col, 0.55)); if (o.g2) { const q = c.createLinearGradient(o.x0 ?? 4, 0, o.x1 ?? 46, 0); q.addColorStop(0, o.g2); q.addColorStop(1, col); c.fillStyle = q; c.fill(p); c.globalAlpha = 0.55; } c.fillStyle = g; c.fill(p); c.globalAlpha = 1;
   if (o.in) { c.save(); c.clip(p); o.in(); c.restore(); } c.strokeStyle = INK; c.lineWidth = o.lw || 1.6; c.lineJoin = 'round'; c.stroke(p);
 }
@@ -38,7 +39,8 @@ const wingG = (c, x, col, s = 1) => { for (const d of [1, -1]) { c.save(); c.tra
 const bar = (c, x, h, col, w = 4, tip = 1) => { metal(c, tip ? `M${x} ${-h}L${x + w} ${-h + 1.6}L${x + w * 0.8} 0L${x + w} ${h - 1.6}L${x} ${h}L${x - w * 0.6} ${h * 0.5}L${x - w * 0.3} 0L${x - w * 0.6} ${-h * 0.5}z` : `M${x} ${-h}L${x + w} ${-h}L${x + w} ${h}L${x} ${h}z`, col, { y0: -h, y1: h, lw: 1.4 }); };
 const GOLD = '#f2b84b', SIL = '#cfd9de';
 
-// cabo em x<0, lâmina para +x; o fio fica do lado +y (frente do golpe)
+// cabo em x<0, lâmina para +x; o fio fica do lado +y (frente do golpe).
+// As katanas foram desenhadas com o fio para -y: drawWeapon as espelha.
 const ART = {
   // ---- espadas ----
   faca: (c, a, b) => { grip(c, -7, 3, '#6b4a35'); metal(c, 'M3 -3L17 -3.6L20 -2L18.6 -0.8L22 0.6L15 3.4L3 3z', a, { y0: -4, y1: 4 }); line(c, 'M7 1L10 2.4M12 -2L14.4 -0.6', '#7a4a2a', 1.3); bar(c, 2, 4, '#7a6a5a', 2, 0); },
@@ -55,7 +57,7 @@ const ART = {
   bronze: (c, a, b, t) => { grip(c, -8, 3, '#4a2a18', a); pommel(c, -9.4, a); metal(c, 'M4 -3C10 -8 18 -7 30 0C18 7 10 8 4 3z', a, { y0: -7, y1: 7 }); line(c, 'M8 0C11 -3 13 3 16 0C18 -2 20 2 23 0', '#8fe0d0', 1.2); bar(c, 2, 7, a, 3); gem(c, 3, 0, 1.9, '#5fe0c8'); },
   sombria: (c, a, b, t) => { grip(c, -9, 3, '#1c222b', '#c79bff'); pommel(c, -10.6, '#59607a', 2.6, '#c79bff'); metal(c, 'M4 -4C9 -8 12 -1 17 -5C22 -9 25 -2 36 1C27 5 23 2 18 6C13 9 10 3 4 5z', a, { y0: -7, y1: 7 }); line(c, 'M7 0C12 -3 15 3 20 0C24 -2 27 1 31 1', '#c79bff', 1.2); for (const d of [1, -1]) { c.save(); c.scale(1, d); flat(c, 'M1 0C-4 -5 -2 -10 5 -12C3 -8 6 -5 5 0z', '#59607a'); c.restore(); } gem(c, 3, 0, 2, '#c79bff'); },
   arcano: (c, a, b, t) => { grip(c, -8, 3, '#2a3a6a', '#8ee0ff'); metal(c, 'M5 -4L16 -7L33 0L16 7L5 4z', a, { y0: -7, y1: 7, in() { flat(c, 'M5 -4L16 0L5 4z', al('#ffffff', 0.45), 0); flat(c, 'M16 -7L16 7L33 0z', al('#3b5b8f', 0.35), 0); } }); line(c, 'M5 0L33 0M16 -7L16 7', '#ffffff', 0.8); bar(c, 2, 8, '#4f6fc0', 3); gem(c, 3, 0, 2.3, '#8ee0ff'); aura(c, 'estrela', t, 8, 32, a, 7); },
-  banshee: (c, a, b, t) => { halo(c, 20, 0, 24, a, 0.4); grip(c, -10, 3, '#2a5a55', a); metal(c, 'M3 -4C16 -12 32 -8 42 6C32 1 22 1 16 5C12 7 7 6 3 5z', a, { y0: -10, y1: 6, g2: b }); line(c, 'M8 -2C18 -7 28 -4 36 2', '#ffffff', 1); flat(c, 'M-3 -7C1 -13 10 -11 9 -4C9 0 7 1 6 3L0 3C-2 0 -4 -3 -3 -7z', '#eefff8'); flat(c, 'M0 -6a1.6 2 0 1 0 3.2 0a1.6 2 0 1 0 -3.2 0zM4.8 -6a1.4 1.8 0 1 0 2.8 0a1.4 1.8 0 1 0 -2.8 0zM2.4 -1.6a1.5 2.2 0 1 0 3 0a1.5 2.2 0 1 0 -3 0z', INK, 0); line(c, `M-11 0C-16 ${3 + sin(t * 3) * 2} -18 ${-2 + sin(t * 3) * 3} -24 ${2 + cos(t * 3) * 3}`, a, 2); aura(c, 'sombra', t, 10, 40, a, 6); },
+  banshee: (c, a, b, t) => { halo(c, 20, 0, 24, a, 0.4); grip(c, -10, 3, '#2a5a55', a); metal(c, 'M3 4C16 12 32 8 42 -6C32 -1 22 -1 16 -5C12 -7 7 -6 3 -5z', a, { y0: -6, y1: 10, g2: b }); line(c, 'M8 2C18 7 28 4 36 -2', '#ffffff', 1); flat(c, 'M-3 -7C1 -13 10 -11 9 -4C9 0 7 1 6 3L0 3C-2 0 -4 -3 -3 -7z', '#eefff8'); flat(c, 'M0 -6a1.6 2 0 1 0 3.2 0a1.6 2 0 1 0 -3.2 0zM4.8 -6a1.4 1.8 0 1 0 2.8 0a1.4 1.8 0 1 0 -2.8 0zM2.4 -1.6a1.5 2.2 0 1 0 3 0a1.5 2.2 0 1 0 -3 0z', INK, 0); line(c, `M-11 0C-16 ${3 + sin(t * 3) * 2} -18 ${-2 + sin(t * 3) * 3} -24 ${2 + cos(t * 3) * 3}`, a, 2); aura(c, 'sombra', t, 10, 40, a, 6); },
   eter: (c, a, b, t) => { halo(c, 24, 0, 32, a, 0.6); grip(c, -11, 2, '#2a5a7a', '#ffffff'); const f = sin(t * 2.4) * 1.3; metal(c, `M5 -6L14 ${-9 + f}L20 0L14 ${9 + f}L5 6z`, a, { y0: -9, y1: 9 }); metal(c, `M19 ${-7 - f}L32 ${-8 - f}L36 ${-f}L32 ${8 - f}L19 ${7 - f}L23 ${-f}z`, lt(a, 0.3), { y0: -8, y1: 8 }); metal(c, `M36 ${-6 + f}L54 ${f}L36 ${6 + f}L39 ${f}z`, a, { y0: -7, y1: 7 }); line(c, `M8 0L50 ${f}`, '#ffffff', 1.4); for (const d of [1, -1]) metal(c, `M0 ${3 * d}L-5 ${12 * d}L3 ${15 * d}L6 ${4 * d}z`, '#8fe8f0', { y0: -14, y1: 14 }); gem(c, 3, 0, 3.4, '#ffffff'); aura(c, 'estrela', t, 6, 54, a, 11); },
   nome: (c, a, b, t) => { halo(c, 26, 0, 36, '#ffe39a', 0.65); grip(c, -12, 3, '#4a3010', '#fff6df'); pommel(c, -14, GOLD, 3.6, '#fff'); metal(c, 'M5 -6C16 -11 24 -5 30 -8C36 -8 44 -4 56 0C44 4 36 8 30 8C24 5 16 11 5 6z', '#fff3d0', { y0: -9, y1: 9 }); metal(c, 'M9 -2.6L38 -2.4L46 0L38 2.4L9 2.6z', GOLD, { y0: -3, y1: 3, lw: 0.9 }); line(c, 'M12 0L20 0M23 0L25 0M28 0L36 0', '#5a3a10', 1.4); wingG(c, 1, GOLD, 0.92); gem(c, 4, 0, 3.8, '#35c48f'); for (let i = 0; i < 3; i++) { const q = t * 0.9 + i * TAU / 3; c.save(); c.translate(24 + cos(q) * 20, sin(q) * 14); c.rotate(q); flat(c, 'M-4 -2.6L4 -2.6L4 2.6L-4 2.6z', '#fff6df', 1); line(c, 'M-2 0L2 0', '#a8842a', 0.9); c.restore(); } aura(c, 'luz', t, 8, 54, '#ffe39a', 10); },
   // ---- katanas ----
@@ -85,7 +87,7 @@ const ART = {
   cinzas: (c, a, b, t) => { halo(c, 34, 0, 42, '#ff6a3a', 0.6); grip(c, -24, 18, '#2a1512', GOLD, 4.8); pommel(c, -26.6, GOLD, 4, '#ff5a2a'); metal(c, 'M16 -18L48 -20L54 -12L50 0L54 12L48 20L16 18L20 0z', a, { y0: -19, y1: 19 }); metal(c, 'M24 -20.4L31 -21L31 21L24 20.4z', GOLD, { y0: -20, y1: 20, lw: 1.3 }); metal(c, 'M40 -21L46 -21L46 21L40 21z', GOLD, { y0: -20, y1: 20, lw: 1.3 }); line(c, 'M35.5 -15L33.6 -6L37.6 0L33.6 7L35.5 15', al('#ff5a2a', 0.6), 4.4); line(c, 'M35.5 -15L33.6 -6L37.6 0L33.6 7L35.5 15', '#ffe0a0', 1.4); flat(c, 'M50 -12L58 -16L56 -7L64 -5L57 0L64 5L56 7L58 16L50 12L52 0z', GOLD, 1.4); gem(c, 27.5, 0, 4.2, '#ff5a2a'); gem(c, 53, 0, 3.4, '#ff5a2a'); flat(c, 'M8 -7L16 -12L16 12L8 7z', '#7a2a1a'); aura(c, 'fogo', t, 18, 52, '#ff6a3a', 18); }
 };
 export const WSCALE = 0.92;
-export function drawWeapon(c, key, star = 0, t = 0) { const i = ITEMS[key] || ITEMS.ferro; if (star) halo(c, 28, 0, 40, star === 1 ? '#ffc83d' : '#ff8ae0', 0.6); (ART[key] || ART.ferro)(c, i.c1, i.c2, t); if (star) aura(c, 'estrela', t + 3, 0, 48, star === 1 ? '#ffd35a' : '#ff9ae8', 12); }
+export function drawWeapon(c, key, star = 0, t = 0) { const i = ITEMS[key] || ITEMS.ferro; if (star) halo(c, 28, 0, 40, star === 1 ? '#ffc83d' : '#ff8ae0', 0.6); const m = i.cls === 'katana'; if (m) { c.save(); c.scale(1, -1); MIR = true; } (ART[key] || ART.ferro)(c, i.c1, i.c2, t); if (m) { c.restore(); MIR = false; } if (star) aura(c, 'estrela', t + 3, 0, 48, star === 1 ? '#ffd35a' : '#ff9ae8', 12); }
 export const animated = k => ITEMS[k] && ITEMS[k].r >= 3 && ITEMS[k].t === 'w';
 
 // ================= ARMADURAS =================

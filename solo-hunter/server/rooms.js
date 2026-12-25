@@ -37,7 +37,7 @@ export function leave(c) {
 }
 
 async function start(c, store) {
-  const r = c.room; if (!r || r.run || r.busy || r.host !== c.id) return; const ms = [...r.m.values()];
+  const r = c.room; if (!r || r.run || r.busy || r.host !== c.id) return; if (closing) return send(c, { t: 'err', m: 'O jogo está sendo atualizado. Tente em um minuto' }); const ms = [...r.m.values()];
   if (ms.some(m => m.id !== r.host && !m.ready)) return send(c, { t: 'err', m: 'Nem todos estão prontos' });
   r.busy = true;
   try {
@@ -60,10 +60,20 @@ function snapshot(r) {
   for (const c of r.m.values()) { const p = R.players.find(q => q.id === c.id); if (!p) continue; const me = { d: r1(p.dodge), u: Math.round(p.ult), c: p.cds.map(r1), m: (p.cdm || []).map(r1) }; send(c, body + ',"me":' + JSON.stringify(me) + (r.tick % 30 === 0 ? ',"l":' + JSON.stringify(lootOf(p)) : '') + '}'); }
 }
 
-function finish(r) {
+function finish(r, note) {
   const R = r.run, won = R.state === 'won', secs = Math.round((Date.now() - r.t0) / 1000), table = R.players.map(p => ({ id: p.id, name: p.name, dmg: Math.round(p.dmg), kills: Object.values(p.loot.kills).reduce((a, b) => a + b, 0), rev: p.loot.revives })).sort((a, b) => b.dmg - a.dmg);
-  for (const c of r.m.values()) { const p = R.players.find(q => q.id === c.id); if (!p) continue; const m = { t: 'end', won, boss: R.lastBoss || null, wave: R.wave, floor: R.floor, secs, l: lootOf(p), table, n: R.n }; if (c.ws) send(c, m); else c.pend = m; }
+  for (const c of r.m.values()) { const p = R.players.find(q => q.id === c.id); if (!p) continue; const m = { t: 'end', won, boss: R.lastBoss || null, wave: R.wave, floor: R.floor, secs, l: lootOf(p), table, n: R.n, note }; if (c.ws) send(c, m); else c.pend = m; }
   r.run = null; for (const c of [...r.m.values()]) if (!c.ws) leave(c); if (rooms.has(r.code)) push(r);
+}
+
+// Antes de o servidor reiniciar: ninguém começa luta nova e quem está lutando recebe tudo o que ganhou.
+let closing = false;
+export async function drain(ms) {
+  closing = true; const busy = () => [...rooms.values()].filter(r => r.run); if (!busy().length) return;
+  for (const r of busy()) all(r, { t: 'err', k: 'gold', m: `Atualização do jogo em ${Math.round(ms / 1000)} s. Seu saque está garantido` });
+  for (const t = Date.now(); busy().length && Date.now() - t < ms;) await new Promise(r => setTimeout(r, 200));
+  for (const r of busy()) finish(r, 'O jogo foi atualizado. Você ficou com tudo o que ganhou');
+  await new Promise(r => setTimeout(r, 400));
 }
 
 let lastT = Date.now(), acc = 0;
