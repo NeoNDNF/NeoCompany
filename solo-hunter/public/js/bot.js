@@ -27,6 +27,7 @@ export function drive(r, p, dt, skill = 1) {
   const ally = r.players.find(q => q !== p && q.down && !q.gone);
   if (ally) push(ally.x - p.x, ally.y - p.y, Math.hypot(ally.x - p.x, ally.y - p.y) > 30 ? 1.6 : 0);
   else if (e) { const want = CLASSES[p.st.cls].range * 0.72; if (bd > want) push(e.x - p.x, e.y - p.y, 1); else if (bd < want * 0.55) push(p.x - e.x, p.y - e.y, 0.7); else push(-(e.y - p.y), e.x - p.x, 0.35); }
+  if (r.obj) { const o = r.obj, d = Math.hypot(o.x - p.x, o.y - p.y); if (d > o.r * 0.55) push(o.x - p.x, o.y - p.y, d > o.r ? 1.5 : 0.8); }
   for (const o of r.orbs) if (p.hp < p.max * 0.7 && Math.hypot(o.x - p.x, o.y - p.y) < 200) push(o.x - p.x, o.y - p.y, 0.9);
   if (p.x < 60) x += 1; if (p.x > W - 60) x -= 1; if (p.y < 80) y += 1; if (p.y > H - 60) y -= 1;
   const m = Math.hypot(x, y); if (m > 0.2) { p.mx = x / Math.max(1, m); p.my = y / Math.max(1, m); } else p.mx = p.my = 0;

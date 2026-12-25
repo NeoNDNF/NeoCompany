@@ -19,27 +19,37 @@ export function bank(S, res) { const L = res.p.loot; S.cash += Math.round(L.cash
 export function autoSpend(S) {
   while (S.pts > 0) { for (const [k, w] of [['str', 2], ['vit', 2], ['def', 1], ['agi', 1], ['dom', 1]]) for (let i = 0; i < w && S.pts > 0; i++) { S.attr[k]++; S.pts--; } }
   while (S.sp > 0) { const k = S.slots.filter(Boolean).sort((a, b) => S.skills[a] - S.skills[b])[0]; if (!k || !R.upSkill(S, k)) break; }
-  const best = t => S.inv.filter(i => D.ITEMS[i.k].t === t && !R.sealed(S, i)).sort((a, b) => R.itemPow(b) - R.itemPow(a))[0];
+  const best = t => S.inv.filter(i => D.ITEMS[i.k].t === t).sort((a, b) => R.itemPow(b) - R.itemPow(a))[0];
   const wear = () => { for (const t of ['w', 'a', 'r']) { const b = best(t); if (b && S.eq[t] !== b.id) R.equip(S, b.id); } }; wear();
   for (const g of R.fuseGroups(S, 'gear')) if (g.length >= 3) R.fuse(S, 'gear', g[0].k + '|' + g[0].star);
   for (const g of R.fuseGroups(S, 'shadow')) if (g.length >= 3) R.fuse(S, 'shadow', g[0].b + '|' + g[0].star); wear();
   for (const [t, L] of [['w', D.SHOP_W], ['a', D.SHOP_A]]) for (const k of [...L].reverse()) { const it = D.ITEMS[k]; if (it.r <= S.rank && (it.atk || it.def) > R.itemPow(best(t)) * 1.12) { if (S.cash >= it.price) { R.buy(S, k); wear(); } break; } }
   for (let g = 0; g < 9; g++) for (const t of ['w', 'a']) { const i = R.item(S, S.eq[t]); if (i.plus < 6 && R.enhanceCost(i).cash < S.cash * 0.3) R.enhance(S, i.id); }
-  for (const i of [...S.inv]) if (!R.equipped(S, i.id) && !R.sealed(S, i) && best(D.ITEMS[i.k].t) && R.itemPow(i) < R.itemPow(best(D.ITEMS[i.k].t)) && S.inv.filter(z => z.k === i.k).length < 2) R.sell(S, i.id);
-  S.team = S.shadows.filter(z => !R.sealedZ(S, z)).sort((a, b) => R.shadowStats(S, b).atk - R.shadowStats(S, a).atk).slice(0, D.TEAM_SLOTS[S.rank]).map(s => s.id);
+  for (const i of [...S.inv]) if (!R.equipped(S, i.id) && best(D.ITEMS[i.k].t) && R.itemPow(i) < R.itemPow(best(D.ITEMS[i.k].t)) && S.inv.filter(z => z.k === i.k).length < 2) R.sell(S, i.id);
+  S.team = [...S.shadows].sort((a, b) => R.shadowStats(S, b).atk - R.shadowStats(S, a).atk).slice(0, D.TEAM_SLOTS[S.rank]).map(s => s.id);
   for (let g = 0; g < 20; g++) for (const id of S.team) { const s = S.shadows.find(z => z.id === id); if (R.shadowCost(s) < S.ess * 0.5) R.levelShadow(S, id); }
 }
-if (process.argv[1]?.endsWith('balance.js')) {
-  const skill = +(process.argv[2] || 0.7), S = R.newSave('bot'); let total = 0, tier = 0;
-  for (; tier < 9; tier++) {
-    let runs = 0, wins = 0, time = 0, bossT = 0, lost = []; const pw0 = R.derive(S).power, l0 = S.lvl;
-    while (runs < 80) {
-      const res = play(S, { mode: 'portal', tier }, skill); runs++; time += res.t; if (res.won) { wins++; } else lost.push(res.r.wave); bank(S, res); autoSpend(S);
-      if (tier === 8 ? wins >= 3 : R.canRank(S)) { if (tier === 8) break; const ex = play(S, { mode: 'exam', tier: tier + 0.6 }, skill); time += ex.t; if (ex.won) { S.rank++; break; } lost.push('exame'); }
+// Uma vida inteira do bot: do rank em que está até `end`, passando pelas provas e pelos senhores das regiões.
+export function live(S, skill, end, log = () => {}) {
+  let total = 0;
+  while (S.rank <= end) {
+    const tier = S.rank, last = tier === end, pw0 = R.derive(S).power, l0 = S.lvl; let runs = 0, wins = 0, time = 0, lost = [];
+    while (runs < 90) {
+      const res = play(S, { mode: 'portal', tier }, skill); runs++; time += res.t; if (res.won) { wins++; const p = S.portals[tier] ||= { c: 0, n: 0, best: 0 }; p.c++; } else lost.push(res.r.wave); bank(S, res); autoSpend(S);
+      const z = R.nextStep(S); if (!z?.ok) continue; if (last && !z.b) break; if (R.cross(S)) break;
+      const ex = play(S, z.b ? { mode: 'lord', boss: z.b } : { mode: 'exam', tier: tier + 0.6 }, skill); time += ex.t; if (!ex.won) { lost.push('prova'); continue; }
+      if (z.k === 'throne') { R.crown(S); break; } S.rank++; break;
     }
     total += time; const d = R.derive(S);
-    console.log(`Rank ${D.RANKS[tier].padEnd(2)} lvl ${l0}->${S.lvl}  partidas ${runs}  vitórias ${wins}  média ${(time / runs / 60).toFixed(1)}min  poder ${pw0}->${d.power}  atk ${Math.round(d.atk)} hp ${d.hp}  cash ${R.fmt(S.cash)}  perdeu em ${lost.join(',') || '-'}`);
-    if (runs >= 80) break;
+    log(`${D.rankName(tier).padEnd(11)} lvl ${l0}->${S.lvl}  partidas ${runs}  vitórias ${wins}  média ${(time / runs / 60).toFixed(1)}min  total ${(time / 60).toFixed(0)}min  poder ${pw0}->${d.power}  atk ${Math.round(d.atk)} def ${d.def} hp ${d.hp}  cash ${R.fmt(S.cash)}  ess ${R.fmt(S.ess)}  perdeu em ${lost.join(',') || '-'}`);
+    if (runs >= 90) { log('PAROU'); break; } if (last) break;
   }
-  console.log('total (h):', (total / 3600).toFixed(1));
+  return total / 3600;
+}
+if (process.argv[1]?.endsWith('balance.js')) {
+  const skill = +(process.argv[2] || 0.7), lives = +(process.argv[3] || 1), S = R.newSave('bot');
+  for (let v = 1; v <= lives; v++) {
+    const h = live(S, skill, v === 3 ? D.LAST : D.TOP, console.log); console.log(`vida ${v}: ${h.toFixed(1)} h`); if (S.lvl < D.MAX_LVL) break;
+    if (v === 2) { const g = play(S, { mode: 'lord', boss: 'guardiao' }, skill); console.log('Guardião:', g.won ? 'venceu' : 'perdeu', g.t.toFixed(0) + 's'); S.flags.limiar = 1; } if (v < lives) R.reborn(S);
+  }
 }
