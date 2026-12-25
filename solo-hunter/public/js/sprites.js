@@ -1,6 +1,7 @@
 // Todo o elenco, armas e cenários são desenhados em vetor. Origem nos pés (0,0), olhando para a direita.
 import { MOBS, BOSSES, BIOMES, LOOK, ITEMS } from './data.js';
 import { drawWeapon, armorBack, armorBody, pauldron, armored, setFx } from './gear.js';
+import { CAPES, FITS } from './style.js';
 export { drawItem, drawWeapon, animated } from './gear.js';
 
 export const INK = '#0c1216', TAU = Math.PI * 2;
@@ -225,28 +226,29 @@ export const DEFAULT_LOOK = { skin: 2, hair: 1, hairc: 0, hood: 1, cape: 1, cape
 export function hero(c, o) {
   const k = { ...DEFAULT_LOOK, ...o.look }, f = o.f || 0, run = o.idle ? 0 : 1, V = o.void;
   const st = sin(f * TAU) * 5 * run, bob = o.idle ? sin(f * TAU) * 0.7 : -Math.abs(sin(f * TAU)) * 2.2, w = sin(f * TAU + 1) * (o.idle ? 1.4 : 3);
-  const sk = V ? '#2a2e34' : LOOK.skin[k.skin], hc = V ? '#0e1013' : LOOK.hairc[k.hairc], cc = V ? '#0e1013' : LOOK.capec[k.capec], ec = V ? '#ff4a3d' : LOOK.eye[k.eye], a1 = V ? '#22262c' : o.ac1 || '#6a6258', a2 = V ? '#ff4a3d' : o.ac2 || '#3d3832', pants = V ? '#15181c' : mix(a2, '#1c242b', 0.62), tunic = V ? '#1a1d22' : mix(a2, '#27323a', 0.35);
+  const sk = V ? '#2a2e34' : LOOK.skin[k.skin], hc = V ? '#0e1013' : LOOK.hairc[k.hairc], cc = V ? '#0e1013' : LOOK.capec[k.capec], ec = V ? '#ff4a3d' : LOOK.eye[k.eye], a1 = V ? '#22262c' : o.ac1 || '#6a6258', a2 = V ? '#ff4a3d' : o.ac2 || '#3d3832', fit = !V && FITS[k.fit], pants = V ? '#15181c' : fit ? fit.pants : mix(a2, '#1c242b', 0.62), tunic = V ? '#1a1d22' : fit ? fit.tunic : mix(a2, '#27323a', 0.35);
   const ak = V ? 'trevas' : o.ak || 'trapos', A1 = V ? '#2a2f36' : (ITEMS[ak]?.c1 || a1), A2 = V ? '#0e1013' : (ITEMS[ak]?.c2 || a2), at = f;
-  c.save(); c.translate(0, bob); armorBack(c, ak, A1, A2, at); c.restore();
+  c.save(); c.translate(0, bob); if (!fit) armorBack(c, ak, A1, A2, at); c.restore();
   // capa
   if (k.cape === 1) S(c, `M-6 ${-29 + bob}C-15 -20 ${n1(-19 - w)} -10 ${n1(-22 - w * 1.6)} -1L${n1(-17 - w)} -5L${n1(-14 - w * 1.4)} 2L${n1(-9 - w)} -4L${n1(-5 - w)} 1L5 ${-26 + bob}z`, cc);
   if (k.cape === 3) { S(c, `M-7 ${-29 + bob}C-17 -18 ${n1(-20 - w)} -8 ${n1(-20 - w * 1.4)} 2L${n1(8 - w)} 2L8 ${-26 + bob}z`, cc); L(c, `M${n1(-19 - w * 1.4)} -1L${n1(7 - w)} -1`, '#ffc83d', 1.6); }
-  if (k.cape === 4) for (const d of [0.25, -0.35]) { c.save(); c.translate(-5, -26 + bob); c.rotate(d + w * 0.03); S(c, 'M0 0C-8 -12 -22 -18 -32 -14C-28 -10 -30 -6 -26 -4C-22 -5 -20 0 -16 1C-10 0 -5 5 0 6z', cc); c.restore(); }
+  if (CAPES[k.cape]) CAPES[k.cape](c, f, w, bob, cc);
+  if (fit) { c.save(); c.translate(0, bob); fit.back?.(c, w * 0.5, f); c.restore(); }
   // pernas
-  const boot = mix(a2, '#101418', 0.35);
+  const boot = fit ? fit.boot : mix(a2, '#101418', 0.35);
   for (const [x, s, z] of [[-3.4, -st, 0.2], [3.6, st, 0]]) { const up = Math.max(0, s * 0.35); S(c, `M${x - 3.4} -14L${x + 3.4} -14L${n1(x + s + 3)} ${n1(-4 - up)}L${n1(x + s - 3.2)} ${n1(-4 - up)}z`, dark(pants, z), { lw: 1.6 }); S(c, `M${n1(x + s - 3.6)} ${n1(-6 - up)}L${n1(x + s + 3.4)} ${n1(-6 - up)}L${n1(x + s + 6)} ${n1(-0.6 - up)}L${n1(x + s + 5.6)} ${n1(0.6 - up)}L${n1(x + s - 3.8)} ${n1(0.6 - up)}z`, dark(boot, z), { lw: 1.6 }); }
   c.save(); c.translate(0, bob);
   // braço de trás
   S(c, `M-6 -26C-12 -24 ${n1(-13 - st * 0.5)} -17 ${n1(-11 - st * 0.7)} -13L${n1(-7 - st * 0.7)} -13C-6 -17 -4 -20 -4 -24z`, dark(tunic, 0.25));
   // tronco: túnica, peitoral e cinto
   S(c, 'M-7.4 -28C-9.4 -21 -9 -14 -9.8 -9L-4 -7.4L1 -9L6 -7.4L10.4 -9.6C9.2 -15 9.4 -21 7.6 -28z', tunic);
-  armorBody(c, ak, A1, A2, w * 0.35);
-  pauldron(c, ak, A1, A2, -1, at);
+  const sh = d => { if (!fit) return pauldron(c, ak, A1, A2, d, at); c.save(); c.translate(d > 0 ? 8.4 : -8.6, -26); c.scale(d, 1); fit.sh(c, d, f); c.restore(); };
+  if (fit) { sh(-1); fit.body(c, w * 0.35, f); } else { armorBody(c, ak, A1, A2, w * 0.35); sh(-1); }
   if (k.cape === 2) { S(c, `M-7 -30C-16 -30 ${n1(-24 - w)} ${n1(-30 + w)} ${n1(-31 - w)} ${n1(-24 + w * 1.6)}L${n1(-27 - w)} ${n1(-20 + w * 1.6)}C${n1(-20 - w)} ${n1(-24 + w)} -14 -24 -6 -25z`, cc); S(c, 'M-8 -31.4C-3 -28 6 -28 9.6 -31.4L9 -25.6C4 -23.4 -4 -23.4 -8 -26z', cc); }
-  head(c, k, { sk, hc, cc, ec, V, w });
+  if (fit?.head) { head(c, { ...k, hood: k.hood === 2 ? 2 : 0, hair: k.fit === 7 ? k.hair : 0 }, { sk, hc, cc, ec, V, w }); fit.head(c, -38, ec, w * 0.5, f); } else head(c, k, { sk, hc, cc, ec, V, w });
   // braço da frente (a arma é desenhada pelo jogo, girando na mão)
-  if (!o.noArm) { S(c, `M6 -27C11.6 -26 ${n1(13.6 + st * 0.4)} -20 ${n1(12.6 + st * 0.6)} -15L${n1(8.4 + st * 0.6)} -14.4C7.6 -18 6 -21 5 -24z`, tunic); S(c, el(n1(10.8 + st * 0.6), -13.4, 3, 3), k.hood === 5 ? a1 : dark(sk, 0.05), { lw: 1.5 }); }
-  if (!o.noArm) pauldron(c, ak, A1, A2, 1, at);
+  if (!o.noArm) { S(c, `M6 -27C11.6 -26 ${n1(13.6 + st * 0.4)} -20 ${n1(12.6 + st * 0.6)} -15L${n1(8.4 + st * 0.6)} -14.4C7.6 -18 6 -21 5 -24z`, tunic); S(c, el(n1(10.8 + st * 0.6), -13.4, 3, 3), fit?.glove || (k.hood === 5 && !fit ? a1 : dark(sk, 0.05)), { lw: 1.5 }); }
+  if (!o.noArm) sh(1);
   c.restore();
 }
 function head(c, k, { sk, hc, cc, ec, V, w }) {
