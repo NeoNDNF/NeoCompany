@@ -31,6 +31,9 @@ export async function openStore(url = process.env.DATABASE_URL, file = process.e
   await q('CREATE TABLE IF NOT EXISTS weekly (uid TEXT NOT NULL, w INTEGER NOT NULL, ms INTEGER NOT NULL, name TEXT NOT NULL, card TEXT NOT NULL, PRIMARY KEY (uid, w))');
   await q('CREATE INDEX IF NOT EXISTS weekly_top ON weekly (w, ms)');
   await q('CREATE TABLE IF NOT EXISTS pays (uid TEXT NOT NULL, rid TEXT NOT NULL, loot TEXT NOT NULL, at BIGINT NOT NULL, PRIMARY KEY (uid, rid))');
+  // coluna que entrou depois: a vida do caçador (quantas vezes renasceu). Contas antigas ficam em 0.
+  for (const t of ['hunters', 'history']) await q(`ALTER TABLE ${t} ADD COLUMN ${url ? 'IF NOT EXISTS ' : ''}re INTEGER NOT NULL DEFAULT 0`).catch(e => { if (url || !/duplicate column/i.test(e.message)) throw e; });
+  await q('CREATE INDEX IF NOT EXISTS hunters_top ON hunters (re, hrank, lvl, power)');
   const HOUR = 36e5, DAY = 864e5;
   return {
     kind, close,
@@ -40,10 +43,10 @@ export async function openStore(url = process.env.DATABASE_URL, file = process.e
     setBucket: (uid, b) => q('INSERT INTO guards (uid,cred,at,snap,rest) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (uid) DO UPDATE SET cred=excluded.cred, at=excluded.at, snap=excluded.snap, rest=excluded.rest', [uid, Math.floor(b.cred), b.at, b.snap || 0, b.rest || 0]),
     // cópias do save: uma por hora no último dia e uma por dia nas últimas duas semanas
     async keepCopy(u, cred, now = Date.now()) {
-      const at = Number(u.seen); await q('INSERT INTO history (id,uid,at,lvl,hrank,power,cred,save) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)', [randomUUID(), u.id, at, u.lvl, u.hrank, u.power, Math.floor(cred), u.save]);
+      const at = Number(u.seen); await q('INSERT INTO history (id,uid,at,lvl,hrank,power,cred,save,re) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)', [randomUUID(), u.id, at, u.lvl, u.hrank, u.power, Math.floor(cred), u.save, u.re || 0]);
       const seen = new Set(); for (const r of await q('SELECT id, at FROM history WHERE uid=$1 ORDER BY at DESC', [u.id])) { const t = Number(r.at), k = now - t < DAY ? 'h' + Math.floor(t / HOUR) : 'd' + Math.floor((t - 3 * HOUR) / DAY); if (now - t > 14 * DAY || seen.has(k)) await q('DELETE FROM history WHERE id=$1', [r.id]); seen.add(k); }
     },
-    copies: async uid => (await q('SELECT id, at, lvl, hrank, power FROM history WHERE uid=$1 ORDER BY at DESC', [uid])).map(r => ({ id: r.id, at: Number(r.at), lvl: r.lvl, rank: r.hrank, power: Number(r.power) })),
+    copies: async uid => (await q('SELECT id, at, lvl, hrank, power, re FROM history WHERE uid=$1 ORDER BY at DESC', [uid])).map(r => ({ id: r.id, at: Number(r.at), lvl: r.lvl, rank: r.hrank, re: r.re, power: Number(r.power) })),
     copy: async (uid, id) => (await q('SELECT * FROM history WHERE uid=$1 AND id=$2', [uid, id]))[0],
     // saque de co-op entregue pelo servidor e ainda não visto num save
     addPay: (uid, rid, loot) => q('INSERT INTO pays (uid,rid,loot,at) VALUES ($1,$2,$3,$4) ON CONFLICT (uid,rid) DO NOTHING', [uid, rid, JSON.stringify(loot), Date.now()]),
@@ -56,12 +59,12 @@ export async function openStore(url = process.env.DATABASE_URL, file = process.e
     byId: async id => (await q('SELECT * FROM hunters WHERE id=$1', [id]))[0],
     async create(login, pass, recov, save, m) {
       const id = randomUUID(), t = Date.now();
-      try { await q('INSERT INTO hunters (id,login,name,pass,recov,save,power,card,created,seen) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$9)', [id, login.toLowerCase(), login, pass, recov, JSON.stringify(save), m.power, JSON.stringify(m), t]); return id; }
+      try { await q('INSERT INTO hunters (id,login,name,pass,recov,save,power,card,created,seen,lvl,hrank,re,abyss) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$9,$10,$11,$12,$13)', [id, login.toLowerCase(), login, pass, recov, JSON.stringify(save), m.power, JSON.stringify(m), t, m.lvl, m.rank, m.re, m.abyss]); return id; }
       catch (e) { if (/unique|duplicate/i.test(e.message)) return null; throw e; }
     },
     // só grava se ninguém gravou depois da revisão que o cliente conhece
     async save(id, rev, save, m) {
-      const r = await q('UPDATE hunters SET save=$1, rev=rev+1, lvl=$2, hrank=$3, power=$4, abyss=$5, card=$6, seen=$7 WHERE id=$8 AND rev=$9 RETURNING rev', [JSON.stringify(save), m.lvl, m.rank, m.power, m.abyss, JSON.stringify(m), Date.now(), id, rev]);
+      const r = await q('UPDATE hunters SET save=$1, rev=rev+1, lvl=$2, hrank=$3, power=$4, abyss=$5, card=$6, seen=$7, re=$8 WHERE id=$9 AND rev=$10 RETURNING rev', [JSON.stringify(save), m.lvl, m.rank, m.power, m.abyss, JSON.stringify(m), Date.now(), m.re, id, rev]);
       return r[0]?.rev ?? null;
     },
     setPass: (id, pass, recov) => q('UPDATE hunters SET pass=$1, recov=$2 WHERE id=$3', [pass, recov, id]),
@@ -71,6 +74,7 @@ export async function openStore(url = process.env.DATABASE_URL, file = process.e
     dropSessions: uid => q('DELETE FROM sessions WHERE uid=$1', [uid]),
     async sweep(w) { const t = Date.now(); await q('DELETE FROM sessions WHERE exp<$1', [t]); await q('DELETE FROM pays WHERE at<$1', [t - 15 * DAY]); await q('DELETE FROM history WHERE at<$1', [t - 15 * DAY]); if (w) await q('DELETE FROM weekly WHERE w<$1', [w - 8]); },
     remove: async id => { for (const t of ['sessions', 'guards', 'history', 'weekly', 'pays']) await q(`DELETE FROM ${t} WHERE uid=$1`, [id]); await q('DELETE FROM hunters WHERE id=$1', [id]); },
-    top: by => q(`SELECT name, card, lvl, hrank, power, abyss FROM hunters ORDER BY ${by === 'abyss' ? 'abyss DESC, power DESC' : 'power DESC, lvl DESC'} LIMIT 50`)
+    // quem renasceu não despenca: primeiro a vida, depois rank, nível e poder
+    top: by => q(`SELECT name, card, lvl, hrank, power, abyss, re FROM hunters ORDER BY ${by === 'abyss' ? 'abyss DESC, power DESC' : 're DESC, hrank DESC, lvl DESC, power DESC'} LIMIT 50`)
   };
 }

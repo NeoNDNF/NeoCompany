@@ -3,67 +3,29 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as D from '../public/js/data.js';
 import * as R from '../public/js/rules.js';
-import { guard, rewind, coSum, progress, dayN, noteText, WEEK_MIN, CREDIT_MAX, BURST, LIM } from '../public/js/guard.js';
-import { play, autoSpend } from './balance.js';
-
-// O motor sorteia inimigos de um tier que não existe depois do andar 55 do Abismo.
-
-const T0 = Date.UTC(2027, 2, 3, 15), HOUR = 36e5, DAY = 864e5, copy = o => JSON.parse(JSON.stringify(o));
-// Um jogador com o próprio relógio e a conta dele no servidor.
-class Player {
-  constructor(S = R.newSave('h'), o = {}) { this.S = S; this.t = T0; this.auto = o.auto ?? true; this.skill = o.skill ?? 1; this.pot = o.pot ?? 0; this.db = { save: copy(S), at: T0, cred: o.cred ?? BURST }; this.peak = 0; this.low = Infinity; this.n = 0; this.co = []; this.pass(0); this.db.save = copy(R.cleanSave(S)); }
-  pass(s) { this.t += s * 1000; R.clock.off = this.t - Date.now(); if (this.S) { R.rollDaily(this.S); R.rollWeek(this.S); } }
-  send() {
-    const now = this.t, prev = R.cleanSave(this.db.save), next = R.cleanSave(copy(this.S)), cred = Math.min(CREDIT_MAX, this.db.cred + (now - this.db.at) / 1000), g = guard(prev, next, cred, { now, at: this.db.at, co: this.co.length ? coSum(this.co) : undefined });
-    assert.deepEqual(g.notes, [], `cortou jogo honesto (${g.notes}) nível ${prev.lvl}->${next.lvl} rank ${prev.rank}->${next.rank} em ${((now - this.db.at) / 1000).toFixed(0)}s, saldo ${cred.toFixed(0)}s, cash ${prev.cash}->${next.cash}, última ${this.last}`); assert.equal(g.touched, false);
-    const real = (now - this.db.at) / 1000; this.used = (this.used || 0) + g.used; this.real = (this.real || 0) + real; if (real > 30) this.peak = Math.max(this.peak, g.used / real); this.db = { save: copy(next), at: now, cred: cred - g.used }; this.low = Math.min(this.low, this.db.cred); this.n++; this.co = [];
-  }
-  save() { if (this.auto) this.send(); }
-  // mesma conta de play.js: saque, contadores, missões e recordes
-  bank(res, o, co) {
-    const s = this.S, L = res.p.loot, won = res.won, secs = res.t, sum = Object.values(L.kills).reduce((a, b) => a + b, 0); this.last = JSON.stringify(o) + (won ? ' venceu' : ' perdeu');
-    s.cash += Math.round(L.cash * R.potion(s, 'cash')); s.ess += Math.round(L.ess); R.addExp(s, L.exp * R.potion(s, 'exp')); for (const i of L.items) if (s.inv.length < 200) R.gain(s, i); else s.cash += R.sellPrice(i);
-    for (const k in L.kills) s.codex[k] = (s.codex[k] || 0) + L.kills[k]; delete s.codex.examinador; s.stats.kills += sum; s.stats.bosses += L.bosses.length + (won && o.mode === 'exam' ? 1 : 0); s.stats.perfect += L.perfect; s.stats.floors += o.mode === 'castle' ? L.floors : 0; s.stats.revives += L.revives; s.stats.runs++; s.stats.time += Math.round(secs); if (co && won) s.stats.coop++;
-    for (const [k, n] of [['kill', sum], ['skill', L.skills], ['perfect', L.perfect], ['floor', o.mode === 'castle' ? L.floors : 0], ['portal', won && o.mode === 'portal' ? 1 : 0], ['coop', won && co ? 1 : 0], ['boss', L.bosses.length]]) if (n) R.track(s, k, n);
-    if (o.mode === 'portal' && won) { const p = s.portals[o.tier] ||= { c: 0, n: 0, best: 0 }; o.night ? p.n++ : p.c++; p.best = Math.round(secs); }
-    if (o.mode === 'castle') { const f = won ? D.CASTLES[o.castle].floors : Math.max(0, res.r.floor - 1); if (f > (s.castles[o.castle] || 0) && L.floors) s.castles[o.castle] = f; } if (o.mode === 'abyss') s.abyss = Math.max(s.abyss, res.r.floor - 1);
-    if (o.mode === 'exam' && won) s.rank++; R.usePotions(s, L.pots);
-    const B = L.bosses.filter(b => D.BOSSES[b].aura), live = B.splice(-5); for (const b of B) R.absorb(s, b); s.souls = live.map(b => ({ b, n: 3 })); this.save(); // como em play.js: até 5 almas esperam, uma chamada por save
-    while (s.souls.length) { this.pass(1); const { b } = s.souls[0]; if (Math.random() < 0.7 && s.shadows.length < 200) R.awaken(s, b); else R.absorb(s, b); s.souls.shift(); this.save(); }
-  }
-  run(o) { if (o.mode === 'portal' && !o.tier && !o.night && !o.mod) o = { ...o, ease: [0.45, 0.65, 0.85][this.S.portals[0]?.c || 0] || 1 }; const res = play(this.S, o, this.skill, 900); this.pass(res.t + 5); this.bank(res, o, o.n > 1); return res; }
-  claim() { const s = this.S; for (let i = 0; i < 3; i++) { R.claimQuest(s, i); R.claimWeek(s, i); } for (const a of D.ACHS) R.claimAch(s, a[0]); }
-  town() { // loja, forja, poções, visuais e missões
-    const s = this.S; this.claim(); if (this.pot) for (const k of ['exp', 'cash', 'forca']) if (!s.pots[k]) { if (R.buyPotion(s, k, 3)) R.buyPotion(s, k, 2); }
-    autoSpend(s); for (let i = 0; i < 9; i++) { const g = s.inv.find(z => R.equipped(s, z.id) && z.plus < 10); if (!g || !R.enhance(s, g.id)) break; } if (Math.random() < 0.1) R.respec(s); autoSpend(s); this.pass(8); this.save();
-  }
-  exam() { if (!R.canRank(this.S)) return false; const o = { mode: 'exam', tier: this.S.rank + 0.6 }, res = this.run(o); return res.won; }
-}
-const modes = s => { const L = [{ mode: 'portal', tier: s.rank }, { mode: 'portal', tier: s.rank, night: 1 }, { mode: 'portal', tier: s.rank, mod: ['elite', 'enxame', 'colossal', 'furioso'][s.stats.runs % 4] }]; if (s.rank) L.push({ mode: 'abyss', floor: 1 }); for (const k in D.CASTLES) if (D.CASTLES[k].rank <= s.rank && D.CASTLES[k].rank >= s.rank - 2) L.push({ mode: 'castle', castle: k, floor: 1 }); return L; };
-function climb(p, end, cap = 400) { for (let n = 0; n < cap && !end(p.S); n++) { const L = modes(p.S); p.run(L[n % 7 < 4 ? 1 : n % L.length]); p.town(); if (p.exam()) p.town(); } }
-const info = (n, p) => console.log(`${n}: nível ${p.S.lvl} rank ${D.RANKS[p.S.rank]} renasceu ${p.S.re} em ${((p.t - T0) / HOUR).toFixed(1)} h, ${p.n} envios, gastou ${(p.used / p.real * 100).toFixed(0)}% do tempo real, pico ${(p.peak * 100).toFixed(0)}% num envio, menor saldo ${p.low.toFixed(0)} s`);
+import { guard, rewind, progress, fights, dayN, noteText, WEEK_MIN, BURST, LIM } from '../public/js/guard.js';
+import { play } from './balance.js';
+import { Player, modes, climb, info, champ, copy, T0, HOUR, DAY } from './player.js';
 
 test('honesto do rank E ao N, envio a cada passo', () => { for (const o of [{ skill: 0.7 }, { skill: 1, pot: 1 }]) { const p = new Player(undefined, o); climb(p, s => s.rank === 8); assert.equal(p.S.rank, 8); info(o.pot ? 'com poção' : 'sem poção', p); assert.ok(p.used < p.real * 0.6, 'folga'); } });
 test('conta nova: as primeiras partidas, mais fáceis, cabem no saldo inicial', () => { for (let i = 0; i < 6; i++) { const p = new Player(undefined, { pot: i % 2 }); p.S.gems = p.db.save.gems = i % 2 ? 500 : 30; for (let n = 0; n < 8; n++) { p.run({ mode: 'portal', tier: 0 }); p.town(); p.exam(); } if (i < 2) info('conta nova', p); } });
 test('horas sem internet e um envio só no fim', () => { for (let i = 0; i < 2; i++) { const p = new Player(undefined, { auto: false, pot: i }); climb(p, s => s.lvl >= 130 && s.rank === 8); p.send(); info('envio único', p); } });
-// O caçador mais forte que cabe no rank: tudo prismático +10 de um rank acima, equipe cheia.
-function champ(r, re = 0) {
-  const S = R.newSave('c'), g = Math.min(8, r + 1), best = t => Object.values(D.ITEMS).filter(i => i.t === t && i.r <= g).sort((a, b) => (b.atk || b.def) - (a.atk || a.def))[0].k; S.rank = r; S.re = re; S.lvl = Math.min(125, (D.RANK_LVL[r + 1] || 130) - 1); S.attr = { str: S.lvl * 2, vit: S.lvl / 2 | 0, def: 0, agi: S.lvl / 2 | 0, dom: 0 };
-  S.inv = [{ id: 'w', k: best('w'), star: 2, plus: 10, aff: [['atk', 10], ['crit', 7], ['cash', 15]] }, { id: 'a', k: best('a'), star: 2, plus: 10, aff: [['atk', 10], ['hp', 11], ['cash', 15]] }, { id: 'r', k: r > 6 ? 'polen' : r > 1 ? 'moeda' : 'dente', star: 0, plus: 10, aff: [['cash', 15]] }]; S.eq = { w: 'w', a: 'a', s: null, r: 'r' };
-  const bs = Object.keys(D.BOSSES).filter(b => D.BOSSES[b].aura && D.BOSSES[b].t <= r).sort((a, b) => (D.BOSSES[b].aura[0] === 'exp') - (D.BOSSES[a].aura[0] === 'exp') || D.BOSSES[b].t - D.BOSSES[a].t).slice(0, 6); S.shadows = bs.map((b, i) => ({ id: 's' + i, b, lv: R.shadowMax(S), star: 2 })); S.team = S.shadows.slice(0, D.TEAM_SLOTS[r]).map(s => s.id);
-  S.gems = 5000; S.stats.bosses = 50; S.stats.awake = 40; return R.cleanSave(S);
-}
-test('caçador forte ao extremo farmando com poção 3x', () => { for (const [r, re] of [[0, 0], [1, 1], [3, 3], [5, 0], [7, 10], [8, 10]]) { const p = new Player(champ(r, re), { pot: 1 }); for (const o of [...modes(p.S), { mode: 'portal', tier: r, mod: 'elite' }]) { for (const k of ['exp', 'cash', 'forca']) R.buyPotion(p.S, k, 3); p.run(o); p.claim(); p.save(); } info('forte ' + D.RANKS[r], p); } });
-test('renascer três vezes sem perder nem ganhar nada por engano', () => {
-  const S = champ(8); S.lvl = 129; S.cash = 3e6; const p = new Player(S, { pot: 1 }); for (let i = 0; i < 3; i++) { climb(p, s => R.canRe(s)); assert.ok(R.canRe(p.S)); const inv = p.S.inv.length, e = progress(p.S); assert.ok(R.reborn(p.S)); assert.equal(progress(p.S), e, 'renascer não muda a EXP somada'); p.claim(); p.send(); assert.equal(p.S.re, i + 1); assert.ok(p.S.inv.length >= inv); p.town(); }
-  info('renascer', p); p.auto = false; climb(p, s => R.canRe(s)); R.reborn(p.S); p.claim(); climb(p, s => s.rank === 2); p.send(); // a vida inteira num envio só
+test('caçador forte ao extremo farmando com poção 3x', () => { for (const [r, re] of [[0, 0], [1, 1], [3, 2], [5, 0], [7, 1], [8, 2], [9, 2], [11, 2], [13, 2]]) { const p = new Player(champ(r, re), { pot: 1 }); for (const o of [...modes(p.S), { mode: 'portal', tier: r, mod: 'elite' }]) { for (const k of ['exp', 'cash', 'forca']) R.buyPotion(p.S, k, 3); p.run(o); p.claim(); p.save(); } info('forte ' + D.RANKS[r], p); } });
+test('os zeros do Renascer passam, e a vida nova pode repetir castelos e portais', () => {
+  for (const re of [0, 1]) {
+    const S = champ(8, re); S.lvl = 129; S.cash = 3e6; S.ess = 4e4; S.castles = { sombrio: 30, infernal: 40, nada: 60 }; S.portals = { 0: { c: 9, n: 2, best: 40 }, 8: { c: 5, n: 1, best: 70 } }; S.abyss = 48; const p = new Player(R.cleanSave(S), { pot: 1, lives: re + 1 });
+    climb(p, s => s.lvl === 130); p.lives = 3; if (re) { for (let i = 0; i < 9 && !p.S.flags.limiar; i++) p.exam(); assert.ok(p.S.flags.limiar, 'venceu o Guardião'); } const e = progress(p.S), f = fights(p.S); assert.ok(R.reborn(p.S)); assert.equal(progress(p.S), e, 'renascer não muda a EXP somada'); assert.equal(fights(p.S), f, 'nem as lutas somadas'); p.send();
+    assert.equal(p.S.re, re + 1); assert.deepEqual([p.S.lvl, p.S.rank, p.S.cash, p.S.ess, p.S.inv.length], [1, 0, 0, 0, 2]); assert.deepEqual(p.S.castles, {}); assert.ok(p.S.abyss >= 48); p.claim(); p.send(); climb(p, s => s.rank === 3); for (let i = 0; i < 3; i++) p.run({ mode: 'castle', castle: 'sombrio', floor: 1 }); assert.equal(p.S.castles.sombrio, 30); info('vida ' + (re + 2), p);
+    // sair do N e já estar caçando na vida seguinte, tudo num envio só
+    const q = new Player(R.cleanSave(copy(S)), { auto: false, pot: 1, lives: 3 }); climb(q, s => s.re === re + 1 && s.rank === 2); q.send(); info('num envio só', q);
+  }
 });
 test('castelo com poção 3x e mochila cheia de compras, fusões e vendas', () => {
   const p = new Player(undefined, { pot: 1 }); climb(p, s => s.rank === 1); const l = p.S.lvl; for (let i = 0; i < 4; i++) { p.S.pots.exp = [3, 99]; p.db.save.pots.exp = [3, 99]; p.run({ mode: 'castle', castle: 'sombrio', floor: 1 }); p.town(); } console.log(`castelo com poção: +${p.S.lvl - l} níveis`);
   const s = p.S; for (let q = 0; q < 6; q++) { for (let i = 0; i < 60; i++) { const k = R.pick([...D.SHOP_W, ...D.SHOP_A].filter(k => D.ITEMS[k].r <= s.rank)); R.buy(s, k); const g = R.fuseGroups(s, 'gear')[0]; if (g?.length > 2) R.fuse(s, 'gear', g[0].k + '|' + g[0].star); const e = R.pick(s.inv); R.enhance(s, e.id); if (i % 4 === 0) R.sell(s, R.pick(s.inv).id); } p.pass(120); if (q % 2) p.send(); p.run({ mode: 'portal', tier: s.rank }); }
 });
 test('co-op: carregado por amigos fortes, o saque confirmado pelo servidor vale inteiro', () => {
-  const S = R.newSave('fraco'); S.lvl = 9; S.rank = 1; const p = new Player(R.cleanSave(S)), strong = champ(8, 5), ps = play(strong, { mode: 'abyss', floor: 1, n: 4 }, 1, 900); p.pass(ps.t + 5); const L = ps.p.loot;
+  const S = R.newSave('fraco'); S.lvl = 9; S.rank = 1; const p = new Player(R.cleanSave(S)), strong = champ(8, 2), ps = play(strong, { mode: 'abyss', floor: 1, n: 4 }, 1, 900); p.pass(ps.t + 5); const L = ps.p.loot;
   p.S.abyss = 0; const l0 = p.S.lvl, rec = { exp: L.exp, cash: L.cash, ess: L.ess, items: L.items.reduce((a, i) => a + 3 ** i.star, 0), kills: Object.values(L.kills).reduce((a, b) => a + b, 0), bosses: L.bosses, floors: L.floors, depth: ps.r.floor, perfect: L.perfect, revives: L.revives, secs: ps.t + 2 }; const bk = p.save; p.save = function () { this.co = this.n || this.done ? [] : [rec]; this.done = 1; bk.call(this); }; p.bank(ps, { mode: 'abyss' }, true); assert.ok(p.S.lvl > l0 + 10, 'subiu ' + (p.S.lvl - l0)); console.log(`carregado até o andar ${ps.r.floor}: nível ${l0} -> ${p.S.lvl}`);
 });
 
@@ -76,6 +38,52 @@ test('nível, rank e renascer inventados', () => {
   g = put(q => { q.re = 5; }); has(g, 'nivel'); assert.equal(g.S.re, 0); assert.equal(g.S.pts, 0); g = put(q => { q.re = 1; }, 3600, champ(5)); assert.equal(g.S.re, 0); assert.ok(g.S.lvl >= champ(5).lvl);
   g = put(q => { q.exp = 1e9; }); has(g, 'nivel'); assert.ok(progress(g.S) <= 1);
   const S = champ(4); S.lvl = 120; g = put(q => { q.rank = 8; }, 3600, S); has(g, 'rank'); assert.equal(g.S.rank, 4); assert.equal(g.S.lvl, 120);
+});
+const N = (re, f) => { const S = champ(8, re); S.lvl = 130; S.cash = 5e6; S.ess = 5e4; f?.(S); return R.cleanSave(S); }, dom = (r, f) => { const S = champ(r, 2); S.lvl = Math.min(200, D.RANK_LVL[r + 1] || 200); S.portals[r] = { c: 8, n: 0, best: 60 }; f?.(S); return R.cleanSave(S); }, busy = (q, o = {}) => { q.stats.time += o.time ?? 3e3; q.stats.kills += o.kills ?? 2e3; q.stats.bosses += o.bosses ?? 60; q.stats.runs += 60; };
+test('Renascer sem ter chegado ao 130 no rank N não vale, e devolve tudo o que o caçador tinha', () => {
+  const S = champ(6); S.cash = 9e5; S.ess = 7e3; S.castles = { sombrio: 30 }; let g = put(q => { q.lvl = 130; q.rank = 8; R.reborn(q); }, 3600, S); has(g, 'nivel'); assert.equal(g.S.re, 0); assert.equal(g.S.lvl, S.lvl); assert.equal(g.S.rank, 6); assert.equal(g.S.cash, 9e5); assert.equal(g.S.inv.length, S.inv.length); assert.equal(g.S.castles.sombrio, 30); assert.deepEqual(g.S.shadows.map(z => z.lv), S.shadows.map(z => z.lv)); assert.ok(!g.S.ach.x1);
+  // no 130, mas ainda no G: falta a prova
+  const G = champ(7); G.lvl = 130; g = put(q => { q.rank = 8; R.reborn(q); }, 3600, G); has(g, 'rank'); assert.equal(g.S.re, 0); assert.equal(g.S.rank, 7);
+  g = put(q => { assert.ok(R.reborn(q)); }, 0, N(0)); assert.deepEqual(g.notes, [], 'quem chegou lá renasce sem esperar'); assert.equal(g.used, 0); assert.equal(g.S.re, 1); g = put(q => { q.re = 2; }, 3600, N(0)); assert.ok(g.S.re < 2);
+  g = put(q => { q.ach.x1 = q.ach.x2 = 1; q.gems += 1500; }, 3600, N(0)); has(g, 'conquistas', 'gems'); assert.ok(!g.S.ach.x1);
+});
+test('a conquista de renascer resgatada no mesmo save e as histórias já vistas passam', () => {
+  const seen = q => { for (const k of ['s_re1', 's_limiar', 's_re2', ...[9, 10, 11, 12, 13].map(i => 's_o' + i), 's_fim']) q.flags[k] = 1; };
+  let g = put(q => { assert.ok(R.reborn(q)); assert.equal(R.claimAch(q, 'x1'), 500); seen(q); }, 0, N(0)); assert.deepEqual(g.notes, []); assert.equal(g.touched, false); assert.equal(g.S.gems, N(0).gems + 500); assert.ok(g.S.ach.x1);
+  g = put(q => { q.stats.bosses++; q.stats.kills++; q.codex.guardiao = 1; q.stats.runs++; q.stats.time += 30; q.flags.limiar = 1; assert.ok(R.reborn(q)); R.claimAch(q, 'x1'); assert.equal(R.claimAch(q, 'x2'), 1000); }, 40, N(1)); assert.deepEqual(g.notes, []); assert.equal(g.S.re, 2);
+  // ver a história não é prova de nada
+  g = put(q => { seen(q); q.rank = 13; q.lvl = 200; q.flags.trono = 1; }, 3600, N(2)); has(g, 'rank'); assert.equal(g.S.rank, D.OUT); assert.ok(!g.S.flags.trono); /* a travessia é de graça para quem já está no 130 da terceira vida */ const h = put(seen, 0, N(0)); assert.deepEqual(h.notes, []);
+});
+test('o que o Renascer zera não volta no save seguinte', () => {
+  const P = N(0), g = put(q => { const old = copy(q); assert.ok(R.reborn(q)); q.inv = old.inv; q.eq = old.eq; q.cash = old.cash; q.ess = old.ess; for (const [i, z] of q.shadows.entries()) z.lv = old.shadows[i].lv; q.castles = { nada: 60 }; q.portals = { 5: { c: 9, n: 0, best: 40 } }; }, 60, P); has(g, 'itens', 'cash', 'ess', 'castelos', 'conta');
+  assert.equal(g.S.re, 1); assert.ok(g.S.cash < 5e4, 'cash ' + g.S.cash); assert.ok(g.S.ess < 3e3, 'essência ' + g.S.ess); assert.deepEqual(g.S.inv.map(i => i.k).sort(), ['faca', 'trapos']); assert.ok(g.S.shadows.every(z => z.lv === 1)); assert.equal(g.S.shadows.length, P.shadows.length); assert.deepEqual(g.S.castles, {}); assert.deepEqual(g.S.portals, {});
+});
+test('Guardião: a flag, o segundo Renascer e a sombra dele só com a luta vencida', () => {
+  let g = put(q => { q.flags.limiar = 1; }, 3600, N(1)); has(g, 'rank'); assert.ok(!g.S.flags.limiar, 'sem boss vencido'); g = put(q => { q.flags.limiar = 1; busy(q); }, 3600, champ(5, 1)); has(g, 'rank'); assert.ok(!g.S.flags.limiar, 'fora do 130 no rank N');
+  g = put(q => { q.flags.limiar = 1; busy(q, { bosses: 1, kills: 1, time: 20 }); }, 3, N(1)); has(g, 'rank'); assert.ok(!g.S.flags.limiar, 'em 3 segundos');
+  g = put(q => { q.flags.limiar = 1; assert.ok(R.reborn(q)); }, 3600, N(1)); has(g, 'rank'); assert.equal(g.S.re, 1); assert.equal(g.S.lvl, 130); assert.equal(g.S.cash, 5e6); assert.ok(!g.S.shadows.some(z => z.b === 'guardiao'));
+  g = put(q => { q.flags.limiar = 1; q.stats.bosses++; q.stats.kills++; q.stats.time += 35; assert.ok(R.reborn(q)); }, 60, N(1)); assert.deepEqual(g.notes, []); assert.equal(g.S.re, 2); assert.equal(g.S.shadows.filter(z => z.b === 'guardiao').length, 1);
+  for (const b of ['guardiao', 'voce']) { g = put(q => { q.shadows.push({ id: 'u1', b, lv: 1, star: 2 }, { id: 'u2', b, lv: 1, star: 2 }); q.souls = [{ b, n: 3 }]; busy(q); }, 3600, N(1)); assert.ok(!g.S.shadows.some(z => D.BOSSES[z.b].own) && !g.S.souls.length, b); }
+  g = put(q => { q.shadows.push({ id: 'u1', b: 'guardiao', lv: 1, star: 2 }); }, 3600, N(2)); assert.equal(g.S.shadows.filter(z => z.b === 'guardiao').length, 1); assert.equal(g.S.shadows.find(z => z.b === 'guardiao').star, 0);
+});
+test('Outro Lado: atravessar é livre no 130 da terceira vida; cada domínio pede nível, oito vitórias e o senhor', () => {
+  let g = put(q => assert.ok(R.cross(q)), 0, N(2)); assert.deepEqual(g.notes, []); assert.equal(g.used, 0); assert.equal(g.S.rank, 9); g = put(q => { q.rank = 9; }, 3600, N(1)); assert.equal(g.S.rank, 8);
+  g = put(q => { q.rank = 13; q.lvl = 200; }, 3600, dom(9)); has(g, 'nivel', 'rank'); assert.equal(g.S.rank, 9); assert.ok(g.S.lvl < 147, 'nível ' + g.S.lvl);
+  const few = dom(9, S => { S.portals[9].c = 3; }); g = put(q => { q.rank = 10; q.stats.bosses++; q.stats.kills++; q.stats.time += 60; }, 3600, few); has(g, 'rank'); assert.equal(g.S.rank, 9, 'três vitórias não bastam'); g = put(q => { q.rank = 10; }, 3600, dom(9)); has(g, 'rank'); assert.equal(g.S.rank, 9, 'sem vencer o senhor'); g = put(q => { q.rank = 10; q.stats.kills++; q.stats.time += 30; q.codex.capita = 1; }, 60, dom(9)); assert.deepEqual(g.notes, [], 'o bestiário também prova'); assert.equal(g.S.rank, 10);
+  g = put(q => { q.rank = 10; q.stats.bosses++; q.stats.kills++; q.stats.time += 30; }, 60, dom(9)); assert.deepEqual(g.notes, []); assert.equal(g.S.rank, 10); g = put(q => { for (let i = 9; i < 13; i++) q.portals[i] = { c: 99, n: 9, best: 5 }; q.rank = 13; q.lvl = 200; busy(q, { bosses: 0 }); }, 3600, dom(9)); has(g, 'conta', 'rank'); assert.equal(g.S.portals[9].c, 8); assert.equal(g.S.rank, 9, 'vitória sem boss vencido');
+  g = put(q => { q.portals[9].c = 500; busy(q, { bosses: 1e4, kills: 1e5, time: 1e5 }); }, 600, dom(9)); has(g, 'conta'); assert.ok(g.S.portals[9].c <= 8 + 10 * LIM.regions, 'vitórias ' + g.S.portals[9].c); g = put(q => { q.portals[11] = { c: 3, n: 0, best: 60 }; busy(q); }, 3600, dom(9)); has(g, 'conta'); assert.ok(!g.S.portals[11]);
+  g = put(q => { q.ach.o1 = q.ach.o2 = q.ach.o3 = 1; q.gems += 3500; }, 3600, N(2)); has(g, 'conquistas', 'gems'); assert.ok(!g.S.ach.o1 && !g.S.ach.o3);
+});
+test('trono: nível 200, oito vitórias e a primeira vida vencida', () => {
+  const win = q => { q.stats.bosses++; q.stats.kills++; q.stats.time += 40; }; let g = put(q => { win(q); assert.ok(R.crown(q)); q.ach.o3 = 1; q.gems += 2000; q.look.hood = 6; }, 60, dom(13)); assert.deepEqual(g.notes, []); assert.equal(g.S.flags.trono, 1); assert.equal(g.S.look.hood, 6); assert.equal(g.S.shadows.filter(z => z.b === 'voce').length, 1);
+  for (const [n, P, f] of [['sem lutar', dom(13), () => {}], ['no nível 195', dom(13, S => { S.lvl = 195; }), win], ['com sete vitórias', dom(13, S => { S.portals[13].c = 7; }), win]]) { g = put(q => { f(q); assert.ok(R.crown(q)); q.ach.o3 = 1; q.gems += 2000; q.look.hood = 6; }, 60, P); has(g, 'rank', 'conquistas', 'gems', 'visual'); assert.ok(!g.S.flags.trono, n); assert.ok(!g.S.shadows.some(z => z.b === 'voce'), n); assert.ok(!g.S.ach.o3 && g.S.look.hood !== 6, n); }
+  g = put(q => { q.flags.trono = 1; q.shadows.push({ id: 'v', b: 'voce', lv: 1, star: 0 }); busy(q); }, 3600, N(2)); assert.ok(!g.S.flags.trono && !g.S.shadows.some(z => z.b === 'voce'));
+});
+test('itens, sombras e cash das regiões só para quem está nelas e com tempo', () => {
+  let g = put(q => { for (const k of ['juramento', 'primeiram', 'regalia', 'primeirov']) q.inv.push({ id: k, k, star: 0, plus: 0, aff: [] }); busy(q); }, 3600, N(2)); has(g, 'itens'); assert.ok(!g.S.inv.some(i => D.ITEMS[i.k].r > 8)); assert.ok(!g.S.col.primeiram);
+  g = put(q => { for (const k of ['juramento', 'primeiram']) q.inv.push({ id: k, k, star: 0, plus: 0, aff: [] }); busy(q); }, 3600, dom(9)); assert.deepEqual(g.S.inv.filter(i => ['juramento', 'primeiram'].includes(i.k)).map(i => i.id), ['w', 'juramento']);
+  g = put(q => { for (const b of ['capita', 'arqverd']) q.shadows.push({ id: b, b, lv: 1, star: 0 }); q.stats.awake += 2; busy(q); }, 3600, dom(10)); has(g, 'sombras'); assert.ok(g.S.shadows.some(z => z.id === 'capita') && !g.S.shadows.some(z => z.id === 'arqverd'));
+  g = put(q => { q.cash = 1e12; busy(q, { time: 60, kills: 40, bosses: 1 }); }, 60, dom(9)); has(g, 'cash'); assert.ok(g.S.cash < 1.5e9, 'cash ' + g.S.cash); g = put(q => { q.cash += 1e7; }, 3600, dom(9)); has(g, 'cash');
 });
 test('cash, gems, essência e contadores', () => {
   let g = put(q => { q.cash = 1e12; q.gems = 1e12; q.ess = 1e12; }); has(g, 'cash', 'gems', 'ess'); assert.ok(g.S.cash <= 200 && g.S.gems < 1200 && g.S.ess < 3000, `${g.S.cash} ${g.S.gems} ${g.S.ess}`);
@@ -100,7 +108,7 @@ test('dias falsos de missão e semana paga duas vezes', () => {
   const a = R.cleanSave(copy(P)); a.stats.kills = 60; a.ach = { k1: 1 }; const b = copy(a); b.ach = {}; g = guard(a, R.cleanSave(b), 60, { now }); assert.ok(g.S.ach.k1, 'conquista paga não volta a pagar');
 });
 test('um abate só já pode soltar um item', () => { const g = put(q => { R.gain(q, R.makeItem('ferro')); q.stats.kills++; q.stats.time += 10; q.stats.runs++; }, 450, champ(1)); assert.deepEqual(g.notes, []); });
-test('conta nova com save colado', () => { const N = champ(6); N.lvl = 80; const g = guard(R.newSave('n'), N, BURST, { now, at: now - 6e5, days: 1, loose: true }); has(g, 'nivel', 'itens'); assert.ok(g.S.lvl <= 20, 'nível ' + g.S.lvl); assert.ok(g.S.inv.length <= 4); });
+test('conta nova com save colado', () => { const Z = champ(6); Z.lvl = 80; const g = guard(R.newSave('n'), Z, BURST, { now, at: now - 6e5, days: 1, loose: true }); has(g, 'nivel', 'itens'); assert.ok(g.S.lvl <= 20, 'nível ' + g.S.lvl); assert.ok(g.S.inv.length <= 4); });
 test('o corte é estável: o save corrigido passa inteiro na conferência seguinte', () => { for (const secs of [0, 30, 900, 86400]) { const f = q => { q.lvl = 90; q.rank = 7; q.re = 2; q.cash = 1e10; q.gems = 1e6; q.ess = 1e6; q.abyss = 200; q.castles = { sombrio: 30, infernal: 40, eter: 50 }; Object.assign(q.stats, { kills: 1e5, bosses: 5e3, time: 1e6, floors: 900, awake: 200, fuses: 1e5 }); for (let i = 0; i < 100; i++) { q.inv.push({ id: 'z' + i, k: R.pick(Object.keys(D.ITEMS)), star: i % 3, plus: i % 11, aff: [] }); q.shadows.push({ id: 'q' + i, b: R.pick(Object.keys(D.BOSSES)), lv: 30, star: i % 3 }); } for (const k in D.LOOK_REQ) for (const i in D.LOOK_REQ[k]) q.looks[k + i] = 1; for (const a of D.ACHS) q.ach[a[0]] = 1; }; const P = R.newSave('x'), g = put(f, secs), z = guard(P, g.S, secs, { now, at: now - secs * 1000 }); assert.deepEqual(z.notes, [], 'crédito ' + secs); assert.ok(g.used <= secs); } });
 test('voltar para uma cópia não devolve recompensa do dia nem da semana', () => { R.clock.off = now - Date.now(); const old = champ(3), cur = champ(4); R.rollDaily(cur); R.rollWeek(cur); cur.daily.q[0].done = 1; cur.wk.pay = 1; cur.stats.weeks = 3; cur.ran = ['so-1']; const S = rewind(cur, copy(old)); assert.equal(S.rank, 3); assert.ok(S.wk.pay && S.daily.q[0].done && S.stats.weeks === 3); assert.deepEqual(S.ran, ['so-1']); });
 test('textos e datas', () => { assert.equal(dayN('2027-3-3') - dayN('2027-2-28'), 3); assert.equal(noteText([]), ''); assert.match(noteText(['cash']), /tempo de jogo: cash$/); assert.ok(WEEK_MIN > 0); R.clock.off = 0; });
