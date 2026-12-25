@@ -61,8 +61,8 @@ export function cleanSave(raw, name) {
   S.eq = { w: own(raw.eq?.w, 'w') || any('w'), a: own(raw.eq?.a, 'a') || any('a'), s: own(raw.eq?.s, 'w') || null, r: own(raw.eq?.r, 'r') || null };
   if (S.eq.s === S.eq.w || S.lvl < SECOND_LVL) S.eq.s = null;
   if (Array.isArray(raw.shadows)) {
-    const seen = new Set();
-    S.shadows = raw.shadows.filter(s => s && Object.hasOwn(BOSSES, s.b) && typeof s.id === 'string' && s.id.length < 24 && !seen.has(s.id) && seen.add(s.id)).slice(0, 200).map(s => ({ id: s.id, b: s.b, lv: int(s.lv, 1, shadowMax(S)), star: BOSSES[s.b].own ? 0 : int(s.star, 0, 2, 0) }));
+    const seen = new Set(); let n = 0; // 200 no máximo, sem contar as únicas: elas nunca ficam de fora
+    S.shadows = raw.shadows.filter(s => s && Object.hasOwn(BOSSES, s.b) && typeof s.id === 'string' && s.id.length < 24 && !seen.has(s.id) && seen.add(s.id)).filter(s => BOSSES[s.b].own || n++ < 200).map(s => ({ id: s.id, b: s.b, lv: int(s.lv, 1, shadowMax(S)), star: BOSSES[s.b].own ? 0 : int(s.star, 0, 2, 0) }));
     const one = new Set(); S.shadows = S.shadows.filter(z => !BOSSES[z.b].own || !one.has(z.b) && one.add(z.b) && (z.b === 'guardiao' ? S.re >= 2 : raw.flags?.trono && S.rank === D.LAST));
   }
   S.team = (Array.isArray(raw.team) ? [...new Set(raw.team)] : []).filter(id => S.shadows.some(s => s.id === id)).slice(0, D.TEAM_SLOTS[S.rank]);
@@ -86,7 +86,7 @@ export function cleanSave(raw, name) {
   for (const k in raw.looks || {}) { const m = /^([a-z]+)(\d{1,2})$/.exec(k); if (m && D.LOOK_REQ[m[1]]?.[+m[2]]) S.looks[k] = 1; }
   for (const k in raw.col || {}) if (Object.hasOwn(ITEMS, k)) S.col[k] = 1; for (const i of S.inv) S.col[i.k] = 1;
   if (Array.isArray(raw.ran)) S.ran = raw.ran.filter(x => typeof x === 'string' && x.length < 40).slice(-20);
-  if (Array.isArray(raw.souls)) S.souls = raw.souls.filter(z => z && Object.hasOwn(BOSSES, z.b) && BOSSES[z.b].aura).slice(0, 5).map(z => ({ b: z.b, n: int(z.n, 1, 3, 3) }));
+  if (Array.isArray(raw.souls)) S.souls = raw.souls.filter(z => z && Object.hasOwn(BOSSES, z.b) && BOSSES[z.b].aura && !BOSSES[z.b].own).slice(0, 5).map(z => ({ b: z.b, n: int(z.n, 1, 3, 3) }));
   S.sets = [0, 1, 2].map(i => { const z = raw.sets?.[i]; if (!z || typeof z !== 'object') return null; const id = v => typeof v === 'string' && v.length < 24 ? v : null; return { n: String(z.n || '').replace(/[<>&"']/g, '').slice(0, 14), eq: Object.fromEntries(['w', 'a', 's', 'r'].map(k => [k, id(z.eq?.[k])])), team: (Array.isArray(z.team) ? z.team : []).map(id).filter(Boolean).slice(0, 6), slots: [0, 1, 2].map(j => Object.hasOwn(SKILLS, z.slots?.[j]) ? z.slots[j] : null), look: z.look ? cleanLook(z.look, S.col) : null }; });
   for (const k in raw.flags || {}) if (/^\w{1,12}$/.test(k)) S.flags[k] = 1; if (S.re < 1) delete S.flags.limiar; if (S.rank < D.LAST) delete S.flags.trono; if (S.rank < D.OUT) delete S.flags.lado;
   const P = raw.past; if (S.re && P && typeof P === 'object') S.past = { look: cleanLook(P.look, S.col), wk: Object.hasOwn(ITEMS, P.wk) && ITEMS[P.wk].t === 'w' ? P.wk : 'faca', ak: Object.hasOwn(ITEMS, P.ak) && ITEMS[P.ak].t === 'a' ? P.ak : 'trapos', wstar: int(P.wstar, 0, 2, 0) };

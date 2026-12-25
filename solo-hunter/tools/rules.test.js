@@ -25,7 +25,7 @@ test('lixo e valores absurdos viram um save jogável', () => {
 test('nível baixo não segura rank alto', () => { const S = R.cleanSave({ lvl: 5, rank: 8 }, 'x'); assert.equal(S.rank, 0); });
 test('comprar, vender e fundir nunca dá lucro', () => {
   for (const k of [...D.SHOP_W, ...D.SHOP_A]) {
-    const S = rich(); S.rank = 8; S.cash = D.ITEMS[k].price * 3; const c0 = S.cash, had = new Set(S.inv.map(i => i.id));
+    const S = rich(); S.rank = Math.max(8, D.ITEMS[k].r); S.cash = D.ITEMS[k].price * 3; const c0 = S.cash, had = new Set(S.inv.map(i => i.id));
     for (let i = 0; i < 3; i++) assert.equal(R.buy(S, k), null); const f = R.fuse(S, 'gear', k + '|0'); assert.equal(f.star, 1, k); assert.ok(R.sell(S, f.id) >= 0);
     for (const i of [...S.inv]) if (!had.has(i.id)) R.sell(S, i.id); assert.ok(S.cash <= c0, `${k}: ${c0} -> ${S.cash}`);
   }
@@ -62,10 +62,46 @@ test('almas esperando sobrevivem a fechar o jogo, e lixo não entra', () => {
   const S = R.newSave('t'); S.souls = [{ b: 'golem', n: 2 }, { b: 'nada', n: 3 }, { b: 'cobra', n: 99 }]; const Z = R.cleanSave(JSON.parse(JSON.stringify(S)), 't');
   assert.deepEqual(Z.souls, [{ b: 'golem', n: 2 }, { b: 'cobra', n: 3 }]);
 });
-test('Renascer guarda o que é do jogador, sela o que é forte demais e soma o bônus', () => {
-  const S = rich(); S.lvl = D.MAX_LVL; S.rank = 8; assert.ok(R.canRe(S)); const w = R.makeItem('nulidade'); S.inv.push(w); R.equip(S, w.id); const n = S.inv.length, cash = S.cash; assert.ok(R.reborn(S));
-  assert.deepEqual([S.lvl, S.rank, S.re, S.pts, S.cash], [1, 0, 1, D.RE_BONUS.pts, cash]); assert.ok(S.inv.length >= n && S.inv.includes(w)); assert.ok(R.sealed(S, w)); R.equip(S, w.id); assert.notEqual(S.eq.w, w.id);
-  const Z = R.cleanSave(JSON.parse(JSON.stringify(S)), 't'); assert.equal(Z.eq.w, S.eq.w); assert.equal(R.derive(Z).power, R.derive(S).power); assert.equal(R.reborn(S), false);
+// Caçador no topo de uma vida, com um pouco de tudo.
+const peak = (re = 0) => {
+  const S = rich(); S.re = re; S.lvl = D.MAX_LVL; S.exp = 0; S.rank = D.TOP; if (re > 1) S.shadows.push({ id: 'guard', b: 'guardiao', lv: 1, star: 0 }); const w = R.makeItem('nulidade'); w.star = 1; S.inv.push(w); S.col.nulidade = 1; R.equip(S, w.id); for (const b of ['golem', 'arquiteto', 'primeiro']) R.awaken(S, b); S.shadows.forEach(z => { if (!D.BOSSES[z.b].own) { z.lv = 30; z.star = 1; } });
+  S.pots = { exp: [3, 7] }; S.looks.fit5 = 1; S.look.fit = 5; S.ach.k1 = 1; S.codex.goblin = 400; S.stats.kills = 9e3; S.abyss = 61; S.portals[8] = { c: 12, n: 3, best: 70 }; S.castles.nada = 60; S.souls = [{ b: 'golem', n: 2 }]; R.rollDaily(S); R.rollWeek(S); R.saveSet(S, 0); S.attr.str = 100; S.pts -= 0; return S;
+};
+const KEEP = ['gems', 'pots', 'looks', 'ach', 'codex', 'col', 'stats', 'abyss', 'daily', 'wk', 'souls', 'ran', 'name'];
+test('primeiro Renascer: zera a vida, guarda o que é do jogador e a foto de quem ele era', () => {
+  const S = peak(), old = structuredClone(S), N = R.newSave('t'); assert.ok(R.canRe(S)); assert.ok(R.reborn(S)); assert.equal(S.re, 1);
+  assert.deepEqual([S.lvl, S.exp, S.rank, S.cash, S.ess, S.pts, S.sp], [1, 0, 0, 0, 0, 0, 0]); assert.deepEqual(S.inv.map(i => i.k), ['faca', 'trapos']); for (const k of ['attr', 'skills', 'slots', 'portals', 'castles']) assert.deepEqual(S[k], N[k], k); for (const k of KEEP) assert.deepEqual(S[k], old[k], k);
+  assert.deepEqual(S.shadows.map(z => [z.b, z.lv, z.star]), [['golem', 1, 1], ['arquiteto', 1, 1], ['primeiro', 1, 1]]); assert.equal(S.team.length, D.TEAM_SLOTS[0]); assert.deepEqual(S.past, { look: old.look, wk: 'nulidade', ak: R.item(old, old.eq.a).k, wstar: 1 }); assert.equal(S.sets[0].eq.w, null);
+  for (const [k, i] of D.RE_GIFT[1]) { assert.equal(R.lookLock(S, k, i), null, k); assert.equal((k in S.look ? S.look : S.prof)[k], i, k); } const d = R.derive(S); assert.deepEqual([d.exp, d.cash], [2, 1.5]); assert.equal(R.achVal(S, D.ACHS.find(a => a[0] === 'r3')), D.TOP, 'o rank já alcançado continua valendo');
+  const Z = R.cleanSave(JSON.parse(JSON.stringify(S)), 'Teste'); assert.deepEqual(strip(Z), strip(S)); assert.equal(R.derive(Z).power, d.power); assert.equal(R.reborn(S), false); assert.equal(S.re, 1);
+});
+test('segundo Renascer: só depois do Guardião, que vem junto; não existe terceiro', () => {
+  const S = peak(1); S.past = { look: S.look, wk: 'mestre', ak: 'guardiao', wstar: 2 }; assert.equal(R.canRe(S), false); assert.equal(R.reborn(S), false); assert.equal(R.nextStep(S).k, 'porta'); S.flags.limiar = 1; assert.ok(R.reborn(S)); assert.equal(S.re, 2); assert.equal(S.past.wk, 'mestre', 'a foto é a da primeira vida');
+  const g = S.shadows.filter(z => z.b === 'guardiao'); assert.deepEqual(g.map(z => [z.lv, z.star]), [[1, 0]]); assert.deepEqual(S.team, [g[0].id]); assert.equal(R.releaseShadow(S, g[0].id), null); S.team = []; assert.equal(R.releaseShadow(S, g[0].id), null, 'sombra única não é solta'); const d = R.derive(S); assert.deepEqual([d.exp, d.cash], [3, 2]); assert.deepEqual(strip(R.cleanSave(JSON.parse(JSON.stringify(S)), 'Teste')), strip(S));
+  R.addExp(S, 1e9); assert.equal(S.lvl, D.OUT_LVL); assert.equal(S.pts, R.ptsMax(S)); S.rank = D.TOP; assert.equal(R.canRe(S), false); assert.equal(R.reborn(S), false); for (const re of [0, 1]) { const Q = R.newSave('x'); Q.re = re; R.addExp(Q, 1e9); assert.equal(Q.lvl, D.MAX_LVL); assert.equal(Q.exp, 0); }
+});
+test('sombras de quem renasceu acompanham o rank dele até voltar ao que eram', () => {
+  const S = peak(), z = S.shadows.find(z => z.b === 'arquiteto'), full = R.shadowStats(S, z).atk; R.reborn(S); const at = q => { S.rank = q; z.lv = 30; return R.shadowStats(S, z).atk; }; const L = [0, 2, 4, 6, 8].map(at); for (let i = 1; i < L.length; i++) assert.ok(L[i] > L[i - 1]); assert.ok(L[0] < full / 20); S.attr = { ...S.attr, dom: 0 }; assert.equal(R.shadowTier(S, 'arquiteto'), D.BOSSES.arquiteto.t); S.rank = 2; assert.ok(R.shadowTier(S, 'guardiao') > R.shadowTier(S, 'arquiteto') + 1);
+});
+test('o próximo passo muda em cada ponto das três vidas', () => {
+  const S = R.newSave('x'), at = o => { Object.assign(S, o); const z = R.nextStep(S); return z && [z.k, z.lvl, z.ok, z.b]; }; assert.deepEqual(at({}), ['exam', 8, false, undefined]); assert.deepEqual(at({ lvl: 8 }), ['exam', 8, true, undefined]); assert.ok(R.canRank(S)); assert.deepEqual(at({ lvl: 129, rank: 8 }), ['re', 130, false, undefined]); assert.deepEqual(at({ lvl: 130 }), ['re', 130, true, undefined]); assert.equal(R.canRank(S), false);
+  assert.deepEqual(at({ re: 1 }), ['porta', 130, true, undefined]); S.flags.limiar = 1; assert.deepEqual(at({}), ['re', 130, true, undefined]); assert.deepEqual(at({ re: 2, lvl: 100 }), ['cross', 130, false, undefined]); assert.deepEqual(at({ lvl: 130 }), ['cross', 130, true, undefined]);
+  for (let q = D.OUT; q < D.LAST; q++) { const lvl = D.RANK_LVL[q + 1], b = D.LORDS[q - D.OUT]; S.portals = { [q]: { c: 7, n: 50, best: 1 } }; assert.deepEqual(at({ rank: q, lvl }), ['lord', lvl, false, b], 'à noite não conta'); assert.equal(R.canRank(S), false); S.portals[q].c = 8; assert.deepEqual(at({}), ['lord', lvl, true, b]); assert.ok(R.canRank(S)); assert.deepEqual(at({ lvl: lvl - 1 }), ['lord', lvl, false, b]); }
+  S.portals = { 13: { c: 30, n: 0, best: 1 } }; assert.deepEqual(at({ rank: 13, lvl: 199 }), ['throne', 200, false, 'voce']); assert.deepEqual(at({ lvl: 200 }), ['throne', 200, true, 'voce']); assert.equal(R.nextStep(S).n, D.CONQ); assert.ok(R.crown(S)); assert.equal(R.nextStep(S), null); assert.equal(R.canRank(S), false);
+});
+test('atravessar e tomar o trono: uma vez, na hora certa', () => {
+  for (const o of [{ re: 1, lvl: 130, rank: 8 }, { re: 2, lvl: 129, rank: 8 }, { re: 2, lvl: 130, rank: 7 }, { re: 2, lvl: 150, rank: 9 }]) { const S = Object.assign(R.newSave('x'), o); assert.equal(R.cross(S), false); assert.equal(S.rank, o.rank); assert.ok(!S.flags.lado); }
+  const S = Object.assign(R.newSave('x'), { re: 2, lvl: 130, rank: 8 }); assert.ok(R.cross(S)); assert.deepEqual([S.rank, S.flags.lado], [9, 1]); assert.equal(R.cross(S), false); assert.equal(R.crown(S), false); assert.equal(R.claimAch(S, 'o1'), 600); assert.equal(R.claimAch(S, 'o2'), 0);
+  S.rank = 13; S.lvl = 200; assert.equal(R.claimAch(S, 'o3'), 0); assert.deepEqual(R.lookLock(S, 'hood', 6) !== null, true); assert.ok(R.crown(S)); assert.equal(R.crown(S), false); assert.equal(S.shadows.filter(z => z.b === 'voce').length, 1); assert.equal(R.claimAch(S, 'o3'), 2000); assert.equal(R.lookLock(S, 'hood', 6), null); assert.deepEqual(strip(R.cleanSave(JSON.parse(JSON.stringify(S)), 'x')).shadows, S.shadows);
+});
+test('limpeza do save não aceita vida, domínio nem sombra única que não existem', () => {
+  const c = o => R.cleanSave({ ...R.newSave('x'), ...o }, 'x'), sh = (...b) => b.map((b, i) => ({ id: 'z' + i, b, lv: 99, star: 2 })), own = S => S.shadows.filter(z => D.BOSSES[z.b].own).map(z => z.b); let S = c({ re: 99, lvl: 999, rank: 99 }); assert.deepEqual([S.re, S.lvl, S.rank], [2, 200, 13]); for (const re of [-3, NaN, '1x', null, {}]) assert.equal(c({ re }).re, 0, String(re));
+  for (const re of [0, 1]) { S = c({ re, lvl: 200, rank: 13, flags: { trono: 1, lado: 1, limiar: 1 }, shadows: sh('guardiao', 'voce', 'golem') }); assert.deepEqual([S.lvl, S.rank], [130, 8]); assert.deepEqual(own(S), []); assert.equal(S.shadows.length, 1); assert.deepEqual(S.flags, re ? { limiar: 1 } : {}); }
+  S = c({ re: 2, lvl: 189, rank: 13, flags: { trono: 1, lado: 1 }, shadows: sh('guardiao', 'guardiao', 'voce') }); assert.equal(S.rank, 12, 'domínio V só do nível 190'); assert.deepEqual(own(S), ['guardiao'], 'uma de cada e sem trono não há a segunda'); assert.equal(S.shadows[0].star, 0); assert.ok(!S.flags.trono && S.flags.lado); S = c({ re: 2, lvl: 200, rank: 13, shadows: sh('voce') }); assert.deepEqual(own(S), []); S = c({ re: 2, lvl: 200, rank: 13, flags: { trono: 1 }, shadows: sh('voce', 'voce') }); assert.deepEqual(own(S), ['voce']);
+  assert.deepEqual(c({ re: 2, souls: [{ b: 'guardiao', n: 3 }, { b: 'voce', n: 3 }, { b: 'capita', n: 3 }] }).souls, [{ b: 'capita', n: 3 }], 'sombra única não desperta de alma'); assert.deepEqual(Object.keys(c({ portals: { 13: { c: 1 }, 14: { c: 1 }, '-1': { c: 1 } } }).portals), ['13']);
+  // mochila de sombras cheia não engole a única que acabou de chegar
+  const F = peak(1); F.shadows = Array.from({ length: 200 }, (_, i) => ({ id: 'f' + i, b: 'golem', lv: 1, star: 0 })); F.flags.limiar = 1; assert.ok(R.reborn(F)); S = R.cleanSave(JSON.parse(JSON.stringify(F)), 'x'); assert.equal(S.shadows.length, 201); assert.deepEqual(own(S), ['guardiao']); assert.equal(c({ shadows: Array.from({ length: 300 }, (_, i) => ({ id: 'f' + i, b: 'golem' })) }).shadows.length, 200);
+  assert.ok(!c({ past: { wk: 'mestre' } }).past); S = c({ re: 1, past: { look: { hood: 99 }, wk: 'trapos', ak: '__proto__', wstar: 9 } }); assert.deepEqual([S.past.wk, S.past.ak, S.past.wstar], ['faca', 'trapos', 2]); assert.ok(S.past.look.hood < D.LOOK.hood.length);
 });
 test('conjunto salvo volta igual, e item vendido não quebra nada', () => {
   const S = rich(); S.lvl = 60; S.rank = 5; const a = R.makeItem('espectral'), b = R.makeItem('ferro'); S.inv.push(a, b); R.equip(S, a.id); R.saveSet(S, 0); R.equip(S, b.id); assert.ok(R.useSet(S, 0)); assert.equal(S.eq.w, a.id);

@@ -3,27 +3,77 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as D from '../public/js/data.js';
 import * as R from '../public/js/rules.js';
-import { createRun, makePlayer, step, chooseBoon, castSkill, castUlt, startDodge, rollBoons, W, H } from '../public/js/engine.js';
+import { createRun, makePlayer, step, chooseBoon, castSkill, castUlt, startDodge, rollBoons, hitEnemy, W, H } from '../public/js/engine.js';
 import { drive } from '../public/js/bot.js';
 
 const hero = (S, i = 0) => makePlayer(i, 'p' + i, S.look, R.derive(S), i);
-function sim(o, n, boost, max = 240) {
+function sim(o, n, boost, max = 240, see) {
   const S = R.newSave('t'); const ps = Array.from({ length: n }, (_, i) => hero(S, i)); for (const p of ps) { p.st.atk *= boost; p.hp = p.max = p.st.hp = 1e9; }
   const r = createRun({ ...o, players: ps, co: n > 1 }); let t = 0;
   while (r.state !== 'won' && r.state !== 'lost' && t < max) {
-    for (const p of ps) drive(r, p, 1 / 30, 0.8); step(r, 1 / 30); t += 1 / 30; JSON.stringify(r.ev); r.ev.length = 0;
+    for (const p of ps) drive(r, p, 1 / 30, 0.8); step(r, 1 / 30); t += 1 / 30; JSON.stringify(r.ev); if (see) for (const e of r.ev) see(e, r); r.ev.length = 0;
     for (const p of ps) { assert.ok(p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H, 'fora da arena'); assert.ok(Number.isFinite(p.hp)); if (r.offers[p.id]) chooseBoon(r, p.id, 0); }
     for (const e of r.en) assert.ok(Number.isFinite(e.x + e.y + e.hp), e.key);
   }
   return { r, ps, t };
 }
-const B = [40, 90, 200, 420, 900, 2e3, 5e3, 1e4, 3e4];
-for (let tier = 0; tier < 9; tier++) test(`portal ${D.RANKS[tier]} até o boss cair`, () => { const x = sim({ mode: 'portal', tier }, 1, B[tier] * 3); assert.equal(x.r.state, 'won'); assert.ok(x.ps[0].loot.bosses.length >= 1); assert.ok(x.ps[0].loot.exp > 0 && x.ps[0].loot.cash > 0); });
+const B = [40, 90, 200, 420, 900, 2e3, 5e3, 1e4, 3e4, 6e4, 1.2e5, 2.2e5, 4e5, 7e5];
+for (let tier = 0; tier <= D.TOP; tier++) test(`portal ${D.RANKS[tier]} até o boss cair`, () => { const x = sim({ mode: 'portal', tier }, 1, B[tier] * 3); assert.equal(x.r.state, 'won'); assert.ok(x.ps[0].loot.bosses.length >= 1); assert.ok(x.ps[0].loot.exp > 0 && x.ps[0].loot.cash > 0); });
+for (let tier = D.OUT; tier <= D.LAST; tier++) test(`região ${D.RANKS[tier]}: três marcos e o boss`, () => {
+  const S = D.PORTAL_BOSS[tier], marks = [], x = sim({ mode: 'portal', tier }, 1, B[tier], 400, e => { if (e[0] === 'mark') marks.push(e[1]); }), L = x.ps[0].loot; assert.equal(x.r.state, 'won'); assert.equal(x.r.waves, 3); assert.deepEqual(marks, Array(3).fill(tier - D.OUT)); assert.equal(x.r.obj, null);
+  assert.equal(L.bosses.length, 1); assert.ok(S.includes(L.bosses[0]) && S.includes(x.r.lastBoss)); assert.ok(L.exp > D.RUN_EXP[tier] * 0.5 && L.cash > D.RUN_CASH[tier] * 0.4 && L.ess > 0, `${L.exp} ${L.cash}`); for (const i of L.items) assert.ok(D.ITEMS[i.k].r <= tier);
+});
+test('marco da região: enche com gente dentro, mais devagar com inimigo junto, e escorre vazio', () => {
+  for (const tier of [9, 12, 13]) {
+    const p = hero(R.newSave('t')), r = createRun({ mode: 'portal', tier, players: [p] }); p.st.atk = 0; p.max = p.hp = 1e12; while (r.state !== 'fight') step(r, 1 / 30); const go = (f, n = 30) => { const a = r.obj.p; for (let i = 0; i < n; i++) { p.hp = p.max; f(); step(r, 1 / 30); } return r.obj ? r.obj.p - a : 1; }, far = () => { r.en = []; p.x = r.obj.x < W / 2 ? W - 60 : 60; p.y = r.obj.y < H / 2 ? H - 60 : 80; }, inn = () => { r.en = []; p.x = r.obj.x; p.y = r.obj.y; };
+    assert.equal(go(far), 0); const a = go(inn); assert.ok(a > 0.1 && a < 0.16, 'por segundo ' + a); const out = go(far); assert.ok(out < 0 && out > -a / 3, 'escorre devagar ' + out); while (!r.en.length) { r.obj.p = 0; p.hp = p.max; step(r, 1 / 30); } r.obj.p = 0;
+    const b = go(() => { for (const e of r.en) { e.born = 0; e.fz = 9; e.x = r.obj.x; e.y = r.obj.y; } p.x = r.obj.x; p.y = r.obj.y; }); assert.ok(b > 0 && b < a * 0.6, `com inimigo ${b}, sem ${a}`); assert.equal(r.obj.hot, 1);
+    r.obj.p = 0; const x0 = r.obj.x, y0 = r.obj.y; go(inn, 150); assert.ok(r.obj); if (tier > 9) assert.ok(Math.hypot(r.obj.x - x0, r.obj.y - y0) > 20, 'o marco desta região anda'); else assert.deepEqual([r.obj.x, r.obj.y], [x0, y0]);
+    const c0 = p.loot.cash; for (let i = 0; i < 600 && r.obj; i++) { inn(); p.hp = p.max; step(r, 1 / 30); } assert.equal(r.obj, null); assert.ok(p.loot.cash > c0 && p.loot.exp > 0, 'dominar o marco paga na hora'); assert.equal(r.state, 'clear'); assert.equal(r.en.length, 0);
+  }
+});
+for (const boss of [...D.LORDS, 'guardiao']) test(`luta contra ${D.BOSSES[boss].n}: sem saque, uma fase de cada vez`, () => {
+  const b = D.BOSSES[boss], rage = [], x = sim({ mode: 'lord', boss }, 1, B[Math.floor(b.t)] / 6, 400, e => { if (e[0] === 'rage') rage.push(e[1]); }), L = x.ps[0].loot; assert.equal(x.r.state, 'won'); assert.equal(x.r.lastBoss, boss); assert.equal(x.r.wave, 1); assert.equal(rage.length, b.p3 ? 2 : 1);
+  assert.deepEqual([L.cash, L.exp, L.ess, L.items.length, L.bosses.length, L.kills[boss]], [0, 0, 0, 0, 0, 1]);
+});
+// Cada golpe novo sozinho, contra alguém parado: é anunciado, acerta depois do aviso e some quando o boss cai.
+const only = (k, ...a) => { const b = D.BOSSES.guardiao, old = [b.p1, b.p2, b.p3]; b.p1 = b.p2 = b.p3 = [[k, ...a]]; return () => { [b.p1, b.p2, b.p3] = old; }; };
+for (const [k, n, want] of [
+  ['sweep', 2, s => s.z.filter(z => z.k === 'cone' && z.r > 150).length >= 2], ['gates', 5, s => s.z.filter(z => z.st === 'lance' && z.len === 700).length >= 5 && s.fx.gate >= 5],
+  ['halves', 2, s => { const h = s.z.filter(z => z.st === 'half'); return h.length >= 4 && Math.abs(h[1].tel - h[0].tel) > 0.9 && (h[0].x !== h[1].x || h[0].y !== h[1].y); }], ['volley', 7, s => new Set(s.z.filter(z => z.st === 'arrows').slice(0, 7).map(z => z.x + '|' + z.y)).size === 7],
+  ['blades', 9, s => s.z.filter(z => z.st === 'sword').length >= 9 && s.shot.blade >= 9], ['mirror', 4, s => s.ghost >= 3 && s.z.filter(z => z.st === 'slash' && z.len === 370).length >= 4], ['clock', 1, s => { const c = s.z.filter(z => z.k === 'beam'); return c.length >= 2 && c.every(z => z.x === Math.round(W / 2 * 10) / 10 && z.dur > 4 && z.va); }]
+]) test('golpe ' + k, () => {
+  const back = only(k, n); try {
+    const p = hero(R.newSave('t')), r = createRun({ mode: 'lord', boss: 'guardiao', players: [p] }), s = { z: [], fx: {}, shot: {}, ghost: 0 }; p.st.atk = 0; let dmg = 0, first = Infinity, hitAt = 0;
+    for (let i = 0; i < 60 * 40; i++) {
+      p.max = p.hp = 1e9; p.shield = 0; p.x = W / 2; p.y = H * 0.7; step(r, 1 / 60); if (p.hp < 1e9) { dmg += 1e9 - p.hp; hitAt ||= r.t; }
+      for (const e of r.ev) { if (e[0] === 'z') { s.z.push(e[1]); if (e[1].foe) { assert.ok(e[1].tel >= 0.35, 'aviso curto demais: ' + e[1].tel); first = Math.min(first, r.t + e[1].tel); } } if (e[0] === 'fx') s.fx[e[1]] = (s.fx[e[1]] || 0) + 1; if (e[0] === 'sh') s.shot[e[10]] = (s.shot[e[10]] || 0) + 1; if (e[0] === 'ghost') s.ghost++; } r.ev.length = 0;
+      if (r.boss) assert.ok(Number.isFinite(r.boss.x + r.boss.y) && r.boss.x >= 0 && r.boss.x <= W && r.boss.y >= 0 && r.boss.y <= H, 'boss fora da arena'); for (const z of r.zones) assert.ok(Number.isFinite(z.x + z.y + z.a)); for (const q of r.shots) assert.ok(Number.isFinite(q.x + q.y));
+    }
+    assert.ok(want(s), JSON.stringify([s.fx, s.shot, s.ghost, s.z.slice(0, 4)])); assert.ok(dmg > 0, 'parado, leva o golpe'); assert.ok(hitAt >= first - 0.05, 'nada acerta antes do aviso'); assert.ok(r.zones.length < 60 && r.shots.length < 220);
+    r.boss.hp = 1; p.st.atk = 1e9; p.x = r.boss.x + 20; p.y = r.boss.y; for (let i = 0; i < 900 && r.state !== 'won'; i++) { p.hp = p.max; if (r.boss) { p.x = r.boss.x + 20; p.y = r.boss.y; } step(r, 1 / 60); } assert.equal(r.state, 'won'); assert.equal(r.zones.length + r.shots.length, 0);
+  } finally { back(); }
+});
+// Espera um inimigo com o jeito pedido aparecer e deixa só ele (e um companheiro, se precisar).
+function meet(ai, tier) { for (let n = 0; n < 40; n++) { const p = hero(R.newSave('t')), r = createRun({ mode: 'portal', tier, players: [p] }); r.ob = []; p.st.atk = 0; p.atkCd = 1e9; for (let i = 0; i < 700; i++) { p.hp = p.max = 1e9; step(r, 1 / 30); const e = r.en.find(q => q.ai === ai && !q.elite); if (e) { r.en = r.en.filter(q => q === e || q.ai !== ai).slice(0, 2); if (!r.en.includes(e)) r.en = [e]; e.born = 0; r.queue = []; r.pulse = 1e9; r.ev.length = 0; return { p, r, e }; } } } throw new Error('não apareceu ' + ai); }
+test('caçador inimigo: avança, termina com um corte e rola quando apanha', () => {
+  const { p, r, e } = meet('duel', 9); r.en = [e]; let rush = 0, cut = 0, hurt = 0; for (let i = 0; i < 60 * 20; i++) { p.x = W / 2; p.y = H / 2; p.hp = p.max; r.obj.p = 0; step(r, 1 / 60); if (p.hp < p.max) hurt++; if (e.st === 2) rush++; for (const v of r.ev) if (v[0] === 'z' && v[1].st === 'claw' && v[1].foe) cut++; r.ev.length = 0; } assert.ok(rush > 5 && cut >= 2 && hurt, `${rush} ${cut} ${hurt}`);
+  let roll = 0, miss = 0; for (let i = 0; i < 60 * 60 && !(roll && miss); i++) { p.x = W / 2; p.y = H / 2; p.hp = p.max; r.obj.p = 0; e.hp = e.max; const h = e.hp; if (i % 30 === 0 || e.ifr > 0) hitEnemy(r, e, 10, { p }); if (e.ifr > 0) assert.equal(e.hp, h, 'rolando ele não leva dano'); step(r, 1 / 60); for (const v of r.ev) if (v[0] === 'fx') { roll += v[1] === 'roll'; miss += v[1] === 'miss'; } r.ev.length = 0; } assert.ok(roll && miss);
+});
+test('curandeira: cura o companheiro ferido, nunca além do máximo; sem ferido, atira', () => {
+  let t; do t = meet('cura', 9); while (t.r.en.length < 2); const { p, r, e } = t, q = r.en.find(z => z !== e); q.born = 0; let mend = 0, orb = 0; const run = (s, f) => { for (let i = 0; i < 60 * s; i++) { p.x = W / 2; p.y = H * 0.8; p.hp = p.max; r.obj.p = 0; q.fz = 9; q.x = e.x + 60; q.y = e.y; f?.(); step(r, 1 / 60); for (const v of r.ev) { if (v[0] === 'fx' && v[1] === 'mend') mend++; if (v[0] === 'sh' && v[8]) orb++; } r.ev.length = 0; } };
+  q.hp = q.max * 0.4; const h0 = q.hp; run(12); assert.ok(mend > 0 && q.hp > h0 && q.hp <= q.max, `${mend} ${h0} ${q.hp}`); q.hp = q.max; const m0 = mend; orb = 0; run(12, () => { q.hp = q.max; }); assert.equal(mend, m0, 'não cura quem está inteiro'); assert.ok(orb > 0);
+});
+test('baú faminto: parado até alguém chegar perto', () => {
+  const { p, r, e } = meet('mimic', 10); r.en = [e]; e.t = 0; assert.equal(e.st, 5); const x = e.x, y = e.y, far = () => { p.x = e.x < W / 2 ? W - 40 : 40; p.y = e.y < H / 2 ? H - 60 : 80; p.hp = p.max; r.obj.p = 0; }; for (let i = 0; i < 180; i++) { far(); step(r, 1 / 60); } assert.deepEqual([e.st, e.x, e.y], [5, x, y]); r.ev.length = 0;
+  p.x = e.x + 80; p.y = e.y; step(r, 1 / 60); step(r, 1 / 60); assert.ok(r.ev.some(v => v[0] === 'fx' && v[1] === 'boo')); assert.equal(e.ai, 'hop'); let hurt = 0; for (let i = 0; i < 60 * 12; i++) { p.hp = p.max; r.obj.p = 0; p.x = W / 2; p.y = H / 2; step(r, 1 / 60); hurt += p.hp < p.max; } assert.ok(hurt, 'acordado, ataca'); const z = meet('mimic', 10); z.r.en = [z.e]; z.e.t = 0; hitEnemy(z.r, z.e, 5, { p: z.p }); z.p.x = 40; step(z.r, 1 / 60); assert.notEqual(z.e.st, 5, 'apanhou, acorda');
+});
 test('prova de rank', () => assert.equal(sim({ mode: 'exam', tier: 3.6 }, 1, 9e3).r.state, 'won'));
 test('co-op escala com o grupo e todos ganham saque', () => {
   const boss = n => { const S = R.newSave('t'), ps = Array.from({ length: n }, (_, i) => hero(S, i)), r = createRun({ mode: 'exam', tier: 0.6, players: ps, co: n > 1 }); for (let i = 0; i < 600 && !r.boss; i++) step(r, 1 / 30); return r.boss.max; };
   const [h1, h2, h4] = [1, 2, 4].map(boss); assert.ok(h2 > h1 * 1.4 && h4 > h2 * 1.4, `${h1} ${h2} ${h4}`);
   const x = sim({ mode: 'portal', tier: 0 }, 4, 200); assert.equal(x.r.state, 'won'); for (const p of x.ps) assert.ok(p.loot.exp > 0 && p.loot.cash > 0);
+  const y = sim({ mode: 'portal', tier: 10 }, 4, B[10] * 3); assert.equal(y.r.state, 'won'); for (const p of y.ps) assert.ok(p.loot.bosses.length === 1 && p.loot.exp > 0 && p.loot.cash > 0, 'região em grupo');
 });
 test('castelo e abismo avançam de andar', () => { const c = sim({ mode: 'castle', tier: 0, castle: 'sombrio', floor: 1 }, 1, 3e4, 60); assert.ok(c.r.floor > 3 || c.r.state === 'won'); const a = sim({ mode: 'abyss', tier: 1, floor: 1 }, 1, 3e4, 60); assert.ok(a.r.floor > 3); });
 test('sem jogar, o caçador fraco perde', () => { const p = hero(R.newSave('t')), r = createRun({ mode: 'portal', tier: 6, players: [p] }); for (let i = 0; i < 30 * 120 && r.state !== 'lost'; i++) { step(r, 1 / 30); r.ev.length = 0; if (r.offers[p.id]) chooseBoon(r, p.id, 0); } assert.equal(r.state, 'lost'); });
