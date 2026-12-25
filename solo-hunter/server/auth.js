@@ -12,6 +12,8 @@ export const certify = (k, t = Date.now()) => t.toString(36) + '.' + mac(k, t.to
 export function certTime(k, c) { const m = /^([0-9a-z]{6,12})\.([\w-]{43})$/.exec(typeof c === 'string' ? c : ''); if (!m) return null; const s = Buffer.from(m[2], 'base64url'); return s.length === 32 && timingSafeEqual(s, mac(k, m[1])) ? parseInt(m[1], 36) : null; }
 export const newToken = () => randomBytes(32).toString('base64url');
 export const newRecovery = () => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = randomBytes(16); return Array.from(b, (v, i) => (i && i % 4 === 0 ? '-' : '') + A[v % A.length]).join(''); };
+// O código vale digitado de qualquer jeito: minúsculo, sem traço, com espaço ou traço trocado pelo teclado. Devolve null se não tiver as 16 letras.
+export const readCode = c => { const s = String(c || '').slice(0, 80).toUpperCase().replace(/[^A-Z0-9]/g, ''); return s.length === 16 ? s.match(/.{4}/g).join('-') : null; };
 export function limiter(max, ms) {
   const m = new Map(); setInterval(() => { const t = Date.now(); for (const [k, v] of m) if (v.t < t) m.delete(k); }, 60000).unref();
   return { hit(k) { const t = Date.now(); let v = m.get(k); if (!v || v.t < t) m.set(k, v = { n: 0, t: t + ms }); return ++v.n > max; }, full(k) { const v = m.get(k); return !!v && v.t > Date.now() && v.n >= max; }, clear(k) { m.delete(k); } };

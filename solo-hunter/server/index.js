@@ -5,7 +5,7 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { openStore } from './store.js';
-import { hashPass, checkPass, sha, newToken, newRecovery, limiter, certify, certTime } from './auth.js';
+import { hashPass, checkPass, sha, newToken, newRecovery, readCode, limiter, certify, certTime } from './auth.js';
 import { newSave, cleanSave, publicCard, week, weekEnd } from '../public/js/rules.js';
 import { guard, rewind, coSum, WEEK_MIN, CREDIT_MAX, BURST, LOOSE_MAX } from '../public/js/guard.js';
 import { SERVERS } from '../public/js/data.js';
@@ -59,7 +59,7 @@ const API = {
   },
   'POST /api/recover': async q => {
     const d = await body(q), k = 'r' + String(d.user || '').toLowerCase().slice(0, 20); if (ipLogin.hit(ip(q)) || userFail.full(k)) throw new Err(429, 'Muitas tentativas. Espere 10 minutos'); if (!okPass(d.pass)) throw new Err(400, 'A senha precisa ter pelo menos 6 caracteres');
-    const u = okLogin(d.user) ? await store.byLogin(d.user) : null; if (!await checkPass(String(d.code || '').toUpperCase().trim().slice(0, 40), u?.recov)) { userFail.hit(k); throw new Err(401, 'Usuário ou código incorretos'); }
+    const code = readCode(d.code); if (!code) throw new Err(400, 'O código de recuperação tem 16 letras e números'); const u = okLogin(d.user) ? await store.byLogin(d.user) : null; if (!await checkPass(code, u?.recov)) { userFail.hit(k); throw new Err(401, 'Usuário ou código incorretos'); }
     const rec = newRecovery(); await store.setPass(u.id, await hashPass(d.pass), await hashPass(rec)); await store.dropSessions(u.id); return { token: await open(u.id), id: u.id, save: cleanSave(JSON.parse(u.save), u.name), rev: u.rev, recovery: rec };
   },
   'POST /api/logout': async q => { await store.dropSession(sha(bearer(q))); return { ok: true }; },

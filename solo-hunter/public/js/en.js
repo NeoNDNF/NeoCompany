@@ -1819,4 +1819,6 @@ Ainda não!|Not yet!
 Decreto|Decree
 Cinco habilidades do Outro Lado, uma por senhor vencido, cada uma mais forte que a anterior: Troca de Almas, Morte Vendida, Maré de Vidro, Parar o Tempo e Decreto do Trono. Quem já venceu recebe na hora.|Five skills from the Other Side, one for each lord you defeat, each stronger than the last: Soul Swap, Death's Bargain, Glass Tide, Time Stop and Throne's Decree. If you already beat them, you get yours right away.
 Do Mercado dos Ossos em diante os inimigos têm um pouco mais de vida, para acompanhar as habilidades novas.|From the Bone Market onward enemies have a little more health, to keep up with the new skills.
+Use o código que apareceu quando você criou a conta. Se já trocou a senha antes, vale o código mais novo.|Use the code you got when you created the account. If you already changed your password before, use the newest code.
+O código de recuperação tem 16 letras e números|The recovery code has 16 letters and numbers
 `;

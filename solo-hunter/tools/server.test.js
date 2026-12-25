@@ -41,7 +41,7 @@ test('conta: criar, entrar, recuperar, sair e apagar', async () => {
   assert.equal((await call('login', { user: 'Ana_1', pass: 'errada9' })).s, 401); assert.equal((await call('login', { user: 'Ninguem', pass: 'errada9' })).s, 401);
   const b = await call('login', { user: 'ANA_1', pass: 'segredo1' }); assert.equal(b.s, 200); assert.equal((await call('me', null, b.token)).id, a.id);
   await call('logout', {}, b.token); assert.equal((await call('me', null, b.token)).s, 401);
-  assert.equal((await call('recover', { user: 'Ana_1', code: 'AAAA-AAAA', pass: 'outra123' })).s, 401); const c = await call('recover', { user: 'Ana_1', code: a.recovery, pass: 'outra123' }); assert.equal(c.s, 200); assert.notEqual(c.recovery, a.recovery);
+  assert.equal((await call('recover', { user: 'Ana_1', code: 'AAAA-AAAA', pass: 'outra123' })).s, 400); assert.equal((await call('recover', { user: 'Ana_1', code: 'AAAA-AAAA-AAAA-AAAA', pass: 'outra123' })).s, 401); const c = await call('recover', { user: 'Ana_1', code: ' ' + a.recovery.toLowerCase().replaceAll('-', ' — ') + '.', pass: 'outra123' }); assert.equal(c.s, 200); assert.notEqual(c.recovery, a.recovery);
   assert.equal((await call('me', null, a.token)).s, 401, 'trocar a senha derruba os outros aparelhos'); assert.equal((await call('login', { user: 'Ana_1', pass: 'segredo1' })).s, 401);
   assert.equal((await call('delete', { pass: 'nada123' }, c.token)).s, 401); assert.equal((await call('delete', { pass: 'outra123' }, c.token)).s, 200); assert.equal((await call('login', { user: 'Ana_1', pass: 'outra123' })).s, 401);
 });
