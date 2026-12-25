@@ -17,6 +17,7 @@ export const NEWS = [
       ['Melhor', 'Veja lado a lado o que muda antes de trocar um equipamento, filtre por tipo e marque favoritas para não vender sem querer.'],
       ['Melhor', 'A luta não engasga mais no começo, e a qualidade se ajusta sozinha em celular mais fraco.'],
       ['Corrigido', 'Fechar o jogo na tela “Desperte!” não perde mais a sombra. No Abismo e nos castelos, todas as sombras são pagas.'],
+      ['Corrigido', 'O Abismo travava a partir do andar 55. Agora ele continua sem fim.'],
       ['Corrigido', 'As novidades agora mostram todas as versões que você perdeu, não só a última.'],
       ['Mudou', 'O servidor confere se os ganhos combinam com o tempo de jogo. Seu progresso atual não muda.']
     ]
