@@ -57,7 +57,7 @@ export function hunterBig(c, x, y, k, card, t, fl = 1) {
 
 // acampamento da guilda: fogueira, tendas, portal ao longe
 export function camp(c, w, h, t, card, team, tier) {
-  const b = D.BIOMES[tier], g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#101d26'); g.addColorStop(0.5, '#23454f'); g.addColorStop(0.72, '#5b6f62'); g.addColorStop(1, '#1a2826'); c.fillStyle = g; c.fillRect(0, 0, w, h); const gy = h * 0.545, q = min(w / 400, h / 480);
+  const b = D.BIOMES[tier], g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#101d26'); g.addColorStop(0.5, '#23454f'); g.addColorStop(0.72, '#5b6f62'); g.addColorStop(1, '#1a2826'); c.fillStyle = g; c.fillRect(0, 0, w, h); const q = min(w / 400, h / 480), gy = min(h * 0.545, h - 330 * q);
   const R = S.rng(41); c.fillStyle = '#fff'; for (let i = 0; i < 46; i++) { c.globalAlpha = 0.15 + 0.5 * Math.abs(sin(t * 0.6 + i)); c.fillRect(R() * w, R() * h * 0.42, 1.5, 1.5); } c.globalAlpha = 1;
   ridge(c, w, h, h * 0.47, h * 0.26, 5, '#24474f', 34); portal(c, w * 0.5, h * 0.335, 52 * q, t, tier === 8 ? '#f3ecdb' : b.glow, '#fff'); ridge(c, w, h, h * 0.54, h * 0.14, 19, '#1a363b', 28);
   c.fillStyle = '#2b3a30'; c.beginPath(); c.moveTo(0, h); c.lineTo(0, gy); c.quadraticCurveTo(w * 0.5, gy - 22 * q, w, gy + 4); c.lineTo(w, h); c.fill(); c.fillStyle = '#223027'; c.beginPath(); c.ellipse(w * 0.5, gy + 52 * q, w * 0.62, 42 * q, 0, 0, TAU); c.fill();

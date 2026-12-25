@@ -19,7 +19,9 @@ const root = () => $('#hud'), stage = () => $('#stage');
 // ---------- começo ----------
 play.start = o => {
   const s = A.S, st = R.derive(s); st.atk *= R.potion(s, 'forca'); const p = makePlayer('me', s.name, s.look, st, 0); p.kCash = R.potion(s, 'cash'); p.kExp = R.potion(s, 'exp');
-  play.o = o; begin(createRun({ ...o, players: [p] }), 'me', false);
+  play.o = o; // as três primeiras vitórias ensinam o jogo com inimigos mais brandos
+  const ease = o.mode === 'portal' && o.tier === 0 && !o.night && !o.mod ? [0.45, 0.65, 0.85][s.portals[0]?.c || 0] || 1 : 1;
+  begin(createRun({ ...o, ease, players: [p] }), 'me', false);
 };
 net.on.run = (run, id) => { const again = play.run && play.co; play.o = { mode: run.mode, tier: run.tier, castle: run.castle }; begin(run, id, true, again); };
 net.on.end = (m, r) => { if (!play.run && !r) return; const run = play.run || r; run.lastBoss = m.boss; if (play.run) play.me.loot = m.l; end(m.won, { loot: m.l, secs: m.secs, floor: m.floor, table: m.table, n: m.n, run, me: play.me }); };
@@ -198,7 +200,7 @@ function results() {
   ${got.length ? `<div class="army" style="margin-bottom:.7rem">${got.map(q => `<div class="sh ${q.z ? 'on' : ''}" style="min-height:7rem">${cv(`boss:${q.b}:${q.z ? 0 : '-'}`)}<span>${D.BOSSES[q.b].n}</span><small>${q.z ? 'Sombra nova' : q.lost ? 'Escapou' : 'Absorvida'}</small></div>`).join('')}</div>` : ''}
   ${L.items.length ? `<div class="sec">Encontrado</div><div class="grid">${L.items.slice(0, 15).map(i => tile(i, { a: 'peekI' })).join('')}</div>${g.sold ? `<p class="dim">Inventário cheio: ${g.sold} vendidos na hora.</p>` : ''}` : ''}
   ${x.table && x.n > 1 ? `<div class="sec">Grupo</div>${x.table.map((t, i) => `<div class="seat"><b style="width:1.4rem" class="${i ? 'dim' : 'gold'}">${i + 1}</b><span class="grow"><b>${esc(t.name)}</b><small>${t.kills} abates${t.rev ? ` · levantou ${t.rev}` : ''}</small></span><b class="num">${fmt(t.dmg)}</b></div>`).join('')}` : ''}
-  <div style="margin-top:1rem;display:grid;gap:.5rem">${next ? btn('Prova de Rank liberada', 'toExam', { c: 'gold big' }) : ''}<div class="row">${btn(play.co ? 'Voltar' : 'Base', 'resOut', { c: play.co || exam && won ? 'red' : 'dark', i: 'camp' })}${play.co || exam && won || o.mod ? '' : btn(won ? 'De novo' : 'Tentar de novo', 'again', { c: 'red', i: 'sword' })}</div></div></div>`;
+  <div class="acts">${next ? btn('Prova de Rank liberada', 'toExam', { c: 'gold big' }) : ''}<div class="row">${btn(play.co ? 'Voltar' : 'Base', 'resOut', { c: play.co || exam && won ? 'red' : 'dark', i: 'camp' })}${play.co || exam && won || o.mod ? '' : btn(won ? 'De novo' : 'Tentar de novo', 'again', { c: 'red', i: 'sword' })}</div></div></div>`;
   K.paint(f); const y = $('.in', f); y.scrollTop = 0; count(g); sfx(won ? 'claim' : 'back'); if (g.up) setTimeout(() => sfx('level'), 700); if (exam && won) { sfx('rank'); buzz([60, 60, 160]); }
 }
 function count(g) {

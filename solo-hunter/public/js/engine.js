@@ -27,7 +27,7 @@ export function createRun(o) {
   const r = {
     mode: o.mode, tier: o.tier || 0, castle: o.castle || null, mod: o.mod || null, night: o.night || 0, co: !!o.co, n, biome: bio,
     players: o.players, en: [], sh: [], shots: [], zones: [], orbs: [], ob: [], ev: [], t: 0, ts: 1, slow: 0, id: 1, wave: 0, waves: 5, floor: o.floor || 0,
-    state: 'ready', stT: 1.8, queue: [], pulse: 0, boss: null, bossKey: null, offers: {}, lag: o.co ? 0.13 : 0, cashK: 1, expK: 1, picks: 0
+    state: 'ready', stT: 1.8, queue: [], pulse: 0, boss: null, bossKey: null, offers: {}, ease: o.ease || 1, lag: o.co ? 0.13 : 0, cashK: 1, expK: 1, picks: 0
   };
   if (o.mode === 'exam') { r.tier = o.tier; r.waves = 0; }
   if (o.mode === 'castle') r.waves = D.CASTLES[o.castle].floors;
@@ -102,7 +102,7 @@ function spawn(r, key, o = {}) {
   let elite = null;
   if (key[0] === '*') { key = key.slice(1); elite = pick(['veloz', 'blindado', 'explosivo']); }
   const m = MOBS[key], t = r.T, [x, y] = o.x != null ? [o.x, o.y] : spot(r), coHp = 1 + 0.75 * (r.n - 1), coAt = 1 + 0.08 * (r.n - 1);
-  let hp = curve(D.MOB_HP, t) * m.hp * coHp, atk = curve(D.MOB_ATK, t) * m.atk * coAt, spd = m.spd * rnd(0.92, 1.08), fast = 1;
+  let hp = curve(D.MOB_HP, t) * m.hp * coHp * (0.5 + r.ease / 2), atk = curve(D.MOB_ATK, t) * m.atk * coAt * r.ease, spd = m.spd * rnd(0.92, 1.08), fast = 1;
   if (r.mod === 'colossal') hp *= 2; if (r.mod === 'enxame') { hp *= 0.75; atk *= 0.85; } if (r.mod === 'furioso') { spd *= 1.25; fast = 1.25; }
   if (elite) { hp *= 3; atk *= 1.25; if (elite === 'veloz') { spd *= 1.4; fast *= 1.25; } if (elite === 'blindado') hp *= 1.5; }
   const e = { id: r.id++, key, m, x, y, r: m.r * (elite ? 1.3 : 1) * (r.mod === 'colossal' ? 1.2 : 1), sc: (elite ? 1.3 : 1) * (r.mod === 'colossal' ? 1.2 : 1), hp, max: hp, atk, spd, fast, ai: m.ai, elite, st: 0, t: 0, cd: rnd(0.4, 1.4), born: 0.8, fl: 1, kx: 0, ky: 0, fz: 0, burn: 0, burnD: 0, hit: 0, tg: null, tgT: 0, wob: rnd(0, 9), add: !!o.add };
@@ -111,8 +111,8 @@ function spawn(r, key, o = {}) {
 
 function spawnBoss(r, key) {
   const b = BOSSES[key], t = r.T, co = 1 + 0.8 * (r.n - 1), solo = r.mode === 'exam' ? 0.85 : r.mode === 'castle' && key !== D.CASTLES[r.castle].boss ? 0.75 : 1;
-  const hp = curve(D.MOB_HP, t) * 19 * b.hp * co * solo * (r.mod === 'colossal' ? 1.5 : 1);
-  const e = { id: r.id++, key, m: b, boss: true, x: W / 2, y: H * 0.33, r: b.r, sc: 1, hp, max: hp, atk: curve(D.MOB_ATK, t) * 1.55 * (1 + 0.08 * (r.n - 1)), spd: b.spd, fast: r.mod === 'furioso' ? 1.25 : 1, ai: 'boss', st: 0, t: 0, cd: 0, born: 1.6, fl: 1, kx: 0, ky: 0, fz: 0, burn: 0, burnD: 0, hit: 0, wob: 0, wait: 0.6, mv: null, ph: 1, tg: null };
+  const hp = curve(D.MOB_HP, t) * 19 * b.hp * co * solo * (0.5 + r.ease / 2) * (r.mod === 'colossal' ? 1.5 : 1);
+  const e = { id: r.id++, key, m: b, boss: true, x: W / 2, y: H * 0.33, r: b.r, sc: 1, hp, max: hp, atk: curve(D.MOB_ATK, t) * 1.55 * r.ease * (1 + 0.08 * (r.n - 1)), spd: b.spd, fast: r.mod === 'furioso' ? 1.25 : 1, ai: 'boss', st: 0, t: 0, cd: 0, born: 1.6, fl: 1, kx: 0, ky: 0, fz: 0, burn: 0, burnD: 0, hit: 0, wob: 0, wait: 0.6, mv: null, ph: 1, tg: null };
   e.co = brain(r, e); r.en.push(e); r.boss = e; ev(r, 'boss', key); return e;
 }
 

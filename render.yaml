@@ -1,0 +1,19 @@
+# Publica o Solo Hunter no Render (plano grátis). O passo a passo está em solo-hunter/README.md
+services:
+  - type: web
+    name: solo-hunter
+    runtime: node
+    plan: free
+    rootDir: solo-hunter
+    buildCommand: npm ci --omit=dev
+    startCommand: node server/index.js
+    healthCheckPath: /api/status
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.0
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_URL # o Render pergunta: cole aqui o endereço do banco criado no Neon
+        sync: false
