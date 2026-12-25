@@ -10,6 +10,7 @@ import { View, opts } from './view.js';
 import { sfx, buzz, music } from './audio.js';
 import { net } from './coop.js';
 import * as Lv from './lives.js';
+import { t as tx } from './i18n.js';
 import { input, desk, keyOf, keyName } from './input.js';
 import { place, editHud } from './hud.js';
 
@@ -31,7 +32,7 @@ play.start = o => {
 net.on.run = (run, id) => { const again = play.run && play.co; play.o = { mode: run.mode, tier: run.tier, castle: run.castle }; S.setSelf({ look: A.S.look, ...pick4(R.derive(A.S)) }, A.S.past); if (again) run.t = 9; begin(run, id, true, again); };
 net.on.end = (m, r) => { if (!play.run && !r) return; const run = play.run || r; run.lastBoss = m.boss; run.rid = m.rid || run.rid; if (play.run) play.me.loot = m.l; end(m.won, { loot: m.l, secs: m.secs, floor: m.floor, table: m.table, n: m.n, note: m.note, run, me: play.me }); };
 net.on.abort = m => { if (!play.run) return; const run = play.run, me = play.me; end(false, { loot: me.loot, secs: run.t, floor: run.floor, n: run.n, run, me, note: m || 'Você saiu da partida' }); };
-net.on.say = (id, i) => { if (play.run && view) { const v = view.vis[id] ||= {}; v.say = 2.5; v.sayS = i; sfx('tap'); } else { const m = net.room?.m.find(q => q.id === id); if (m) K.toast(`${m.card.name}: ${i}`); } };
+net.on.say = (id, i) => { if (play.run && view) { const v = view.vis[id] ||= {}; v.say = 2.5; v.sayS = tx(i); sfx('tap'); } else { const m = net.room?.m.find(q => q.id === id); if (m) K.toast(`${m.card.name}: ${tx(i)}`); } };
 
 function begin(run, id, co, again) {
   shut(true); play.run = run; play.co = co; play.me = run.players.find(p => p.id === id); play.paused = false; if (!again) play.auto = false; over = 0; t0 = performance.now(); offered = false; keys.clear(); joy = null; cache = {};
@@ -163,7 +164,7 @@ function tick(r, me) {
   for (let i = 0; i < 3; i++) { const s = hud.sk[i]; if (!s) continue; const cd = me.cds[i] || 0, m = me.cdm?.[i] || 1; put('c' + i, Math.round(cd * 20), v => { s.style.setProperty('--cd', clamp(cd / m, 0, 1).toFixed(3)); s.lastChild.textContent = cd > 0 ? Math.ceil(cd) : ''; if (!v && cache['r' + i]) { s.classList.remove('rdy'); void s.offsetWidth; s.classList.add('rdy'); } cache['r' + i] = v > 0; }); }
   put('ul', Math.floor(me.ult), v => { hud.ul.style.setProperty('--u', v / 100); if (v >= 100 && !hud.ul.classList.contains('go')) sfx('claim'); hud.ul.classList.toggle('go', v >= 100); });
   const md = me.st.dodge + (me.bl.passo || 0), dg = Math.floor(me.dodge + 0.02); put('dg', md * 10 + dg, () => { hud.pips.innerHTML = Array.from({ length: md }, (_, i) => `<i class="${i < dg ? 'on' : ''}"></i>`).join(''); hud.dg.classList.toggle('off', !dg); });
-  if (play.co) put('mt', r.players.filter(p => p !== me).map(p => `${Math.round(p.hp / p.max * 50)}${p.down}${p.gone}`).join() + !!net.back(), () => { hud.mates.innerHTML = (net.back() ? '<span class="bad">Reconectando…</span>' : '') + r.players.filter(p => p !== me && !p.gone).map(p => `<div><span class="${p.down ? 'bad' : ''}">${esc(p.name)}${p.down ? ' caiu' : ''}</span>${bar(p.hp, p.max, p.down ? 'red' : '')}</div>`).join(''); });
+  if (play.co) put('mt', r.players.filter(p => p !== me).map(p => `${Math.round(p.hp / p.max * 50)}${p.down}${p.gone}`).join() + !!net.back(), () => { hud.mates.innerHTML = (net.back() ? '<span class="bad">Reconectando…</span>' : '') + r.players.filter(p => p !== me && !p.gone).map(p => `<div><span class="${p.down ? 'bad' : ''}">${K.who(p.name)}${p.down ? ' caiu' : ''}</span>${bar(p.hp, p.max, p.down ? 'red' : '')}</div>`).join(''); });
 }
 
 export const wclock = ms => `${Math.floor(ms / 6e4)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')},${Math.floor(ms / 100) % 10}`;
@@ -262,7 +263,7 @@ function extFrame(dt) {
   c.save(); if (!up) { c.globalAlpha = 0.9; const sp = S.sprite(e.b, 0, '', 4); S.blit(c, { ...sp, cv: S.silhouette(sp, '#0d2b2d', 'x4' + e.b) }, cx + shx, y, 1, s, s * 0.92, 0); c.globalAlpha = 0.35 + 0.2 * Math.sin(e.ph * 3); S.blit(c, S.sprite(e.b, 0, 's', 4), cx + shx, y, 1, s, s * 0.92, 0); }
   else { c.globalAlpha = Math.min(1, k * 1.5); S.blit(c, S.sprite(e.b, f, 's', 4), cx, y - Math.sin(k * Math.PI) * 20, 1, s, s * (0.7 + 0.3 * k)); c.globalAlpha = Math.max(0, 1 - k * 1.3); S.blit(c, S.sprite(e.b, f, 'w', 4), cx, y, 1, s, s); } c.restore();
   if (e.st === 'wait' || e.st === 'no') { const q = e.st === 'wait' ? ringR(e.t) : e.hold, near = Math.abs(q - 1) < 0.24; c.lineWidth = 7; c.strokeStyle = 'rgba(243,236,219,.9)'; c.beginPath(); c.arc(cx, cy, R0 * 1.35, 0, 7); c.stroke(); c.lineWidth = 5; c.strokeStyle = near ? '#62f0c4' : '#ff5238'; c.beginPath(); c.arc(cx, cy, R0 * 1.35 * q, 0, 7); c.stroke(); }
-  if (e.st !== 'wait' && e.stT < 1.1) { c.font = '800 34px "Grenze Gotisch",serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = '#060b0e'; c.fillStyle = e.q ? '#62f0c4' : '#ff8a74'; c.strokeText(e.tx, cx, cy - R0 * 1.6 - e.stT * 18); c.fillText(e.tx, cx, cy - R0 * 1.6 - e.stT * 18); }
+  if (e.st !== 'wait' && e.stT < 1.1) { c.font = '800 34px "Grenze Gotisch",serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = '#060b0e'; c.fillStyle = e.q ? '#62f0c4' : '#ff8a74'; c.strokeText(tx(e.tx), cx, cy - R0 * 1.6 - e.stT * 18); c.fillText(tx(e.tx), cx, cy - R0 * 1.6 - e.stT * 18); }
   if (up) { const l = Math.max(0, 1 - e.stT * 1.6); if (l > 0) { c.globalAlpha = l; c.fillStyle = '#c9ffee'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; } }
   if (e.st === 'up' && e.stT > 0.25 && !e.snd) { e.snd = 1; sfx('awake'); buzz([40, 40, 120]); }
   if (e.st === 'up' && e.stT > 1.4) { e.st = 'done'; const z = R.awaken(A.S, e.b), n = A.S.team.includes(z.id); A.S.souls.shift(); commit(); rez.got.push({ b: e.b, z }); const i = $('#full .in'); i.innerHTML = `<h1>${D.BOSSES[e.b].n}</h1><p class="lead">${n ? 'Agora luta ao seu lado.' : 'Entrou para o seu exército.'}</p><p class="mint" style="font-weight:700;margin-top:.3rem">Aura: +${R.auraVal(z)}% ${D.STAT_NAME[B.aura[0]].toLowerCase()}</p><div class="btns">${btn('Continuar', 'extOk', { c: 'mint big' })}</div>`; }
@@ -280,7 +281,7 @@ function results() {
   <div class="box deep" ${wk || lord ? 'hidden' : ''}><div class="row"><b class="grow">Nível <span id="rl">${g.before.lvl}</span></b>${g.up ? `<span class="tag gold">${ic('up')} +${g.up} ${g.up > 1 ? 'níveis' : 'nível'} · +${g.up * 3} pontos</span>` : ''}</div><div class="bar t" style="margin-top:.35rem"><i id="rx" style="width:${g.before.exp / D.expNeed(g.before.lvl) * 100}%"></i></div>${g.sk.map(k => `<p class="mint" style="margin-top:.4rem;font-weight:700">Nova habilidade: ${D.SKILLS[k].n}</p>`).join('')}</div>
   ${got.length ? `<div class="army" style="margin-bottom:.7rem">${[...got].sort((a, b) => !!b.z - !!a.z).slice(0, 12).map(q => `<div class="sh ${q.z ? 'on' : ''}" style="min-height:7rem">${cv(`boss:${q.b}:${q.z ? 0 : '-'}`)}<span>${D.BOSSES[q.b].n}</span><small>${q.z ? 'Sombra nova' : q.lost ? 'Escapou' : 'Absorvida'}</small></div>`).join('')}</div>` : ''}
   ${L.items.length ? `<div class="sec">Encontrado</div><div class="grid">${L.items.slice(0, 15).map(i => tile(i, { a: 'peekI' })).join('')}</div>${g.sold ? `<p class="dim">Inventário cheio: ${g.sold} vendidos na hora.</p>` : ''}` : ''}
-  ${x.table && x.n > 1 ? `<div class="sec">Grupo</div>${x.table.map((t, i) => `<div class="seat"><b style="width:1.4rem" class="${i ? 'dim' : 'gold'}">${i + 1}</b><span class="grow"><b>${esc(t.name)}</b><small>${t.kills} abates${t.rev ? ` · levantou ${t.rev}` : ''}</small></span><b class="num">${fmt(t.dmg)}</b></div>`).join('')}` : ''}
+  ${x.table && x.n > 1 ? `<div class="sec">Grupo</div>${x.table.map((t, i) => `<div class="seat"><b style="width:1.4rem" class="${i ? 'dim' : 'gold'}">${i + 1}</b><span class="grow"><b>${K.who(t.name)}</b><small>${t.kills} abates${t.rev ? ` · levantou ${t.rev}` : ''}</small></span><b class="num">${fmt(t.dmg)}</b></div>`).join('')}` : ''}
   <div class="acts">${next ? btn(Lv.stepName(next), 'toExam', { c: 'gold big' }) : lord && won && o.boss === 'guardiao' ? btn('Renascer', 'toExam', { c: 'gold big', i: 'phoenix' }) : ''}<div class="row">${btn(play.co || wk ? 'Voltar' : lord && won ? 'Continuar' : App.beyond() ? 'Trono' : 'Base', 'resOut', { c: play.co || (exam || lord) && won ? 'red' : 'dark', i: 'camp' })}${play.co || (exam || lord) && won || o.mod ? '' : btn(won ? 'De novo' : 'Tentar de novo', 'again', { c: 'red', i: 'sword' })}</div></div></div>`;
   K.paint(f); const y = $('.in', f); y.scrollTop = 0; count(g); sfx(won ? 'claim' : 'back'); if (g.up) setTimeout(() => sfx('level'), 700); if ((exam || lord) && won) { sfx('rank'); buzz([60, 60, 160]); }
 }

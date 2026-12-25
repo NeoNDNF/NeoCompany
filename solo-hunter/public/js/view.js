@@ -1,6 +1,7 @@
 // Desenha a partida e transforma os eventos do motor em efeitos, som e vibração.
 import * as D from './data.js';
 import * as S from './sprites.js';
+import { t as tx } from './i18n.js';
 import { tear } from './throne.js';
 import { shadowThrone } from './scenes.js';
 import { W, H } from './engine.js';
@@ -93,7 +94,7 @@ export class View {
       case 'tp': { const p = pl(e[1]); if (p && !p.remote) { this.ring(e[2], e[3] - 14, 40, '#c79bff', 0.3); } break; }
     }
   }
-  word(x, y, s, c, size = 17, l = 0.95) { this.nums.push({ x, y, v: s, k: -1, c, size, t: 0, vx: 0, l }); }
+  word(x, y, s, c, size = 17, l = 0.95) { this.nums.push({ x, y, v: tx(s), k: -1, c, size, t: 0, vx: 0, l }); }
 
   // ---------- quadro ----------
   draw(r, dt, me) {

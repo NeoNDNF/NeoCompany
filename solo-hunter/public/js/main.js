@@ -7,6 +7,7 @@ import { play, setGo } from './play.js';
 import { input, desk, poll } from './input.js';
 import { net } from './coop.js';
 import { title, camp, stage as lobbyStage } from './scenes.js';
+import { setLang, missing } from './i18n.js';
 import { throneCamp } from './throne.js';
 import { telling } from './lives.js';
 import { pauseAudio, unlock, music } from './audio.js';
@@ -102,9 +103,10 @@ const curtain = async () => { const e = $('#splash'); await Promise.race([tapped
 
 async function boot() {
   ui.name = 'boot'; K.installFrames(); K.installFrames(true); K.bindActions(document.body); applySet(); size(); requestAnimationFrame(frame);
+  if (A.set.lang !== 'pt') await setLang(A.set.lang).catch(() => {});
   await Promise.race([Promise.all(['700 20px "Grenze Gotisch"', '800 20px "Grenze Gotisch"', '500 16px Barlow', '600 16px Barlow', '700 16px Barlow'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
   music('menu'); const p = reach(); await Promise.race([p, new Promise(r => setTimeout(r, 2200))]);
   if (A.acc && !A.S && !A.online) { A.sync = 'off'; load(); } if (ui.name === 'boot') go('title', null, true); lock(); await curtain(); if (A.newV) A.onNew(A.newV); if (late) { const r = late; late = null; conflict(r); } document.body.dataset.ready = '1';
 }
-if (location.hash === '#teste') Object.assign(window, { A, D, ui, go, play, net, draw });
+if (location.hash === '#teste') Object.assign(window, { A, D, ui, go, play, net, draw, missing });
 boot();

@@ -5,6 +5,8 @@ import { sfx, unlock } from './audio.js';
 import { itemPow, itemName } from './rules.js';
 
 export const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+// Nome escolhido por alguém: aparece como foi escrito, em qualquer idioma.
+export const who = s => `<bdi>${esc(s)}</bdi>`;
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const uri = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`, svg = (w, h, b) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${b}</svg>`;
 

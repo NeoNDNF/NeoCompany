@@ -3,11 +3,13 @@ import { newSave, cleanSave, rollDaily, rollWeek, publicCard, derive, clock, now
 import { vol, setVol } from './audio.js';
 import { opts } from './view.js';
 import { VERSION } from './version.js';
+import { guess } from './i18n.js';
 
 const ls = { get(k) { try { return JSON.parse(localStorage.getItem('sh.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('sh.' + k, JSON.stringify(v)); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem('sh.' + k); } catch { /* sem armazenamento */ } } };
-const DEF = { music: 0.6, sfx: 0.8, buzz: true, shake: true, nums: true, q: 2, move: 'flut', left: false, autos: [0, 0, 0, 0], hud: {}, hudA: 1, keys: {}, mouse: true, pc: 'l', land: 'p', seen: '', realm: 'alvorada', un: 0, side: 1 };
+const DEF = { music: 0.6, sfx: 0.8, buzz: true, shake: true, nums: true, q: 2, move: 'flut', left: false, autos: [0, 0, 0, 0], hud: {}, hudA: 1, keys: {}, mouse: true, pc: 'l', land: 'p', seen: '', realm: 'alvorada', un: 0, side: 1, lang: '' };
 const set = { ...structuredClone(DEF), ...ls.get('set') };
 // ajustes de versões antigas
+if (!set.lang) set.lang = ls.get('set') ? 'pt' : guess(); // quem já jogava segue em português; quem chega agora usa o idioma do aparelho
 if (set.fixed) set.move = 'fixo'; if (set.autosk) set.autos = [1, 1, 1, 1]; delete set.fixed; delete set.autosk;
 export const A = { S: null, acc: ls.get('acc'), set, online: false, sync: 'local', stale: false, onConflict: null, onLogout: null, onFix: null, onOtherTab: null, onOld: null };
 // sync: local, busy, cloud, conflict, fail (aparelho cheio), off (sem conexão), old (jogo desatualizado)
