@@ -5,8 +5,11 @@ import { opts } from './view.js';
 import { VERSION } from './version.js';
 
 const ls = { get(k) { try { return JSON.parse(localStorage.getItem('sh.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('sh.' + k, JSON.stringify(v)); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem('sh.' + k); } catch { /* sem armazenamento */ } } };
-const DEF = { music: 0.6, sfx: 0.8, buzz: true, shake: true, nums: true, q: 2, fixed: false, left: false, autosk: false, land: 'p', seen: '', realm: 'alvorada', un: 0 };
-export const A = { S: null, acc: ls.get('acc'), set: { ...DEF, ...ls.get('set') }, online: false, sync: 'local', onConflict: null, onLogout: null };
+const DEF = { music: 0.6, sfx: 0.8, buzz: true, shake: true, nums: true, q: 2, move: 'flut', left: false, autos: [0, 0, 0, 0], hud: {}, hudA: 1, keys: {}, mouse: true, pc: 'l', land: 'p', seen: '', realm: 'alvorada', un: 0 };
+const set = { ...structuredClone(DEF), ...ls.get('set') };
+// ajustes de versões antigas
+if (set.fixed) set.move = 'fixo'; if (set.autosk) set.autos = [1, 1, 1, 1]; delete set.fixed; delete set.autosk;
+export const A = { S: null, acc: ls.get('acc'), set, online: false, sync: 'local', onConflict: null, onLogout: null };
 export const hasGuest = () => !!ls.get('save.guest');
 const key = () => 'save.' + (A.acc?.id || 'guest');
 
@@ -29,6 +32,8 @@ export async function push() {
     if (r.conflict) { A.sync = 'conflict'; A.onConflict?.(r); return false; } A.acc.rev = r.rev; if (A.S?.saved === at) A.acc.dirty = 0; ls.set('acc', A.acc); A.sync = 'cloud'; return true;
   } catch (e) { A.sync = 'off'; if (e.code === 401) drop(true); return false; } finally { busy = false; if (again) { again = false; tm = setTimeout(push, 300); } }
 }
+// Espera um envio em curso terminar e manda o que faltar: depois disto, a nuvem tem tudo.
+export async function flush() { for (let i = 0; i < 40 && A.sync === 'busy'; i++) await new Promise(r => setTimeout(r, 80)); return push(); }
 export function resolve(r, cloud) { A.acc.rev = r.rev; ls.set('acc', A.acc); if (cloud) fromCloud(r); else commit(); }
 function fromCloud(r) { A.acc.rev = r.rev; A.acc.dirty = 0; ls.set('acc', A.acc); A.sync = 'cloud'; A.S = cleanSave(r.save, A.acc.name); rollDaily(A.S, true); ls.set(key(), A.S); }
 

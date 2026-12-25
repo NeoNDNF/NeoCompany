@@ -3,7 +3,9 @@ import * as D from './data.js';
 import * as R from './rules.js';
 import * as K from './kit.js';
 import * as S from './sprites.js';
-import { A, commit, card, applySet, exportCode, importCode, login, register, recover, logout, removeAccount, wipe, start, hasGuest, load, resolve, api, power } from './app.js';
+import { input, desk, ACTS, keyOf, keyName, bindKey } from './input.js';
+import { mirror } from './hud.js';
+import { A, commit, card, applySet, exportCode, importCode, login, register, recover, logout, flush, removeAccount, wipe, start, hasGuest, load, resolve, api, power } from './app.js';
 import { portrait, hunterBig } from './scenes.js';
 import { sfx, buzz, music } from './audio.js';
 import { play } from './play.js';
@@ -23,15 +25,16 @@ const scr = {};
 export function go(name, arg = null, back) {
   if (!back && ui.name !== name && !['title', 'boot'].includes(ui.name)) { ui.hist.push([ui.name, ui.arg]); if (ui.hist.length > 12) ui.hist.shift(); }
   if (ROOT.includes(name)) ui.hist = name === 'hub' ? [] : [['hub', null]];
-  ui.name = name; ui.arg = arg; ui.try = null; shut(true); draw(true); if (name === 'hub' && !play.recover()) greet();
+  ui.name = name; ui.arg = arg; ui.try = null; shut(true); if (name === 'rank') loadTop(); draw(true); if (name === 'hub' && !play.recover()) greet();
 }
 const ROOT = ['hub', 'hunter', 'gates', 'army', 'forge'];
 export function back() { if (shut()) return true; if (play.run) { play.pause(); return true; } const p = ui.hist.pop(); if (!p) return false; ui.name = p[0]; ui.arg = p[1]; ui.try = null; draw(true); return true; }
 actions.back = () => back();
 actions.go = v => { const [n, a] = v.split(':'); go(n, a || null); };
-actions.tab = v => { ui.tab[ui.name] = v; draw(true); };
+actions.tab = v => { ui.tab[ui.name] = v; if (ui.name === 'rank') loadTop(v); draw(true); };
 export function draw(top) {
-  const e = $('#screen'), P = q => q && getComputedStyle($('.col', q) || q).overflowY === 'auto' && $('.col', q) || q, y = top ? 0 : P($('.body', e))?.scrollTop || 0; e.innerHTML = scr[ui.name](ui.arg); e.dataset.s = ui.name; K.paint(e); const b = P($('.body', e)); if (b) b.scrollTop = y;
+  const e = $('#screen'), P = q => q && getComputedStyle($('.col', q) || q).overflowY === 'auto' && $('.col', q) || q, y = top ? 0 : P($('.body', e))?.scrollTop || 0, f = $('#stage').classList.contains('kb') && e.contains(document.activeElement) && document.activeElement.dataset; e.innerHTML = scr[ui.name](ui.arg); e.dataset.s = ui.name; K.paint(e); const b = P($('.body', e)); if (b) b.scrollTop = y;
+  if (f?.a) [...e.querySelectorAll(`[data-a="${f.a}"]`)].find(q => q.dataset.v === f.v)?.focus({ preventScroll: true }); // quem navega por teclado não perde o lugar
   if (!play.run) music('menu');
 }
 const save = (snd) => { commit(); if (snd) sfx(snd); draw(); };
@@ -258,23 +261,42 @@ actions.ban = v => { const l = R.lookLock(A.S, 'banner', +v); if (l && !l.g) ret
 actions.cardOf = id => { const c = cards.get(id); if (c) sheet(`${licence(c, id)}<dl class="stats"><dt>Arma</dt><dd>${esc(c.w)}</dd><dt>Armadura</dt><dd>${esc(c.a || '')}</dd>${c.fav ? `<dt>Sombra favorita</dt><dd>${D.BOSSES[c.fav.b]?.n || ''} · nível ${c.fav.lv}</dd>` : ''}<dt>Partidas em grupo</dt><dd>${fmt(c.stats.coop)}</dd></dl>`); };
 
 // ---------- ranking ----------
-let top = null, topK = '';
+let top = null, topN = 0, topT = 0; // top.tab diz de qual aba é a lista guardada
+// Busca sempre ao abrir, ao trocar de aba e a cada 15 s. Antes envia o que este aparelho ainda não mandou.
+async function loadTop(tab = ui.tab.rank || 'power') {
+  if (!A.online) return; const n = ++topN; topT = Date.now(); let r = null; try { if (A.acc?.dirty) await flush(); r = await api('top?by=' + tab); } catch { /* fica a lista anterior */ }
+  if (n !== topN) return; if (r) top = { tab, l: r.top }; else if (top?.tab !== tab) top = { tab, err: 1 }; if (ui.name === 'rank' && !play.run && !$('#sheet').className) draw();
+}
+setInterval(() => { if (ui.name === 'rank' && !document.hidden && !play.run && !$('#sheet').className && Date.now() - topT > 14000) loadTop(); }, 3000);
 scr.rank = () => {
   const tab = ui.tab.rank || 'power';
-  if (A.online && topK !== tab) { topK = tab; top = null; api('top?by=' + tab).then(r => { top = r.top; }, () => { top = 'err'; }).then(() => { if (ui.name === 'rank') draw(); }); }
-  const b = !A.online ? `<div class="box deep"><h3>Sem conexão</h3><p class="lead">O ranking mostra os caçadores da versão online.</p></div>` : top === 'err' ? '<p class="lead">Não consegui carregar. Volte e tente de novo.</p>' : !top ? '<p class="lead">Buscando os melhores…</p>' : top.length ? top.map((c, i) => `<button class="seat" data-a="cardOf" data-v="t${i}"><b style="width:1.9rem;text-align:center;font:800 1.6rem/1 'Grenze Gotisch',serif" class="${i < 3 ? 'gold' : 'dim'}">${i + 1}</b><span class="ava">${face(c, 't' + i)}</span><span class="grow"><b class="cut">${esc(c.name)}</b><small>${esc(c.prof?.title || 'Nível ' + c.lvl)}</small></span><b class="gold num">${tab === 'power' ? fmt(c.power) : c.abyss}</b>${seal(c.rank, 2.4)}</button>`).join('') : '<p class="lead">Ninguém por aqui ainda. O primeiro lugar está livre.</p>';
+  const T = top?.tab === tab ? top : null; if (A.online && !T && Date.now() - topT > 5000) loadTop(tab);
+  const b = !A.online ? `<div class="box deep"><h3>Sem conexão</h3><p class="lead">O ranking mostra os caçadores da versão online.</p></div>` : T?.err ? '<p class="lead">Não consegui carregar. Vou tentar de novo em instantes.</p>' : !T ? '<p class="lead">Buscando os melhores…</p>' : T.l.length ? T.l.map((c, i) => `<button class="seat ${A.acc && c.name === A.acc.name ? 'me' : ''}" data-a="cardOf" data-v="t${i}"><b style="width:1.9rem;text-align:center;font:800 1.6rem/1 'Grenze Gotisch',serif" class="${i < 3 ? 'gold' : 'dim'}">${i + 1}</b><span class="ava">${face(c, 't' + i)}</span><span class="grow"><b class="cut">${esc(c.name)}</b><small>${esc(c.prof?.title || 'Nível ' + c.lvl)}</small></span><b class="gold num">${tab === 'power' ? fmt(c.power) : c.abyss}</b>${seal(c.rank, 2.4)}</button>`).join('') : '<p class="lead">Ninguém por aqui ainda. O primeiro lugar está livre.</p>';
   return `<div class="skin" style="position:absolute;inset:0"></div>${head('Ranking')}${tabs([['power', 'Poder'], ['abyss', 'Abismo']])}<div class="body"><div class="cols">${b}</div></div>`;
 };
-export const staleTop = () => { topK = ''; };
 
 // ---------- ajustes ----------
 const sl = (k, n) => `<label class="sl"><span>${n}</span><input type="range" min="0" max="1" step="0.05" value="${A.set[k]}" data-set="${k}" aria-label="${n}"></label>`, tg = (k, n) => `<div class="sl"><span>${n}</span><button class="tg ${A.set[k] ? 'on' : ''}" data-a="tgS" data-v="${k}" role="switch" aria-checked="${!!A.set[k]}" aria-label="${n}"></button></div>`;
-const LAND = [['p', 'Em pé'], ['l', 'Deitado'], ['a', 'Automático']];
-export const confBody = () => `<div class="sec">Posição da tela</div><div class="box"><div class="seg" style="margin:0">${LAND.map(([v, n]) => `<button class="${(A.set.land || 'p') === v ? 'on' : ''}" data-a="land" data-v="${v}">${n}</button>`).join('')}</div><p class="dim" style="margin-top:.5rem">No automático, o jogo gira junto com o celular.</p></div><div class="sec">Som</div><div class="box">${sl('music', 'Música')}${sl('sfx', 'Efeitos')}${tg('buzz', 'Vibração')}</div><div class="sec">Controles</div><div class="box">${tg('fixed', 'Direcional fixo')}${tg('left', 'Modo canhoto')}${tg('autosk', 'Usar habilidades sozinho')}</div><div class="sec">Imagem</div><div class="box">${tg('shake', 'Tremor da tela')}${tg('nums', 'Números de dano')}<div class="sl"><span>Qualidade</span></div><div class="seg" style="margin:0">${[[1, 'Leve'], [2, 'Boa'], [3, 'Máxima']].map(([v, n]) => `<button class="${A.set.q === v ? 'on' : ''}" data-a="qual" data-v="${v}">${n}</button>`).join('')}</div></div>`;
+const seg = (L, on, a) => `<div class="seg" style="margin:0">${L.map(([v, n]) => `<button class="${on === v ? 'on' : ''}" data-a="${a}" data-v="${v}">${n}</button>`).join('')}</div>`;
+const LAND = [['p', 'Em pé'], ['l', 'Deitado'], ['a', 'Automático']], MOVE = { flut: ['Livre', 'O direcional aparece onde o dedo tocar.'], fixo: ['Fixo', 'O direcional fica sempre no mesmo lugar.'], setas: ['Setas', 'Quatro setas no canto. Dá para deslizar o dedo de uma para outra.'] };
+const autos = () => { const s = A.S, L = [0, 1, 2].map(i => s?.slots[i] ? [s.slots[i], D.SKILLS[s.slots[i]].n, D.SKILLS[s.slots[i]].col] : ['lock', 'Espaço ' + (i + 1), '#5b6d70']); L.push(['ult', 'Legião', '#62f0c4']); return `<div class="autos">${L.map(([k, n, c], i) => `<button class="${A.set.autos[i] ? 'on' : ''}" data-a="autoS" data-v="${i}" role="switch" aria-checked="${!!A.set.autos[i]}" style="--k:${c}">${ic(k)}<span>${n}</span><small>${A.set.autos[i] ? 'Automático' : 'Manual'}</small></button>`).join('')}</div>`; };
+export const confBody = () => { const pc = desk(); return `<div class="sec">Posição da tela</div><div class="box">${pc ? seg([['l', 'Tela larga'], ['p', 'Coluna']], A.set.pc, 'land') : seg(LAND, A.set.land || 'p', 'land')}<p class="dim" style="margin-top:.5rem">${pc ? 'A coluna deixa o jogo estreito, como no celular.' : 'No automático, o jogo gira junto com o celular.'}</p></div>
+<div class="sec">Controles</div><div class="box">${pc ? `<div class="row" style="margin-bottom:.5rem">${btn('Escolher teclas', 'keysAsk')}</div>${tg('mouse', 'Andar com o mouse')}<p class="dim">Segure o botão esquerdo para andar até o cursor. O direito esquiva. Controle de videogame também funciona: é só conectar.</p>` : `<b style="display:block;margin-bottom:.4rem">Para andar</b>${seg(Object.entries(MOVE).map(([v, q]) => [v, q[0]]), A.set.move, 'moveS')}<p class="dim" id="mvd" style="margin:.5rem 0">${MOVE[A.set.move][1]}</p>`}${tg('left', 'Modo canhoto')}<div class="row" style="margin-top:.5rem">${btn('Personalizar botões', 'hudEdit', { i: 'edit', c: 'mint' })}</div></div>
+<div class="sec">Poderes automáticos</div><div class="box">${autos()}<p class="dim" style="margin-top:.5rem">Os ligados saem sozinhos quando há inimigo perto. Na luta, segure o botão do poder para ligar ou desligar.</p></div>
+<div class="sec">Som</div><div class="box">${sl('music', 'Música')}${sl('sfx', 'Efeitos')}${pc ? '' : tg('buzz', 'Vibração')}</div><div class="sec">Imagem</div><div class="box">${tg('shake', 'Tremor da tela')}${tg('nums', 'Números de dano')}<div class="sl"><span>Qualidade</span></div>${seg([[1, 'Leve'], [2, 'Boa'], [3, 'Máxima']], A.set.q, 'qual')}</div>`; };
+actions.moveS = (v, b) => { A.set.move = v; applySet(); $$('button', b.parentNode).forEach(q => q.classList.toggle('on', q === b)); $('#mvd').textContent = MOVE[v][1]; play.rebuild(); };
+actions.autoS = (i, b) => { A.set.autos[i] = A.set.autos[i] ? 0 : 1; applySet(); const e = b.parentNode, d = document.createElement('div'); d.innerHTML = autos(); e.replaceWith(d.firstChild); play.layout(); };
+// ---------- teclas ----------
+const keysBody = w => `<h2>Teclas</h2><p class="dim" style="font-weight:600">${w ? 'Aperte a tecla nova. Esc desiste.' : 'Clique em uma linha para trocar. As setas do teclado também andam.'}</p><div class="keys">${ACTS.map(([a, n]) => `<button class="${w === a ? 'on' : ''}" data-a="keyS" data-v="${a}"><span>${n}</span><kbd>${w === a ? '…' : keyName(keyOf(a))}</kbd></button>`).join('')}</div><div class="row" style="margin-top:.7rem">${btn('Voltar ao padrão', 'keysDef')}${btn('Pronto', 'keysOk', { c: 'mint' })}</div>`;
+let keysBack = false; const keysSheet = w => sheet(keysBody(w), { w: 'mid', lock: 1 });
+actions.keysAsk = () => { keysBack = !!play.run; keysSheet(); };
+actions.keyS = a => { keysSheet(a); input.listen = c => { input.listen = null; if (c !== 'Escape') bindKey(a, c); keysSheet(); }; };
+actions.keysDef = () => { input.listen = null; A.set.keys = {}; applySet(); keysSheet(); };
+actions.keysOk = () => { input.listen = null; shut(true); if (keysBack) { play.rebuild(); actions.runConf(); } };
 scr.conf = () => `<div class="skin" style="position:absolute;inset:0"></div>${head('Ajustes')}<div class="body"><div class="flow">${confBody()}<div class="sec">Conta</div><div class="box">${A.acc ? `<p style="font-weight:600;margin-bottom:.6rem">Conectado como <b class="mint">${esc(A.acc.name)}</b><br><span class="dim">${{ cloud: 'Tudo salvo na nuvem', busy: 'Salvando…', off: 'Sem conexão. Salvo só neste aparelho por enquanto', local: 'Salvo neste aparelho', conflict: 'Progresso diferente em outro aparelho', fail: 'Este aparelho não deixou salvar' }[A.sync]}</span></p><div class="row">${btn('Sair', 'logoutAsk', { i: 'logout' })}${btn('Apagar conta', 'delAcc')}</div>` : `<p class="lead" style="margin-bottom:.6rem">Você joga sem conta. O progresso fica só neste aparelho.</p>${A.online ? btn('Criar conta e guardar progresso', 'register', { c: 'mint', k: 'w100' }) : ''}`}</div>
-${ui.inst || document.fullscreenEnabled ? `<div class="sec">Tela</div><div class="row">${ui.inst ? btn('Instalar no celular', 'install', { c: 'mint' }) : ''}${document.fullscreenEnabled ? btn('Tela cheia', 'full') : ''}</div>` : ''}
+${ui.inst || document.fullscreenEnabled ? `<div class="sec">Tela</div><div class="row">${ui.inst ? btn(desk() ? 'Instalar no computador' : 'Instalar no celular', 'install', { c: 'mint' }) : ''}${document.fullscreenEnabled ? btn('Tela cheia', 'full') : ''}</div>` : ''}
 <div class="sec">Progresso</div><div class="box"><p class="dim" style="margin-bottom:.6rem">O código guarda tudo. Cole em outro aparelho para continuar de onde parou.</p><div class="row">${btn('Copiar código', 'copySave', { i: 'copy' })}${btn('Colar código', 'pasteSave')}</div>${A.acc ? '' : `<div style="margin-top:.6rem">${btn('Apagar tudo e recomeçar', 'wipe', { k: 'w100' })}</div>`}</div><div class="sec">Versão</div><div class="box"><div class="row"><span class="grow"><b>Solo Hunter ${VERSION}</b><br><small class="dim">${A.newV ? `A versão ${esc(A.newV)} já está pronta` : A.online ? 'Você está na mais nova' : 'Sem conexão para conferir se há outra'}</small></span>${A.newV ? btn('Atualizar', 'update', { c: 'gold', k: 'sm' }) : btn('Novidades', 'news', { k: 'sm' })}</div></div><div class="cred">${K.brand}<p>Um jogo<b>Neo Company</b></p></div><p class="dim" style="text-align:center;margin:.4rem 0 1rem;font-size:.86rem">Fontes Grenze Gotisch e Barlow, licença OFL</p></div></div>`;
-actions.tgS = (k, b) => { A.set[k] = !A.set[k]; b.classList.toggle('on', A.set[k]); b.setAttribute('aria-checked', A.set[k]); applySet(); play.layout(); if (k === 'buzz' && A.set[k]) buzz(40); };
+actions.tgS = (k, b) => { A.set[k] = !A.set[k]; b.classList.toggle('on', A.set[k]); b.setAttribute('aria-checked', A.set[k]); if (k === 'left') mirror(); applySet(); play.layout(); if (k === 'buzz' && A.set[k]) buzz(40); };
 actions.qual = (v, b) => { A.set.q = +v; applySet(); $$('button', b.parentNode).forEach(q => q.classList.toggle('on', q === b)); play.layout(true); };
 actions.copySave = () => actions.copy(exportCode());
 actions.pasteSave = () => { actions.imp = () => { if (importCode($('#impc').value)) { shut(true); draw(true); toast('Progresso carregado'); } else { $('.err').textContent = 'Este código não é válido'; sfx('deny'); } }; sheet(`<h2>Colar código</h2><p class="lead">Isto substitui o progresso atual.</p><input class="in" id="impc" placeholder="SH2…" style="margin-top:.7rem"><div class="err"></div><div class="row">${btn('Voltar', 'shut')}${btn('Carregar', 'imp', { c: 'red' })}</div>`, { c: 'small', w: 'mid' }); };

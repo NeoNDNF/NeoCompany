@@ -3,17 +3,20 @@ import * as D from './data.js';
 import * as R from './rules.js';
 import * as K from './kit.js';
 import * as S from './sprites.js';
-import { A, commit, keepRun, lostRun } from './app.js';
+import { A, applySet, commit, keepRun, lostRun } from './app.js';
 import { createRun, makePlayer, step, startDodge, castSkill, castUlt, chooseBoon } from './engine.js';
 import { drive, autoCast } from './bot.js';
 import { View } from './view.js';
 import { sfx, buzz, music } from './audio.js';
 import { net } from './coop.js';
+import { input, desk, keyOf, keyName } from './input.js';
+import { place, editHud } from './hud.js';
 
 const { ic, btn, bar, seal, cv, tile, esc, sheet, shut, ask, actions, $ } = K, { fmt } = R, clamp = R.clamp;
 export const play = { run: null, co: false, me: null, paused: false, after: null, auto: false, o: null };
 let view = null, hud = {}, cache = {}, keys = new Set(), joy = null, over = 0, t0 = 0, rez = null, ext = null, tut = null, wake = null, offered = false, uiGo = () => {};
 export const setGo = f => { uiGo = f; };
+play.rebuild = () => { if (play.run) { joy = null; cache = {}; build(); } };
 const root = () => $('#hud'), stage = () => $('#stage');
 
 // ---------- começo ----------
@@ -35,36 +38,71 @@ function begin(run, id, co, again) {
 }
 function iris() { const e = document.createElement('div'); e.className = 'iris'; stage().append(e); const t = performance.now(); const f = () => { const k = (performance.now() - t) / 480; e.style.setProperty('--r', (k * k * 95).toFixed(1) + '%'); if (k < 1.1 && e.isConnected) requestAnimationFrame(f); else e.remove(); }; sfx('blink'); f(); }
 
-play.layout = q => { const e = $('#stage'); e.classList.toggle('left', A.set.left); if (view && play.run) { view.resize(e.clientWidth, e.clientHeight); if (q) view.floor = null; joyFixed(); } };
-const joyFixed = () => { const j = hud.joy; if (!j) return; if (A.set.fixed && !joy) { j.style.display = 'block'; const r = root(), q = r.clientWidth > r.clientHeight ? 0.15 : 0.24, x = r.clientWidth * (A.set.left ? 1 - q : q); j.style.left = x + 'px'; j.style.top = r.clientHeight - 118 + 'px'; j.firstChild.style.transform = ''; } else if (!joy) j.style.display = 'none'; };
+play.layout = q => { const e = $('#stage'); e.classList.toggle('left', A.set.left); if (view && play.run) { view.resize(e.clientWidth, e.clientHeight); if (q) view.floor = null; place(root()); joyFixed(); marks(); } };
+const joyFixed = () => { const j = hud.joy; if (!j || joy) return; j.style.display = A.set.move === 'flut' || desk() ? 'none' : 'block'; j.firstChild.style.transform = ''; j.dataset.v = ''; place(root()); };
 
 const canAuto = () => { const o = play.o, s = A.S; return !play.co && !o.mod && (o.mode === 'portal' ? (o.night ? s.portals[o.tier]?.n : s.portals[o.tier]?.c) > 0 : o.mode === 'castle' && (s.castles[o.castle] || 0) >= D.CASTLES[o.castle].floors); };
-function build() {
-  const me = play.me, sk = me.st.skills;
-  root().innerHTML = `<div class="pad"></div><div class="hp"><span class="ava">${cv('face:me')}</span><div class="grow"><div class="bar red"><i class="lag"></i><i></i><i class="sd"></i><span></span></div><div class="bar x"><i></i></div></div></div>
-  <div class="pz">${canAuto() ? `<button class="rnd" data-a="auto" aria-label="Luta automática">${ic('auto')}</button>` : ''}${play.co ? `<button class="rnd" data-a="talk" aria-label="Falar com o grupo">${ic('people')}</button>` : ''}<button class="rnd" data-a="pause" aria-label="Pausar">${ic('pause')}</button></div><div class="wv"></div><div class="mates"></div><div class="bossb" hidden></div>
-  <div class="joy" style="display:none"><i></i></div><div class="act">${[0, 1, 2].map(i => sk[i] ? `<button class="sk s${i}" data-k="${i}" style="--k:${D.SKILLS[sk[i].k].col}" aria-label="${D.SKILLS[sk[i].k].n}">${ic(sk[i].k)}<b></b></button>` : '').join('')}<button class="ul" data-k="u" aria-label="Legião" ${me.st.team.length ? '' : 'hidden'}>${ic('ult')}</button><button class="dg" data-k="d" aria-label="Esquivar">${ic('dodge')}<span class="pips"></span></button></div>`;
-  const e = root(); K.paint(e); hud = { hp: $('.hp .bar.red', e), x: $('.hp .x i', e), wv: $('.wv', e), mates: $('.mates', e), boss: $('.bossb', e), joy: $('.joy', e), act: $('.act', e), sk: [0, 1, 2].map(i => $('.s' + i, e)), ul: $('.ul', e), dg: $('.dg', e), pips: $('.pips', e) }; bindPad($('.pad', e)); for (const b of e.querySelectorAll('.act button')) b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); press(b.dataset.k); }); joyFixed();
+const cap = a => desk() ? `<kbd>${keyName(keyOf(a))}</kbd>` : '';
+// O mesmo desenho serve à luta e à tela de arrumar os botões.
+function hudHTML(sk, ul, demo) {
+  const arrows = A.set.move === 'setas', all = demo && !desk();
+  return `<div class="hp"><span class="ava">${cv('face:me')}</span><div class="grow"><div class="bar red"><i class="lag"></i><i></i><i class="sd"></i><span></span></div><div class="bar x"><i></i></div></div></div>
+  <div class="pz">${demo || canAuto() ? `<button class="rnd" data-a="auto" aria-label="Luta automática">${ic('auto')}${cap('auto')}</button>` : ''}${play.co && !demo ? `<button class="rnd" data-a="talk" aria-label="Falar com o grupo">${ic('people')}</button>` : ''}<button class="rnd" data-a="pause" aria-label="Pausar">${ic('pause')}</button></div>
+  ${all || !demo ? `<div class="joy ${arrows ? 'dp' : ''}" ${demo ? '' : 'style="display:none"'}><i></i>${arrows ? '<svg viewBox="0 0 100 100" aria-hidden="true">' + ['u', 'r', 'd', 'l'].map((k, n) => `<g class="${k}" transform="rotate(${n * 90} 50 50)"><path d="M33 4h34v28L50 47 33 32z"/><path class="t" d="M50 11l10 13H40z"/></g>`).join('') + '</svg>' : ''}</div>` : ''}<div class="act">${[0, 1, 2].map(i => sk[i] ? `<button class="sk s${i}" data-k="${i}" style="--k:${D.SKILLS[sk[i].k].col}" aria-label="${D.SKILLS[sk[i].k].n}">${ic(sk[i].k)}<em>auto</em>${cap('s' + i)}<b></b></button>` : '').join('')}<button class="ul" data-k="u" aria-label="Legião" ${ul ? '' : 'hidden'}>${ic('ult')}<em>auto</em>${cap('ul')}</button><button class="dg" data-k="d" aria-label="Esquivar">${ic('dodge')}<span class="pips">${demo ? '<i class="on"></i><i class="on"></i>' : ''}</span>${cap('dg')}</button></div>`;
 }
+actions.hudEdit = () => { const s = A.S; if (!s) return; editHud(hudHTML([0, 1, 2].map(i => ({ k: s.slots[i] || ['giro', 'nova', 'chuva'][i] })), true, true), () => play.layout()); };
+function build() {
+  const me = play.me, e = root();
+  e.innerHTML = `<div class="pad"></div>${hudHTML(me.st.skills, me.st.team.length)}<div class="wv"></div><div class="mates"></div><div class="bossb" hidden></div>`;
+  K.paint(e); hud = { hp: $('.hp .bar.red', e), x: $('.hp .x i', e), wv: $('.wv', e), mates: $('.mates', e), boss: $('.bossb', e), joy: $('.joy', e), act: $('.act', e), sk: [0, 1, 2].map(i => $('.s' + i, e)), ul: $('.ul', e), dg: $('.dg', e), pips: $('.pips', e) }; bindPad($('.pad', e));
+  for (const b of e.querySelectorAll('.act button')) {
+    const k = b.dataset.k; let hold = 0; b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); press(k); clearTimeout(hold); if (k !== 'd') hold = setTimeout(() => autoSlot(k === 'u' ? 3 : +k), 550); });
+    for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => clearTimeout(hold));
+  }
+  joyFixed(); marks();
+}
+// Segurar o botão liga e desliga o uso automático daquele poder.
+function autoSlot(i) { if (!play.run || play.paused) return; A.set.autos[i] = A.set.autos[i] ? 0 : 1; applySet(); buzz(30); sfx(A.set.autos[i] ? 'equip' : 'back'); marks(); const n = i === 3 ? 'Legião' : D.SKILLS[play.me.st.skills[i].k].n; ban(A.set.autos[i] ? 'Automático' : 'Manual', n, 'small'); }
+function marks() { [...(hud.sk || []), hud.ul].forEach((b, i) => b?.classList.toggle('aut', !!A.set.autos[i])); }
 
 // ---------- entrada ----------
 function bindPad(pad) {
-  pad.addEventListener('pointerdown', e => { if (joy) return; e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch { /* ponteiro já solto */ } const b = root().getBoundingClientRect(); let x = e.clientX - b.left, y = e.clientY - b.top; const px = x, py = y; if (A.set.fixed) { x = parseFloat(hud.joy.style.left); y = parseFloat(hud.joy.style.top); } joy = { id: e.pointerId, x, y, dx: 0, dy: 0, R: hud.joy.offsetWidth * 0.36 || 44 }; hud.joy.style.display = 'block'; hud.joy.style.left = x + 'px'; hud.joy.style.top = y + 'px'; joy.R = hud.joy.offsetWidth * 0.36; moveJoy(px, py); });
-  pad.addEventListener('pointermove', e => { if (joy?.id !== e.pointerId) return; const b = root().getBoundingClientRect(); moveJoy(e.clientX - b.left, e.clientY - b.top); });
+  const here = e => { const b = root().getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  pad.addEventListener('pointerdown', e => {
+    if (joy) return; const [px, py] = here(e), mouse = e.pointerType === 'mouse'; if (mouse && (e.button || !A.set.mouse)) return; if (!mouse) e.preventDefault();
+    const hold = () => { try { pad.setPointerCapture(e.pointerId); } catch { /* ponteiro já solto */ } };
+    if (mouse && desk()) { hold(); joy = { id: e.pointerId, mouse: 1, px, py }; return; }
+    const m = A.set.move, j = hud.joy; let x = px, y = py;
+    if (m !== 'flut') { x = parseFloat(j.style.left); y = parseFloat(j.style.top); if (m === 'setas' && Math.hypot(px - x, py - y) > j.getBoundingClientRect().width * 0.85) return; }
+    hold(); joy = { id: e.pointerId, x, y, dx: 0, dy: 0, R: 44, dp: m === 'setas' }; j.style.display = 'block'; j.style.left = x + 'px'; j.style.top = y + 'px'; joy.R = j.getBoundingClientRect().width * 0.36; moveJoy(px, py);
+  });
+  pad.addEventListener('pointermove', e => { pad.at = here(e); if (joy?.id !== e.pointerId) return; if (joy.mouse) [joy.px, joy.py] = pad.at; else moveJoy(...pad.at); });
   const up = e => { if (joy?.id === e.pointerId) { joy = null; joyFixed(); } }; pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up); pad.addEventListener('lostpointercapture', up);
+  // botão direito do mouse: esquiva na direção do cursor (funciona mesmo com o esquerdo apertado)
+  pad.addEventListener('mousedown', e => { if (e.button === 2 && desk()) press('d', toward(...here(e))); });
 }
-function moveJoy(x, y) { let dx = x - joy.x, dy = y - joy.y; const d = Math.hypot(dx, dy), m = joy.R; if (d > m) { if (!A.set.fixed && d > m * 1.5) { const q = (d - m * 1.5) / d; joy.x += dx * q; joy.y += dy * q; hud.joy.style.left = joy.x + 'px'; hud.joy.style.top = joy.y + 'px'; } dx *= m / d; dy *= m / d; } joy.dx = dx / m; joy.dy = dy / m; hud.joy.firstChild.style.transform = `translate(${dx}px,${dy}px)`; }
-const KEY = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }, ACT = { Space: 'd', Digit1: '0', Digit2: '1', Digit3: '2', KeyJ: '0', KeyK: '1', KeyL: '2', KeyQ: 'u', KeyR: 'u' };
-addEventListener('keydown', e => { if (!play.run || e.target.matches?.('input')) return; if (KEY[e.code]) { keys.add(KEY[e.code]); e.preventDefault(); } else if (ACT[e.code] && !e.repeat && !$('#sheet').className) { press(ACT[e.code]); e.preventDefault(); } else if (e.code === 'Escape' || e.code === 'KeyP') { if (play.paused) actions.resume(); else play.pause(); } });
-addEventListener('keyup', e => keys.delete(KEY[e.code])); addEventListener('blur', () => keys.clear());
-function press(k) {
-  const r = play.run, p = play.me; if (!r || play.paused || over) return; aim();
+const toward = (x, y) => { const k = view.sk / view.d, p = play.me, dx = x - (view.ox / view.d + p.x * k), dy = y - (view.oy / view.d + (p.y - 14) * k), m = Math.hypot(dx, dy); return m < 12 * k ? [0, 0] : [dx / m, dy / m]; };
+function moveJoy(x, y) {
+  let dx = x - joy.x, dy = y - joy.y; const d = Math.hypot(dx, dy), m = joy.R, j = hud.joy;
+  if (joy.dp) { const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4, on = d > m * 0.28; joy.dx = on ? Math.cos(a) : 0; joy.dy = on ? Math.sin(a) : 0; const v = (joy.dy < -0.5 ? 'u' : joy.dy > 0.5 ? 'd' : '') + (joy.dx < -0.5 ? 'l' : joy.dx > 0.5 ? 'r' : ''); if (v !== j.dataset.v) { j.dataset.v = v; if (v) buzz(8); } return; }
+  if (d > m) { if (A.set.move === 'flut' && d > m * 1.5) { const q = (d - m * 1.5) / d; joy.x += dx * q; joy.y += dy * q; j.style.left = joy.x + 'px'; j.style.top = joy.y + 'px'; } dx *= m / d; dy *= m / d; } joy.dx = dx / m; joy.dy = dy / m; const z = j.offsetWidth * 0.36 / m; j.firstChild.style.transform = `translate(${dx * z}px,${dy * z}px)`;
+}
+const over1 = () => $('#sheet').className || $('#hued');
+input.busy = () => !!play.run && !play.paused && !ext && !over1();
+input.down = a => { if ('udlr'.includes(a)) keys.add(a); else if (a === 'pause') play.pause(); else if (a === 'auto') $('.pz [data-a=auto]', root())?.click(); else press({ dg: 'd', ul: 'u' }[a] || a[1]); };
+input.up = a => keys.delete(a);
+input.choose = i => { const o = play.run?.offers[play.me.id]; if (!o || !$('.boons') || !o[i]) return false; actions.boon(i); return true; };
+input.resume = () => { if (!play.run || !play.paused || $('#hued')) return false; actions.resume(); return true; };
+function press(k, dir) {
+  const r = play.run, p = play.me; if (!r || play.paused || over) return; const moving = aim(); if (dir && !moving && (dir[0] || dir[1])) [p.mx, p.my] = dir;
   if (k === 'd') { if (play.co ? net.dodge(r) : startDodge(r, p)) { if (tut?.i === 2) nextTip(); } else if (p.dodge < 1) sfx('deny'); return; }
   if (k === 'u') { if (play.co) { if (p.ult >= 100) net.send({ t: 'ult' }); } else castUlt(r, p); return; }
-  if (play.co) { if (p.cds[+k] <= 0) net.send({ t: 'sk', i: +k }); } else if (castSkill(r, p, +k) && tut?.i === 3) nextTip();
+  if (!p.st.skills[+k]) return; if (play.co) { if (p.cds[+k] <= 0) net.send({ t: 'sk', i: +k }); } else if (castSkill(r, p, +k) && tut?.i === 3) nextTip();
 }
 function aim() {
-  const p = play.me; let x = 0, y = 0; if (joy) { x = joy.dx; y = joy.dy; const m = Math.hypot(x, y); if (m < 0.16) x = y = 0; else if (m > 0.75) { x /= m; y /= m; } }
+  const p = play.me; let x = 0, y = 0;
+  if (joy?.mouse) [x, y] = toward(joy.px, joy.py); else if (joy) { x = joy.dx; y = joy.dy; const m = Math.hypot(x, y); if (m < 0.16) x = y = 0; else if (m > 0.75) { x /= m; y /= m; } }
+  if (input.x || input.y) { x = input.x; y = input.y; }
   if (keys.size) { x = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0); y = (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0); const m = Math.hypot(x, y) || 1; x /= m; y /= m; } if (x || y || !play.auto) { p.mx = x; p.my = y; } return x || y;
 }
 
@@ -73,16 +111,17 @@ play.frame = dt => {
   if (ext) return extFrame(dt); const r = play.run; if (!r) return; const me = play.me;
   if (!play.paused) {
     const hand = aim(); let d = dt; if (view.stop > 0) { view.stop -= dt; if (!play.co) d = dt * 0.08; }
-    if (play.co) { if (me.down) me.mx = me.my = 0; net.step(r, dt); if (A.set.autosk && r.state === 'fight') autoNet(r, me); }
+    if (play.co) { if (me.down) me.mx = me.my = 0; net.step(r, dt); if (A.set.autos.some(Boolean) && r.state === 'fight') autoNet(r, me); }
     else {
-      const n = Math.max(1, Math.ceil(d / 0.02)); for (let i = 0; i < n; i++) { if (play.auto && !hand) drive(r, me, d / n, 0.8); else if (A.set.autosk && r.en.length) autoCast(r, me); step(r, d / n); }
+      const n = Math.max(1, Math.ceil(d / 0.02)); for (let i = 0; i < n; i++) { if (play.auto && !hand) drive(r, me, d / n, 0.8); else if (near(r, me) && A.set.autos.some(Boolean)) autoCast(r, me, A.set.autos); step(r, d / n); }
     }
     flow(r, me, dt); if (play.run !== r) return;
   }
   const ev = r.ev; r.ev = []; for (const e of ev) hear(r, e); view.consume(r, ev, me.id); view.draw(r, play.paused && !play.co ? 0 : dt, me.id); tick(r, me);
 };
 let autoT = 0;
-function autoNet(r, me) { const t = performance.now(); if (t < autoT || me.down) return; const e = r.en.some(q => !q.born && Math.hypot(q.x - me.x, q.y - me.y) < 130); if (!e) return; for (let i = 0; i < 3; i++) if (me.st.skills[i] && me.cds[i] <= 0) { net.send({ t: 'sk', i }); autoT = t + 400; return; } }
+const near = (r, me) => r.en.some(q => !(q.born > 0) && Math.hypot(q.x - me.x, q.y - me.y) < 140);
+function autoNet(r, me) { const t = performance.now(), on = A.set.autos; if (t < autoT || me.down || !near(r, me)) return; for (let i = 0; i < 3; i++) if (on[i] && me.st.skills[i] && me.cds[i] <= 0) { net.send({ t: 'sk', i }); autoT = t + 400; return; } if (on[3] && me.st.team.length && me.ult >= 100 && r.en.length > (r.boss ? 0 : 3)) { net.send({ t: 'ult' }); autoT = t + 900; } }
 function flow(r, me, dt) {
   if (r.offers[me.id]) { if (!offered) { offered = true; boonSheet(r, me); } else if (play.co) { const c = $('#bt'); if (c) c.textContent = Math.max(0, Math.ceil(r.stT)); } } else if (offered) { offered = false; if ($('.boons')) shut(true); }
   if (tut) tutStep(r, me);
@@ -112,15 +151,14 @@ function tick(r, me) {
 }
 
 // ---------- primeira caçada ----------
-const touch = () => matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
-const TIPS = () => [touch() ? 'Arraste o dedo em qualquer lugar para andar' : 'Ande com WASD, com as setas ou arrastando', 'Chegue perto de um inimigo. Os golpes saem sozinhos', `Esquive quando o chão ficar vermelho${touch() ? '' : ' (espaço)'}`, `Toque na habilidade quando houver inimigos por perto${touch() ? '' : ' (tecla 1)'}`];
+const TIPS = () => { const pc = desk(), k = a => keyName(keyOf(a)); return [pc ? `Ande com ${['u', 'l', 'd', 'r'].map(k).join(' ')}${A.set.mouse ? ' ou segurando o botão do mouse' : ''}` : A.set.move === 'setas' ? 'Use as setas para andar' : A.set.move === 'fixo' ? 'Use o direcional para andar' : 'Arraste o dedo em qualquer lugar para andar', 'Chegue perto de um inimigo. Os golpes saem sozinhos', `Esquive quando o chão ficar vermelho${pc ? ` (${k('dg')})` : ''}`, `${pc ? `Aperte ${k('s0')}` : 'Toque na habilidade'} quando houver inimigos por perto`]; };
 function nextTip() { if (!tut) return; tut.i++; $('.tip', root())?.remove(); const T = TIPS(); if (tut.i >= T.length) { A.S.flags.tut = 1; tut = null; return; } const e = document.createElement('div'); e.className = 'tip'; e.textContent = T[tut.i]; root().append(e); if (tut.i) sfx('claim'); }
 function tutStep(r, me) { if (tut.i === 0) { tut.walk += Math.hypot(me.x - tut.x, me.y - tut.y); tut.x = me.x; tut.y = me.y; if (tut.walk > 130) nextTip(); } else if (tut.i === 1 && Object.keys(me.loot.kills).length) nextTip(); }
 
 // ---------- bênçãos ----------
 function boonSheet(r, me) {
   const o = r.offers[me.id]; sfx('claim');
-  sheet(`<h2 style="text-align:center">Escolha uma bênção</h2><p class="dim" style="text-align:center;margin:.2rem 0 .8rem;font-weight:600">${play.co ? 'A próxima onda começa em <b id="bt">16</b> s' : 'Vale até o fim da partida'}</p><div class="boons">${o.map((k, i) => { const b = D.BOONS[k], n = me.bl[k] || 0; return `<button class="boon b${b.r}" data-a="boon" data-v="${i}"><span class="skl" style="--k:${D.BOON_COL[b.r]}">${K.boonIc(k)}</span><span class="grow"><em style="color:${D.BOON_COL[b.r]}">${D.BOON_RAR[b.r]}${n ? ` · nível ${n + 1}` : ''}</em><b>${b.n}</b><small>${b.d}</small></span></button>`; }).join('')}</div>`, { lock: 1, w: 'mid' });
+  sheet(`<h2 style="text-align:center">Escolha uma bênção</h2><p class="dim" style="text-align:center;margin:.2rem 0 .8rem;font-weight:600">${play.co ? 'A próxima onda começa em <b id="bt">16</b> s' : 'Vale até o fim da partida'}</p><div class="boons">${o.map((k, i) => { const b = D.BOONS[k], n = me.bl[k] || 0; return `<button class="boon b${b.r}" data-a="boon" data-v="${i}">${desk() ? `<kbd>${i + 1}</kbd>` : ''}<span class="skl" style="--k:${D.BOON_COL[b.r]}">${K.boonIc(k)}</span><span class="grow"><em style="color:${D.BOON_COL[b.r]}">${D.BOON_RAR[b.r]}${n ? ` · nível ${n + 1}` : ''}</em><b>${b.n}</b><small>${b.d}</small></span></button>`; }).join('')}</div>`, { lock: 1, w: 'mid' });
   if (play.auto) setTimeout(() => { if (play.auto && play.run === r && r.offers[me.id] === o) actions.boon(o.reduce((m, k, i) => D.BOONS[k].r > D.BOONS[o[m]].r ? i : m, 0)); }, 900);
 }
 actions.boon = i => { const r = play.run, me = play.me; if (!r?.offers[me.id]) return; shut(true); offered = false; if (play.co) { net.send({ t: 'boon', i: +i }); delete r.offers[me.id]; } else chooseBoon(r, me.id, +i); sfx('equip'); buzz(15); };
@@ -171,7 +209,7 @@ function extStart() {
   const b = rez.q.shift(); if (!b) return results(); const s = A.S, first = !s.stats.awake;
   if (s.shadows.length >= 200) { R.absorb(s, b); commit(); return extStart(); }
   ext = { b, t: 0, ph: 0, tries: 3, st: 'wait', stT: 0, first, chance: R.awakenChance(s, b), fx: [] }; music(null);
-  const f = $('#full'), g = R.absorbGain(b); f.className = 'full'; f.innerHTML = `<canvas id="xc"></canvas><div class="in ext"><h1>${D.BOSSES[b].n}</h1><p class="lead">${first ? 'A alma ainda está aqui. Chame quando os anéis se tocarem.' : 'Toque quando os anéis se encontrarem.'}</p><p id="xt" class="gold" style="font-weight:700;margin-top:.3rem"></p><div class="btns">${btn('Desperte!', 'rise', { c: 'mint big' })}${btn(`Absorver ${ic('gems')}${g.gems} ${ic('ess')}${g.ess}`, 'absorb', { off: first })}</div></div>`; tries();
+  const f = $('#full'), g = R.absorbGain(b); f.className = 'full'; f.innerHTML = `<canvas id="xc"></canvas><div class="in ext"><h1>${D.BOSSES[b].n}</h1><p class="lead">${first ? 'A alma ainda está aqui. Chame quando os anéis se tocarem.' : `${desk() ? 'Aperte Espaço' : 'Toque'} quando os anéis se encontrarem.`}</p><p id="xt" class="gold" style="font-weight:700;margin-top:.3rem"></p><div class="btns">${btn('Desperte!', 'rise', { c: 'mint big' })}${btn(`Absorver ${ic('gems')}${g.gems} ${ic('ess')}${g.ess}`, 'absorb', { off: first })}</div></div>`; tries();
   const c = $('#xc'), d = Math.min(2, devicePixelRatio || 1); c.width = c.clientWidth * d; c.height = c.clientHeight * d; ext.c = c.getContext('2d'); ext.d = d; ext.w = c.clientWidth; ext.h = c.clientHeight;
 }
 const tries = () => { const e = $('#xt'); if (e) e.textContent = ext.first ? 'A primeira sombra sempre atende' : `${ext.tries} ${ext.tries > 1 ? 'tentativas' : 'tentativa'} · chance ${Math.round(ext.chance * 100)}% + precisão`; };

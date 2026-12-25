@@ -2,6 +2,17 @@
 // Ao lançar: some uma entrada no topo e suba NET só quando celular antigo e servidor novo não puderem lutar juntos.
 export const NEWS = [
   {
+    v: '2.2.0', d: '25/12/2026', t: 'Do seu jeito',
+    l: [
+      ['Novo', 'Solo Hunter no computador: tela larga, teclado, mouse e controle de videogame. A conta é a mesma do celular.'],
+      ['Novo', 'Setas no lugar do direcional: em Ajustes, escolha como andar.'],
+      ['Novo', 'Poderes automáticos: escolha quais saem sozinhos, ou segure o botão do poder durante a luta.'],
+      ['Novo', 'Personalize os botões: arraste, mude o tamanho e a visibilidade.'],
+      ['Corrigido', 'O ranking ficava parado até trocar de aba. Agora atualiza ao abrir e enquanto você olha.'],
+      ['Melhor', 'A aba Poder do ranking segue só o poder, não mais o rank primeiro.']
+    ]
+  },
+  {
     v: '2.1.0', d: '25/12/2026', t: 'Lâmina afiada',
     l: [
       ['Novo', 'Jogue deitado: em Ajustes, escolha a posição da tela.'],

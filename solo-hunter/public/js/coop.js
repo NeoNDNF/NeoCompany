@@ -1,7 +1,7 @@
 // Cliente do co-op: conexão, sala e uma cópia local da luta que o servidor comanda.
 import * as D from './data.js';
 import { makePlayer, movePlayer, moveShot, startDodge, zoneLife, MOVE, W, H } from './engine.js';
-import { A, push } from './app.js';
+import { A, flush } from './app.js';
 import { NET } from './version.js';
 
 const def = k => D.MOBS[k] || D.BOSSES[k], hyp = Math.hypot;
@@ -28,7 +28,7 @@ net.close = () => { want = false; clearTimeout(tm); const s = net.ws; net.ws = n
 net.send = o => { if (net.ws?.readyState === 1) { net.ws.send(JSON.stringify(o)); return true; } return false; };
 net.card = () => { if (net.ready) net.sync(); };
 // O servidor lê o save da conta para montar o herói: salvar antes, avisar depois.
-net.sync = async () => { for (let i = 0; i < 40 && A.sync === 'busy'; i++) await new Promise(r => setTimeout(r, 80)); await push(); net.send({ t: 'card' }); };
+net.sync = async () => { await flush(); net.send({ t: 'card' }); };
 net.back = () => net.lost && !net.ws;
 
 const H_ = {

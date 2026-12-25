@@ -54,6 +54,7 @@ Abra <http://localhost:8080>. Sem `DATABASE_URL`, as contas ficam no arquivo `da
 | `public/js/sprites.js`, `gear.js` | Desenho de personagens, criaturas e equipamentos |
 | `public/js/audio.js` | Efeitos sonoros e música |
 | `public/js/screens.js`, `play.js` | Menus e tela de luta |
+| `public/js/input.js`, `hud.js` | Teclado, controle de videogame e arrumação dos botões |
 | `server/` | Contas, banco de dados e salas em grupo |
 
 ## Limites conhecidos

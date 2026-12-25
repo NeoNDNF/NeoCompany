@@ -33,8 +33,8 @@ export function drive(r, p, dt, skill = 1) {
   if (danger && Math.random() < 0.55 * skill) startDodge(r, p);
   if (e && bd < 120) autoCast(r, p);
 }
-export function autoCast(r, p) {
+export function autoCast(r, p, on = [1, 1, 1, 1]) {
   if (r.state !== 'fight') return;
-  for (let i = 0; i < 3; i++) if (p.st.skills[i] && p.cds[i] <= 0) { castSkill(r, p, i); return; }
-  if (p.ult >= 100 && r.en.length > (r.boss ? 0 : 3)) castUlt(r, p);
+  for (let i = 0; i < 3; i++) if (on[i] && p.st.skills[i] && p.cds[i] <= 0) { castSkill(r, p, i); return; }
+  if (on[3] && p.ult >= 100 && r.en.length > (r.boss ? 0 : 3)) castUlt(r, p);
 }

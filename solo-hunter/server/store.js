@@ -44,6 +44,6 @@ export async function openStore(url = process.env.DATABASE_URL, file = process.e
     dropSessions: uid => q('DELETE FROM sessions WHERE uid=$1', [uid]),
     sweep: () => q('DELETE FROM sessions WHERE exp<$1', [Date.now()]),
     remove: async id => { await q('DELETE FROM sessions WHERE uid=$1', [id]); await q('DELETE FROM hunters WHERE id=$1', [id]); },
-    top: by => q(`SELECT name, card, lvl, hrank, power, abyss FROM hunters ORDER BY ${by === 'abyss' ? 'abyss DESC, power DESC' : 'hrank DESC, power DESC'} LIMIT 50`)
+    top: by => q(`SELECT name, card, lvl, hrank, power, abyss FROM hunters ORDER BY ${by === 'abyss' ? 'abyss DESC, power DESC' : 'power DESC, lvl DESC'} LIMIT 50`)
   };
 }

@@ -4,6 +4,7 @@ import * as D from './data.js';
 import { A, applySet, load, probe, resume, push, commit, card, api } from './app.js';
 import { ui, go, back, draw, conflict, confBody } from './screens.js';
 import { play, setGo } from './play.js';
+import { input, desk, poll } from './input.js';
 import { net } from './coop.js';
 import { title, camp, stage as lobbyStage } from './scenes.js';
 import { pauseAudio, unlock, music } from './audio.js';
@@ -13,8 +14,8 @@ let land = false, w = 0, h = 0, T = 0, last = 0, acc = 0;
 
 function size() {
   // O teclado do celular encolhe a janela: quem diz se ele está deitado é o próprio aparelho.
-  const W = innerWidth, H = innerHeight, m = A.set.land || 'p', up = matchMedia('(pointer:coarse)').matches && screen.orientation?.type?.startsWith('portrait'), L = m !== 'p' && !up && W > H * 1.15, nw = Math.round(L ? Math.min(W, H * 2.4) : Math.min(W, Math.max(320, H * 0.6)));
-  turn(m === 'l' && !L); if (nw === w && H === h && L === land) return; w = nw; h = H; land = L; st.classList.toggle('land', land);
+  const W = innerWidth, H = innerHeight, m = A.set.land || 'p', up = matchMedia('(pointer:coarse)').matches && screen.orientation?.type?.startsWith('portrait'), pc = desk(), L = (pc ? A.set.pc !== 'p' : m !== 'p' && !up) && W > H * 1.15, nw = Math.round(L ? Math.min(W, H * 2.4) : Math.min(W, Math.max(320, H * 0.6)));
+  turn(!pc && m === 'l' && !L); st.classList.toggle('pc', pc); if (nw === w && H === h && L === land) return; w = nw; h = H; land = L; st.classList.toggle('land', land);
   st.style.width = w + 'px'; st.style.height = h + 'px'; st.classList.toggle('wide', w < W); document.documentElement.style.fontSize = (16 * (land ? Math.max(0.78, Math.min(1.6, h / 430, w / 780)) : Math.max(0.86, Math.min(1.25, w / 390, h / 640)))).toFixed(2) + 'px';
   const d = Math.min(2, devicePixelRatio || 1); scene.width = Math.round(w * d); scene.height = Math.round(h * d); c.setTransform(d, 0, 0, d, 0, 0); play.layout(); if (ui.name !== 'boot' && !play.run) { const f = document.activeElement; if (!f?.matches?.('input')) draw(); }
 }
@@ -27,7 +28,7 @@ function turn(on) {
 const lock = () => { try { const m = A.set.land || 'p', o = screen.orientation; if (m === 'a') o.unlock(); else o.lock(m === 'l' ? 'landscape' : 'portrait').catch(() => {}); } catch { /* o navegador não deixa girar */ } };
 const wide = () => (document.fullscreenElement || !document.fullscreenEnabled ? Promise.resolve() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).then(lock, lock);
 K.actions.spin = () => wide();
-K.actions.land = (v, b) => { A.set.land = v; applySet(); for (const q of b.parentNode.querySelectorAll('[data-a="land"]')) q.classList.toggle('on', q === b); if (v === 'l' && matchMedia('(pointer:coarse)').matches) wide(); else lock(); size(); };
+K.actions.land = (v, b) => { const pc = desk(); if (pc) A.set.pc = v; else A.set.land = v; applySet(); for (const q of b.parentNode.querySelectorAll('[data-a="land"]')) q.classList.toggle('on', q === b); if (v === 'l' && !pc) wide(); else lock(); size(); };
 
 // Logo: blackletter com espessura, cortado por um golpe.
 function logo(t) {
@@ -44,7 +45,7 @@ let logoT = 0;
 painters.stage = (g, W, H, tier, t) => { const r = net.room; lobbyStage(g, W, H, t, r ? r.m.map(m => ({ ...m.card, ready: m.ready })) : [{ ...card(), ready: 1 }], +tier || 0); };
 
 function frame(n) {
-  requestAnimationFrame(frame); const dt = Math.min(0.05, (n - last) / 1000 || 0); last = n; T += dt;
+  requestAnimationFrame(frame); const dt = Math.min(0.05, (n - last) / 1000 || 0); last = n; T += dt; poll();
   if (st.classList.contains('play')) { play.frame(dt); if (play.run) return; K.tickLive(T); return; }
   K.tickLive(T); acc += dt; if (acc < 1 / 31) return; logoT += acc; acc = 0;
   if (ui.name === 'title' || ui.name === 'boot') { title(c, w, h, T, land); logo(logoT); } else if (ui.name === 'hub' && A.S) { const s = A.S; camp(c, w, h, T, card(), s.team.map(id => s.shadows.find(z => z.id === id)).filter(Boolean), Math.min(8, s.rank)); }
@@ -60,7 +61,7 @@ document.addEventListener('input', e => { const k = e.target.dataset?.set; if (k
 document.addEventListener('pointerdown', () => unlock(), { passive: true });
 document.addEventListener('contextmenu', e => { if (!e.target.matches?.('input,.code')) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { pauseAudio(document.hidden); if (!document.hidden) check(); if (document.hidden) { play.hide(); if (A.acc) push(); } });
-document.addEventListener('keydown', e => { if (e.code === 'Escape' && !play.run) back(); });
+input.back = () => { if ($('#hued')) K.actions.hudNo(); else if ($('[data-a=shut],[data-a=resume],[data-a=keysOk]', $('#sheet')) || !$('#sheet').className && !$('#full').className) { if ($('[data-a=keysOk]', $('#sheet'))) K.actions.keysOk(); else back(); } };
 // Botão voltar do Android fecha folhas e telas em vez de sair do jogo.
 try { history.pushState({ g: 1 }, ''); addEventListener('popstate', () => { if (back()) history.pushState({ g: 1 }, ''); }); } catch { /* moldura sem histórico */ }
 
