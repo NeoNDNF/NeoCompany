@@ -49,8 +49,10 @@ export function createRun(o) {
   return r;
 }
 
+// Lugar de cada sombra ao lado do dono: em duas alas, sem cobrir o caçador.
+const FORM = [[-58, 6], [58, 6], [-44, 52], [44, 52], [-104, 32], [104, 32]];
 function addShadow(r, p, s, i, extra = {}) {
-  const z = { id: r.id++, own: p.id, b: s.b, star: s.star || 0, i, x: p.x + rnd(-40, 40), y: p.y + rnd(15, 45), fl: 1, hp: s.hp, max: s.hp, atk: s.atk, role: s.role, cd: rnd(0.3, 1), st: 0, t: 0, down: 0, tg: null, ...extra };
+  const z = { id: r.id++, own: p.id, b: s.b, star: s.star || 0, i, x: p.x + FORM[i % 6][0], y: p.y + FORM[i % 6][1], fl: 1, hp: s.hp, max: s.hp, atk: s.atk, role: s.role, cd: rnd(0.3, 1), st: 0, t: 0, down: 0, tg: null, ...extra };
   r.sh.push(z); return z;
 }
 
@@ -448,8 +450,7 @@ function stepShadow(r, s, dt) {
   s.cd -= dt; if (s.at > 0) s.at -= dt;
   const boost = p.ultT > 0 ? 1.8 : 1, pow = s.atk * p.st.shadow * (1 + 0.35 * (p.bl.legiao || 0)) * boost;
   if (!s.tg || s.tg.dead || s.tg.born > 0 || (s.rt = (s.rt || 0) - dt) <= 0) { s.rt = 0.7; s.tg = r.state === 'fight' ? near(r, s.x, s.y, 330) : null; }
-  const n = Math.max(1, r.sh.filter(q => q.own === s.own).length), fa = Math.PI / 2 + (s.i % 6 - (Math.min(n, 6) - 1) / 2) * 0.62;
-  let gx = p.x + Math.cos(fa) * 50, gy = p.y + Math.sin(fa) * 42, sp = 150;
+  const F = FORM[s.i % 6]; let gx = p.x + F[0], gy = p.y + F[1], sp = 150;
   const e = s.tg;
   if (e) {
     const dx = e.x - s.x, dy = e.y - s.y, d = hyp(dx, dy) || 1, reach = s.role === 'ranged' ? 200 : e.r + 26; s.fl = dx < 0 ? -1 : 1;

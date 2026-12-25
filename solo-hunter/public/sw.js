@@ -1,6 +1,6 @@
 // Deixa o jogo abrir na hora e sem internet. Online, a versão do servidor sempre vence.
 const C = 'solo-hunter', FILES = ['./', 'css/style.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-mask.png',
-  ...['app', 'audio', 'bot', 'coop', 'data', 'engine', 'gear', 'hud', 'input', 'kit', 'main', 'play', 'rules', 'scenes', 'screens', 'sprites', 'style', 'version', 'guard', 'view'].map(f => `js/${f}.js`),
+  ...['app', 'audio', 'beyond', 'bot', 'coop', 'data', 'engine', 'forge', 'gear', 'hud', 'input', 'kit', 'lands', 'lives', 'main', 'play', 'rules', 'scenes', 'screens', 'sprites', 'style', 'throne', 'version', 'guard', 'view'].map(f => `js/${f}.js`),
   'fonts/barlow-semi-condensed-latin-500-normal.woff2', 'fonts/barlow-semi-condensed-latin-600-normal.woff2', 'fonts/barlow-semi-condensed-latin-700-normal.woff2', 'fonts/grenze-gotisch-latin-700-normal.woff2', 'fonts/grenze-gotisch-latin-800-normal.woff2'];
 let offline = 0; // decidido na abertura da página, para não misturar arquivos de versões diferentes
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); });

@@ -15,8 +15,10 @@ function panel(bg1, bg2, line, acc, ink = '#060b0e') {
 }
 const slab = (bg, line, ink = '#060b0e') => uri(svg(64, 64, `<path d="M9 1.200H55L62.8 9V55L55 62.800H9L1.2 55V9z" fill="${bg}" stroke="${ink}" stroke-width="2.4"/><path d="M10 3.600H54L60.4 10" fill="none" stroke="${line}" stroke-width="1.3"/>`));
 const button = (face, deep, hi) => uri(svg(80, 64, `<path d="M11 1.500H69L78.5 11V52L69 62.500H11L1.5 52V11z" fill="${deep}" stroke="#060b0e" stroke-width="3"/><path d="M11.5 3H68.500L77 11.500V45L68.5 54H11.500L3 45V11.500z" fill="${face}"/><path d="M11.5 3H68.500L77 11.500V27H3V11.500z" fill="${hi}" opacity=".32"/><path d="M12.5 5.400H67.5" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><path d="M8 40L13 45L8 50M72 40L67 45L72 50" fill="none" stroke="${deep}" stroke-opacity=".55" stroke-width="1.5"/>`));
-export function installFrames() {
-  const r = document.documentElement.style, set = (k, v) => r.setProperty('--' + k, v);
+// O Outro Lado troca o aço esverdeado por vinho e ouro: mesma forma, outro mundo.
+export function installFrames(far = false) {
+  const css = [], root = document.documentElement.style, set = (k, v) => far ? css.push(`--${k}:${v}`) : root.setProperty('--' + k, v);
+  if (far) { set('f-panel', panel('#331722', '#1b0c14', '#6a2f42', '#d9a55a')); set('f-deep', panel('#200f18', '#12080e', '#4a2232', '#8a5a4a')); set('f-slab', slab('#26111b', '#6a3044')); set('f-slab2', slab('#43192a', '#96455c')); set('f-on', slab('#4a3010', '#ffc24d')); set('b-dark', button('#5e2438', '#250d17', '#b06a80')); set('b-mint', button('#f0dcc0', '#8a6248', '#ffffff')); const e = document.createElement('style'); e.textContent = `.beyond{${css.join(';')}}`; document.head.append(e); return; }
   set('f-panel', panel('#17303a', '#0e2028', '#2c4d58', '#c9b98a')); set('f-deep', panel('#0f1f27', '#0a161c', '#223a44', '#5d7f84')); set('f-gold', panel('#3a2c14', '#1a140b', '#8a6a2c', '#ffc24d')); set('f-red', panel('#3a1613', '#1a0b0b', '#8a352a', '#ff5238')); set('f-bone', panel('#f3ecdb', '#d9ceb2', '#b7a67c', '#8a6a2c', '#1a140b'));
   set('f-slab', slab('#12252d', '#2f505b')); set('f-slab2', slab('#1c3a45', '#4c7783')); set('f-on', slab('#0f4a42', '#62f0c4'));
   set('b-red', button('#ff5238', '#9a2214', '#ffb08a')); set('b-mint', button('#4fdcb0', '#176b58', '#d4ffee')); set('b-dark', button('#2a4a56', '#10222a', '#6a97a3')); set('b-gold', button('#ffbf47', '#8f5a12', '#fff0b8')); set('b-off', button('#33434a', '#1a262b', '#55666d'));
@@ -62,7 +64,7 @@ export const boonIc = k => ic(BI[k]);
 
 // selo de rank: lacre facetado, com mais pontas a cada rank
 export function seal(r, size = 2.6) {
-  const col = D.RANK_COL[r], dk = S.dark(col, 0.55), md = S.dark(col, 0.28), lt = S.lite(col, 0.4), n = [6, 8, 8, 10, 10, 12, 12, 14, 16][r], P = (R1, R2, k) => { let d = ''; for (let i = 0; i < k * 2; i++) { const a = i * Math.PI / k - Math.PI / 2, q = i % 2 ? R2 : R1; d += (i ? 'L' : 'M') + (32 + Math.cos(a) * q).toFixed(1) + ' ' + (32 + Math.sin(a) * q).toFixed(1); } return d + 'z'; };
+  const col = D.RANK_COL[r], dk = S.dark(col, 0.55), md = S.dark(col, 0.28), lt = S.lite(col, 0.4), n = [6, 8, 8, 10, 10, 12, 12, 14, 16, 9, 9, 9, 9, 9][r], P = (R1, R2, k) => { let d = ''; for (let i = 0; i < k * 2; i++) { const a = i * Math.PI / k - Math.PI / 2, q = i % 2 ? R2 : R1; d += (i ? 'L' : 'M') + (32 + Math.cos(a) * q).toFixed(1) + ' ' + (32 + Math.sin(a) * q).toFixed(1); } return d + 'z'; };
   const L = D.RANKS[r]; return `<svg class="seal" style="width:${size}rem;height:${size}rem" viewBox="0 0 64 64" role="img" aria-label="Rank ${L}"><path d="${P(31, r > 3 ? 23 : 26, n)}" fill="${dk}" stroke="#060b0e" stroke-width="2"/><path d="${P(27, r > 3 ? 21 : 23.5, n)}" fill="${md}"/><circle cx="32" cy="32" r="20" fill="${col}" stroke="${dk}" stroke-width="2"/><path d="M32 13.500a18.5 18.5 0 0 1 18.5 18.500h-37A18.5 18.5 0 0 1 32 13.500z" fill="${lt}" opacity=".55"/><circle cx="32" cy="32" r="16.5" fill="none" stroke="${dk}" stroke-width="1.3" stroke-dasharray="2.5 2"/><text x="32" y="${L.length > 1 ? 41 : 43.5}" text-anchor="middle" font-family="'Grenze Gotisch',serif" font-weight="800" font-size="${L.length > 1 ? 26 : 34}" fill="#0d1214" stroke="${lt}" stroke-width="1.6" paint-order="stroke">${L}</text></svg>`;
 }
 export const chip = (k, v) => `<span class="chip">${ic(k)}<b>${v}</b></span>`;

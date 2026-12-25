@@ -1,5 +1,6 @@
 // Cenas ilustradas dos menus: tela de título, acampamento e palco do grupo.
 import * as S from './sprites.js';
+import { tear } from './throne.js';
 import * as D from './data.js';
 import { AURAS, AU, WS, skinWeapon } from './style.js';
 const TAU = Math.PI * 2, { sin, cos, min, max } = Math;
@@ -51,6 +52,12 @@ export function emblem(c, w, k = 1) {
   c.save(); c.translate(w / 2, w / 2); c.scale(k, k); c.translate(-w / 2, -w / 2); portal(c, w / 2, w * 0.47, w * 0.36, 2.2); c.translate(w * 0.51, w * 1.08); c.scale(w / 268, w / 268); backHunter(c, 0.6); c.restore();
 }
 
+// Trono que sobe do chão atrás de quem chega. u: quanto subiu, a: opacidade.
+export function shadowThrone(c, u, a, t, k = 1) {
+  if (a <= 0) return; c.save(); c.scale(k, k); c.globalAlpha = 0.9 * a; c.drawImage(S.glow('#ff8a3a', 0.9), -52, -88, 104, 104); c.globalAlpha = a; c.beginPath(); c.rect(-60, -130, 120, 134); c.clip(); c.translate(0, 92 * (1 - u) ** 2); c.fillStyle = '#120a0c'; c.strokeStyle = '#ff9a4a'; c.lineWidth = 1.5; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(-25, 3); c.lineTo(-27, -26); c.lineTo(-20, -30); c.lineTo(-23, -64); c.lineTo(-17, -92 - sin(t * 5) * 2); c.lineTo(-9, -72); c.lineTo(0, -106 - sin(t * 4 + 1) * 2); c.lineTo(9, -72); c.lineTo(17, -92 - sin(t * 5 + 2) * 2); c.lineTo(23, -64); c.lineTo(20, -30); c.lineTo(27, -26); c.lineTo(25, 3); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#ffb060'; for (const [x, y, r] of [[0, -78, 3.6], [-15, -66, 2], [15, -66, 2], [-23, -21, 2], [23, -21, 2]]) { c.beginPath(); c.moveTo(x, y - r * 1.5); c.lineTo(x + r, y); c.lineTo(x, y + r * 1.5); c.lineTo(x - r, y); c.fill(); } c.restore(); c.globalAlpha = 1;
+}
 // Entrada no portal, versão dos menus: p vai de 0 a 1. Devolve [altura, opacidade, largura, altura do corpo].
 export function gateArt(c, kind, p, t, col = '#62f0c4') {
   const G = (q, a, r) => { c.globalAlpha = a; c.drawImage(S.glow(q, 0.9), -r, -r, r * 2, r * 2); c.globalAlpha = 1; }, ring = (r, q, a, lw = 2) => { c.globalAlpha = max(0, a); c.strokeStyle = q; c.lineWidth = lw; c.beginPath(); c.ellipse(0, 0, r, r * 0.36, 0, 0, TAU); c.stroke(); c.globalAlpha = 1; };
@@ -58,6 +65,8 @@ export function gateArt(c, kind, p, t, col = '#62f0c4') {
   if (kind === 2) { if (p < 0.6) { const R = S.rng(Math.floor(p * 9) + 3); G('#8fd0ff', 0.8, 52); for (let b = 0; b < 2; b++) { c.beginPath(); c.moveTo((R() - 0.5) * 60, -130); for (let q = 1; q < 6; q++) c.lineTo((R() - 0.5) * 46 * (1 - q / 6), -130 + 22 * q); c.lineTo(0, 2); for (const [q, lw] of [['rgba(111,192,255,.5)', 6], ['#f2fbff', 1.8]]) { c.strokeStyle = q; c.lineWidth = lw; c.stroke(); } } } ring(14 + 50 * p, '#8fd0ff', 1 - p, 4); return [0, p > 0.4 ? 1 : 0, 1, 1]; }
   if (kind === 3) { for (let i = 0; i < 16; i++) { const a = i * TAU / 16 + p * 2, d = p < 0.55 ? 78 * (1 - p / 0.55) + 6 : 150 * (p - 0.55), f = sin(t * 18 + i) * 4; c.globalAlpha = p < 0.55 ? 0.95 : max(0, 1 - (p - 0.55) * 2.4); c.save(); c.translate(cos(a) * d, -24 + sin(a) * d * 0.7); c.fillStyle = '#0b0e14'; c.strokeStyle = '#8a5cff'; c.lineWidth = 1; c.beginPath(); c.moveTo(-8, -f); c.quadraticCurveTo(-3, -3, 0, 0); c.quadraticCurveTo(3, -3, 8, -f); c.quadraticCurveTo(3, 2, 0, 4); c.quadraticCurveTo(-3, 2, -8, -f); c.fill(); c.stroke(); c.restore(); } c.globalAlpha = 1; return [0, min(1, max(0, p - 0.5) * 5), 1, 1]; }
   if (kind === 4) { G('#ff9ac4', 0.45 * (1 - p), 46); for (let i = 0; i < 26; i++) { const a = i * 1.7 + p * 9, d = 34 * (1 - p * 0.5) + (i % 5) * 4, y = -((i * 2.3 + p * 60) % 62); c.save(); c.globalAlpha = max(0, 1 - max(0, p - 0.7) * 3); c.translate(cos(a) * d, y + sin(a) * 6); c.rotate(a); c.fillStyle = ['#ff9ac4', '#fff0f6', '#ffd0e2'][i % 3]; c.beginPath(); c.ellipse(0, 0, 3.6, 1.9, 0, 0, TAU); c.fill(); c.restore(); } c.globalAlpha = 1; return [0, min(1, max(0, p - 0.3) * 2.6), 1, 1]; }
+  if (kind === 5) { const u = min(1, p / 0.3), d = max(0, (p - 0.72) / 0.28); shadowThrone(c, u, 1 - d, t); if (d > 0) ring(20 + 44 * d, '#ff8a3a', 1 - d, 4); return [0, min(1, max(0, p - 0.22) * 6), 1, 1]; }
+  if (kind === 6) { const o = p < 0.7 ? min(1, p / 0.22) : 1 - (p - 0.7) / 0.3; tear(c, 0, -34, 96, t * 3, '#c9b6ff', max(0, o)); const q = min(1, max(0, p - 0.3) / 0.35); if (p > 0.6) ring(16 + 60 * (p - 0.6), '#e6dcff', 1 - (p - 0.6) * 2.5, 3); return [-6 * (1 - q), q, 0.35 + 0.65 * q, 1]; }
   const e = 1 - Math.pow(1 - min(1, p * 1.6), 3); G(col, 0.8 * (1 - p), 50); for (const q of [30, 22, 13]) ring(q * (1 - p * 0.3), col, 1 - p, 2.6); return [22 * (1 - e), min(1, p * 2.4), 0.55 + 0.45 * e, 0.5 + 0.5 * e];
 }
 

@@ -49,12 +49,12 @@ function mirror(m) {
   return {
     rid: m.rid, mode: m.mode, tier: m.tier, castle: m.castle, mod: null, night: 0, co: true, n: m.players.length, biome: bio, ob: m.ob, waves: m.waves, floor: m.floor, wave: 0, state: 'ready', stT: 1, t: 0, me: m.me, n0: 0,
     players: m.players.map(p => Object.assign(makePlayer(p.id, p.name, p.look, p.st, p.slot), { x: p.x, y: p.y, tx: p.x, ty: p.y, bl: p.bl, gone: p.gone, remote: p.id !== m.me })),
-    en: [], sh: [], shots: [], zones: [], orbs: [], ev: [], offers: {}, boss: null, bossKey: null, off: 0
+    en: [], sh: [], shots: [], zones: [], orbs: [], ev: [], obj: null, offers: {}, boss: null, bossKey: null, off: 0
   };
 }
 
 function snap(r, m) {
-  if (m.n < r.n0) return; r.n0 = m.n; r.state = m.st; r.stT = m.sT; r.wave = m.w; r.floor = m.f; r.bossKey = m.bk;
+  if (m.n < r.n0) return; r.n0 = m.n; r.state = m.st; r.stT = m.sT; r.wave = m.w; r.floor = m.f; r.bossKey = m.bk; const o = m.o; r.obj = o ? { k: o[0], x: o[1], y: o[2], r: o[3], p: o[4], hot: o[5] } : null;
   const E = new Map(r.en.map(e => [e.id, e])); r.en = m.e.map(a => {
     const [id, key, x, y, hp, max, fl, st, born, elite, z, fz, burn, ph, sc] = a; let e = E.get(id); if (!e) { const d = def(key); e = { id, key, m: d, x, y, r: d.r * sc, sc, boss: !!D.BOSSES[key], z }; }
     return Object.assign(e, { tx: x, ty: y, hp, max, fl, st, born, elite: elite || null, tz: z, fz, burn, ph });

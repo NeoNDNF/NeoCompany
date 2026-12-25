@@ -9,6 +9,7 @@ import { drive, autoCast } from './bot.js';
 import { View, opts } from './view.js';
 import { sfx, buzz, music } from './audio.js';
 import { net } from './coop.js';
+import * as Lv from './lives.js';
 import { input, desk, keyOf, keyName } from './input.js';
 import { place, editHud } from './hud.js';
 
@@ -20,13 +21,14 @@ play.rebuild = () => { if (play.run) { joy = null; cache = {}; build(); } };
 const root = () => $('#hud'), stage = () => $('#stage');
 
 // ---------- começo ----------
+const pick4 = q => ({ wk: q.wk, ak: q.ak, wstar: q.wstar });
 play.start = o => {
   const s = A.S, wk = o.mode === 'week', p = makePlayer('me', s.name, s.look, wk ? R.weekStats(s) : R.derive(s), 0); if (!wk) R.drink(s, p);
-  play.o = o; // as três primeiras vitórias ensinam o jogo com inimigos mais brandos
+  if (!wk) S.setSelf({ look: s.look, ...pick4(p.st) }, s.past); play.o = o; // as três primeiras vitórias ensinam o jogo com inimigos mais brandos
   const ease = o.mode === 'portal' && o.tier === 0 && !o.night && !o.mod ? [0.45, 0.65, 0.85][s.portals[0]?.c || 0] || 1 : 1;
   const run = createRun({ ...o, ease, bio: wk ? Math.min(8, Math.floor(D.BOSSES[o.boss].t)) : undefined, players: [p] }); run.rid = R.newId(); begin(run, 'me', false);
 };
-net.on.run = (run, id) => { const again = play.run && play.co; play.o = { mode: run.mode, tier: run.tier, castle: run.castle }; if (again) run.t = 9; begin(run, id, true, again); };
+net.on.run = (run, id) => { const again = play.run && play.co; play.o = { mode: run.mode, tier: run.tier, castle: run.castle }; S.setSelf({ look: A.S.look, ...pick4(R.derive(A.S)) }, A.S.past); if (again) run.t = 9; begin(run, id, true, again); };
 net.on.end = (m, r) => { if (!play.run && !r) return; const run = play.run || r; run.lastBoss = m.boss; run.rid = m.rid || run.rid; if (play.run) play.me.loot = m.l; end(m.won, { loot: m.l, secs: m.secs, floor: m.floor, table: m.table, n: m.n, note: m.note, run, me: play.me }); };
 net.on.abort = m => { if (!play.run) return; const run = play.run, me = play.me; end(false, { loot: me.loot, secs: run.t, floor: run.floor, n: run.n, run, me, note: m || 'Você saiu da partida' }); };
 net.on.say = (id, i) => { if (play.run && view) { const v = view.vis[id] ||= {}; v.say = 2.5; v.sayS = i; sfx('tap'); } else { const m = net.room?.m.find(q => q.id === id); if (m) K.toast(`${m.card.name}: ${i}`); } };
@@ -34,11 +36,12 @@ net.on.say = (id, i) => { if (play.run && view) { const v = view.vis[id] ||= {};
 function begin(run, id, co, again) {
   shut(true); play.run = run; play.co = co; play.me = run.players.find(p => p.id === id); play.paused = false; if (!again) play.auto = false; over = 0; t0 = performance.now(); offered = false; keys.clear(); joy = null; cache = {};
   const cvs = $('#game'); view ||= new View(cvs); view.reset(); stage().classList.add('play'); build(); play.layout(true); hold = again ? 0 : performance.now() + (co ? 700 : 1500); if (hold) opening(run); else iris(); view.warm(run, roster(run)); tut = !co && !A.S.flags.tut && run.mode === 'portal' ? { i: -1, walk: 0, x: play.me.x, y: play.me.y } : null; if (tut) nextTip();
-  music('battle', Math.round((run.biome || 0) % 5) - 2); try { navigator.wakeLock?.request('screen').then(w => { wake = w; }, () => {}); } catch { /* sem suporte */ }
+  song(run, run.mode === 'lord'); try { navigator.wakeLock?.request('screen').then(w => { wake = w; }, () => {}); } catch { /* sem suporte */ }
 }
+const song = (r, boss) => music(r.mode === 'lord' ? 'final' : boss ? 'boss' : r.biome >= D.OUT && r.biome <= D.LAST ? 'beyond' : 'battle', Math.round((r.biome || 0) % 5) - 2);
 // Enquanto o portal abre, os desenhos da partida são preparados. Assim a luta começa sem engasgar.
 const roster = r => r.mode === 'castle' ? D.CASTLES[r.castle].mobs : r.mode === 'portal' ? D.PORTAL_MOBS[r.tier] : [];
-function opening(r) { const e = document.createElement('div'); e.className = 'opening'; e.style.setProperty('--k', r.mode === 'castle' ? D.CASTLES[r.castle].tint : D.BIOMES[r.biome].glow); e.innerHTML = `<i></i><b>${r.mode === 'castle' ? D.CASTLES[r.castle].n : r.mode === 'abyss' ? 'O Abismo' : r.mode === 'week' ? D.BOSSES[r.foe].n : D.BIOMES[r.biome].n}</b>`; stage().append(e); }
+function opening(r) { const e = document.createElement('div'); e.className = 'opening'; e.style.setProperty('--k', r.mode === 'castle' ? D.CASTLES[r.castle].tint : D.BIOMES[r.biome].glow); e.innerHTML = `<i></i><b>${r.mode === 'castle' ? D.CASTLES[r.castle].n : r.mode === 'abyss' ? 'O Abismo' : r.mode === 'week' || r.mode === 'lord' ? D.BOSSES[r.foe].n : D.BIOMES[r.biome].n}</b>`; stage().append(e); }
 function iris() { const e = document.createElement('div'); e.className = 'iris'; stage().append(e); const t = performance.now(); const f = () => { const k = (performance.now() - t) / 480; e.style.setProperty('--r', (k * k * 95).toFixed(1) + '%'); if (k < 1.1 && e.isConnected) requestAnimationFrame(f); else e.remove(); }; sfx('blink'); f(); }
 
 play.layout = q => { const e = $('#stage'); e.classList.toggle('left', A.set.left); if (view && play.run) { opts.fix = A.set.aq === false; if (opts.fix) opts.cut = 1; view.resize(e.clientWidth, e.clientHeight); if (q) view.floor = null; place(root()); joyFixed(); marks(); } };
@@ -56,8 +59,8 @@ function hudHTML(sk, ul, demo) {
 actions.hudEdit = () => { const s = A.S; if (!s) return; editHud(hudHTML([0, 1, 2].map(i => ({ k: s.slots[i] || ['giro', 'nova', 'chuva'][i] })), true, true), () => play.layout()); };
 function build() {
   const me = play.me, e = root();
-  e.innerHTML = `<div class="pad"></div>${hudHTML(me.st.skills, me.st.team.length)}<div class="wv"></div><div class="mates"></div><div class="bossb" hidden></div>`;
-  K.paint(e); hud = { hp: $('.hp .bar.red', e), x: $('.hp .x i', e), wv: $('.wv', e), mates: $('.mates', e), boss: $('.bossb', e), joy: $('.joy', e), act: $('.act', e), sk: [0, 1, 2].map(i => $('.s' + i, e)), ul: $('.ul', e), dg: $('.dg', e), pips: $('.pips', e) }; bindPad($('.pad', e));
+  e.innerHTML = `<div class="pad"></div>${hudHTML(me.st.skills, me.st.team.length)}<div class="wv"></div><div class="mates"></div><div class="bossb" hidden></div><div class="bossb markb" hidden></div>`;
+  K.paint(e); hud = { hp: $('.hp .bar.red', e), x: $('.hp .x i', e), wv: $('.wv', e), mates: $('.mates', e), boss: $('.bossb', e), mark: $('.markb', e), joy: $('.joy', e), act: $('.act', e), sk: [0, 1, 2].map(i => $('.s' + i, e)), ul: $('.ul', e), dg: $('.dg', e), pips: $('.pips', e) }; bindPad($('.pad', e));
   for (const b of e.querySelectorAll('.act button')) {
     const k = b.dataset.k; let hold = 0; b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); press(k); clearTimeout(hold); if (k !== 'd') hold = setTimeout(() => autoSlot(k === 'u' ? 3 : +k), 550); });
     for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => clearTimeout(hold));
@@ -135,10 +138,14 @@ function flow(r, me, dt) {
 function hear(r, e) {
   if (e[0] === 'clear' || e[0] === 'won') stash();
   if (e[0] === 'pot') { if (e[1] === play.me.id) K.toast(`Sua poção de ${D.POTIONS[e[2]].n} acabou`, 'gold'); }
-  else if (e[0] === 'boss') { const b = D.BOSSES[e[1]]; music('boss', Math.round(r.biome % 5) - 2); ban(b.n, b.ttl, 'boss'); }
-  else if (e[0] === 'wave') { if (r.mode === 'portal') ban(e[1] === r.waves ? 'Última onda' : `Onda ${e[1]}`, e[1] === 1 ? D.BIOMES[r.biome].n : ''); else ban(r.mode === 'abyss' ? `Profundidade ${e[2]}` : `Andar ${e[2]}`, ''); music('battle', Math.round((r.biome || 0) % 5) - 2); }
-  else if (e[0] === 'won') { music(null); ban(r.mode === 'exam' ? 'Aprovado' : r.mode === 'week' ? 'Boss da semana vencido' : r.mode === 'castle' ? 'Castelo conquistado' : 'Portal fechado', ''); sfx('rank'); } else if (e[0] === 'lost') { music(null); sfx('fail'); ban('Você caiu', ''); }
+  else if (e[0] === 'boss') { const b = D.BOSSES[e[1]]; song(r, 1); ban(b.n, b.ttl, 'boss'); }
+  else if (e[0] === 'say') says(r, e[1], e[2]);
+  else if (e[0] === 'wave') { if (r.mode === 'portal' && r.tier >= D.OUT) ban(e[1] > r.waves ? '' : D.MARKS[r.tier - D.OUT].n, `Objetivo ${e[1]} de ${r.waves}`); else if (r.mode === 'portal') ban(e[1] === r.waves ? 'Última onda' : `Onda ${e[1]}`, e[1] === 1 ? D.BIOMES[r.biome].n : ''); else ban(r.mode === 'abyss' ? `Profundidade ${e[2]}` : `Andar ${e[2]}`, ''); song(r); }
+  else if (e[0] === 'won') { music(null); ban(r.mode === 'exam' ? 'Aprovado' : r.mode === 'lord' ? 'Vitória' : r.mode === 'week' ? 'Boss da semana vencido' : r.mode === 'castle' ? 'Castelo conquistado' : r.tier >= D.OUT ? 'Território tomado' : 'Portal fechado', ''); sfx('rank'); } else if (e[0] === 'lost') { music(null); sfx('fail'); ban('Você caiu', ''); }
 }
+// Fala do chefe: entra embaixo da barra de vida dele, sem parar a luta.
+let sayT = 0;
+function says(r, k, i) { const L = D.BOSSES[k]?.say?.[i]; if (!L) return; clearTimeout(sayT); sayT = setTimeout(() => { if (play.run !== r) return; $('.sayb', root())?.remove(); const e = document.createElement('div'); e.className = 'sayb'; e.innerHTML = `<p>“${L}”</p>`; root().append(e); setTimeout(() => e.remove(), 4200); }, i ? 250 : 1700); }
 function ban(t, s, c = '') { $('.ban', root())?.remove(); const e = document.createElement('div'); e.className = 'ban ' + c; e.innerHTML = `<h2>${t}</h2>${s ? `<p>${s}</p>` : ''}`; root().append(e); setTimeout(() => e.remove(), 1900); }
 
 // ---------- HUD: só mexe no que mudou ----------
@@ -147,9 +154,11 @@ function tick(r, me) {
   const b = hud.hp.children, need = D.expNeed(A.S.lvl);
   put('hp', Math.round(clamp(me.hp / me.max, 0, 1) * 1000) / 10, v => { b[0].style.width = b[1].style.width = v + '%'; }); put('sd', Math.round(clamp(me.shield / me.max, 0, 1) * 100), v => { b[2].style.width = v + '%'; }); put('ht', `${fmt(me.hp)} / ${fmt(me.max)}`, v => { b[3].textContent = v; });
   put('xp', Math.round(clamp((A.S.exp + me.loot.exp) / need, 0, 1) * 100), v => { hud.x.style.width = v + '%'; });
-  put('wv', `${r.wave}|${r.floor}|${r.bossKey || ''}|${r.state === 'fight'}`, () => { hud.wv.innerHTML = r.mode === 'portal' ? Array.from({ length: r.waves }, (_, i) => `<i class="${i + 1 < r.wave ? 'on' : i + 1 === r.wave ? 'now' : ''}"></i>`).join('') + `<i class="b ${r.wave > r.waves ? 'now' : ''}"></i>` : r.mode === 'exam' ? '' : r.mode === 'week' ? '' : `${r.mode === 'abyss' ? 'Profundidade' : 'Andar'} ${r.floor}${r.mode === 'castle' ? ' de ' + r.waves : ''}`; });
+  put('wv', `${r.wave}|${r.floor}|${r.bossKey || ''}|${r.state === 'fight'}`, () => { hud.wv.innerHTML = r.mode === 'portal' ? Array.from({ length: r.waves }, (_, i) => `<i class="${i + 1 < r.wave ? 'on' : i + 1 === r.wave ? 'now' : ''}"></i>`).join('') + `<i class="b ${r.wave > r.waves ? 'now' : ''}"></i>` : ['exam', 'week', 'lord'].includes(r.mode) ? '' : `${r.mode === 'abyss' ? 'Profundidade' : 'Andar'} ${r.floor}${r.mode === 'castle' ? ' de ' + r.waves : ''}`; });
   if (r.mode === 'week' && r.t0) put('wkt', Math.floor(weekScore(r, me) / 100), v => { hud.wv.innerHTML = `<span class="wkt">${ic('clock')} ${wclock(v * 100)}${me.hurts ? `<small>+${me.hurts * 2} s de golpes</small>` : ''}</span>`; });
-  const B = r.boss; put('bo', B ? B.id : 0, () => { hud.boss.hidden = !B; root().classList.toggle('hasboss', !!B); if (B) hud.boss.innerHTML = `<b>${D.BOSSES[B.key].n}</b><div class="bar red"><i class="lag"></i><i></i></div>`; });
+  const B = r.boss; put('bo', B ? B.id : 0, () => { hud.boss.hidden = !B; root().classList.toggle('hasboss', !!B); if (B) { const z = D.BOSSES[B.key], c = z.p3 ? [34, 67] : [50]; hud.boss.innerHTML = `<b>${z.n}</b><div class="bar red"><i class="lag"></i><i></i>${c.map(q => `<u style="left:${q}%"></u>`).join('')}</div>`; } });
+  const M = !B && r.obj; put('mk', M ? M.k + 1 : 0, () => { hud.mark.hidden = !M; if (M) hud.mark.innerHTML = `<b>${D.MARKS[M.k].n}</b><div class="bar gold"><i></i></div><small></small>`; });
+  if (M) { put('mp', Math.round(M.p * 200) / 2, v => { hud.mark.querySelector('i').style.width = v + '%'; }); const inn = Math.hypot(me.x - M.x, me.y - M.y) < M.r; put('ms', `${M.k}|${inn ? M.hot ? 1 : 2 : M.p > 0 ? 3 : 0}`, v => { hud.mark.querySelector('small').textContent = [D.MARKS[M.k].d, 'Disputado: tire os inimigos do círculo', 'Dominando', 'Volte para o círculo'][v.slice(-1)]; hud.mark.classList.toggle('hot', v.slice(-1) === '1'); }); }
   if (B) put('bh', Math.round(clamp(B.hp / B.max, 0, 1) * 1000) / 10, v => { for (const i of hud.boss.querySelectorAll('i')) i.style.width = v + '%'; });
   for (let i = 0; i < 3; i++) { const s = hud.sk[i]; if (!s) continue; const cd = me.cds[i] || 0, m = me.cdm?.[i] || 1; put('c' + i, Math.round(cd * 20), v => { s.style.setProperty('--cd', clamp(cd / m, 0, 1).toFixed(3)); s.lastChild.textContent = cd > 0 ? Math.ceil(cd) : ''; if (!v && cache['r' + i]) { s.classList.remove('rdy'); void s.offsetWidth; s.classList.add('rdy'); } cache['r' + i] = v > 0; }); }
   put('ul', Math.floor(me.ult), v => { hud.ul.style.setProperty('--u', v / 100); if (v >= 100 && !hud.ul.classList.contains('go')) sfx('claim'); hud.ul.classList.toggle('go', v >= 100); });
@@ -198,14 +207,14 @@ function bank(won, x) {
   const rid = x.run?.rid; if (rid) { if (App.markPaid) App.markPaid(rid); else A.S.ran = [...A.S.ran, rid].slice(-20); }
   const s = A.S, L = x.loot, o = play.o, before = { lvl: s.lvl, exp: s.exp, sk: Object.keys(s.skills) }, sum = Object.values(L.kills).reduce((a, b) => a + b, 0);
   s.cash += Math.round(L.cash); s.ess += Math.round(L.ess); s.gems += L.gems || 0; const up = R.addExp(s, L.exp); let sold = 0; for (const i of L.items) if (s.inv.length < 200) R.gain(s, i); else { s.cash += R.sellPrice(i); sold++; }
-  for (const k in L.kills) s.codex[k] = (s.codex[k] || 0) + L.kills[k]; delete s.codex.examinador; s.stats.kills += sum; s.stats.bosses += L.bosses.length + (won && o.mode === 'exam' ? 1 : 0); s.stats.perfect += L.perfect; s.stats.floors += o.mode === 'castle' ? L.floors : 0; s.stats.revives += L.revives; s.stats.runs++; s.stats.time += Math.round(x.secs); if (x.n > 1 && won) s.stats.coop++;
+  for (const k in L.kills) s.codex[k] = (s.codex[k] || 0) + L.kills[k]; delete s.codex.examinador; s.stats.kills += sum; s.stats.bosses += L.bosses.length + (won && (o.mode === 'exam' || o.mode === 'lord') ? 1 : 0); s.stats.perfect += L.perfect; s.stats.floors += o.mode === 'castle' ? L.floors : 0; s.stats.revives += L.revives; s.stats.runs++; s.stats.time += Math.round(x.secs); if (x.n > 1 && won) s.stats.coop++;
   for (const [k, n] of [['kill', sum], ['skill', L.skills], ['perfect', L.perfect], ['floor', o.mode === 'castle' ? L.floors : 0], ['portal', won && o.mode === 'portal' ? 1 : 0], ['boss', L.bosses.length], ['coop', won && x.n > 1 ? 1 : 0]]) if (n) R.track(s, k, n);
   let rec = '';
   if (o.mode === 'portal' && won) { const p = s.portals[o.tier] ||= { c: 0, n: 0, best: 0 }, t = Math.round(x.secs); if (o.night) p.n++; else p.c++; if (!p.best || t < p.best) { if (p.best) rec = 'Seu melhor tempo aqui'; p.best = t; } }
   if (o.mode === 'castle') { const f = won ? D.CASTLES[o.castle].floors : Math.max(0, x.floor - 1), q = s.castles[o.castle] || 0; if (f > q && L.floors) { s.castles[o.castle] = f; rec = 'Andar mais alto até agora'; } }
   if (o.mode === 'abyss') { const f = Math.max(0, x.floor - 1); if (f > s.abyss) { s.abyss = f; rec = 'Novo recorde no Abismo'; } }
   let wk = null; if (o.mode === 'week') { if (won) { wk = { ...R.weekWin(s, x.ms), ms: x.ms }; if (wk.best && !wk.first) rec = 'Seu melhor tempo na semana'; if (A.acc && wk.best) App.sendWeek?.(Math.round(x.ms)); } } else R.usePotions(s, L.pots);
-  if (o.mode === 'exam' && won) s.rank = Math.min(8, s.rank + 1); if (won) s.flags.tut = 1; commit();
+  if (o.mode === 'exam' && won) s.rank = Math.min(D.TOP, s.rank + 1); if (o.mode === 'lord' && won) { if (o.boss === 'guardiao') s.flags.limiar = 1; else if (o.boss === 'voce') R.crown(s); else if (s.rank < D.LAST && D.LORDS[s.rank - D.OUT] === o.boss) s.rank++; } if (won) s.flags.tut = 1; commit();
   return { up, before, sold, rec, wk, sk: Object.keys(s.skills).filter(k => !before.sk.includes(k)), kills: sum };
 }
 function end(won, x) {
@@ -223,7 +232,7 @@ function finish(won, x) {
     for (const b of rest) rez.got.push({ b, abs: R.absorb(s, b) }); s.souls = L.reverse().map(b => ({ b, n: 3 })); commit(); return extStart();
   } results();
 }
-const close = () => { $('#full').innerHTML = ''; $('#full').className = ''; ext = null; stage().classList.remove('play'); music('menu'); const f = play.after; play.after = null; f?.(); };
+const close = () => { $('#full').innerHTML = ''; $('#full').className = ''; ext = null; stage().classList.remove('play'); music(App.beyond() ? 'throne' : 'menu'); const f = play.after; play.after = null; f?.(); };
 
 // ---------- "Desperte!" ----------
 function extStart() {
@@ -263,23 +272,23 @@ function extFrame(dt) {
 // ---------- resultado ----------
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function results() {
-  ext = null; if (rez.solo) { close(); return uiGo('hub'); } const { won, x, g, o, got } = rez, s = A.S, L = x.loot, bio = x.run.biome ?? 0, exam = o.mode === 'exam', wk = o.mode === 'week', f = $('#full'); music('menu');
-  const T = won ? exam ? 'Aprovado' : wk ? wclock(x.ms) : o.mode === 'castle' ? 'Conquistado' : 'Vitória' : o.mode === 'abyss' ? `Profundidade ${Math.max(0, x.floor - 1)}` : x.note ? 'Retirada' : 'Você caiu';
-  const next = won && o.mode === 'portal' && R.canRank(s);
-  f.className = 'full res'; f.innerHTML = `${cv(`land:${bio}:${x.run.lastBoss && D.BOSSES[x.run.lastBoss] ? x.run.lastBoss : ''}`, 'rl')}<div class="rs"></div><div class="in"><div style="flex:1;min-height:1rem"></div><h1 class="${won ? 'gold' : ''} ${T.length > 11 ? 'long' : ''}">${T}</h1><p class="sub">${wk ? D.BOSSES[o.boss].n : [x.note, o.mode === 'castle' && !won ? `Andar ${x.floor}` : '', clock(x.secs), `${fmt(g.kills)} ${g.kills === 1 ? 'abate' : 'abates'}`, x.n > 1 ? `${x.n} caçadores` : ''].filter(Boolean).join(' · ')}${g.rec ? `<br><b class="mint">${g.rec}</b>` : ''}</p>
-  ${exam && won ? `<div class="box gold" style="text-align:center"><div style="display:grid;place-items:center">${seal(s.rank, 7)}</div><h2>Rank ${D.RANKS[s.rank]}</h2><p class="lead">${D.BIOMES[s.rank].n} agora está no seu mapa.</p></div>` : wk ? `<div class="box ${won ? 'gold' : ''}">${won ? `<p class="lead">${g.wk.first ? `Primeira vitória da semana: ${ic('gems')} <b>+${D.WEEK_PAY.boss}</b> e ${ic('ess')} <b>+${fmt(150 * (s.rank + 1))}</b>` : `Seu melhor tempo nesta semana: <b>${wclock(s.wk.ms)}</b>`}</p><p class="dim" style="margin-top:.4rem">${x.me.hurts ? `Você levou ${x.me.hurts} ${x.me.hurts > 1 ? 'golpes' : 'golpe'}: +${x.me.hurts * 2} s no tempo.` : 'Nenhum golpe levado. Impecável!'}</p>` : '<p class="lead">Aqui todos lutam com a mesma força. Aprenda os golpes dele e tente de novo quantas vezes quiser.</p>'}</div>` : exam ? '<div class="box"><p class="lead">O Examinador anotou cada erro. Suba uns níveis, aprimore a arma e volte.</p></div>' : `<div class="loot">${lootBox(L)}</div>`}
-  <div class="box deep" ${wk ? 'hidden' : ''}><div class="row"><b class="grow">Nível <span id="rl">${g.before.lvl}</span></b>${g.up ? `<span class="tag gold">${ic('up')} +${g.up} ${g.up > 1 ? 'níveis' : 'nível'} · +${g.up * 3} pontos</span>` : ''}</div><div class="bar t" style="margin-top:.35rem"><i id="rx" style="width:${g.before.exp / D.expNeed(g.before.lvl) * 100}%"></i></div>${g.sk.map(k => `<p class="mint" style="margin-top:.4rem;font-weight:700">Nova habilidade: ${D.SKILLS[k].n}</p>`).join('')}</div>
+  ext = null; if (rez.solo) { close(); return uiGo('hub'); } const { won, x, g, o, got } = rez, s = A.S, L = x.loot, bio = x.run.biome ?? 0, exam = o.mode === 'exam', wk = o.mode === 'week', lord = o.mode === 'lord', f = $('#full'); music(App.beyond() ? 'throne' : 'menu');
+  const T = won ? exam ? 'Aprovado' : lord ? o.boss === 'guardiao' ? 'Passagem livre' : o.boss === 'voce' ? 'O trono é seu' : 'Domínio seu' : wk ? wclock(x.ms) : o.mode === 'castle' ? 'Conquistado' : 'Vitória' : o.mode === 'abyss' ? `Profundidade ${Math.max(0, x.floor - 1)}` : x.note ? 'Retirada' : 'Você caiu';
+  const go_ = R.nextStep(s), next = won && o.mode === 'portal' && !x.note && go_?.ok ? go_ : null;
+  f.className = 'full res'; f.innerHTML = `${cv(`land:${bio}:${x.run.lastBoss && D.BOSSES[x.run.lastBoss] ? x.run.lastBoss : ''}`, 'rl')}<div class="rs"></div><div class="in"><div style="flex:1;min-height:1rem"></div><h1 class="${won ? 'gold' : ''} ${T.length > 11 ? 'long' : ''}">${T}</h1><p class="sub">${wk || lord && !won ? D.BOSSES[o.boss].n : [x.note, o.mode === 'castle' && !won ? `Andar ${x.floor}` : '', clock(x.secs), `${fmt(g.kills)} ${g.kills === 1 ? 'abate' : 'abates'}`, x.n > 1 ? `${x.n} caçadores` : ''].filter(Boolean).join(' · ')}${g.rec ? `<br><b class="mint">${g.rec}</b>` : ''}</p>
+  ${exam && won ? `<div class="box gold" style="text-align:center"><div style="display:grid;place-items:center">${seal(s.rank, 7)}</div><h2>Rank ${D.RANKS[s.rank]}</h2><p class="lead">${D.BIOMES[s.rank].n} agora está no seu mapa.</p></div>` : lord ? Lv.lordBox(o.boss, won) : wk ? `<div class="box ${won ? 'gold' : ''}">${won ? `<p class="lead">${g.wk.first ? `Primeira vitória da semana: ${ic('gems')} <b>+${D.WEEK_PAY.boss}</b> e ${ic('ess')} <b>+${fmt(150 * (s.rank + 1))}</b>` : `Seu melhor tempo nesta semana: <b>${wclock(s.wk.ms)}</b>`}</p><p class="dim" style="margin-top:.4rem">${x.me.hurts ? `Você levou ${x.me.hurts} ${x.me.hurts > 1 ? 'golpes' : 'golpe'}: +${x.me.hurts * 2} s no tempo.` : 'Nenhum golpe levado. Impecável!'}</p>` : '<p class="lead">Aqui todos lutam com a mesma força. Aprenda os golpes dele e tente de novo quantas vezes quiser.</p>'}</div>` : exam ? '<div class="box"><p class="lead">O Examinador anotou cada erro. Suba uns níveis, aprimore a arma e volte.</p></div>' : `<div class="loot">${lootBox(L)}</div>`}
+  <div class="box deep" ${wk || lord ? 'hidden' : ''}><div class="row"><b class="grow">Nível <span id="rl">${g.before.lvl}</span></b>${g.up ? `<span class="tag gold">${ic('up')} +${g.up} ${g.up > 1 ? 'níveis' : 'nível'} · +${g.up * 3} pontos</span>` : ''}</div><div class="bar t" style="margin-top:.35rem"><i id="rx" style="width:${g.before.exp / D.expNeed(g.before.lvl) * 100}%"></i></div>${g.sk.map(k => `<p class="mint" style="margin-top:.4rem;font-weight:700">Nova habilidade: ${D.SKILLS[k].n}</p>`).join('')}</div>
   ${got.length ? `<div class="army" style="margin-bottom:.7rem">${[...got].sort((a, b) => !!b.z - !!a.z).slice(0, 12).map(q => `<div class="sh ${q.z ? 'on' : ''}" style="min-height:7rem">${cv(`boss:${q.b}:${q.z ? 0 : '-'}`)}<span>${D.BOSSES[q.b].n}</span><small>${q.z ? 'Sombra nova' : q.lost ? 'Escapou' : 'Absorvida'}</small></div>`).join('')}</div>` : ''}
   ${L.items.length ? `<div class="sec">Encontrado</div><div class="grid">${L.items.slice(0, 15).map(i => tile(i, { a: 'peekI' })).join('')}</div>${g.sold ? `<p class="dim">Inventário cheio: ${g.sold} vendidos na hora.</p>` : ''}` : ''}
   ${x.table && x.n > 1 ? `<div class="sec">Grupo</div>${x.table.map((t, i) => `<div class="seat"><b style="width:1.4rem" class="${i ? 'dim' : 'gold'}">${i + 1}</b><span class="grow"><b>${esc(t.name)}</b><small>${t.kills} abates${t.rev ? ` · levantou ${t.rev}` : ''}</small></span><b class="num">${fmt(t.dmg)}</b></div>`).join('')}` : ''}
-  <div class="acts">${next ? btn('Prova de Rank liberada', 'toExam', { c: 'gold big' }) : ''}<div class="row">${btn(play.co || wk ? 'Voltar' : 'Base', 'resOut', { c: play.co || exam && won ? 'red' : 'dark', i: 'camp' })}${play.co || exam && won || o.mod ? '' : btn(won ? 'De novo' : 'Tentar de novo', 'again', { c: 'red', i: 'sword' })}</div></div></div>`;
-  K.paint(f); const y = $('.in', f); y.scrollTop = 0; count(g); sfx(won ? 'claim' : 'back'); if (g.up) setTimeout(() => sfx('level'), 700); if (exam && won) { sfx('rank'); buzz([60, 60, 160]); }
+  <div class="acts">${next ? btn(Lv.stepName(next), 'toExam', { c: 'gold big' }) : lord && won && o.boss === 'guardiao' ? btn('Renascer', 'toExam', { c: 'gold big', i: 'phoenix' }) : ''}<div class="row">${btn(play.co || wk ? 'Voltar' : lord && won ? 'Continuar' : App.beyond() ? 'Trono' : 'Base', 'resOut', { c: play.co || (exam || lord) && won ? 'red' : 'dark', i: 'camp' })}${play.co || (exam || lord) && won || o.mod ? '' : btn(won ? 'De novo' : 'Tentar de novo', 'again', { c: 'red', i: 'sword' })}</div></div></div>`;
+  K.paint(f); const y = $('.in', f); y.scrollTop = 0; count(g); sfx(won ? 'claim' : 'back'); if (g.up) setTimeout(() => sfx('level'), 700); if ((exam || lord) && won) { sfx('rank'); buzz([60, 60, 160]); }
 }
 function count(g) {
   const E = [...document.querySelectorAll('#full [data-n]')], s = A.S, t1 = performance.now(), q0 = g.before.exp / D.expNeed(g.before.lvl), q1 = s.lvl - g.before.lvl + s.exp / D.expNeed(s.lvl); let last = -1;
   const f = () => { const k = Math.min(1, (performance.now() - t1) / 1100), u = 1 - (1 - k) ** 3; for (const e of E) e.textContent = fmt(+e.dataset.n * u); const q = q0 + (q1 - q0) * u, b = $('#rx'), l = $('#rl'); if (!b) return; b.style.transition = 'none'; b.style.width = (q % 1) * 100 + '%'; l.textContent = g.before.lvl + Math.floor(q + 1e-6); const n = Math.floor(k * 10); if (n !== last && k < 1) { last = n; sfx('tick'); } if (k < 1) requestAnimationFrame(f); }; f();
 }
 actions.peekI = id => { const i = A.S.inv.find(q => q.id === id); if (i) actions.item(id); };
-actions.resOut = () => { close(); if (play.o.mode === 'week') uiGo('week'); else if (play.co) uiGo(A.acc ? 'coop' : 'hub'); else uiGo(play.o.mode === 'portal' || play.o.mode === 'exam' ? 'hub' : 'gates'); };
+actions.resOut = () => { close(); if (play.o.mode === 'week') uiGo('week'); else if (play.co) uiGo(A.acc ? 'coop' : 'hub'); else uiGo(['portal', 'exam', 'lord'].includes(play.o.mode) ? 'hub' : 'gates'); };
 actions.again = () => { const o = { ...play.o }; if (o.mode === 'castle') { const f = A.S.castles[o.castle] || 0; o.floor = f >= D.CASTLES[o.castle].floors ? 1 : Math.floor(f / 5) * 5 + 1; } close(); play.start(o); };
-actions.toExam = () => { close(); uiGo('hub'); actions.examInfo(); };
+actions.toExam = () => { close(); uiGo('hub'); if (!Lv.telling()) actions.step(); };

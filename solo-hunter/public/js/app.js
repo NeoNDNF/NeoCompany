@@ -5,7 +5,7 @@ import { opts } from './view.js';
 import { VERSION } from './version.js';
 
 const ls = { get(k) { try { return JSON.parse(localStorage.getItem('sh.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('sh.' + k, JSON.stringify(v)); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem('sh.' + k); } catch { /* sem armazenamento */ } } };
-const DEF = { music: 0.6, sfx: 0.8, buzz: true, shake: true, nums: true, q: 2, move: 'flut', left: false, autos: [0, 0, 0, 0], hud: {}, hudA: 1, keys: {}, mouse: true, pc: 'l', land: 'p', seen: '', realm: 'alvorada', un: 0 };
+const DEF = { music: 0.6, sfx: 0.8, buzz: true, shake: true, nums: true, q: 2, move: 'flut', left: false, autos: [0, 0, 0, 0], hud: {}, hudA: 1, keys: {}, mouse: true, pc: 'l', land: 'p', seen: '', realm: 'alvorada', un: 0, side: 1 };
 const set = { ...structuredClone(DEF), ...ls.get('set') };
 // ajustes de versões antigas
 if (set.fixed) set.move = 'fixo'; if (set.autosk) set.autos = [1, 1, 1, 1]; delete set.fixed; delete set.autosk;
@@ -62,6 +62,8 @@ function other() { if (A.stale) return; A.stale = true; clearTimeout(tm); A.onOt
 // Traz para esta aba o que a outra gravou. Devolve o save.
 export function takeOver() { const a = ls.get('acc'); if ((a?.id || null) !== (A.acc?.id || null)) A.acc = a; else if (A.acc) Object.assign(A.acc, a); return load(); }
 globalThis.addEventListener?.('storage', e => { if (e.key === 'sh.' + key()) { if (A.S && e.newValue) behind(); } else if (e.key === 'sh.acc') { let a = null; try { a = JSON.parse(e.newValue); } catch { /* ilegível */ } if (A.S && (a?.id || null) !== (A.acc?.id || null)) other(); } });
+// Quem já atravessou escolhe de que lado fica a Base: 1 = Outro Lado, 0 = mundo antigo.
+export const beyond = () => !!A.S?.flags.lado && A.set.side !== 0;
 export const card = () => publicCard(A.S), power = () => derive(A.S).power;
 
 let tm = null, busy = false, again = false;

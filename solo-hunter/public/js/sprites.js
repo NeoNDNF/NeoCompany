@@ -298,7 +298,7 @@ export function creature(c, key, f) { const m = def(key); FN[m.spr.f](c, key.end
 // ---------- cache de quadros ----------
 const cache = new Map(), mk = (w, h) => { const v = document.createElement('canvas'); v.width = Math.max(1, Math.ceil(w)); v.height = Math.max(1, Math.ceil(h)); return v; };
 export const FRAMES = 8;
-const BW = 66, BU = 82, BD = 12;
+const BW = 66, BU = 82, BD = 12, BOX = [BW, BU, BD];
 let Q = 2; export const setQuality = q => { if (q !== Q) { Q = q; cache.clear(); } };
 export function clearCache() { cache.clear(); }
 // variant: '' normal | 'w' branco (dano) | 's' sombra | 'i' congelado
@@ -313,16 +313,20 @@ function post(src, variant, w, h, q, ey) {
   for (const [x, y, z] of ey || []) { c.drawImage(glow(col, 1), x - z * 5, y - z * 5, z * 10, z * 10); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x, y, z * 1.8, z * 1.2, 0.2, 0, TAU); c.fill(); }
   return v;
 }
+// Chefes altos ou largos demais para o quadro comum.
+const BIG = [78, 106, 26], TALL = new Set(['caosz', 'primeiro', 'guardiao', 'estandarteb', 'mercador', 'levvidro', 'rainhar', 'relojoeira', 'torre', 'arqverd', 'carrasco', 'carregador', 'torrinha', 'voce']);
 export function sprite(key, frame, variant = '', s = 1) {
   const id = key + '|' + frame + '|' + variant + '|' + s; let r = cache.get(id); if (r) return r;
-  const q = Q * s, w = Math.ceil(BW * 2 * q), h = Math.ceil((BU + BD) * q);
-  if (variant) { const o = sprite(key, frame, '', s); r = { cv: post(o.cv, variant, w, h, Math.max(1, Q), o.eyes), s }; } else { const v = mk(w, h), c = v.getContext('2d'); c.scale(q, q); c.translate(BW, BU); eyes = []; setFx(false); creature(c, key, frame / FRAMES); setFx(true); r = { cv: v, s, eyes }; eyes = null; }
+  const b = TALL.has(key.replace('#', '')) ? BIG : null, [X, U, V] = b || BOX, q = Q * s, w = Math.ceil(X * 2 * q), h = Math.ceil((U + V) * q);
+  if (variant) { const o = sprite(key, frame, '', s); r = { cv: post(o.cv, variant, w, h, Math.max(1, Q), o.eyes), s, b }; } else { const v = mk(w, h), c = v.getContext('2d'); c.scale(q, q); c.translate(X, U); eyes = []; setFx(false); creature(c, key, frame / FRAMES); setFx(true); r = { cv: v, s, eyes, b }; eyes = null; }
   cache.set(id, r); return r;
 }
+// As asas dos renascidos passam da caixa comum: o quadro delas é maior.
+const WING = [96, 112, 16], boxOf = o => o.look?.cape >= 10 ? WING : null;
 export function heroSprite(id, o, frame, idle, variant = '') {
   const k = id + '|' + frame + '|' + (idle ? 1 : 0) + '|' + variant; let r = cache.get(k); if (r) return r;
-  const q = Q * 1.05, w = Math.ceil(BW * 2 * q), h = Math.ceil((BU + BD) * q);
-  if (variant) r = { cv: post(heroSprite(id, o, frame, idle).cv, variant, w, h, Q), s: 1.05 }; else { const v = mk(w, h), c = v.getContext('2d'); c.scale(q, q); c.translate(BW, BU); hero(c, { ...o, f: frame / FRAMES, idle }); r = { cv: v, s: 1.05 }; }
+  const b = boxOf(o), [X, U, V] = b || [BW, BU, BD], q = Q * 1.05, w = Math.ceil(X * 2 * q), h = Math.ceil((U + V) * q);
+  if (variant) r = { cv: post(heroSprite(id, o, frame, idle).cv, variant, w, h, Q), s: 1.05, b }; else { const v = mk(w, h), c = v.getContext('2d'); c.scale(q, q); c.translate(X, U); hero(c, { ...o, f: frame / FRAMES, idle }); r = { cv: v, s: 1.05, b }; }
   cache.set(k, r); return r;
 }
 // meia largura ocupada pelo desenho, para criaturas compridas caberem na tela
@@ -331,7 +335,7 @@ export function reach(spr) {
   for (let i = 3; i < d.length; i += 4) if (d[i] > 90) m = Math.max(m, Math.abs(((i - 3) / 4) % v.width - BW)); return spr.hw = m;
 }
 export function blit(c, spr, x, y, fl = 1, sx = 1, sy = 1, rot = 0) {
-  const s = spr.s; c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(fl * sx, sy); c.drawImage(spr.cv, -BW * s, -BU * s, BW * 2 * s, (BU + BD) * s); c.restore();
+  const s = spr.s, [X, U, V] = spr.b || BOX; c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(fl * sx, sy); c.drawImage(spr.cv, -X * s, -U * s, X * 2 * s, (U + V) * s); c.restore();
 }
 // espada com aura: 6 quadros em cache
 export const WX = 62, WY = 64, WW = 176, WH = 128;

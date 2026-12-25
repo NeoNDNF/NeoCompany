@@ -1,12 +1,14 @@
 // Arranque: fontes, sessão, laço de quadros e tamanho do palco.
 import * as K from './kit.js';
 import * as D from './data.js';
-import { A, applySet, load, probe, resume, push, commit, card, api } from './app.js';
+import { A, beyond, applySet, load, probe, resume, push, commit, card, api } from './app.js';
 import { ui, go, back, draw, conflict, confBody } from './screens.js';
 import { play, setGo } from './play.js';
 import { input, desk, poll } from './input.js';
 import { net } from './coop.js';
 import { title, camp, stage as lobbyStage } from './scenes.js';
+import { throneCamp } from './throne.js';
+import { telling } from './lives.js';
 import { pauseAudio, unlock, music } from './audio.js';
 
 const { $, painters } = K, st = $('#stage'), scene = $('#scene'), c = scene.getContext('2d', { alpha: false });
@@ -48,7 +50,7 @@ function frame(n) {
   requestAnimationFrame(frame); const dt = Math.min(0.05, (n - last) / 1000 || 0); last = n; T += dt; poll();
   if (st.classList.contains('play')) { play.frame(dt); if (play.run) return; K.tickLive(T); return; }
   K.tickLive(T); acc += dt; if (acc < 1 / 31) return; logoT += acc; acc = 0;
-  if (ui.name === 'title' || ui.name === 'boot') { title(c, w, h, T, land); logo(logoT); } else if (ui.name === 'hub' && A.S) { const s = A.S; camp(c, w, h, T, card(), s.team.map(id => s.shadows.find(z => z.id === id)).filter(Boolean), Math.min(8, s.rank)); }
+  if (ui.name === 'title' || ui.name === 'boot') { title(c, w, h, T, land); logo(logoT); } else if (ui.name === 'hub' && A.S && !telling()) { const s = A.S, tm = s.team.map(id => s.shadows.find(z => z.id === id)).filter(Boolean); if (beyond()) throneCamp(c, w, h, T, card(), tm, s.flags.trono ? 5 : s.rank - D.OUT); else camp(c, w, h, T, card(), tm, Math.min(D.TOP, s.rank)); }
 }
 
 net.on.change = soft => { if (!play.run && ui.name === 'coop' && !document.activeElement?.matches?.('#rcode') && !st.classList.contains('play')) { if (soft && (net.room || $('#sheet').className)) return; draw(); } };
@@ -99,7 +101,7 @@ let skip = () => {}; const tapped = new Promise(r => { skip = r; }); $('#splash'
 const curtain = async () => { const e = $('#splash'); await Promise.race([tapped, new Promise(r => setTimeout(r, Math.max(0, 1900 - performance.now())))]); logoT = 0; e.classList.add('out'); setTimeout(() => e.remove(), 450); };
 
 async function boot() {
-  ui.name = 'boot'; K.installFrames(); K.bindActions(document.body); applySet(); size(); requestAnimationFrame(frame);
+  ui.name = 'boot'; K.installFrames(); K.installFrames(true); K.bindActions(document.body); applySet(); size(); requestAnimationFrame(frame);
   await Promise.race([Promise.all(['700 20px "Grenze Gotisch"', '800 20px "Grenze Gotisch"', '500 16px Barlow', '600 16px Barlow', '700 16px Barlow'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
   music('menu'); const p = reach(); await Promise.race([p, new Promise(r => setTimeout(r, 2200))]);
   if (A.acc && !A.S && !A.online) { A.sync = 'off'; load(); } if (ui.name === 'boot') go('title', null, true); lock(); await curtain(); if (A.newV) A.onNew(A.newV); if (late) { const r = late; late = null; conflict(r); } document.body.dataset.ready = '1';
