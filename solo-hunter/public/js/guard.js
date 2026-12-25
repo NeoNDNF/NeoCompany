@@ -121,7 +121,7 @@ function limits(P, S, t, x, cut) {
   }
   const base = i => { const z = own(i), g = !z || i.star > z.star ? gone.filter(q => q.k === i.k).map(q => q.plus) : []; return Math.min(i.plus, Math.max(z?.plus || 0, ...g)); };
   const forge = i => { let cash = 0, ess = 0; const star = own(i)?.star || 0; for (let p = base(i); p < i.plus; p++) { const c = R.enhanceCost({ k: i.k, star, plus: p }); cash += c.cash; ess += c.ess; } return { cash, ess }; };
-  const drops = Math.floor(LIM.items * hm) + co.items;
+  const hi = Math.min(t, x.loose ? t : Math.max(0, st.time - p0.time) * 1.25 + 60, dK * 20 + dB * 60) / MIN, drops = Math.floor(LIM.items * hi) + co.items; // um abate só já pode soltar um item
   // quanto custou, no mínimo, o que apareceu na mochila (Infinity: não há de onde ter vindo)
   const bag = () => { const U = units(S.inv, 'k'), L = []; for (const k in U) if (!free(k)) { const n = U[k] - (U0[k] || 0); if (n > 0) L.push([shop(k) ? ITEMS[k].price : Infinity, n]); } L.sort((a, b) => b[0] - a[0]); let d = drops, c = 0; for (const [v, n] of L) { const u = Math.min(d, n); d -= u; if (n > u) c += v * (n - u); } return c; };
   const wealth = LIM.cash * curve(D.RUN_CASH, RM + 1.3), abCash = RM > 0 ? LIM.abCash * curve(D.RUN_CASH, 0.2 * Math.max(P.abyss, S.abyss)) : 0, best = x.best?.[TI] ?? ((x.best ||= [])[TI] = Math.max(...Object.values(ITEMS).filter(i => i.r <= TI && i.t !== 'r').map(i => i.price)));
