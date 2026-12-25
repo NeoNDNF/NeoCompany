@@ -232,7 +232,8 @@ export function hero(c, o) {
   // capa
   if (k.cape === 1) S(c, `M-6 ${-29 + bob}C-15 -20 ${n1(-19 - w)} -10 ${n1(-22 - w * 1.6)} -1L${n1(-17 - w)} -5L${n1(-14 - w * 1.4)} 2L${n1(-9 - w)} -4L${n1(-5 - w)} 1L5 ${-26 + bob}z`, cc);
   if (k.cape === 3) { S(c, `M-7 ${-29 + bob}C-17 -18 ${n1(-20 - w)} -8 ${n1(-20 - w * 1.4)} 2L${n1(8 - w)} 2L8 ${-26 + bob}z`, cc); L(c, `M${n1(-19 - w * 1.4)} -1L${n1(7 - w)} -1`, '#ffc83d', 1.6); }
-  if (CAPES[k.cape]) CAPES[k.cape](c, f, w, bob, cc);
+  if (k.cape === 4) for (const d of [0.25, -0.35]) { c.save(); c.translate(-5, -26 + bob); c.rotate(d + w * 0.03); S(c, 'M0 0C-8 -12 -22 -18 -32 -14C-28 -10 -30 -6 -26 -4C-22 -5 -20 0 -16 1C-10 0 -5 5 0 6z', cc); c.restore(); }
+  else if (CAPES[k.cape]) CAPES[k.cape](c, f, w, bob, cc);
   if (fit) { c.save(); c.translate(0, bob); fit.back?.(c, w * 0.5, f); c.restore(); }
   // pernas
   const boot = fit ? fit.boot : mix(a2, '#101418', 0.35);

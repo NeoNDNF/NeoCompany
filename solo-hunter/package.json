@@ -1,6 +1,6 @@
 {
   "name": "solo-hunter",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "private": true,
   "type": "module",
   "description": "RPG de ação mobile: solo e co-op para até 4 caçadores",

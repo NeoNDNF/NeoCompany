@@ -2,6 +2,12 @@
 // Ao lançar: some uma entrada no topo e suba NET só quando celular antigo e servidor novo não puderem lutar juntos.
 export const NEWS = [
   {
+    v: '2.2.2', d: '25/12/2026', t: 'Um passo para trás',
+    l: [
+      ['Corrigido', 'No computador, o caçador aparecia perto demais na tela, com a arma cortada.']
+    ]
+  },
+  {
     v: '2.2.1', d: '25/12/2026', t: 'Dose certa',
     l: [
       ['Mudou', 'Poções agora gastam um uso a cada 10 andares de castelo ou Abismo. Antes, um castelo inteiro gastava só um. Nos portais, nada mudou.'],
