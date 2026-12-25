@@ -1,14 +1,13 @@
 // Versão do jogo e o que mudou em cada uma. A primeira da lista é a que está no ar.
 // Ao lançar: some uma entrada no topo e suba NET só quando celular antigo e servidor novo não puderem lutar juntos.
+// Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
 export const NEWS = [
   {
     v: '3.0.0', d: '25/12/2026', t: 'Três vidas', big: 1,
     hi: [['phoenix', 'Dois Renascer', 'Bônus para sempre'], ['crown', 'O Outro Lado', 'Cinco regiões'], ['skull', 'Boss da semana', 'Corra pelo melhor tempo'], ['star', 'Vestiário', 'Trajes, asas e efeitos']], // só em atualização grande: destaque no painel
-    rev: 1, // novidade que entrou depois do lançamento, sem mudar a versão: suba o número e marque a linha com ele
     l: [
-      ['Novo', 'Duas armas de verdade: o caçador segura a segunda arma na mão esquerda e luta com as duas. Cada tipo tem golpes próprios, e o terceiro golpe usa as duas juntas.', 1],
-      ['Novo', 'Cinco habilidades do Outro Lado, uma por senhor vencido, cada uma mais forte que a anterior: Troca de Almas, Morte Vendida, Maré de Vidro, Parar o Tempo e Decreto do Trono. Quem já venceu recebe na hora.', 1],
-      ['Ajuste', 'Do Mercado dos Ossos em diante os inimigos têm um pouco mais de vida, para acompanhar as habilidades novas.', 1],
+      ['Novo', 'Duas armas de verdade: o caçador segura a segunda arma na mão esquerda e luta com as duas. Cada tipo tem golpes próprios, e o terceiro golpe usa as duas juntas.'],
+      ['Novo', 'Cinco habilidades do Outro Lado, uma por senhor vencido, cada uma mais forte que a anterior: Troca de Almas, Morte Vendida, Maré de Vidro, Parar o Tempo e Decreto do Trono. Quem já venceu recebe na hora.'],
       ['Novo', 'Renascer: no nível 130 e no rank N, recomece do zero ganhando 1,5× cash e 2× EXP para sempre. Sombras, gems, visuais e títulos ficam com você, e ainda vem um conjunto exclusivo.'],
       ['Novo', 'Segundo Renascer: vença o Guardião do Limiar. Ele vira a sombra mais forte do jogo e os bônus sobem para 2× cash e 3× EXP.'],
       ['Novo', 'O Outro Lado: na terceira vida, ao chegar no nível 130, outro mundo se abre. Cinco regiões, monstros, bosses, armas e armaduras inéditos, um trono no lugar da Base, uma história com final e nível máximo 200. Dá para ir e voltar quando quiser, e chamar amigos.'],
