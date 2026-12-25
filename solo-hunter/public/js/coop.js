@@ -47,7 +47,7 @@ const H_ = {
 function mirror(m) {
   const bio = m.mode === 'castle' ? D.CASTLES[m.castle].biome : m.mode === 'abyss' ? 8 : m.tier;
   return {
-    mode: m.mode, tier: m.tier, castle: m.castle, mod: null, night: 0, co: true, n: m.players.length, biome: bio, ob: m.ob, waves: m.waves, floor: m.floor, wave: 0, state: 'ready', stT: 1, t: 0, me: m.me, n0: 0,
+    rid: m.rid, mode: m.mode, tier: m.tier, castle: m.castle, mod: null, night: 0, co: true, n: m.players.length, biome: bio, ob: m.ob, waves: m.waves, floor: m.floor, wave: 0, state: 'ready', stT: 1, t: 0, me: m.me, n0: 0,
     players: m.players.map(p => Object.assign(makePlayer(p.id, p.name, p.look, p.st, p.slot), { x: p.x, y: p.y, tx: p.x, ty: p.y, bl: p.bl, gone: p.gone, remote: p.id !== m.me })),
     en: [], sh: [], shots: [], zones: [], orbs: [], ev: [], offers: {}, boss: null, bossKey: null, off: 0
   };
