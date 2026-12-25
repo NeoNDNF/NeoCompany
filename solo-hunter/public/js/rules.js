@@ -28,7 +28,7 @@ export function newSave(name = 'Caçador') {
     pots: {}, portals: {}, castles: {}, abyss: 0, codex: {},
     stats: { kills: 0, bosses: 0, awake: 0, perfect: 0, floors: 0, fuses: 0, coop: 0, revives: 0, runs: 0, time: 0, weeks: 0 },
     daily: null, wk: null, ach: {}, looks: {}, flags: {},
-    re: 0, col: { faca: 1, trapos: 1 }, sets: [null, null, null], ran: [], // Renascer, coleção, conjuntos salvos e partidas já pagas
+    re: 0, col: { faca: 1, trapos: 1 }, sets: [null, null, null], ran: [], souls: [], // Renascer, coleção, conjuntos salvos, partidas já pagas e almas esperando o "Desperte!"
     look: { skin: 2, hair: 1, hairc: 0, hood: 1, cape: 1, capec: 0, mark: 0, eye: 0, fit: 0, ws: 0, au: 0, gate: 0, shc: 0, tw: '', ta: '' },
     prof: { title: '', emblem: 0, banner: 0, quote: 0, frame: 0, fav: null }, saved: 0
   };
@@ -87,6 +87,7 @@ export function cleanSave(raw, name) {
   for (const k in raw.looks || {}) { const m = /^([a-z]+)(\d{1,2})$/.exec(k); if (m && D.LOOK_REQ[m[1]]?.[+m[2]]) S.looks[k] = 1; }
   for (const k in raw.col || {}) if (Object.hasOwn(ITEMS, k)) S.col[k] = 1; for (const i of S.inv) S.col[i.k] = 1;
   if (Array.isArray(raw.ran)) S.ran = raw.ran.filter(x => typeof x === 'string' && x.length < 40).slice(-20);
+  if (Array.isArray(raw.souls)) S.souls = raw.souls.filter(z => z && Object.hasOwn(BOSSES, z.b) && BOSSES[z.b].aura).slice(0, 5).map(z => ({ b: z.b, n: int(z.n, 1, 3, 3) }));
   S.sets = [0, 1, 2].map(i => { const z = raw.sets?.[i]; if (!z || typeof z !== 'object') return null; const id = v => typeof v === 'string' && v.length < 24 ? v : null; return { n: String(z.n || '').replace(/[<>&"']/g, '').slice(0, 14), eq: Object.fromEntries(['w', 'a', 's', 'r'].map(k => [k, id(z.eq?.[k])])), team: (Array.isArray(z.team) ? z.team : []).map(id).filter(Boolean).slice(0, 6), slots: [0, 1, 2].map(j => Object.hasOwn(SKILLS, z.slots?.[j]) ? z.slots[j] : null), look: z.look ? cleanLook(z.look, S.col) : null }; });
   for (const k in raw.flags || {}) if (/^\w{1,12}$/.test(k)) S.flags[k] = 1;
   S.look = cleanLook(raw.look, S.col);
@@ -178,6 +179,13 @@ export function reborn(S) {
   const top = t => S.inv.filter(i => ITEMS[i.k].t === t && !sealed(S, i)).sort((a, b) => itemPow(b) - itemPow(a))[0];
   for (const [t, k] of [['w', 'faca'], ['a', 'trapos']]) { let i = top(t); if (!i) { i = makeItem(k); S.inv.push(i); } S.eq[t] = i.id; }
   S.eq.r = top('r')?.id || null; S.team = []; S.team = bestTeam(S); return true;
+}
+
+// Boss da semana: todo mundo entra com os mesmos números. Só a classe da arma e as habilidades são suas.
+export function weekStats(S) {
+  const st = derive(S), N = newSave(), c = CLASSES[st.cls]; N.lvl = 40; N.rank = D.WEEK_TIER; for (const k in N.attr) N.attr[k] = 23;
+  N.inv = [{ id: 'w', k: 'espectral', star: 0, plus: 3, aff: [] }, { id: 'a', k: 'flamejantea', star: 0, plus: 3, aff: [] }]; N.eq = { w: 'w', a: 'a', s: null, r: null };
+  const b = derive(N); return { ...b, crit: b.crit + (c.crit || 0), critd: b.critd + (c.critd || 0), cls: st.cls, wk: st.wk, ak: st.ak, c1: st.c1, c2: st.c2, wstar: st.wstar, ac1: st.ac1, ac2: st.ac2, w2: null, skills: S.slots.map(k => k && { k, lv: 5 }), team: [], lvl: S.lvl, rank: S.rank };
 }
 
 export function addExp(S, n) {

@@ -1,7 +1,7 @@
 // Todo o elenco, armas e cenários são desenhados em vetor. Origem nos pés (0,0), olhando para a direita.
-import { MOBS, BOSSES, BIOMES, LOOK, ITEMS } from './data.js';
+import { MOBS, BOSSES, BIOMES, LOOK, ITEMS, SHC } from './data.js';
 import { drawWeapon, armorBack, armorBody, pauldron, armored, setFx } from './gear.js';
-import { CAPES, FITS } from './style.js';
+import { CAPES, FITS, WS, skinWeapon } from './style.js';
 export { drawItem, drawWeapon, animated } from './gear.js';
 
 export const INK = '#0c1216', TAU = Math.PI * 2;
@@ -202,7 +202,7 @@ function frog(c, p, f) {
   S(c, 'M-17 -4C-24 -10 -22 -18 -14 -17L-6 -6L-8 0L-20 0z', dark(p.c, 0.15)); S(c, 'M15 -4C22 -9 21 -16 14 -16L7 -6L8 0L19 0z', dark(p.c, 0.1));
   S(c, 'M-15 -10C-15 -24 15 -26 17 -11C17 -3 10 0 1 0C-9 0 -15 -3 -15 -10z', p.c); S(c, 'M-8 -7C-6 -13 12 -13 14 -7C12 -1 -5 0 -8 -7z', p.c2, { lw: 1.1 });
   if (p.flower) for (let i = 0; i < 6; i++) { c.save(); c.translate(0, -23); c.rotate(i * TAU / 6); S(c, 'M2 -4C9 -8 15 -3 13 1C10 5 5 5 2 3z', p.c2, { lw: 1.2 }); c.restore(); } else F(c, 'M-9 -17a2.6 2.2 0 1 0 5 0a2.6 2.2 0 1 0 -5 0zM-3 -20a2 1.6 0 1 0 4 0a2 1.6 0 1 0 -4 0z', dark(p.c, 0.3));
-  S(c, el(3, -22, 5, 5), p.c); S(c, el(13, -21, 4.6, 4.6), p.c); F(c, el(4, -22, 3, 3), '#fff'); F(c, el(14, -21, 2.8, 2.8), '#fff'); F(c, el(5, -22, 1.4, 2.2), INK); F(c, el(15, -21, 1.3, 2), INK); L(c, 'M-2 -10C4 -7 12 -7 16 -11', INK, 1.4); c.restore();
+  S(c, el(3, -22, 5, 5), p.c); S(c, el(13, -21, 4.6, 4.6), p.c); F(c, el(4, -22, 3, 3), '#fff'); F(c, el(14, -21, 2.8, 2.8), '#fff'); F(c, el(5, -22, 1.4, 2.2), INK); F(c, el(15, -21, 1.3, 2), INK); L(c, 'M-2 -10C4 -7 12 -7 16 -11', INK, 1.4); if (p.crown) crown(c, 8, -27, 0.85); c.restore();
 }
 function scorp(c, p, f) {
   const k = sin(f * TAU) * 3;
@@ -210,7 +210,7 @@ function scorp(c, p, f) {
   if (p.mantis) { S(c, 'M-20 -10C-26 -16 -12 -26 2 -20L6 -12C-4 -6 -14 -6 -20 -10z', p.c); S(c, 'M2 -12L4 -34L12 -34L12 -12z', lite(p.c, 0.1)); S(c, 'M2 -40L20 -42L13 -31z', p.c); eye(c, 7, -39, '#5af07a', 1.1, 1); eye(c, 15, -39, '#5af07a', 1, -1); for (const y of [-28, -22]) { c.save(); c.translate(10, y); c.rotate(0.2 + k * 0.06); S(c, 'M0 -2L12 -8C22 -10 26 0 24 8C20 0 16 -3 0 3z', '#fff0b8'); c.restore(); } return; }
   L(c, `M-12 -12C-28 -14 -28 ${-36 + k} -8 ${-36 + k}`, INK, 8); L(c, `M-12 -12C-28 -14 -28 ${-36 + k} -8 ${-36 + k}`, p.c, 5); S(c, `M-10 ${-40 + k}L4 ${-33 + k}L-8 ${-31 + k}z`, '#ffe27a');
   S(c, 'M-17 -9C-17 -19 11 -20 14 -10C13 -4 -14 -3 -17 -9z', p.c); L(c, 'M-10 -16L-10 -6M-3 -17L-3 -5M4 -17L4 -5', dark(p.c, 0.45), 1.4);
-  for (const y of [-14, -7]) { L(c, `M11 ${y}L20 ${y - 3}`, INK, 5); S(c, `M18 ${y - 7}C27 ${y - 10} 31 ${y - 5} 30 ${y - 1}L24 ${y - 3}L28 ${y + 2}C24 ${y + 4} 18 ${y + 2} 18 ${y - 7}z`, lite(p.c, 0.12)); } eye(c, 9, -13, '#ff4a3d', 0.9, 1);
+  for (const y of [-14, -7]) { L(c, `M11 ${y}L20 ${y - 3}`, INK, 5); S(c, `M18 ${y - 7}C27 ${y - 10} 31 ${y - 5} 30 ${y - 1}L24 ${y - 3}L28 ${y + 2}C24 ${y + 4} 18 ${y + 2} 18 ${y - 7}z`, lite(p.c, 0.12)); } eye(c, 9, -13, '#ff4a3d', 0.9, 1); if (p.crown) crown(c, 7, -19, 0.72);
 }
 function dragon(c, p, f) {
   const k = sin(f * TAU), y = -Math.abs(k) * 2; L(c, `M-12 -12C-26 -8 -30 ${-16 + k * 3} -36 ${-22 + k * 3}`, INK, 8); L(c, `M-12 -12C-26 -8 -30 ${-16 + k * 3} -36 ${-22 + k * 3}`, p.c, 5);
@@ -232,8 +232,7 @@ export function hero(c, o) {
   // capa
   if (k.cape === 1) S(c, `M-6 ${-29 + bob}C-15 -20 ${n1(-19 - w)} -10 ${n1(-22 - w * 1.6)} -1L${n1(-17 - w)} -5L${n1(-14 - w * 1.4)} 2L${n1(-9 - w)} -4L${n1(-5 - w)} 1L5 ${-26 + bob}z`, cc);
   if (k.cape === 3) { S(c, `M-7 ${-29 + bob}C-17 -18 ${n1(-20 - w)} -8 ${n1(-20 - w * 1.4)} 2L${n1(8 - w)} 2L8 ${-26 + bob}z`, cc); L(c, `M${n1(-19 - w * 1.4)} -1L${n1(7 - w)} -1`, '#ffc83d', 1.6); }
-  if (k.cape === 4) for (const d of [0.25, -0.35]) { c.save(); c.translate(-5, -26 + bob); c.rotate(d + w * 0.03); S(c, 'M0 0C-8 -12 -22 -18 -32 -14C-28 -10 -30 -6 -26 -4C-22 -5 -20 0 -16 1C-10 0 -5 5 0 6z', cc); c.restore(); }
-  else if (CAPES[k.cape]) CAPES[k.cape](c, f, w, bob, cc);
+  if (CAPES[k.cape]) CAPES[k.cape](c, f, w, bob, cc);
   if (fit) { c.save(); c.translate(0, bob); fit.back?.(c, w * 0.5, f); c.restore(); }
   // pernas
   const boot = fit ? fit.boot : mix(a2, '#101418', 0.35);
@@ -301,7 +300,7 @@ function post(src, variant, w, h, q, ey) {
   if (!variant) return src;
   const v = mk(w, h), c = v.getContext('2d');
   if (variant === 'w' || variant === 'i') { c.drawImage(src, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = variant === 'w' ? 'rgba(255,255,255,.88)' : 'rgba(140,215,255,.62)'; c.fillRect(0, 0, w, h); return v; }
-  const col = variant === 's' ? '#62f0c4' : variant === 's1' ? '#ffd35a' : '#ff9ae8', sil = mk(w, h), s = sil.getContext('2d'); s.drawImage(src, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = col; s.fillRect(0, 0, w, h);
+  const col = variant === 's' ? '#62f0c4' : variant === 's1' ? '#ffd35a' : variant === 's2' ? '#ff9ae8' : SHC[+variant[1]] || '#62f0c4', sil = mk(w, h), s = sil.getContext('2d'); s.drawImage(src, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = col; s.fillRect(0, 0, w, h);
   c.globalAlpha = 0.16; for (let i = 0; i < 8; i++) c.drawImage(sil, cos(i * TAU / 8) * 4 * q, sin(i * TAU / 8) * 4 * q); c.globalAlpha = 1; for (let i = 0; i < 8; i++) c.drawImage(sil, cos(i * TAU / 8) * 1.1 * q, sin(i * TAU / 8) * 1.1 * q);
   const b = mk(w, h), d = b.getContext('2d'); d.drawImage(src, 0, 0); d.globalCompositeOperation = 'source-atop'; const g = d.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(8,16,20,.8)'); g.addColorStop(0.75, 'rgba(8,20,22,.88)'); g.addColorStop(1, alpha(col, 0.55)); d.fillStyle = g; d.fillRect(0, 0, w, h);
   c.drawImage(b, 0, 0);
@@ -330,9 +329,16 @@ export function blit(c, spr, x, y, fl = 1, sx = 1, sy = 1, rot = 0) {
 }
 // espada com aura: 6 quadros em cache
 export const WX = 62, WY = 64, WW = 176, WH = 128;
-export function weaponSprite(key, star = 0, t = 0) { const f = ITEMS[key].r >= 3 || star ? Math.floor(t * 10) % 8 : 0, k = 'W' + key + star + f; let r = cache.get(k); if (r) return r; r = mk(WW * Q, WH * Q); const c = r.getContext('2d'); c.scale(Q, Q); c.translate(WX, WY); drawWeapon(c, key, star, f / 8 * 3.2); cache.set(k, r); return r; }
-export function weaponSil(key, col) { const k = 'WS' + key + col; let r = cache.get(k); if (r) return r; r = mk(WW * Q, WH * Q); const c = r.getContext('2d'); c.scale(Q, Q); c.translate(WX, WY); setFx(false); drawWeapon(c, key, 0, 0); setFx(true); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, r.width, r.height); cache.set(k, r); return r; }
-export function pauldronSprite(key) { const k = 'O' + key; let r = cache.get(k); if (r) return r; const v = mk(60 * Q, 60 * Q), c = v.getContext('2d'); c.scale(Q, Q); c.translate(22, 56); pauldron(c, key, ITEMS[key].c1, ITEMS[key].c2, 1, 0); cache.set(k, v); return v; }
+// O que aparece no corpo: aparência copiada de item já conquistado, senão o equipamento de verdade.
+export const shown = (look, st) => ({ wk: look?.tw && ITEMS[look.tw]?.cls === ITEMS[st.wk]?.cls ? look.tw : st.wk, ak: look?.ta && ITEMS[look.ta]?.t === 'a' ? look.ta : st.ak });
+export const shVar = (star, col) => star ? 's' + star : col ? 'h' + col : 's';
+// Tema de arma: troca o desenho inteiro, mas mantém a classe e o brilho das estrelas.
+const armed = (c, key, star, t, skin) => { if (!skin) return drawWeapon(c, key, star, t); c.save(); c.scale(1.22, 1.22); skinWeapon(c, WS[skin], ITEMS[key].cls, t); c.restore(); };
+export function weaponSprite(key, star = 0, t = 0, skin = 0) { const f = skin || ITEMS[key].r >= 3 || star ? Math.floor(t * 10) % 8 : 0, k = skin ? 'WK' + skin + ITEMS[key].cls + f : 'W' + key + star + f; let r = cache.get(k); if (r) return r; r = mk(WW * Q, WH * Q); const c = r.getContext('2d'); c.scale(Q, Q); c.translate(WX, WY); armed(c, key, star, f / 8 * 3.2, skin); cache.set(k, r); return r; }
+export function weaponSil(key, col, skin = 0) { const k = 'WS' + (skin ? skin + ITEMS[key].cls : key) + col; let r = cache.get(k); if (r) return r; r = mk(WW * Q, WH * Q); const c = r.getContext('2d'); c.scale(Q, Q); c.translate(WX, WY); setFx(false); armed(c, key, 0, 0, skin); setFx(true); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, r.width, r.height); cache.set(k, r); return r; }
+export function pauldronSprite(key, fit = 0) { const k = 'O' + (fit ? 'f' + fit : key); let r = cache.get(k); if (r) return r; const v = mk(60 * Q, 60 * Q), c = v.getContext('2d'); c.scale(Q, Q); c.translate(22, 56); if (FITS[fit]) { c.translate(8.4, -26); FITS[fit].sh(c, 1, 0); } else pauldron(c, key, ITEMS[key].c1, ITEMS[key].c2, 1, 0); cache.set(k, v); return v; }
+// cor da manga e da mão que segura a arma
+export const sleeve = (look, ak) => { const f = FITS[look.fit]; return [f ? dark(f.tunic, 0.12) : dark(ITEMS[ak].c2, 0.25), f?.glove || LOOK.skin[look.skin] || '#c98']; };
 export function glow(col, a = 1) { const k = 'G' + col + a; let r = cache.get(k); if (r) return r; r = mk(64, 64); const c = r.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, alpha(col, a)); g.addColorStop(0.35, alpha(col, a * 0.42)); g.addColorStop(1, alpha(col, 0)); c.fillStyle = g; c.fillRect(0, 0, 64, 64); cache.set(k, r); return r; }
 
 // ---------- obstáculos ----------

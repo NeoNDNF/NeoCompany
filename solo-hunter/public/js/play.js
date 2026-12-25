@@ -3,42 +3,45 @@ import * as D from './data.js';
 import * as R from './rules.js';
 import * as K from './kit.js';
 import * as S from './sprites.js';
-import { A, applySet, commit, keepRun, lostRun } from './app.js';
-import { createRun, makePlayer, step, startDodge, castSkill, castUlt, chooseBoon } from './engine.js';
+import * as App from './app.js';
+import { createRun, makePlayer, step, startDodge, castSkill, castUlt, chooseBoon, weekScore } from './engine.js';
 import { drive, autoCast } from './bot.js';
-import { View } from './view.js';
+import { View, opts } from './view.js';
 import { sfx, buzz, music } from './audio.js';
 import { net } from './coop.js';
 import { input, desk, keyOf, keyName } from './input.js';
 import { place, editHud } from './hud.js';
 
-const { ic, btn, bar, seal, cv, tile, esc, sheet, shut, ask, actions, $ } = K, { fmt } = R, clamp = R.clamp;
+const { ic, btn, bar, seal, cv, tile, esc, sheet, shut, ask, actions, $ } = K, { fmt } = R, clamp = R.clamp, { A, applySet, commit, keepRun } = App;
 export const play = { run: null, co: false, me: null, paused: false, after: null, auto: false, o: null };
-let view = null, hud = {}, cache = {}, keys = new Set(), joy = null, over = 0, t0 = 0, rez = null, ext = null, tut = null, wake = null, offered = false, uiGo = () => {};
+let view = null, hud = {}, cache = {}, keys = new Set(), joy = null, over = 0, t0 = 0, rez = null, ext = null, tut = null, wake = null, hold = 0, offered = false, uiGo = () => {};
 export const setGo = f => { uiGo = f; };
 play.rebuild = () => { if (play.run) { joy = null; cache = {}; build(); } };
 const root = () => $('#hud'), stage = () => $('#stage');
 
 // ---------- começo ----------
 play.start = o => {
-  const s = A.S, p = R.drink(s, makePlayer('me', s.name, s.look, R.derive(s), 0));
+  const s = A.S, wk = o.mode === 'week', p = makePlayer('me', s.name, s.look, wk ? R.weekStats(s) : R.derive(s), 0); if (!wk) R.drink(s, p);
   play.o = o; // as três primeiras vitórias ensinam o jogo com inimigos mais brandos
   const ease = o.mode === 'portal' && o.tier === 0 && !o.night && !o.mod ? [0.45, 0.65, 0.85][s.portals[0]?.c || 0] || 1 : 1;
-  begin(createRun({ ...o, ease, players: [p] }), 'me', false);
+  const run = createRun({ ...o, ease, bio: wk ? Math.min(8, Math.floor(D.BOSSES[o.boss].t)) : undefined, players: [p] }); run.rid = R.newId(); begin(run, 'me', false);
 };
-net.on.run = (run, id) => { const again = play.run && play.co; play.o = { mode: run.mode, tier: run.tier, castle: run.castle }; begin(run, id, true, again); };
-net.on.end = (m, r) => { if (!play.run && !r) return; const run = play.run || r; run.lastBoss = m.boss; if (play.run) play.me.loot = m.l; end(m.won, { loot: m.l, secs: m.secs, floor: m.floor, table: m.table, n: m.n, note: m.note, run, me: play.me }); };
+net.on.run = (run, id) => { const again = play.run && play.co; play.o = { mode: run.mode, tier: run.tier, castle: run.castle }; if (again) run.t = 9; begin(run, id, true, again); };
+net.on.end = (m, r) => { if (!play.run && !r) return; const run = play.run || r; run.lastBoss = m.boss; run.rid = m.rid || run.rid; if (play.run) play.me.loot = m.l; end(m.won, { loot: m.l, secs: m.secs, floor: m.floor, table: m.table, n: m.n, note: m.note, run, me: play.me }); };
 net.on.abort = m => { if (!play.run) return; const run = play.run, me = play.me; end(false, { loot: me.loot, secs: run.t, floor: run.floor, n: run.n, run, me, note: m || 'Você saiu da partida' }); };
 net.on.say = (id, i) => { if (play.run && view) { const v = view.vis[id] ||= {}; v.say = 2.5; v.sayS = i; sfx('tap'); } else { const m = net.room?.m.find(q => q.id === id); if (m) K.toast(`${m.card.name}: ${i}`); } };
 
 function begin(run, id, co, again) {
   shut(true); play.run = run; play.co = co; play.me = run.players.find(p => p.id === id); play.paused = false; if (!again) play.auto = false; over = 0; t0 = performance.now(); offered = false; keys.clear(); joy = null; cache = {};
-  const cvs = $('#game'); view ||= new View(cvs); view.reset(); stage().classList.add('play'); build(); play.layout(true); iris(); tut = !co && !A.S.flags.tut && run.mode === 'portal' ? { i: -1, walk: 0, x: play.me.x, y: play.me.y } : null; if (tut) nextTip();
+  const cvs = $('#game'); view ||= new View(cvs); view.reset(); stage().classList.add('play'); build(); play.layout(true); hold = again ? 0 : performance.now() + (co ? 700 : 1500); if (hold) opening(run); else iris(); view.warm(run, roster(run)); tut = !co && !A.S.flags.tut && run.mode === 'portal' ? { i: -1, walk: 0, x: play.me.x, y: play.me.y } : null; if (tut) nextTip();
   music('battle', Math.round((run.biome || 0) % 5) - 2); try { navigator.wakeLock?.request('screen').then(w => { wake = w; }, () => {}); } catch { /* sem suporte */ }
 }
+// Enquanto o portal abre, os desenhos da partida são preparados. Assim a luta começa sem engasgar.
+const roster = r => r.mode === 'castle' ? D.CASTLES[r.castle].mobs : r.mode === 'portal' ? D.PORTAL_MOBS[r.tier] : [];
+function opening(r) { const e = document.createElement('div'); e.className = 'opening'; e.style.setProperty('--k', r.mode === 'castle' ? D.CASTLES[r.castle].tint : D.BIOMES[r.biome].glow); e.innerHTML = `<i></i><b>${r.mode === 'castle' ? D.CASTLES[r.castle].n : r.mode === 'abyss' ? 'O Abismo' : r.mode === 'week' ? D.BOSSES[r.foe].n : D.BIOMES[r.biome].n}</b>`; stage().append(e); }
 function iris() { const e = document.createElement('div'); e.className = 'iris'; stage().append(e); const t = performance.now(); const f = () => { const k = (performance.now() - t) / 480; e.style.setProperty('--r', (k * k * 95).toFixed(1) + '%'); if (k < 1.1 && e.isConnected) requestAnimationFrame(f); else e.remove(); }; sfx('blink'); f(); }
 
-play.layout = q => { const e = $('#stage'); e.classList.toggle('left', A.set.left); if (view && play.run) { view.resize(e.clientWidth, e.clientHeight); if (q) view.floor = null; place(root()); joyFixed(); marks(); } };
+play.layout = q => { const e = $('#stage'); e.classList.toggle('left', A.set.left); if (view && play.run) { opts.fix = A.set.aq === false; if (opts.fix) opts.cut = 1; view.resize(e.clientWidth, e.clientHeight); if (q) view.floor = null; place(root()); joyFixed(); marks(); } };
 const joyFixed = () => { const j = hud.joy; if (!j || joy) return; j.style.display = A.set.move === 'flut' || desk() ? 'none' : 'block'; j.firstChild.style.transform = ''; j.dataset.v = ''; place(root()); };
 
 const canAuto = () => { const o = play.o, s = A.S; return !play.co && !o.mod && (o.mode === 'portal' ? (o.night ? s.portals[o.tier]?.n : s.portals[o.tier]?.c) > 0 : o.mode === 'castle' && (s.castles[o.castle] || 0) >= D.CASTLES[o.castle].floors); };
@@ -109,6 +112,8 @@ function aim() {
 // ---------- quadro ----------
 play.frame = dt => {
   if (ext) return extFrame(dt); const r = play.run; if (!r) return; const me = play.me;
+  if (hold) { if (play.co) net.step(r, dt); if (view.work(22) && performance.now() < hold) return; hold = 0; $('.opening')?.remove(); iris(); }
+  view.ahead(r); if (view.jobs.length) view.work(r.state === 'fight' ? 3 : 9); if (!play.paused) view.pace(dt);
   if (!play.paused) {
     const hand = aim(); let d = dt; if (view.stop > 0) { view.stop -= dt; if (!play.co) d = dt * 0.08; }
     if (play.co) { if (me.down) me.mx = me.my = 0; net.step(r, dt); if (A.set.autos.some(Boolean) && r.state === 'fight') autoNet(r, me); }
@@ -132,7 +137,7 @@ function hear(r, e) {
   if (e[0] === 'pot') { if (e[1] === play.me.id) K.toast(`Sua poção de ${D.POTIONS[e[2]].n} acabou`, 'gold'); }
   else if (e[0] === 'boss') { const b = D.BOSSES[e[1]]; music('boss', Math.round(r.biome % 5) - 2); ban(b.n, b.ttl, 'boss'); }
   else if (e[0] === 'wave') { if (r.mode === 'portal') ban(e[1] === r.waves ? 'Última onda' : `Onda ${e[1]}`, e[1] === 1 ? D.BIOMES[r.biome].n : ''); else ban(r.mode === 'abyss' ? `Profundidade ${e[2]}` : `Andar ${e[2]}`, ''); music('battle', Math.round((r.biome || 0) % 5) - 2); }
-  else if (e[0] === 'won') { music(null); ban(r.mode === 'exam' ? 'Aprovado' : r.mode === 'castle' ? 'Castelo conquistado' : 'Portal fechado', ''); sfx('rank'); } else if (e[0] === 'lost') { music(null); sfx('fail'); ban('Você caiu', ''); }
+  else if (e[0] === 'won') { music(null); ban(r.mode === 'exam' ? 'Aprovado' : r.mode === 'week' ? 'Boss da semana vencido' : r.mode === 'castle' ? 'Castelo conquistado' : 'Portal fechado', ''); sfx('rank'); } else if (e[0] === 'lost') { music(null); sfx('fail'); ban('Você caiu', ''); }
 }
 function ban(t, s, c = '') { $('.ban', root())?.remove(); const e = document.createElement('div'); e.className = 'ban ' + c; e.innerHTML = `<h2>${t}</h2>${s ? `<p>${s}</p>` : ''}`; root().append(e); setTimeout(() => e.remove(), 1900); }
 
@@ -142,7 +147,8 @@ function tick(r, me) {
   const b = hud.hp.children, need = D.expNeed(A.S.lvl);
   put('hp', Math.round(clamp(me.hp / me.max, 0, 1) * 1000) / 10, v => { b[0].style.width = b[1].style.width = v + '%'; }); put('sd', Math.round(clamp(me.shield / me.max, 0, 1) * 100), v => { b[2].style.width = v + '%'; }); put('ht', `${fmt(me.hp)} / ${fmt(me.max)}`, v => { b[3].textContent = v; });
   put('xp', Math.round(clamp((A.S.exp + me.loot.exp) / need, 0, 1) * 100), v => { hud.x.style.width = v + '%'; });
-  put('wv', `${r.wave}|${r.floor}|${r.bossKey || ''}|${r.state === 'fight'}`, () => { hud.wv.innerHTML = r.mode === 'portal' ? Array.from({ length: r.waves }, (_, i) => `<i class="${i + 1 < r.wave ? 'on' : i + 1 === r.wave ? 'now' : ''}"></i>`).join('') + `<i class="b ${r.wave > r.waves ? 'now' : ''}"></i>` : r.mode === 'exam' ? '' : `${r.mode === 'abyss' ? 'Profundidade' : 'Andar'} ${r.floor}${r.mode === 'castle' ? ' de ' + r.waves : ''}`; });
+  put('wv', `${r.wave}|${r.floor}|${r.bossKey || ''}|${r.state === 'fight'}`, () => { hud.wv.innerHTML = r.mode === 'portal' ? Array.from({ length: r.waves }, (_, i) => `<i class="${i + 1 < r.wave ? 'on' : i + 1 === r.wave ? 'now' : ''}"></i>`).join('') + `<i class="b ${r.wave > r.waves ? 'now' : ''}"></i>` : r.mode === 'exam' ? '' : r.mode === 'week' ? '' : `${r.mode === 'abyss' ? 'Profundidade' : 'Andar'} ${r.floor}${r.mode === 'castle' ? ' de ' + r.waves : ''}`; });
+  if (r.mode === 'week' && r.t0) put('wkt', Math.floor(weekScore(r, me) / 100), v => { hud.wv.innerHTML = `<span class="wkt">${ic('clock')} ${wclock(v * 100)}${me.hurts ? `<small>+${me.hurts * 2} s de golpes</small>` : ''}</span>`; });
   const B = r.boss; put('bo', B ? B.id : 0, () => { hud.boss.hidden = !B; root().classList.toggle('hasboss', !!B); if (B) hud.boss.innerHTML = `<b>${D.BOSSES[B.key].n}</b><div class="bar red"><i class="lag"></i><i></i></div>`; });
   if (B) put('bh', Math.round(clamp(B.hp / B.max, 0, 1) * 1000) / 10, v => { for (const i of hud.boss.querySelectorAll('i')) i.style.width = v + '%'; });
   for (let i = 0; i < 3; i++) { const s = hud.sk[i]; if (!s) continue; const cd = me.cds[i] || 0, m = me.cdm?.[i] || 1; put('c' + i, Math.round(cd * 20), v => { s.style.setProperty('--cd', clamp(cd / m, 0, 1).toFixed(3)); s.lastChild.textContent = cd > 0 ? Math.ceil(cd) : ''; if (!v && cache['r' + i]) { s.classList.remove('rdy'); void s.offsetWidth; s.classList.add('rdy'); } cache['r' + i] = v > 0; }); }
@@ -151,6 +157,7 @@ function tick(r, me) {
   if (play.co) put('mt', r.players.filter(p => p !== me).map(p => `${Math.round(p.hp / p.max * 50)}${p.down}${p.gone}`).join() + !!net.back(), () => { hud.mates.innerHTML = (net.back() ? '<span class="bad">Reconectando…</span>' : '') + r.players.filter(p => p !== me && !p.gone).map(p => `<div><span class="${p.down ? 'bad' : ''}">${esc(p.name)}${p.down ? ' caiu' : ''}</span>${bar(p.hp, p.max, p.down ? 'red' : '')}</div>`).join(''); });
 }
 
+export const wclock = ms => `${Math.floor(ms / 6e4)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')},${Math.floor(ms / 100) % 10}`;
 // ---------- primeira caçada ----------
 const TIPS = () => { const pc = desk(), k = a => keyName(keyOf(a)); return [pc ? `Ande com ${['u', 'l', 'd', 'r'].map(k).join(' ')}${A.set.mouse ? ' ou segurando o botão do mouse' : ''}` : A.set.move === 'setas' ? 'Use as setas para andar' : A.set.move === 'fixo' ? 'Use o direcional para andar' : 'Arraste o dedo em qualquer lugar para andar', 'Chegue perto de um inimigo. Os golpes saem sozinhos', `Esquive quando o chão ficar vermelho${pc ? ` (${k('dg')})` : ''}`, `${pc ? `Aperte ${k('s0')}` : 'Toque na habilidade'} quando houver inimigos por perto`]; };
 function nextTip() { if (!tut) return; tut.i++; $('.tip', root())?.remove(); const T = TIPS(); if (tut.i >= T.length) { A.S.flags.tut = 1; tut = null; return; } const e = document.createElement('div'); e.className = 'tip'; e.textContent = T[tut.i]; root().append(e); if (tut.i) sfx('claim'); }
@@ -173,54 +180,67 @@ actions.quit = () => ask('Sair da partida?', 'Você fica com o que ganhou até a
 actions.auto = (v, b) => { play.auto = !play.auto; b.style.color = play.auto ? 'var(--mint)' : ''; ban(play.auto ? 'Automático' : 'Manual', ''); };
 actions.talk = () => { const o = $('.says.hud', root()); if (o) return o.remove(); const e = document.createElement('div'); e.className = 'says hud'; e.innerHTML = D.PHRASES.map((p, i) => `<button data-a="sayHud" data-v="${i}">${p}</button>`).join(''); root().append(e); };
 actions.sayHud = v => { net.send({ t: 'say', i: +v }); $('.says.hud', root())?.remove(); };
-const stash = () => { const r = play.run, L = play.me?.loot; if (!r || play.co || !(L.exp || L.cash || L.items.length)) return; keepRun({ o: play.o, won: r.state === 'won', loot: L, secs: r.t, floor: r.floor, biome: r.biome, lastBoss: r.lastBoss || null }); };
+const stash = () => { const r = play.run, L = play.me?.loot; if (!r || play.co || r.mode === 'week' || !(L.exp || L.cash || L.items.length)) return; keepRun({ rid: r.rid, o: play.o, won: r.state === 'won', loot: L, secs: r.t, floor: r.floor, biome: r.biome, lastBoss: r.lastBoss || null }); };
 // O Android pode fechar o jogo em segundo plano. Na volta, o que já tinha sido ganho é entregue.
 play.recover = () => {
-  const v = lostRun(); if (!v || play.run || !A.S) return false; keepRun(null); if (!v.o || !v.loot?.kills) return false;
-  play.o = v.o; play.co = false; stage().classList.add('play'); finish(!!v.won, { loot: v.loot, secs: v.secs, floor: v.floor, n: 1, run: { biome: v.biome, lastBoss: v.lastBoss }, note: v.won ? '' : 'A partida foi interrompida' }); return true;
+  if (play.run || !A.S || ext) return false;
+  const back = v => { if (!v?.o || !v.loot?.kills || play.run || A.S.ran.includes(v.rid)) return false; play.o = v.o; play.co = false; stage().classList.add('play'); finish(!!v.won, { loot: v.loot, secs: v.secs, floor: v.floor, n: 1, run: { rid: v.rid, biome: v.biome, lastBoss: v.lastBoss }, note: v.won ? '' : 'A partida foi interrompida' }); return true; };
+  if (App.lostRun?.()) { Promise.resolve(App.takeRun ? App.takeRun() : App.lostRun()).then(v => { if (!App.takeRun) keepRun(null); back(v); }); return true; }
+  // almas que ficaram esperando quando o jogo foi fechado
+  if (A.S.souls.length) { play.o = { mode: 'soul' }; play.co = false; stage().classList.add('play'); rez = { solo: 1, got: [] }; extStart(); return true; }
+  return false;
 };
 play.hide = () => { stash(); if (play.run && !play.co && !play.paused) play.pause(); };
 
 // ---------- fim: guarda o saque ----------
 function bank(won, x) {
-  R.rollDaily(A.S, !!A.acc); if (!play.co) keepRun(null);
+  R.rollDaily(A.S, !!A.acc); R.rollWeek(A.S, !!A.acc); if (!play.co) keepRun(null);
+  const rid = x.run?.rid; if (rid) { if (App.markPaid) App.markPaid(rid); else A.S.ran = [...A.S.ran, rid].slice(-20); }
   const s = A.S, L = x.loot, o = play.o, before = { lvl: s.lvl, exp: s.exp, sk: Object.keys(s.skills) }, sum = Object.values(L.kills).reduce((a, b) => a + b, 0);
-  s.cash += Math.round(L.cash); s.ess += Math.round(L.ess); s.gems += L.gems || 0; const up = R.addExp(s, L.exp); let sold = 0; for (const i of L.items) if (s.inv.length < 200) s.inv.push(i); else { s.cash += R.sellPrice(i); sold++; }
+  s.cash += Math.round(L.cash); s.ess += Math.round(L.ess); s.gems += L.gems || 0; const up = R.addExp(s, L.exp); let sold = 0; for (const i of L.items) if (s.inv.length < 200) R.gain(s, i); else { s.cash += R.sellPrice(i); sold++; }
   for (const k in L.kills) s.codex[k] = (s.codex[k] || 0) + L.kills[k]; delete s.codex.examinador; s.stats.kills += sum; s.stats.bosses += L.bosses.length + (won && o.mode === 'exam' ? 1 : 0); s.stats.perfect += L.perfect; s.stats.floors += o.mode === 'castle' ? L.floors : 0; s.stats.revives += L.revives; s.stats.runs++; s.stats.time += Math.round(x.secs); if (x.n > 1 && won) s.stats.coop++;
-  for (const [k, n] of [['kill', sum], ['skill', L.skills], ['perfect', L.perfect], ['floor', o.mode === 'castle' ? L.floors : 0], ['portal', won && o.mode === 'portal' ? 1 : 0], ['coop', won && x.n > 1 ? 1 : 0]]) if (n) R.track(s, k, n);
+  for (const [k, n] of [['kill', sum], ['skill', L.skills], ['perfect', L.perfect], ['floor', o.mode === 'castle' ? L.floors : 0], ['portal', won && o.mode === 'portal' ? 1 : 0], ['boss', L.bosses.length], ['coop', won && x.n > 1 ? 1 : 0]]) if (n) R.track(s, k, n);
   let rec = '';
   if (o.mode === 'portal' && won) { const p = s.portals[o.tier] ||= { c: 0, n: 0, best: 0 }, t = Math.round(x.secs); if (o.night) p.n++; else p.c++; if (!p.best || t < p.best) { if (p.best) rec = 'Seu melhor tempo aqui'; p.best = t; } }
   if (o.mode === 'castle') { const f = won ? D.CASTLES[o.castle].floors : Math.max(0, x.floor - 1), q = s.castles[o.castle] || 0; if (f > q && L.floors) { s.castles[o.castle] = f; rec = 'Andar mais alto até agora'; } }
   if (o.mode === 'abyss') { const f = Math.max(0, x.floor - 1); if (f > s.abyss) { s.abyss = f; rec = 'Novo recorde no Abismo'; } }
-  if (o.mode === 'exam' && won) s.rank = Math.min(8, s.rank + 1); R.usePotions(s, L.pots); if (won) s.flags.tut = 1; commit();
-  return { up, before, sold, rec, sk: Object.keys(s.skills).filter(k => !before.sk.includes(k)), kills: sum };
+  let wk = null; if (o.mode === 'week') { if (won) { wk = { ...R.weekWin(s, x.ms), ms: x.ms }; if (wk.best && !wk.first) rec = 'Seu melhor tempo na semana'; if (A.acc && wk.best) App.sendWeek?.(Math.round(x.ms)); } } else R.usePotions(s, L.pots);
+  if (o.mode === 'exam' && won) s.rank = Math.min(8, s.rank + 1); if (won) s.flags.tut = 1; commit();
+  return { up, before, sold, rec, wk, sk: Object.keys(s.skills).filter(k => !before.sk.includes(k)), kills: sum };
 }
 function end(won, x) {
-  if (!play.run && !play.co) return; finish(won, x);
+  if (!play.run && !play.co) return; if (x.run?.mode === 'week') x.ms = weekScore(x.run, x.me); finish(won, x);
 }
 function finish(won, x) {
+  const dup = x.run?.rid && (App.paid ? App.paid(x.run.rid) : A.S.ran.includes(x.run.rid)); if (dup) { shut(true); play.run = null; play.paused = false; root().innerHTML = ''; hud = {}; close(); return uiGo('hub'); }
   const g = bank(won, x); shut(true); play.run = null; play.paused = false; over = 0; joy = null; try { wake?.release(); } catch { /* já solto */ } wake = null;
   root().innerHTML = ''; hud = {}; rez = { won, x, g, o: play.o, got: [] };
-  const Bs = x.loot.bosses.filter(b => D.BOSSES[b]?.aura); if (Bs.length && (won || play.o.mode !== 'portal')) { rez.q = Bs.slice(-4); return extStart(); } results();
+  const Bs = x.loot.bosses.filter(b => D.BOSSES[b]?.aura);
+  if (Bs.length && (won || play.o.mode !== 'portal')) {
+    // até 5 almas são chamadas uma a uma: primeiro as que faltam no exército, depois as mais fortes. As outras viram recompensa na hora.
+    const s = A.S, val = b => D.BOSSES[b].t + (s.shadows.some(z => z.b === b) ? 0 : 20), L = [...Bs].sort((a, b) => val(b) - val(a)), rest = L.splice(5);
+    for (const b of rest) rez.got.push({ b, abs: R.absorb(s, b) }); s.souls = L.reverse().map(b => ({ b, n: 3 })); commit(); return extStart();
+  } results();
 }
 const close = () => { $('#full').innerHTML = ''; $('#full').className = ''; ext = null; stage().classList.remove('play'); music('menu'); const f = play.after; play.after = null; f?.(); };
 
 // ---------- "Desperte!" ----------
 function extStart() {
-  const b = rez.q.shift(); if (!b) return results(); const s = A.S, first = !s.stats.awake;
-  if (s.shadows.length >= 200) { R.absorb(s, b); commit(); return extStart(); }
-  ext = { b, t: 0, ph: 0, tries: 3, st: 'wait', stT: 0, first, chance: R.awakenChance(s, b), fx: [] }; music(null);
-  const f = $('#full'), g = R.absorbGain(b); f.className = 'full'; f.innerHTML = `<canvas id="xc"></canvas><div class="in ext"><h1>${D.BOSSES[b].n}</h1><p class="lead">${first ? 'A alma ainda está aqui. Chame quando os anéis se tocarem.' : `${desk() ? 'Aperte Espaço' : 'Toque'} quando os anéis se encontrarem.`}</p><p id="xt" class="gold" style="font-weight:700;margin-top:.3rem"></p><div class="btns">${btn('Desperte!', 'rise', { c: 'mint big' })}${btn(`Absorver ${ic('gems')}${g.gems} ${ic('ess')}${g.ess}`, 'absorb', { off: first })}</div></div>`; tries();
+  const z0 = A.S.souls[0], b = z0?.b; if (!b) return results(); const s = A.S, first = !s.stats.awake;
+  if (s.shadows.length >= 200) { rez.got.push({ b, abs: R.absorb(s, b) }); A.S.souls.shift(); commit(); return extStart(); }
+  ext = { b, t: 0, ph: 0, tries: z0.n, st: 'wait', stT: 0, first, chance: R.awakenChance(s, b), fx: [] }; music(null);
+  const f = $('#full'), g = R.absorbGain(b); f.className = 'full'; f.innerHTML = `<canvas id="xc"></canvas><div class="in ext"><h1>${D.BOSSES[b].n}</h1><p class="lead">${first ? 'A alma ainda está aqui. Chame quando os anéis se tocarem.' : `${desk() ? 'Aperte Espaço' : 'Toque'} quando os anéis se encontrarem.`}</p><p id="xt" class="gold" style="font-weight:700;margin-top:.3rem"></p><div class="btns">${btn('Desperte!', 'rise', { c: 'mint big' })}${btn(`Absorver ${ic('gems')}${g.gems} ${ic('ess')}${g.ess}`, 'absorb', { off: first })}</div>${A.S.souls.length > 1 && !first ? `<button class="lnk" data-a="absorbAll">Absorver as ${A.S.souls.length} que restam</button>` : ''}</div>`; tries();
   const c = $('#xc'), d = Math.min(2, devicePixelRatio || 1); c.width = c.clientWidth * d; c.height = c.clientHeight * d; ext.c = c.getContext('2d'); ext.d = d; ext.w = c.clientWidth; ext.h = c.clientHeight;
 }
 const tries = () => { const e = $('#xt'); if (e) e.textContent = ext.first ? 'A primeira sombra sempre atende' : `${ext.tries} ${ext.tries > 1 ? 'tentativas' : 'tentativa'} · chance ${Math.round(ext.chance * 100)}% + precisão`; };
 const ringR = t => 1.9 - 1.5 * ((t * 0.62) % 1); // encolhe de 1,9 até 0,4; o alvo é 1
 actions.rise = () => {
-  const e = ext; if (!e || e.st !== 'wait') return; const d = Math.abs(ringR(e.t) - 1), q = d < 0.09 ? 2 : d < 0.24 ? 1 : 0, ok = e.first || Math.random() < e.chance + [0, 0.15, 0.35][q]; e.q = q; e.stT = 0; e.tries--; e.hold = ringR(e.t); buzz(q ? 30 : 10); sfx('rise'); e.st = ok ? 'up' : 'no'; e.tx = ['Fora do tempo', 'Bom', 'Perfeito'][q]; for (const b of document.querySelectorAll('.ext .btn')) b.disabled = true;
+  const e = ext; if (!e || e.st !== 'wait') return; const d = Math.abs(ringR(e.t) - 1), q = d < 0.09 ? 2 : d < 0.24 ? 1 : 0, ok = e.first || Math.random() < e.chance + [0, 0.15, 0.35][q]; e.q = q; e.stT = 0; e.tries--; if (A.S.souls[0]) { A.S.souls[0].n = Math.max(1, e.tries); commit(); } e.hold = ringR(e.t); buzz(q ? 30 : 10); sfx('rise'); e.st = ok ? 'up' : 'no'; e.tx = ['Fora do tempo', 'Bom', 'Perfeito'][q]; for (const b of document.querySelectorAll('.ext .btn')) b.disabled = true;
 };
-actions.absorb = () => { const e = ext; if (!e || e.st !== 'wait') return; const g = R.absorb(A.S, e.b); rez.got.push({ b: e.b, abs: g }); commit(); sfx('claim'); extStart0(); };
-const extStart0 = () => { if (rez.q.length) extStart(); else results(); };
+actions.absorb = () => { const e = ext; if (!e || e.st !== 'wait') return; const g = R.absorb(A.S, e.b); rez.got.push({ b: e.b, abs: g }); A.S.souls.shift(); commit(); sfx('claim'); extStart0(); };
+const extStart0 = () => { if (A.S.souls.length) extStart(); else results(); };
 actions.extOk = () => extStart0();
+actions.absorbAll = () => { const e = ext; if (!e || e.st !== 'wait') return; for (const z of A.S.souls) rez.got.push({ b: z.b, abs: R.absorb(A.S, z.b) }); A.S.souls = []; commit(); sfx('claim'); results(); };
 function extFrame(dt) {
   const e = ext, X = $('#xc'); if (X && (X.clientWidth !== e.w || X.clientHeight !== e.h)) { e.w = X.clientWidth; e.h = X.clientHeight; X.width = e.w * e.d; X.height = e.h * e.d; }
   const { c, w, h } = e; e.t += e.st === 'wait' ? dt : 0; e.ph += dt; e.stT += dt; c.setTransform(e.d, 0, 0, e.d, 0, 0); const cx = w / 2, cy = h * 0.5, B = D.BOSSES[e.b], up = e.st === 'up' || e.st === 'done', k = up ? Math.min(1, e.stT / 1.2) : 0, R0 = Math.min(w * 0.27, h * 0.15);
@@ -235,23 +255,23 @@ function extFrame(dt) {
   if (e.st !== 'wait' && e.stT < 1.1) { c.font = '800 34px "Grenze Gotisch",serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = '#060b0e'; c.fillStyle = e.q ? '#62f0c4' : '#ff8a74'; c.strokeText(e.tx, cx, cy - R0 * 1.6 - e.stT * 18); c.fillText(e.tx, cx, cy - R0 * 1.6 - e.stT * 18); }
   if (up) { const l = Math.max(0, 1 - e.stT * 1.6); if (l > 0) { c.globalAlpha = l; c.fillStyle = '#c9ffee'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; } }
   if (e.st === 'up' && e.stT > 0.25 && !e.snd) { e.snd = 1; sfx('awake'); buzz([40, 40, 120]); }
-  if (e.st === 'up' && e.stT > 1.4) { e.st = 'done'; const z = R.awaken(A.S, e.b), n = A.S.team.includes(z.id); commit(); rez.got.push({ b: e.b, z }); const i = $('#full .in'); i.innerHTML = `<h1>${D.BOSSES[e.b].n}</h1><p class="lead">${n ? 'Agora luta ao seu lado.' : 'Entrou para o seu exército.'}</p><p class="mint" style="font-weight:700;margin-top:.3rem">Aura: +${R.auraVal(z)}% ${D.STAT_NAME[B.aura[0]].toLowerCase()}</p><div class="btns">${btn('Continuar', 'extOk', { c: 'mint big' })}</div>`; }
-  if (e.st === 'no' && e.stT > 1) { if (e.tries > 0) { e.st = 'wait'; e.t = 0; for (const b of document.querySelectorAll('.ext .btn')) b.disabled = false; tries(); } else if (!e.gone) { e.gone = 1; const g = R.absorb(A.S, e.b); g.gems && (A.S.gems -= g.gems); commit(); rez.got.push({ b: e.b, abs: { ess: g.ess, gems: 0 }, lost: 1 }); sfx('fail'); $('#full .in').innerHTML = `<h1>Não atendeu</h1><p class="lead">A alma se desfez e deixou ${g.ess} de essência. O mesmo boss pode voltar em outra caçada.</p><div class="btns">${btn('Continuar', 'extOk', { c: 'red big' })}</div>`; } }
+  if (e.st === 'up' && e.stT > 1.4) { e.st = 'done'; const z = R.awaken(A.S, e.b), n = A.S.team.includes(z.id); A.S.souls.shift(); commit(); rez.got.push({ b: e.b, z }); const i = $('#full .in'); i.innerHTML = `<h1>${D.BOSSES[e.b].n}</h1><p class="lead">${n ? 'Agora luta ao seu lado.' : 'Entrou para o seu exército.'}</p><p class="mint" style="font-weight:700;margin-top:.3rem">Aura: +${R.auraVal(z)}% ${D.STAT_NAME[B.aura[0]].toLowerCase()}</p><div class="btns">${btn('Continuar', 'extOk', { c: 'mint big' })}</div>`; }
+  if (e.st === 'no' && e.stT > 1) { if (e.tries > 0) { e.st = 'wait'; e.t = 0; for (const b of document.querySelectorAll('.ext .btn')) b.disabled = false; tries(); } else if (!e.gone) { e.gone = 1; const g = R.absorb(A.S, e.b); g.gems && (A.S.gems -= g.gems); A.S.souls.shift(); commit(); rez.got.push({ b: e.b, abs: { ess: g.ess, gems: 0 }, lost: 1 }); sfx('fail'); $('#full .in').innerHTML = `<h1>Não atendeu</h1><p class="lead">A alma se desfez e deixou ${g.ess} de essência. O mesmo boss pode voltar em outra caçada.</p><div class="btns">${btn('Continuar', 'extOk', { c: 'red big' })}</div>`; } }
 }
 
 // ---------- resultado ----------
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function results() {
-  ext = null; const { won, x, g, o, got } = rez, s = A.S, L = x.loot, bio = x.run.biome ?? 0, exam = o.mode === 'exam', f = $('#full'); music('menu');
-  const T = won ? exam ? 'Aprovado' : o.mode === 'castle' ? 'Conquistado' : 'Vitória' : o.mode === 'abyss' ? `Profundidade ${Math.max(0, x.floor - 1)}` : x.note ? 'Retirada' : 'Você caiu';
+  ext = null; if (rez.solo) { close(); return uiGo('hub'); } const { won, x, g, o, got } = rez, s = A.S, L = x.loot, bio = x.run.biome ?? 0, exam = o.mode === 'exam', wk = o.mode === 'week', f = $('#full'); music('menu');
+  const T = won ? exam ? 'Aprovado' : wk ? wclock(x.ms) : o.mode === 'castle' ? 'Conquistado' : 'Vitória' : o.mode === 'abyss' ? `Profundidade ${Math.max(0, x.floor - 1)}` : x.note ? 'Retirada' : 'Você caiu';
   const next = won && o.mode === 'portal' && R.canRank(s);
   f.className = 'full res'; f.innerHTML = `${cv(`land:${bio}:${x.run.lastBoss && D.BOSSES[x.run.lastBoss] ? x.run.lastBoss : ''}`, 'rl')}<div class="rs"></div><div class="in"><div style="flex:1;min-height:1rem"></div><h1 class="${won ? 'gold' : ''} ${T.length > 11 ? 'long' : ''}">${T}</h1><p class="sub">${[x.note, o.mode === 'castle' && !won ? `Andar ${x.floor}` : '', clock(x.secs), `${fmt(g.kills)} ${g.kills === 1 ? 'abate' : 'abates'}`, x.n > 1 ? `${x.n} caçadores` : ''].filter(Boolean).join(' · ')}${g.rec ? `<br><b class="mint">${g.rec}</b>` : ''}</p>
-  ${exam && won ? `<div class="box gold" style="text-align:center"><div style="display:grid;place-items:center">${seal(s.rank, 7)}</div><h2>Rank ${D.RANKS[s.rank]}</h2><p class="lead">${D.BIOMES[s.rank].n} agora está no seu mapa.</p></div>` : exam ? '<div class="box"><p class="lead">O Examinador anotou cada erro. Suba uns níveis, aprimore a arma e volte.</p></div>' : `<div class="loot">${lootBox(L)}</div>`}
-  <div class="box deep"><div class="row"><b class="grow">Nível <span id="rl">${g.before.lvl}</span></b>${g.up ? `<span class="tag gold">${ic('up')} +${g.up} ${g.up > 1 ? 'níveis' : 'nível'} · +${g.up * 3} pontos</span>` : ''}</div><div class="bar t" style="margin-top:.35rem"><i id="rx" style="width:${g.before.exp / D.expNeed(g.before.lvl) * 100}%"></i></div>${g.sk.map(k => `<p class="mint" style="margin-top:.4rem;font-weight:700">Nova habilidade: ${D.SKILLS[k].n}</p>`).join('')}</div>
-  ${got.length ? `<div class="army" style="margin-bottom:.7rem">${got.map(q => `<div class="sh ${q.z ? 'on' : ''}" style="min-height:7rem">${cv(`boss:${q.b}:${q.z ? 0 : '-'}`)}<span>${D.BOSSES[q.b].n}</span><small>${q.z ? 'Sombra nova' : q.lost ? 'Escapou' : 'Absorvida'}</small></div>`).join('')}</div>` : ''}
+  ${exam && won ? `<div class="box gold" style="text-align:center"><div style="display:grid;place-items:center">${seal(s.rank, 7)}</div><h2>Rank ${D.RANKS[s.rank]}</h2><p class="lead">${D.BIOMES[s.rank].n} agora está no seu mapa.</p></div>` : wk ? `<div class="box ${won ? 'gold' : ''}">${won ? `<p class="lead">${g.wk.first ? `Primeira vitória da semana: ${ic('gems')} <b>+${D.WEEK_PAY.boss}</b> e ${ic('ess')} <b>+${fmt(150 * (s.rank + 1))}</b>` : `Seu melhor tempo nesta semana: <b>${wclock(s.wk.ms)}</b>`}</p><p class="dim" style="margin-top:.4rem">${x.me.hurts ? `Você levou ${x.me.hurts} ${x.me.hurts > 1 ? 'golpes' : 'golpe'}: +${x.me.hurts * 2} s no tempo.` : 'Nenhum golpe levado. Impecável!'}</p>` : '<p class="lead">Aqui todos lutam com a mesma força. Aprenda os golpes dele e tente de novo quantas vezes quiser.</p>'}</div>` : exam ? '<div class="box"><p class="lead">O Examinador anotou cada erro. Suba uns níveis, aprimore a arma e volte.</p></div>' : `<div class="loot">${lootBox(L)}</div>`}
+  <div class="box deep" ${wk ? 'hidden' : ''}><div class="row"><b class="grow">Nível <span id="rl">${g.before.lvl}</span></b>${g.up ? `<span class="tag gold">${ic('up')} +${g.up} ${g.up > 1 ? 'níveis' : 'nível'} · +${g.up * 3} pontos</span>` : ''}</div><div class="bar t" style="margin-top:.35rem"><i id="rx" style="width:${g.before.exp / D.expNeed(g.before.lvl) * 100}%"></i></div>${g.sk.map(k => `<p class="mint" style="margin-top:.4rem;font-weight:700">Nova habilidade: ${D.SKILLS[k].n}</p>`).join('')}</div>
+  ${got.length ? `<div class="army" style="margin-bottom:.7rem">${[...got].sort((a, b) => !!b.z - !!a.z).slice(0, 12).map(q => `<div class="sh ${q.z ? 'on' : ''}" style="min-height:7rem">${cv(`boss:${q.b}:${q.z ? 0 : '-'}`)}<span>${D.BOSSES[q.b].n}</span><small>${q.z ? 'Sombra nova' : q.lost ? 'Escapou' : 'Absorvida'}</small></div>`).join('')}</div>` : ''}
   ${L.items.length ? `<div class="sec">Encontrado</div><div class="grid">${L.items.slice(0, 15).map(i => tile(i, { a: 'peekI' })).join('')}</div>${g.sold ? `<p class="dim">Inventário cheio: ${g.sold} vendidos na hora.</p>` : ''}` : ''}
   ${x.table && x.n > 1 ? `<div class="sec">Grupo</div>${x.table.map((t, i) => `<div class="seat"><b style="width:1.4rem" class="${i ? 'dim' : 'gold'}">${i + 1}</b><span class="grow"><b>${esc(t.name)}</b><small>${t.kills} abates${t.rev ? ` · levantou ${t.rev}` : ''}</small></span><b class="num">${fmt(t.dmg)}</b></div>`).join('')}` : ''}
-  <div class="acts">${next ? btn('Prova de Rank liberada', 'toExam', { c: 'gold big' }) : ''}<div class="row">${btn(play.co ? 'Voltar' : 'Base', 'resOut', { c: play.co || exam && won ? 'red' : 'dark', i: 'camp' })}${play.co || exam && won || o.mod ? '' : btn(won ? 'De novo' : 'Tentar de novo', 'again', { c: 'red', i: 'sword' })}</div></div></div>`;
+  <div class="acts">${next ? btn('Prova de Rank liberada', 'toExam', { c: 'gold big' }) : ''}<div class="row">${btn(play.co || wk ? 'Voltar' : 'Base', 'resOut', { c: play.co || exam && won ? 'red' : 'dark', i: 'camp' })}${play.co || exam && won || o.mod ? '' : btn(won ? 'De novo' : 'Tentar de novo', 'again', { c: 'red', i: 'sword' })}</div></div></div>`;
   K.paint(f); const y = $('.in', f); y.scrollTop = 0; count(g); sfx(won ? 'claim' : 'back'); if (g.up) setTimeout(() => sfx('level'), 700); if (exam && won) { sfx('rank'); buzz([60, 60, 160]); }
 }
 function count(g) {
@@ -259,6 +279,6 @@ function count(g) {
   const f = () => { const k = Math.min(1, (performance.now() - t1) / 1100), u = 1 - (1 - k) ** 3; for (const e of E) e.textContent = fmt(+e.dataset.n * u); const q = q0 + (q1 - q0) * u, b = $('#rx'), l = $('#rl'); if (!b) return; b.style.transition = 'none'; b.style.width = (q % 1) * 100 + '%'; l.textContent = g.before.lvl + Math.floor(q + 1e-6); const n = Math.floor(k * 10); if (n !== last && k < 1) { last = n; sfx('tick'); } if (k < 1) requestAnimationFrame(f); }; f();
 }
 actions.peekI = id => { const i = A.S.inv.find(q => q.id === id); if (i) actions.item(id); };
-actions.resOut = () => { close(); if (play.co) uiGo(A.acc ? 'coop' : 'hub'); else uiGo(play.o.mode === 'portal' || play.o.mode === 'exam' ? 'hub' : 'gates'); };
+actions.resOut = () => { close(); if (play.o.mode === 'week') uiGo('week'); else if (play.co) uiGo(A.acc ? 'coop' : 'hub'); else uiGo(play.o.mode === 'portal' || play.o.mode === 'exam' ? 'hub' : 'gates'); };
 actions.again = () => { const o = { ...play.o }; if (o.mode === 'castle') { const f = A.S.castles[o.castle] || 0; o.floor = f >= D.CASTLES[o.castle].floors ? 1 : Math.floor(f / 5) * 5 + 1; } close(); play.start(o); };
 actions.toExam = () => { close(); uiGo('hub'); actions.examInfo(); };

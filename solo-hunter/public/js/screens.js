@@ -88,8 +88,9 @@ export function conflict(r) { if (play.run) { play.after = () => conflict(r); re
 const newsBody = L => L.map((n, i) => `<div class="sec">${n.t} <small>${n.v}${i ? '' : ' · no ar'}</small></div><ul class="news">${n.l.map(([k, t]) => `<li class="${{ Novo: 'mint', Melhor: 'gold', Corrigido: 'bone', Mudou: 'bone' }[k]}"><b>${k}</b><span>${t}</span></li>`).join('')}</ul>`).join('');
 actions.news = () => sheet(`<h2>Novidades</h2><p class="dim" style="font-weight:600">Você joga a versão ${VERSION}</p>${newsBody(NEWS)}`);
 function greet() { // uma vez por versão, e só para quem já jogava
-  if (A.set.seen === VERSION || !A.S) return; const old = A.S.stats.runs > 0; A.set.seen = VERSION; applySet(); if (!old) return;
-  sheet(`<h2>O jogo foi atualizado</h2><p class="dim" style="font-weight:600">Versão ${VERSION}. Seu progresso está igual.</p>${newsBody(NEWS.slice(0, 1))}${btn('Vamos caçar', 'shut', { c: 'red big', k: 'w100' })}`);
+  if (A.set.seen === VERSION || !A.S) return; const old = A.S.stats.runs > 0, i = NEWS.findIndex(n => n.v === A.set.seen), miss = NEWS.slice(0, i < 0 ? 1 : i); A.set.seen = VERSION; // quem ficou fora vê todas as versões que perdeu
+  applySet(); if (!old) return;
+  sheet(`<h2>O jogo foi atualizado</h2><p class="dim" style="font-weight:600">Versão ${VERSION}. Seu progresso está igual.</p>${newsBody(miss)}${btn('Vamos caçar', 'shut', { c: 'red big', k: 'w100' })}`);
 }
 const updBar = () => A.newV ? `<button class="upd" data-a="update">${ic('up')}<span class="grow"><b>Versão ${esc(A.newV)} pronta</b><small>Toque para atualizar. Leva um segundo.</small></span></button>` : '';
 

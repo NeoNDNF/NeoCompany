@@ -180,10 +180,10 @@ export const SKILLS = {
   chuva:    { n: 'Chuva de Espadas', lvl: 28, cd: 14, m: 1.05, x: 9, rt: [43, 54], tag: 'Vários alvos', d: '9 espadas caem sobre os inimigos.', col: '#fff0c9' },
   passo:    { n: 'Passo do Vazio', lvl: 38, cd: 12, m: 1.5, x: 1, rt: [34, 47], tag: 'Crítico certo', d: 'Surge atrás de até 4 inimigos e corta cada um com crítico.', col: '#b58cff' },
   buraco:   { n: 'Buraco Negro', lvl: 50, cd: 18, m: 0.8, x: 10, rt: [36, 32], tag: 'Puxa e prende', d: 'Puxa e esmaga inimigos por 3 s.', col: '#8a6bff' },
-  tempestade: { n: 'Coração da Tempestade', lvl: 24, cd: 14, m: 0.62, x: 9, rt: [38, 34], tag: 'Raios em volta', d: 'Por 5 s, raios caem sozinhos nos inimigos perto de você.', col: '#8fd0ff' },
-  contra:   { n: 'Contra-ataque', lvl: 33, cd: 10, m: 5.2, x: 1, rt: [20, 34], tag: 'Na hora certa', d: 'Postura de 1,1 s. Se te acertarem, você não sofre nada e devolve um corte devastador.', col: '#ff8a5a' },
-  ecos:     { n: 'Ecos do Caçador', lvl: 58, cd: 22, m: 0.42, x: 14, rt: [34, 44], tag: 'Dois clones', d: 'Dois reflexos seus lutam ao seu lado por 9 s.', col: '#7fe0c8' },
-  dragao:   { n: 'Dragão Espectral', lvl: 80, cd: 24, m: 6.5, x: 1.5, rt: [48, 52], tag: 'Corredor enorme', d: 'Um dragão de sombra atravessa a arena e deixa fogo no caminho.', col: '#5affc8' },
+  tempestade: { n: 'Coração da Tempestade', lvl: 24, cd: 14, m: 0.53, x: 9, rt: [44, 37], tag: 'Raios em volta', d: 'Por 5 s, raios caem sozinhos nos inimigos perto de você.', col: '#8fd0ff' },
+  contra:   { n: 'Contra-ataque', lvl: 33, cd: 10, m: 6.2, x: 1, rt: [29, 24], tag: 'Na hora certa', d: 'Postura de 1,1 s. Se te acertarem, você não sofre nada e devolve um corte devastador.', col: '#ff8a5a' },
+  ecos:     { n: 'Ecos do Caçador', lvl: 58, cd: 22, m: 0.68, x: 14, rt: [24, 40], tag: 'Dois clones', d: 'Dois reflexos seus lutam ao seu lado por 9 s.', col: '#7fe0c8' },
+  dragao:   { n: 'Dragão Espectral', lvl: 80, cd: 22, m: 10, x: 1.4, rt: [47, 42], tag: 'Corredor enorme', d: 'Um dragão de sombra atravessa a arena e deixa fogo no caminho.', col: '#5affc8' },
   frenesi:  { n: 'Frenesi', lvl: 65, cd: 20, m: 0, x: 0, rt: [27, 37], tag: 'Reforço e cura', d: 'Por 8 s, ataca duas vezes mais rápido e cada golpe cura você.', col: '#ff5a4a' }
 };
 // Habilidades aposentadas: quem tinha recebe a nova no mesmo nível e no mesmo espaço.
