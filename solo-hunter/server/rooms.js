@@ -1,4 +1,5 @@
 // Salas co-op. A luta inteira roda aqui; o celular só manda movimento e botões.
+import { randomBytes } from 'node:crypto';
 import * as D from '../public/js/data.js';
 import { cleanSave, derive, publicCard, clamp, drink } from '../public/js/rules.js';
 import { createRun, makePlayer, step, castSkill, castUlt, startDodge, chooseBoon, W, H, MOVE } from '../public/js/engine.js';
@@ -7,6 +8,13 @@ import { drive } from '../public/js/bot.js';
 const TICK = 1 / 30, MAX = 4, GRACE = 25000, A = 'ABCDEFGHJKLMNPQRSTUVWXYZ', r1 = v => Math.round(v * 10) / 10;
 export const rooms = new Map();
 export const online = new Map(); // uid -> cliente
+// O que cada um ganhou em cada luta, para o save seguinte ser aceito por inteiro. Cada saque vale uma vez.
+const pays = new Map(), pkey = (id, rid) => id + '|' + rid, sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+const payOf = (r, p) => { const L = p.loot; return { exp: L.exp, cash: L.cash, ess: L.ess, gems: L.gems || 0, items: L.items.reduce((a, i) => a + 3 ** i.star, 0), kills: sum(L.kills), bosses: L.bosses, floors: L.floors, depth: r.run.mode === 'abyss' ? r.run.floor : 0, perfect: L.perfect, revives: L.revives, secs: Math.ceil((Date.now() - r.t0) / 1000) + 2, won: 0 }; };
+export const coLoot = (id, rid) => { const k = pays.get(pkey(id, rid)); if (k) return k.used ? null : k.l; for (const r of rooms.values()) if (r.run && r.rid === rid) { const p = r.run.players.find(q => q.id === id && !q.gone); if (p) return payOf(r, p); } return null; };
+export const coDone = (id, rid) => { pays.set(pkey(id, rid), { used: true, t: Date.now() }); };
+function settle(r, p) { const k = pkey(p.id, r.rid); if (pays.has(k)) return; const l = payOf(r, p); pays.set(k, { l, t: Date.now() }); r.store?.addPay?.(p.id, r.rid, l)?.catch?.(e => console.error('saque', e.message)); }
+setInterval(() => { const t = Date.now() - 36e5; for (const [k, v] of pays) if (v.t < t) pays.delete(k); }, 6e5).unref();
 const send = (c, m) => { if (c.ws?.readyState === 1 && c.ws.bufferedAmount < 400000) c.ws.send(typeof m === 'string' ? m : JSON.stringify(m)); };
 const all = (room, m) => { const s = JSON.stringify(m); for (const c of room.m.values()) send(c, s); };
 
@@ -32,7 +40,7 @@ function join(c, code) {
   leave(c); c.room = r; c.ready = false; r.m.set(c.id, c); push(r);
 }
 export function leave(c) {
-  const r = c.room; if (!r) return; c.room = null; r.m.delete(c.id); const p = r.run?.players.find(q => q.id === c.id); if (p) p.gone = true;
+  const r = c.room; if (!r) return; c.room = null; r.m.delete(c.id); const p = r.run?.players.find(q => q.id === c.id); if (p && !p.gone) { settle(r, p); p.gone = true; }
   if (!r.m.size) { rooms.delete(r.code); return; } if (r.host === c.id) r.host = [...r.m.keys()][0]; push(r);
 }
 
@@ -44,11 +52,11 @@ async function start(c, store) {
     const ps = [];
     for (const [i, m] of ms.entries()) { const u = await store.byId(m.id); if (!u) continue; const S = cleanSave(JSON.parse(u.save), u.name); m.card = publicCard(S); if (S.rank < need(r)) { send(c, { t: 'err', m: `${S.name} ainda não é rank ${D.RANKS[need(r)]}` }); return; } const p = drink(S, makePlayer(m.id, S.name, S.look, derive(S), i)); p.remote = true; p.bud = 170; ps.push(p); }
     if (!rooms.has(r.code) || !ps.length) return;
-    r.run = createRun({ mode: r.mode, tier: r.tier, castle: r.castle, floor: 1, players: ps, co: true }); r.tick = 0; r.t0 = Date.now(); r.end = 0;
+    r.run = createRun({ mode: r.mode, tier: r.tier, castle: r.castle, floor: 1, players: ps, co: true }); r.rid = 'co-' + randomBytes(9).toString('base64url'); r.store = store; r.tick = 0; r.t0 = Date.now(); r.end = 0;
     for (const m of ms) { m.ready = false; sendInit(r, m); }
   } finally { r.busy = false; }
 }
-function sendInit(r, c) { const R = r.run; send(c, { t: 'run', me: c.id, mode: R.mode, tier: R.tier, castle: R.castle, floor: R.floor, waves: R.waves, ob: R.ob, players: R.players.map(p => ({ id: p.id, name: p.name, look: p.look, st: p.st, slot: p.slot, x: p.x, y: p.y, bl: p.bl, gone: p.gone })) }); if (R.offers[c.id]) send(c, { t: 'boons', o: R.offers[c.id], s: R.stT }); }
+function sendInit(r, c) { const R = r.run; send(c, { t: 'run', rid: r.rid, me: c.id, mode: R.mode, tier: R.tier, castle: R.castle, floor: R.floor, waves: R.waves, ob: R.ob, players: R.players.map(p => ({ id: p.id, name: p.name, look: p.look, st: p.st, slot: p.slot, x: p.x, y: p.y, bl: p.bl, gone: p.gone })) }); if (R.offers[c.id]) send(c, { t: 'boons', o: R.offers[c.id], s: R.stT }); }
 const lootOf = p => ({ ...p.loot, cash: Math.round(p.loot.cash), exp: Math.round(p.loot.exp), ess: Math.round(p.loot.ess) });
 
 function snapshot(r) {
@@ -62,7 +70,7 @@ function snapshot(r) {
 
 function finish(r, note) {
   const R = r.run, won = R.state === 'won', secs = Math.round((Date.now() - r.t0) / 1000), table = R.players.map(p => ({ id: p.id, name: p.name, dmg: Math.round(p.dmg), kills: Object.values(p.loot.kills).reduce((a, b) => a + b, 0), rev: p.loot.revives })).sort((a, b) => b.dmg - a.dmg);
-  for (const c of r.m.values()) { const p = R.players.find(q => q.id === c.id); if (!p) continue; const m = { t: 'end', won, boss: R.lastBoss || null, wave: R.wave, floor: R.floor, secs, l: lootOf(p), table, n: R.n, note }; if (c.ws) send(c, m); else c.pend = m; }
+  for (const c of r.m.values()) { const p = R.players.find(q => q.id === c.id); if (!p) continue; if (!p.gone) settle(r, p); const m = { t: 'end', rid: r.rid, won, boss: R.lastBoss || null, wave: R.wave, floor: R.floor, secs, l: lootOf(p), table, n: R.n, note }; if (c.ws) send(c, m); else c.pend = m; }
   r.run = null; for (const c of [...r.m.values()]) if (!c.ws) leave(c); if (rooms.has(r.code)) push(r);
 }
 

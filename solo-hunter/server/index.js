@@ -5,17 +5,18 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { openStore } from './store.js';
-import { hashPass, checkPass, sha, newToken, newRecovery, limiter } from './auth.js';
-import { newSave, cleanSave, publicCard } from '../public/js/rules.js';
+import { hashPass, checkPass, sha, newToken, newRecovery, limiter, certify, certTime } from './auth.js';
+import { newSave, cleanSave, publicCard, week, weekEnd } from '../public/js/rules.js';
+import { guard, rewind, coSum, WEEK_MIN, CREDIT_MAX, BURST, LOOSE_MAX } from '../public/js/guard.js';
 import { SERVERS } from '../public/js/data.js';
 import { VERSION, NET } from '../public/js/version.js';
-import { loop, drain, onMessage, attach, detach, population, list, online } from './rooms.js';
+import { loop, drain, onMessage, attach, detach, population, list, online, coLoot, coDone } from './rooms.js';
 
 const PUB = fileURLToPath(new URL('../public/', import.meta.url)), PORT = +(process.env.PORT || 8080), DAY = 864e5;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 const SEC = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" };
-const store = await openStore(); await store.sweep(); setInterval(() => store.sweep().catch(() => {}), DAY / 4).unref();
-const ipLogin = limiter(40, 6e5), userFail = limiter(8, 6e5), ipReg = limiter(12, 36e5), ipAny = limiter(600, 6e4);
+const store = await openStore(); await store.sweep(week()); const KEY = await store.secret(); setInterval(() => store.sweep(week()).catch(() => {}), DAY / 4).unref();
+const ipLogin = limiter(40, 6e5), userFail = limiter(8, 6e5), ipReg = limiter(12, 36e5), ipAny = limiter(600, 6e4), oldTry = limiter(6, 6e5), weekHit = limiter(1, 4000);
 const ip = q => (process.env.TRUST_PROXY && (q.headers['cf-connecting-ip'] || q.headers['x-forwarded-for']?.split(',')[0].trim())) || q.socket.remoteAddress || '?';
 class Err extends Error { constructor(c, m) { super(m); this.code = c; } }
 
@@ -25,12 +26,30 @@ async function auth(tok) { const id = tok && tok.length < 100 && await store.ses
 async function open(id) { const t = newToken(); await store.addSession(sha(t), id, Date.now() + 60 * DAY); return t; }
 const okLogin = u => typeof u === 'string' && /^[\p{L}\p{N}_]{3,14}$/u.test(u), okPass = p => typeof p === 'string' && p.length >= 6 && p.length <= 100;
 
+// Cliente antigo não conhece os campos novos e apagaria tudo ao salvar.
+const fresh = v => typeof v === 'string' && (v === VERSION || parseInt(v, 10) >= 3);
+const HOUR = 36e5, credit = (cred, at, now) => Math.min(CREDIT_MAX, Math.max(0, cred + (now - at) / 1000)), read = u => cleanSave(JSON.parse(u.save), u.name);
+// Saques de co-op que este save diz ter recebido e que o servidor confirma.
+async function pays(id, P, S) { const rids = S.ran.filter(r => r.startsWith('co-') && !P.ran.includes(r)), L = []; for (const r of rids) { const l = coLoot(id, r) || await store.pay(id, r); if (l) L.push(l); } return { rids, co: coSum(L) }; }
+// Confere o save novo com o último aceito. Se não couber, pode ser um aparelho que ficou para trás: tenta a partir das cópias antigas.
+async function check(u, S, now) {
+  const b = await store.bucket(u.id), at = b?.at ?? Number(u.seen), cred = b ? credit(b.cred, at, now) : CREDIT_MAX, P = read(u), { rids, co } = await pays(u.id, P, S); let g = guard(P, S, cred, { now, at, co }), left = cred - g.used;
+  if (g.touched && !oldTry.hit(u.id)) for (const { id } of await store.copies(u.id)) { const c = await store.copy(u.id, id), Q = cleanSave(JSON.parse(c.save), u.name), a = Number(c.at), cr = credit(Number(c.cred), a, now), z = guard(Q, S, cr, { now, at: a, co: (await pays(u.id, Q, S)).co }); if (!z.touched) { g = z; left = Math.min(cred, cr - z.used); break; } }
+  return { g, b, cred, left, rids };
+}
+
 const API = {
   'GET /api/status': async () => ({ ok: true, v: VERSION, servers: SERVERS.map(s => ({ ...s, on: population()[s.id] })) }),
   'POST /api/register': async q => {
     const d = await body(q); if (!okLogin(d.user)) throw new Err(400, 'Use de 3 a 14 letras, números ou _'); if (!okPass(d.pass)) throw new Err(400, 'A senha precisa ter pelo menos 6 caracteres'); if (ipReg.hit(ip(q))) throw new Err(429, 'Muitas contas criadas daqui. Tente mais tarde');
-    const rec = newRecovery(), S = d.save ? cleanSave(d.save, d.user) : newSave(d.user); S.name = d.user; const id = await store.create(d.user, await hashPass(d.pass), await hashPass(rec), S, publicCard(S)); if (!id) throw new Err(409, 'Esse nome de caçador já existe');
-    return { token: await open(id), id, save: S, rev: 1, recovery: rec };
+    const rec = newRecovery(), now = Date.now(); let S = newSave(d.user), left = BURST, notes = null;
+    if (d.save) { // progresso de visitante: vale o que cabe no tempo desde o certificado ou, sem ele, num tempo de jogo limitado
+      const N = cleanSave(d.save, d.user), t0 = certTime(KEY, d.cert), time = N.stats.time, secs = Math.min(CREDIT_MAX, BURST + Math.max(t0 ? (now - t0) / 1000 : 0, Math.min(LOOSE_MAX, time))), days = Math.max(t0 ? Math.ceil((now - t0) / DAY) + 1 : 0, Math.min(30, 1 + Math.floor(time / 1200)));
+      const g = guard(S, N, secs, { now, at: now - secs * 1000, days, loose: true }); S = g.S; left = secs - g.used; if (g.notes.length) notes = g.notes;
+    }
+    S.name = d.user; const id = await store.create(d.user, await hashPass(d.pass), await hashPass(rec), S, publicCard(S)); if (!id) throw new Err(409, 'Esse nome de caçador já existe');
+    await store.setBucket(id, { cred: left, at: now }); if (notes) console.log('ajuste', id, notes.join(','));
+    return { token: await open(id), id, save: S, rev: 1, recovery: rec, ...(notes ? { fix: S, notes } : {}) };
   },
   'POST /api/login': async q => {
     const d = await body(q), k = String(d.user || '').toLowerCase().slice(0, 20); if (ipLogin.hit(ip(q)) || userFail.full(k)) throw new Err(429, 'Muitas tentativas. Espere 10 minutos');
@@ -46,14 +65,30 @@ const API = {
   'POST /api/delete': async q => { const u = await auth(bearer(q)), d = await body(q); if (userFail.full(u.login)) throw new Err(429, 'Muitas tentativas. Espere 10 minutos'); if (!await checkPass(String(d.pass || '').slice(0, 100), u.pass)) { userFail.hit(u.login); throw new Err(401, 'Senha incorreta'); } await store.remove(u.id); online.get(u.id)?.ws?.close(4002); return { ok: true }; },
   'GET /api/me': async q => { const u = await auth(bearer(q)); return { id: u.id, save: cleanSave(JSON.parse(u.save), u.name), rev: u.rev }; },
   'POST /api/save': async q => {
-    const u = await auth(bearer(q)), d = await body(q), S = cleanSave(d.save, u.name), rev = await store.save(u.id, d.rev | 0, S, publicCard(S));
-    if (rev == null) { const n = await store.byId(u.id); return { conflict: true, save: cleanSave(JSON.parse(n.save), n.name), rev: n.rev }; } return { rev };
+    const u = await auth(bearer(q)), d = await body(q), now = Date.now(); if (!fresh(d.v)) throw new Err(426, 'O jogo foi atualizado. Feche e abra de novo');
+    const clash = async () => { const n = await store.byId(u.id); return { conflict: true, save: read(n), rev: n.rev }; }; if ((d.rev | 0) !== u.rev) return clash();
+    const { g, b, cred, left, rids } = await check(u, cleanSave(d.save, u.name), now), rev = await store.save(u.id, u.rev, g.S, publicCard(g.S)); if (rev == null) return clash();
+    const snap = b?.snap || 0, copy = now - snap >= HOUR && JSON.parse(u.save).stats?.runs > 0; if (copy) await store.keepCopy(u, b ? b.cred : CREDIT_MAX, now);
+    await store.setBucket(u.id, { cred: left, at: now, snap: copy ? now : snap, rest: b?.rest }); for (const r of rids) { coDone(u.id, r); await store.dropPay(u.id, r); }
+    if (g.notes.length) console.log('ajuste', u.id, g.notes.join(',')); return g.touched ? { rev, fix: g.S, notes: g.notes } : { rev };
+  },
+  'GET /api/guest': async () => ({ cert: certify(KEY) }), 'POST /api/guest': async () => ({ cert: certify(KEY) }),
+  'GET /api/history': async q => { const u = await auth(bearer(q)), b = await store.bucket(u.id); return { list: await store.copies(u.id), next: b?.rest ? b.rest + 20 * HOUR : 0 }; },
+  'POST /api/restore': async q => {
+    const u = await auth(bearer(q)), d = await body(q), now = Date.now(), b = await store.bucket(u.id), wait = (b?.rest || 0) + 20 * HOUR - now; if (wait > 0) throw new Err(429, `Você já voltou no tempo hoje. Tente de novo em ${Math.ceil(wait / HOUR)} h`);
+    const c = await store.copy(u.id, String(d.id || '').slice(0, 60)); if (!c) throw new Err(404, 'Essa cópia não existe mais'); const S = rewind(read(u), JSON.parse(c.save)), cred = b ? credit(b.cred, b.at, now) : CREDIT_MAX;
+    const rev = await store.save(u.id, u.rev, S, publicCard(S)); if (rev == null) throw new Err(409, 'Seu progresso mudou agora mesmo. Tente de novo'); await store.keepCopy(u, b ? b.cred : CREDIT_MAX, now); await store.setBucket(u.id, { cred, at: now, snap: now, rest: now }); return { save: S, rev };
+  },
+  'GET /api/week': async () => { const w = week(); return { w, end: weekEnd(), top: await store.topWeek(w), last: (await store.topWeek(w - 1, 1))[0] || null }; },
+  'POST /api/week': async q => {
+    const u = await auth(bearer(q)), d = await body(q), ms = Math.round(+d.ms); if (!(ms >= WEEK_MIN && ms <= 36e5)) throw new Err(400, 'Esse tempo não pode ser registrado'); if (weekHit.hit(u.id)) throw new Err(429, 'Espere uns segundos e tente de novo');
+    await store.setWeek(u.id, week(), ms, u.name, publicCard(read(u))); return API['GET /api/week']();
   },
   'GET /api/top': async (q, url) => ({ top: (await store.top(url.searchParams.get('by'))).map(r => ({ ...JSON.parse(r.card), name: r.name })) })
 };
 
 const http = createServer(async (q, s) => {
-  const url = new URL(q.url, 'http://x'), json = (c, o) => { s.writeHead(c, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store', 'X-Game-Version': VERSION, ...SEC }); s.end(JSON.stringify(o)); };
+  const url = new URL(q.url, 'http://x'), json = (c, o) => { s.writeHead(c, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store', 'X-Game-Version': VERSION, 'X-Game-Time': String(Date.now()), ...SEC }); s.end(JSON.stringify(o)); };
   try {
     if (url.pathname.startsWith('/api/')) { if (ipAny.hit(ip(q))) throw new Err(429, 'Devagar aí'); const f = API[q.method + ' ' + url.pathname]; if (!f) throw new Err(404, 'Não existe'); return json(200, await f(q, url)); }
     if (q.method !== 'GET' && q.method !== 'HEAD') throw new Err(405, 'Método inválido');
