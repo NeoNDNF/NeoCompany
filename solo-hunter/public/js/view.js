@@ -3,6 +3,7 @@ import * as D from './data.js';
 import * as S from './sprites.js';
 import { W, H } from './engine.js';
 import { SKINS, AURAS, WS, AU } from './style.js';
+import { FLOORS, WALLS, TILED } from './lands.js';
 import { sfx, buzz } from './audio.js';
 
 const TAU = Math.PI * 2, { sin, cos, abs, min, max, hypot } = Math, rnd = (a, b) => a + Math.random() * (b - a);
@@ -25,10 +26,10 @@ export class View {
     c.scale(q, q); c.fillStyle = b.edge; c.fillRect(0, 0, W + M * 2, H + M * 2); c.translate(M, M);
     const light = r.biome === 8, br = light ? 0 : 0.07, f1 = S.lite(tint ? S.mix(b.f1, tint, 0.16) : b.f1, br), f2 = S.lite(tint ? S.mix(b.f2, tint, 0.08) : b.f2, br * 0.7);
     c.save(); c.beginPath(); c.roundRect(12, 26, W - 24, H - 38, 34); c.clip(); c.fillStyle = f2; c.fillRect(0, 0, W, H);
-    const tiles = [3, 5, 8].includes(r.biome) || r.castle;
+    const tiles = [3, 5, 8, ...TILED].includes(r.biome) || r.castle;
     if (tiles) { const T = 60; for (let y = 0; y < H / T; y++) for (let x = -1; x < W / T + 1; x++) { const o = y % 2 * T / 2, v = R(); c.fillStyle = S.mix(f1, v < 0.5 ? f2 : S.lite(f1, 0.12), v * 0.8); c.beginPath(); c.roundRect(x * T + o + 1.5, y * T + 1.5, T - 3, T - 3, 5); c.fill(); if (v > 0.86) { c.strokeStyle = S.dark(f2, 0.3); c.lineWidth = 1.5; c.beginPath(); c.moveTo(x * T + o + 10, y * T + 8); c.lineTo(x * T + o + 24 + R() * 10, y * T + 26); c.lineTo(x * T + o + 20 + R() * 20, y * T + 48); c.stroke(); } } }
     else for (let i = 0; i < 90; i++) { const x = R() * W, y = R() * H, s = 26 + R() * 56, n = 7, a0 = R() * 6; c.fillStyle = S.mix(f1, i % 3 ? f2 : S.lite(f1, 0.1), R() * 0.8); c.beginPath(); for (let j = 0; j < n; j++) { const a = a0 + j * TAU / n, d = s * (0.75 + R() * 0.4); c[j ? 'lineTo' : 'moveTo'](x + cos(a) * d, y + sin(a) * d * 0.72); } c.closePath(); c.fill(); }
-    for (let i = 0; i < 70; i++) { const x = R() * W, y = R() * H, k = R(); c.globalAlpha = 0.55; if (r.biome === 0 || r.biome === 7) { c.strokeStyle = S.mix(b.glow, f1, 0.55); c.lineWidth = 2; c.lineCap = 'round'; for (let j = -1; j < 2; j++) { c.beginPath(); c.moveTo(x + j * 3, y); c.quadraticCurveTo(x + j * 4, y - 5, x + j * 6, y - 8 - k * 4); c.stroke(); } } else if (r.biome === 1) { c.fillStyle = k > 0.6 ? S.alpha(b.glow, 0.24) : S.alpha('#0a1a1e', 0.5); c.beginPath(); c.ellipse(x, y, 10 + k * 26, 5 + k * 10, 0, 0, TAU); c.fill(); } else if (r.biome === 6) { c.strokeStyle = k > 0.7 ? b.glow : S.dark(f2, 0.4); c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 8, y + 7 * k); c.lineTo(x + 22, y - 3); c.stroke(); } else { c.fillStyle = k > 0.5 ? S.lite(f1, 0.2) : S.dark(f2, 0.25); c.beginPath(); c.ellipse(x, y, 2 + k * 4, 1.4 + k * 2.4, 0, 0, TAU); c.fill(); } } c.globalAlpha = 1;
+    if (FLOORS[r.biome]) FLOORS[r.biome](c, W, H, R, b, f1, f2); else for (let i = 0; i < 70; i++) { const x = R() * W, y = R() * H, k = R(); c.globalAlpha = 0.55; if (r.biome === 0 || r.biome === 7) { c.strokeStyle = S.mix(b.glow, f1, 0.55); c.lineWidth = 2; c.lineCap = 'round'; for (let j = -1; j < 2; j++) { c.beginPath(); c.moveTo(x + j * 3, y); c.quadraticCurveTo(x + j * 4, y - 5, x + j * 6, y - 8 - k * 4); c.stroke(); } } else if (r.biome === 1) { c.fillStyle = k > 0.6 ? S.alpha(b.glow, 0.24) : S.alpha('#0a1a1e', 0.5); c.beginPath(); c.ellipse(x, y, 10 + k * 26, 5 + k * 10, 0, 0, TAU); c.fill(); } else if (r.biome === 6) { c.strokeStyle = k > 0.7 ? b.glow : S.dark(f2, 0.4); c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 8, y + 7 * k); c.lineTo(x + 22, y - 3); c.stroke(); } else { c.fillStyle = k > 0.5 ? S.lite(f1, 0.2) : S.dark(f2, 0.25); c.beginPath(); c.ellipse(x, y, 2 + k * 4, 1.4 + k * 2.4, 0, 0, TAU); c.fill(); } } c.globalAlpha = 1;
     if (!light) for (let i = 0; i < 5; i++) { const x = R() * W, y = R() * H, s = 130 + R() * 120; c.globalAlpha = 0.2; c.drawImage(S.glow(b.glow, 0.8), x - s, y - s * 0.7, s * 2, s * 1.4); } c.globalAlpha = 1;
     // selo no centro
     c.save(); c.translate(W / 2, H * 0.36); c.scale(1, 0.72); c.strokeStyle = S.alpha(light ? '#15181c' : b.glow, 0.22); c.lineWidth = 3; for (const q2 of [92, 80, 46]) { c.beginPath(); c.arc(0, 0, q2, 0, TAU); c.stroke(); } c.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i * TAU / 8; c.beginPath(); c.moveTo(cos(a) * 46, sin(a) * 46); c.lineTo(cos(a + TAU * 3 / 8) * 80, sin(a + TAU * 3 / 8) * 80); c.stroke(); } c.restore();
@@ -36,6 +37,7 @@ export class View {
     // paredões
     c.fillStyle = b.edge; const wall = S.mix(b.edge, b.f1, 0.42);
     for (let x = -M; x < W + M; x += 34) { const h = 34 + R() * 34; S.S(c, `M${x} 34L${x + 3} ${30 - h}L${x + 16} ${22 - h - R() * 8}L${x + 33} ${30 - h}L${x + 37} 34C${x + 26} ${40 + R() * 5} ${x + 10} ${40 + R() * 5} ${x} 34z`, S.mix(wall, b.edge, R() * 0.35), { ox: -4, oy: -5, ol: S.dark(b.edge, 0.5) }); }
+    if (WALLS[r.biome]) { c.save(); WALLS[r.biome](c, W, R, b); c.restore(); }
     for (let y = 40; y < H + M; y += 40) for (const s of [0, 1]) { const x = s ? W - 10 : 10, d = s ? 1 : -1, w = 26 + R() * 14; S.S(c, `M${x} ${y - 8}L${x + d * w} ${y - 16}L${x + d * (w + 40)} ${y + 20}L${x + d * w * 0.7} ${y + 40}L${x - d * 2} ${y + 36}z`, S.mix(wall, b.edge, 0.4 + R() * 0.3), { ox: -3, oy: -5, ol: S.dark(b.edge, 0.5) }); }
     for (let x = -M; x < W + M; x += 40) { const h = 12 + R() * 12; S.S(c, `M${x} ${H + M}L${x - 2} ${H - 6}L${x + 14} ${H - 6 - h}L${x + 32} ${H - 8 - h * 0.6}L${x + 42} ${H - 2}L${x + 42} ${H + M}z`, S.mix(wall, b.edge, 0.55), { ox: -3, oy: -4, ol: S.dark(b.edge, 0.5) }); }
     this.floor = cv; this.fM = M; this.props = r.ob.map(o => { const v = S.mk(120 * 2, 120 * 2), d = v.getContext('2d'); d.scale(2, 2); d.translate(60, 96); S.prop(d, b.prop, o.r, o.v, b); return { ...o, cv: v }; });

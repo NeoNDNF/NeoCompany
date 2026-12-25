@@ -1,7 +1,9 @@
 // Todo o elenco, armas e cenários são desenhados em vetor. Origem nos pés (0,0), olhando para a direita.
 import { MOBS, BOSSES, BIOMES, LOOK, ITEMS, SHC } from './data.js';
 import { drawWeapon, armorBack, armorBody, pauldron, armored, setFx } from './gear.js';
-import { CAPES, FITS, WS, skinWeapon } from './style.js';
+import { CAPES, FITS, WS, skinWeapon, throneCrown } from './style.js';
+import { BEYOND, SELF } from './beyond.js';
+import { PROPS, hasPlan, vista } from './lands.js';
 export { drawItem, drawWeapon, animated } from './gear.js';
 
 export const INK = '#0c1216', TAU = Math.PI * 2;
@@ -24,7 +26,7 @@ const L = (c, d, col, w = 1.6) => { c.strokeStyle = col; c.lineWidth = w; c.line
 const el = (x, y, rx, ry) => `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0z`;
 const n1 = v => Math.round(v * 10) / 10;
 let eyes = null;
-function eye(c, x, y, col, s = 1, slant = 1) {
+export function eye(c, x, y, col, s = 1, slant = 1) {
   if (eyes) { const m = c.getTransform(); eyes.push([m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f, s * Math.hypot(m.a, m.b)]); }
   c.fillStyle = alpha(col, 0.28); c.beginPath(); c.arc(x, y, 3.6 * s, 0, TAU); c.fill();
   c.save(); c.translate(x, y); c.rotate(0.35 * slant); c.fillStyle = col; c.beginPath(); c.ellipse(0, 0, 2.3 * s, 1.35 * s, 0, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(0.5 * s, -0.2 * s, 0.7 * s, 0, TAU); c.fill(); c.restore();
@@ -43,7 +45,7 @@ export function weapon(c, cls, c1, c2, star = 0) {
   else if (cls === 'marreta') { grip(-14, 22); S(c, 'M18 -13L36 -13L39 -8L39 8L36 13L18 13L16 8L16 -8z', c1, { ox: -2, oy: -4 }); S(c, 'M23 -13.6L30 -13.6L30 13.6L23 13.6z', gold, { ox: -1 }); L(c, 'M19 -9L21 -9', lite(c1, 0.6), 1.4); }
   if (star) c.restore();
 }
-const MOBW = {
+export const MOBW = {
   faca: c => weapon(c, 'adaga', '#c9d2d4', '#6a4a2a'), espada: (c, p) => weapon(c, 'espada', p.void ? '#ff4a3d' : p.ghost ? '#c8f4ff' : '#d3dbe0', p.void ? '#1a1d21' : '#6a5a3a'),
   clava: c => { L(c, 'M-6 0L10 0', INK, 6); S(c, 'M6 -4L22 -7C28 -7 28 7 22 7L6 4z', '#8a6038'); for (const [x, y] of [[14, -6], [22, -7], [20, 7]]) S(c, `M${x - 2} ${y}L${x} ${y * 1.7}L${x + 2} ${y}z`, '#e8e0cc', { lw: 1 }); },
   machado: c => { L(c, 'M-10 0L26 0', INK, 5.6); L(c, 'M-10 0L26 0', '#6a4628', 3.2); S(c, 'M16 -2C12 -12 16 -18 24 -19C32 -12 32 -4 27 -2z', '#c4ccd0'); S(c, 'M16 2C13 8 16 13 22 14C28 9 29 4 27 2z', '#aeb8bd'); },
@@ -59,7 +61,7 @@ const wingFeather = (c, col, s, f, y = -24) => { // asa emplumada atrás do corp
   const k = sin(f * TAU) * 6;
   for (const d of [1, -1]) { c.save(); c.translate(-3 * d, y); c.scale(-d * s, s); c.rotate(-0.25 + k * 0.03); S(c, 'M0 0C10 -20 28 -28 42 -24C38 -18 40 -14 38 -10C34 -10 34 -4 30 -2C27 -3 26 3 21 4C18 2 14 8 0 8z', col); L(c, 'M8 -4C16 -12 26 -17 34 -18M9 0C16 -4 24 -8 31 -9', dark(col, 0.45), 1.3); c.restore(); }
 };
-const crown = (c, x, y, s = 1, col = '#ffc83d') => { c.save(); c.translate(x, y); c.scale(s, s); S(c, 'M-10 3L-12 -8L-6 -3L-3 -11L1 -4L5 -11L7 -3L13 -7L10 3z', col, { oy: -2.6 }); S(c, el(0, 0, 1.9, 1.9), '#ff4a3d', { lw: 0.8 }); c.restore(); };
+export const crown = (c, x, y, s = 1, col = '#ffc83d') => { c.save(); c.translate(x, y); c.scale(s, s); S(c, 'M-10 3L-12 -8L-6 -3L-3 -11L1 -4L5 -11L7 -3L13 -7L10 3z', col, { oy: -2.6 }); S(c, el(0, 0, 1.9, 1.9), '#ff4a3d', { lw: 0.8 }); c.restore(); };
 const horns = (c, x, y, s = 1, col = '#e8ddc4') => { c.save(); c.translate(x, y); c.scale(s, s); S(c, 'M-7 2C-17 -1 -18 -11 -13 -17C-13 -9 -9 -6 -3 -4z', col); S(c, 'M6 1C16 -2 18 -11 14 -18C13 -10 9 -7 3 -5z', col); c.restore(); };
 
 // ---------- humanoides ----------
@@ -226,7 +228,7 @@ export const DEFAULT_LOOK = { skin: 2, hair: 1, hairc: 0, hood: 1, cape: 1, cape
 export function hero(c, o) {
   const k = { ...DEFAULT_LOOK, ...o.look }, f = o.f || 0, run = o.idle ? 0 : 1, V = o.void;
   const st = sin(f * TAU) * 5 * run, bob = o.idle ? sin(f * TAU) * 0.7 : -Math.abs(sin(f * TAU)) * 2.2, w = sin(f * TAU + 1) * (o.idle ? 1.4 : 3);
-  const sk = V ? '#2a2e34' : LOOK.skin[k.skin], hc = V ? '#0e1013' : LOOK.hairc[k.hairc], cc = V ? '#0e1013' : LOOK.capec[k.capec], ec = V ? '#ff4a3d' : LOOK.eye[k.eye], a1 = V ? '#22262c' : o.ac1 || '#6a6258', a2 = V ? '#ff4a3d' : o.ac2 || '#3d3832', fit = !V && FITS[k.fit], pants = V ? '#15181c' : fit ? fit.pants : mix(a2, '#1c242b', 0.62), tunic = V ? '#1a1d22' : fit ? fit.tunic : mix(a2, '#27323a', 0.35);
+  const sk = V ? '#2a2e34' : LOOK.skin[k.skin], hc = V ? '#0e1013' : LOOK.hairc[k.hairc], cc = V ? '#0e1013' : LOOK.capec[k.capec], ec = V ? '#ff4a3d' : o.ec || LOOK.eye[k.eye], a1 = V ? '#22262c' : o.ac1 || '#6a6258', a2 = V ? '#ff4a3d' : o.ac2 || '#3d3832', fit = !V && FITS[k.fit], pants = V ? '#15181c' : fit ? fit.pants : mix(a2, '#1c242b', 0.62), tunic = V ? '#1a1d22' : fit ? fit.tunic : mix(a2, '#27323a', 0.35);
   const ak = V ? 'trevas' : o.ak || 'trapos', A1 = V ? '#2a2f36' : (ITEMS[ak]?.c1 || a1), A2 = V ? '#0e1013' : (ITEMS[ak]?.c2 || a2), at = f;
   c.save(); c.translate(0, bob); if (!fit) armorBack(c, ak, A1, A2, at); c.restore();
   // capa
@@ -245,7 +247,7 @@ export function hero(c, o) {
   const sh = d => { if (!fit) return pauldron(c, ak, A1, A2, d, at); c.save(); c.translate(d > 0 ? 8.4 : -8.6, -26); c.scale(d, 1); fit.sh(c, d, f); c.restore(); };
   if (fit) { sh(-1); fit.body(c, w * 0.35, f); } else { armorBody(c, ak, A1, A2, w * 0.35); sh(-1); }
   if (k.cape === 2) { S(c, `M-7 -30C-16 -30 ${n1(-24 - w)} ${n1(-30 + w)} ${n1(-31 - w)} ${n1(-24 + w * 1.6)}L${n1(-27 - w)} ${n1(-20 + w * 1.6)}C${n1(-20 - w)} ${n1(-24 + w)} -14 -24 -6 -25z`, cc); S(c, 'M-8 -31.4C-3 -28 6 -28 9.6 -31.4L9 -25.6C4 -23.4 -4 -23.4 -8 -26z', cc); }
-  if (fit?.head) { head(c, { ...k, hood: k.hood === 2 ? 2 : 0, hair: k.fit === 7 ? k.hair : 0 }, { sk, hc, cc, ec, V, w }); fit.head(c, -38, ec, w * 0.5, f); } else head(c, k, { sk, hc, cc, ec, V, w });
+  if (fit?.head) { head(c, { ...k, hood: k.hood === 2 ? 2 : 0, hair: k.fit >= 7 ? k.hair : 0 }, { sk, hc, cc, ec, V, w }); fit.head(c, -38, ec, w * 0.5, f); } else head(c, k, { sk, hc, cc, ec, V, w });
   // braço da frente (a arma é desenhada pelo jogo, girando na mão)
   if (!o.noArm) { S(c, `M6 -27C11.6 -26 ${n1(13.6 + st * 0.4)} -20 ${n1(12.6 + st * 0.6)} -15L${n1(8.4 + st * 0.6)} -14.4C7.6 -18 6 -21 5 -24z`, tunic); S(c, el(n1(10.8 + st * 0.6), -13.4, 3, 3), fit?.glove || (k.hood === 5 && !fit ? a1 : dark(sk, 0.05)), { lw: 1.5 }); }
   if (!o.noArm) sh(1);
@@ -281,13 +283,17 @@ function head(c, k, { sk, hc, cc, ec, V, w }) {
     if (k.hair === 6) for (const [x, q, r] of [[-2, -9, 5.6], [4, -9.4, 5.4], [9, -6, 4], [-7, -4, 4.6]]) S(c, el(x, y + q, r, r), hc, { lw: 1.5 });
   }
   if (hooded) { S(c, `M-10 ${y + 11}C-14 ${y - 8} -3 ${y - 17} 5 ${y - 15}C12 ${y - 12} 13 ${y - 3} 11.6 ${y + 4}C10 ${y - 6} 1 ${y - 8} -2 ${y}C-3 ${y + 6} -3 ${y + 9} 1 ${y + 11.6}z`, cc); L(c, `M-1.6 ${y + 1}C0 ${y - 7} 9 ${y - 6.4} 11 ${y + 2}`, lite(cc, 0.28), 1.1); }
+  if (k.hood === 6) throneCrown(c, y);
   if (k.hood === 3) { S(c, `M-9 ${y - 3}L-11.6 ${y - 14}L-6 ${y - 9.6}L-3.4 ${y - 18}L0.6 ${y - 10.6}L4.4 ${y - 18.6}L6.4 ${y - 10}L11.6 ${y - 14}L10.4 ${y - 3}C5 ${y - 6.4} -4 ${y - 6.4} -9 ${y - 3}z`, '#ece4d0'); F(c, el(0.8, y - 7.6, 1.6, 2), ec); }
   if (helm) { S(c, `M-10 ${y + 8}C-14 ${y - 13} 11 ${y - 17} 12 ${y - 1}L11.6 ${y + 7}L7 ${y + 9.6}L6.4 ${y + 3}L-1 ${y + 3}L-1.4 ${y + 11}z`, '#b9c4c9'); F(c, `M-1.6 ${y - 1.6}L12 ${y - 2.4}L12 ${y + 2.8}L-1.6 ${y + 2.8}z`, INK); for (const x of [2.4, 7.8]) F(c, el(x, y + 0.6, 1.7, 1.5), ec); S(c, `M-1 ${y - 12}C-5 ${y - 23} -18 ${y - 18} -19 ${y - 7}C-14 ${y - 13} -8 ${y - 13} 2 ${y - 10}z`, cc); }
 }
 
-const FN = { hum, beast, serp, golem, ghost, bat, bird, skull, frog, scorp, dragon, hero: (c, p, f) => { hero(c, { look: { hood: 1, cape: 3 }, f, void: p.void }); c.save(); c.translate(11, -15); c.rotate(-0.8); drawWeapon(c, 'nulidade'); c.restore(); } };
-export const def = key => MOBS[key] || BOSSES[key];
-export function creature(c, key, f) { const m = def(key); FN[m.spr.f](c, m.spr, f); }
+const FN = { hum, beast, serp, golem, ghost, bat, bird, skull, frog, scorp, dragon, hero: (c, p, f) => { hero(c, { look: { hood: 1, cape: 3 }, f, void: p.void }); c.save(); c.translate(11, -15); c.rotate(-0.8); drawWeapon(c, 'nulidade'); c.restore(); }, ...BEYOND };
+// Quem é "você" para o reflexo e para a última luta. Trocar limpa só esses dois desenhos.
+export function setSelf(me, past) { const k = JSON.stringify([me, past]); if (setSelf.k === k) return; setSelf.k = k; SELF.me = me; SELF.past = past || me; for (const id of [...cache.keys()]) if (/^(SIL)?(copia|voce)\b/.test(id)) cache.delete(id); }
+// 'bau#' é o baú fechado, antes de mostrar os dentes
+export const def = key => { if (key.endsWith('#')) key = key.slice(0, -1); return MOBS[key] || BOSSES[key]; };
+export function creature(c, key, f) { const m = def(key); FN[m.spr.f](c, key.endsWith('#') ? { ...m.spr, shut: 1 } : m.spr, f); }
 
 // ---------- cache de quadros ----------
 const cache = new Map(), mk = (w, h) => { const v = document.createElement('canvas'); v.width = Math.max(1, Math.ceil(w)); v.height = Math.max(1, Math.ceil(h)); return v; };
@@ -346,7 +352,8 @@ export function prop(c, type, r, v, b) {
   const s = r / 20; c.save(); c.scale(s * (v === 1 ? -1 : 1), s);
   c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(4, 2, 27, 10, 0, 0, TAU); c.fill();
   const g = b.glow;
-  if (type === 'stalag') { S(c, 'M-22 2L-14 -22L-8 -6L0 -46L8 -10L15 -26L23 2C10 8 -10 8 -22 2z', '#6a725c', { ox: -4 }); F(c, 'M-22 2C-14 -4 -2 -6 6 -3C12 -6 20 -4 23 2C10 8 -10 8 -22 2z', alpha(g, 0.55)); for (const [x, y] of [[-15, -2], [14, -4]]) { S(c, `M${x - 1.5} ${y}L${x + 1.5} ${y}L${x + 1} ${y - 7}L${x - 1} ${y - 7}z`, '#e8f0d0', { lw: 1 }); S(c, `M${x - 6} ${y - 6}C${x - 5} ${y - 14} ${x + 5} ${y - 14} ${x + 6} ${y - 6}z`, g, { lw: 1.2 }); } }
+  if (PROPS[type]) PROPS[type](c, v, b);
+  else if (type === 'stalag') { S(c, 'M-22 2L-14 -22L-8 -6L0 -46L8 -10L15 -26L23 2C10 8 -10 8 -22 2z', '#6a725c', { ox: -4 }); F(c, 'M-22 2C-14 -4 -2 -6 6 -3C12 -6 20 -4 23 2C10 8 -10 8 -22 2z', alpha(g, 0.55)); for (const [x, y] of [[-15, -2], [14, -4]]) { S(c, `M${x - 1.5} ${y}L${x + 1.5} ${y}L${x + 1} ${y - 7}L${x - 1} ${y - 7}z`, '#e8f0d0', { lw: 1 }); S(c, `M${x - 6} ${y - 6}C${x - 5} ${y - 14} ${x + 5} ${y - 14} ${x + 6} ${y - 6}z`, g, { lw: 1.2 }); } }
   else if (type === 'stump') { S(c, 'M-24 4C-14 0 -14 -12 -12 -24L12 -26C13 -12 16 -2 26 3C18 6 12 2 8 6C2 2 -4 7 -10 4C-14 7 -20 6 -24 4z', '#5a4a3a', { ox: -4 }); S(c, el(0, -25, 12.4, 5), '#a88a60'); L(c, el(0, -25, 7, 2.8), '#7a5f3c', 1.1); F(c, 'M-12 -20C-6 -14 2 -18 12 -20L12 -26L-12 -24z', alpha(g, 0.4)); S(c, 'M12 -12C20 -14 24 -10 23 -8C18 -6 14 -8 12 -8z', '#d87a4a', { lw: 1.2 }); }
   else if (type === 'rock') { S(c, 'M-24 3L-22 -14L-10 -26L4 -30L18 -20L25 -4L22 4C8 9 -12 9 -24 3z', '#a8694a', { ox: -5, oy: -4 }); L(c, 'M-10 -26L-4 -14L-10 -2M4 -30L10 -16L6 -6', dark('#a8694a', 0.4), 1.5); if (v === 2) { S(c, 'M-6 -28C-4 -38 6 -40 10 -32L8 -26z', '#ece2cc', { lw: 1.3 }); F(c, el(1, -32, 1.7, 2), INK); F(c, el(6, -32, 1.5, 2), INK); } }
   else if (type === 'tomb') { S(c, 'M-16 4L-16 -26C-16 -44 16 -44 16 -26L16 4z', '#7a86a0', { ox: -4, oy: -3 }); L(c, 'M0 -32L0 -14M-7 -26L7 -26', dark('#7a86a0', 0.45), 2.6); L(c, 'M8 -36L4 -28L9 -22', dark('#7a86a0', 0.5), 1.3); S(c, 'M-24 5C-20 -3 -10 -2 -6 3C0 -2 14 -3 24 4C10 9 -14 9 -24 5z', '#4a5a5a'); if (v === 2) { S(c, 'M10 2L10 -6L15 -6L15 2z', '#f0ead8', { lw: 1.1 }); c.drawImage(glow(g, 0.9), 0, -24, 25, 25); F(c, 'M12.5 -14C15.5 -10 14.5 -6 12.5 -6C10.5 -6 9.5 -10 12.5 -14z', g); } }
@@ -362,6 +369,8 @@ export function prop(c, type, r, v, b) {
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 export function landscape(c, w, h, tier, t = 0, boss = null) {
   const b = BIOMES[tier], R = rng(tier * 97 + 13), light = tier === 8;
+  const shade = sx => { if (!boss) return; const q = h / 92; c.save(); c.translate(sx, h * 0.86); c.scale(-q * 1.05, q * 1.05); const z = q > 2 ? 4 : 1, sp = sprite(boss, 1, '', z), v = silhouette(sp, light ? '#f4f1e8' : dark(b.sky[0], 0.35), boss + tier + z); c.drawImage(v, -BW, -BU, BW * 2, BU + BD); c.restore(); };
+  if (hasPlan(tier)) vista(c, w, h, tier, t, R, shade); else {
   let g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, b.sky[0]); g.addColorStop(0.72, b.sky[1]); g.addColorStop(1, lite(b.sky[1], 0.2)); c.fillStyle = g; c.fillRect(0, 0, w, h);
   const sx = w * 0.68, sy = h * 0.4, sr = h * 0.27; c.drawImage(glow(light ? '#111417' : lite(b.glow, 0.4), 0.55), sx - sr * 2.6, sy - sr * 2.6, sr * 5.2, sr * 5.2);
   c.fillStyle = light ? '#111417' : lite(b.glow, 0.65); c.beginPath(); c.arc(sx, sy, sr, 0, TAU); c.fill();
@@ -375,8 +384,8 @@ export function landscape(c, w, h, tier, t = 0, boss = null) {
       else { c.lineTo(x + s * 0.42, y0); c.lineTo(x + s * 0.46, y0 - H2 * 1.5); c.lineTo(x + s * 0.3, y0 - H2 * 1.8); c.lineTo(x + s * 0.5, y0 - H2 * 1.62); c.lineTo(x + s * 0.68, y0 - H2 * 1.95); c.lineTo(x + s * 0.56, y0 - H2 * 1.4); c.lineTo(x + s * 0.58, y0); }
       x += s; c.lineTo(x, y0 + (R() - 0.5) * 5);
     } c.lineTo(w, h); c.closePath(); c.fill();
-    if (l === 0 && boss) { const q = h / 92; c.save(); c.translate(sx, h * 0.86); c.scale(-q * 1.05, q * 1.05); const z = q > 2 ? 4 : 1, sp = sprite(boss, 1, '', z), v = silhouette(sp, light ? '#f4f1e8' : dark(b.sky[0], 0.35), boss + tier + z); c.drawImage(v, -BW, -BU, BW * 2, BU + BD); c.restore(); }
-  }
+    if (l === 0) shade(sx);
+  } }
   c.fillStyle = b.dust; for (let i = 0; i < 16; i++) { const px = (R() * w + sin(t * 0.4 + i) * 12 + w) % w, py = (R() * h - t * (5 + i % 4 * 3) % h + h * 4) % h; c.globalAlpha = 0.25 + 0.5 * Math.abs(sin(t + i)); c.beginPath(); c.arc(px, py, 1 + (i % 3) * 0.5, 0, TAU); c.fill(); } c.globalAlpha = 1;
 }
 export function silhouette(sp, col, id) { const k = 'SIL' + id + col; let r = cache.get(k); if (r) return r; r = mk(sp.cv.width, sp.cv.height); const c = r.getContext('2d'); c.drawImage(sp.cv, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, r.width, r.height); cache.set(k, r); return r; }

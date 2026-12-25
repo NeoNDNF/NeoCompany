@@ -1,6 +1,7 @@
 // Arte dos equipamentos. Cada peça tem desenho próprio; quanto maior o rank, mais camadas:
 // metal polido, gravação, gemas, runas acesas e, do rank A em diante, aura animada.
 import { ITEMS } from './data.js';
+import { ARTS, ARMS, RELS, CHEST, SHOULDER, backFx, bodyFx } from './forge.js';
 const TAU = Math.PI * 2, { sin, cos, abs, max, min, PI } = Math, INK = '#0c1216';
 const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const al = (c, a) => `rgba(${hx(c).join(',')},${a})`, dk = (c, t) => mix(c, '#0a0f16', t), lt = (c, t) => mix(c, '#ffffff', t);
@@ -41,7 +42,7 @@ const GOLD = '#f2b84b', SIL = '#cfd9de';
 
 // cabo em x<0, lâmina para +x; o fio fica do lado +y (frente do golpe).
 // As katanas foram desenhadas com o fio para -y: drawWeapon as espelha.
-const ART = {
+export const ART = {
   // ---- espadas ----
   faca: (c, a, b) => { grip(c, -7, 3, '#6b4a35'); metal(c, 'M3 -3L17 -3.6L20 -2L18.6 -0.8L22 0.6L15 3.4L3 3z', a, { y0: -4, y1: 4 }); line(c, 'M7 1L10 2.4M12 -2L14.4 -0.6', '#7a4a2a', 1.3); bar(c, 2, 4, '#7a6a5a', 2, 0); },
   ferro: (c, a, b) => { grip(c, -9, 3, '#5a3d28'); pommel(c, -10, '#8a979d'); metal(c, 'M4 -3.6L32 -3.2L41 0L32 3.2L4 3.6z', a, { y0: -4, y1: 4 }); line(c, 'M8 0L30 0', dk(a, 0.4), 1.2); bar(c, 2, 8, '#8a979d', 3, 0); },
@@ -93,13 +94,14 @@ const ART = {
     for (const [r, k] of [[9.6, dk(a, 0.45)], [7.4, dk(a, 0.18)], [5, a], [2.6, lt(a, 0.35)]]) { c.fillStyle = k; c.strokeStyle = INK; c.lineWidth = 1; for (let i = 0; i < 6; i++) { const q = i * TAU / 6 + r * 0.7; c.beginPath(); c.ellipse(2 + cos(q) * r * 0.55, sin(q) * r * 0.55, r * 0.62, r * 0.46, q + 1.2, 0, TAU); c.fill(); c.stroke(); } } gem(c, 2, 0, 1.9, '#ffe27a'); pommel(c, -20.6, '#6a8a3c', 2.8, a); aura(c, 'petala', t, 6, 62, a, 12); },
   punhais: (c, a, b, t) => { halo(c, 20, 0, 34, a, 0.66); grip(c, -11, 2, '#150e26', a, 3.6); metal(c, 'M4 -7C18 -14 34 -10 52 4C38 0 30 1 24 5C18 9 10 8 4 5z', '#2b1d4a', { y0: -11, y1: 7 }); metal(c, 'M10 -5C20 -9 31 -7 43 0C32 -2 25 -1 20 2C16 4 12 3 9 2z', a, { y0: -8, y1: 3, lw: 0.9 }); line(c, 'M6 -7.6C19 -13 34 -9.6 49 2.4', '#efe2ff', 1.3); line(c, 'M13 -3L20 -5L18 -1L26 -3.4', '#ffffff', 1.1); for (const d of [1, -1]) metal(c, `M2 ${2 * d}C-6 ${7 * d} -7 ${14 * d} 1 ${19 * d}C-1 ${13 * d} 3 ${10 * d} 8 ${8 * d}L6 ${2 * d}z`, '#2b1d4a', { y0: -17, y1: 17, lw: 1.3 }); flat(c, 'M-2 -4.6L0 -9L3 -5.4L6 -9.6L7 -4z', GOLD, 1); gem(c, 3, 0, 3.7, a); metal(c, 'M-11 0L-15 -5L-22 0L-15 5z', GOLD, { y0: -5, y1: 5, lw: 1.2 }); aura(c, 'sombra', t, 6, 50, a, 9); aura(c, 'estrela', t, 4, 50, '#d9c4ff', 10); }
 };
+Object.assign(ART, ARTS);
 export const WSCALE = 0.92;
 export function drawWeapon(c, key, star = 0, t = 0) { const i = ITEMS[key] || ITEMS.ferro; if (star) halo(c, 28, 0, 40, star === 1 ? '#ffc83d' : '#ff8ae0', 0.6); const m = i.cls === 'katana'; if (m) { c.save(); c.scale(1, -1); MIR = true; } (ART[key] || ART.ferro)(c, i.c1, i.c2, t); if (m) { c.restore(); MIR = false; } if (star) aura(c, 'estrela', t + 3, 0, 48, star === 1 ? '#ffd35a' : '#ff9ae8', 12); }
 export const animated = k => ITEMS[k] && ITEMS[k].r >= 3 && ITEMS[k].t === 'w';
 
 // ================= ARMADURAS =================
 // peito, ombreiras (o), saia (s), detalhe, gema, aura
-const ARM = {
+export const ARM = {
   trapos: { p: 'pano', o: 'pano', s: 'pano' }, ferrugem: { p: 'placa', o: 'placa', s: 'tiras' }, tartaruga: { p: 'casco', o: 'casco', s: 'tiras' }, encantada: { p: 'placa', o: 'placa', s: 'tiras', rune: '#8fe0ff' }, pedra: { p: 'rocha', o: 'rocha', s: 'tiras' },
   guardiao: { p: 'nervura', o: 'dupla', s: 'placas', trim: '#e0b050' }, sombras: { p: 'nervura', o: 'espinho', s: 'pano', gem: '#c79bff' }, couraca: { p: 'escama', o: 'casco', s: 'tiras', gem: '#e8ff7a' },
   tita: { p: 'tita', o: 'tita', s: 'placas', trim: '#ffd08a', gem: '#ff7a3a' }, vale: { p: 'manto', o: 'pena', s: 'longa', trim: '#ffffff', gem: '#b9fff0' },
@@ -110,17 +112,20 @@ const ARM = {
   nexus: { p: 'nucleo', o: 'flutua', s: 'longa', trim: '#ffc83d', gem: '#ff5238', core: '#ff7a3a', rune: '#ffb03c' }, jardim: { p: 'casca', o: 'galho', s: 'longa', trim: '#ffe27a', gem: '#ff9ac0', core: '#a7e07a' }, vazioa: { p: 'nucleo', o: 'flutua', s: 'longa', trim: '#0d0f12', gem: '#ff4a3d', core: '#ffffff', nulo: 1 },
   espinhos: { p: 'casca', o: 'espinho', s: 'placas', trim: '#ff9ab4', gem: '#ff4a6b', core: '#e0506a', roses: 1 }, monarcaa: { p: 'costela', o: 'asanegra', s: 'longa', trim: '#ffc83d', gem: '#b58cff', core: '#8a5cff', rune: '#c9a8ff', crown: 1 }
 };
+Object.assign(ARM, ARMS);
 const pathS = (c, d, col, o) => metal(c, d, col, { y0: -30, y1: -8, lw: 1.5, ...o });
-export function armorBack(c, key, a1, a2, t) { const A = ARM[key]; if (!A) return; if (A.core) { halo(c, 0, -22, 34, A.core, 0.3 + 0.08 * sin(t * TAU)); } if (A.p === 'sol') for (let i = 0; i < 11; i++) { c.save(); c.translate(0, -26); c.rotate(PI + i * PI / 10); flat(c, `M14 -1.7L${i % 2 ? 20 : 25} 0L14 1.7z`, i % 2 ? '#fff0b8' : '#ffb42e', 1.1); c.restore(); } if (A.crown) for (let i = 0; i < 7; i++) { c.save(); c.translate(0, -27); c.rotate(PI + 0.35 + i * (PI - 0.7) / 6); flat(c, `M13 -2L${i % 2 ? 22 : 28 + sin(t * TAU + i)} 0L13 2z`, i % 2 ? '#ffc83d' : '#6a45b8', 1.1); c.restore(); } if (A.nulo) for (let i = 0; i < 5; i++) { const q = t * TAU + i * TAU / 5; c.save(); c.translate(cos(q) * 19, -24 + sin(q) * 14); c.rotate(q * 2); flat(c, 'M-3 0L0 -2L3.6 0L0 2z', i % 2 ? '#fff' : INK, 0.9); c.restore(); } }
+export function armorBack(c, key, a1, a2, t) { const A = ARM[key]; if (!A) return; if (A.core) { halo(c, 0, -22, 34, A.core, 0.3 + 0.08 * sin(t * TAU)); } if (A.p === 'sol') for (let i = 0; i < 11; i++) { c.save(); c.translate(0, -26); c.rotate(PI + i * PI / 10); flat(c, `M14 -1.7L${i % 2 ? 20 : 25} 0L14 1.7z`, i % 2 ? '#fff0b8' : '#ffb42e', 1.1); c.restore(); } backFx(c, A, a1, a2, t); if (A.crown === 1) for (let i = 0; i < 7; i++) { c.save(); c.translate(0, -27); c.rotate(PI + 0.35 + i * (PI - 0.7) / 6); flat(c, `M13 -2L${i % 2 ? 22 : 28 + sin(t * TAU + i)} 0L13 2z`, i % 2 ? '#ffc83d' : '#6a45b8', 1.1); c.restore(); } if (A.nulo) for (let i = 0; i < 5; i++) { const q = t * TAU + i * TAU / 5; c.save(); c.translate(cos(q) * 19, -24 + sin(q) * 14); c.rotate(q * 2); flat(c, 'M-3 0L0 -2L3.6 0L0 2z', i % 2 ? '#fff' : INK, 0.9); c.restore(); } }
 export function armorBody(c, key, a1, a2, w = 0) {
   const A = ARM[key] || ARM.trapos, tr = A.trim || dk(a1, 0.35), clo = mix(a2, '#1a2228', 0.25);
   // saia / tassetas
   if (A.s === 'longa') { pathS(c, `M-8.6 -13L9 -13L${10 + w} -3L5 -1.4L3 -8L-2 -8L-4 -1.4L${-10 + w} -3z`, clo); line(c, `M${9.4 + w} -3.4L5 -1.8M-4 -1.8L${-9.4 + w} -3.4`, tr, 1.5); pathS(c, `M-2.4 -13L4.6 -13L${4 + w * 0.6} -2.6L${1 + w * 0.6} 0L${-2 + w * 0.6} -2.6z`, a1); line(c, `M1 -11L${1 + w * 0.6} -3`, tr, 1.1); }
   else if (A.s === 'placas') for (const x of [-8.6, -2.8, 3]) { pathS(c, `M${x} -13L${x + 6} -13L${x + 5.6} -6L${x + 3} -4L${x + 0.2} -6z`, x === -2.8 ? a1 : mix(a1, a2, 0.4), { y0: -13, y1: -3 }); line(c, `M${x + 1} -7L${x + 3} -5.6L${x + 5} -7`, tr, 0.9); }
   else if (A.s === 'tiras') for (const x of [-8, -3.4, 1.2, 5.6]) flat(c, `M${x} -13L${x + 4} -13L${x + 3.6} -7L${x + 0.4} -7z`, x % 2 ? clo : mix(a1, a2, 0.6), 1.1);
+  else if (A.s === 'vidro') for (const [x, k] of [[-9, 0.1], [-4.4, 0.4], [0.6, 0.05], [5, 0.3]]) { flat(c, `M${x} -13L${x + 5} -13L${x + 5.4 + w * 0.5} -5L${x + 2.6 + w * 0.6} -0.6L${x - 0.4 + w * 0.5} -5z`, mix(a1, a2, k), 1.2); line(c, `M${x + 1.4} -11.6L${x + 1.8} -4.6`, '#ffffff', 1); }
   else flat(c, 'M-8.6 -13L9 -13L9.6 -7L5 -8.4L2 -6L-2 -8.4L-6 -6L-9.4 -8z', clo, 1.3);
   const T = 'M-7.4 -28.6C-9 -23 -8 -18 -7 -14.6L8.4 -14.6C9.8 -20 9.4 -25 7.6 -28.6z';
-  if (A.p === 'pano') { pathS(c, T, a1); line(c, 'M-2 -28L2 -22L6 -28M2 -22L1.6 -15', dk(a1, 0.5), 1.2); line(c, 'M-6 -20L-3 -18M5 -19L8 -21', dk(a1, 0.4), 1); }
+  if (CHEST[A.p]) CHEST[A.p](c, a1, a2, tr, pathS, T);
+  else if (A.p === 'pano') { pathS(c, T, a1); line(c, 'M-2 -28L2 -22L6 -28M2 -22L1.6 -15', dk(a1, 0.5), 1.2); line(c, 'M-6 -20L-3 -18M5 -19L8 -21', dk(a1, 0.4), 1); }
   else if (A.p === 'placa') { pathS(c, T, a1); line(c, 'M1.4 -28L1.6 -15M-7 -21C-3 -19 5 -19 8.8 -21.4', dk(a1, 0.5), 1.2); line(c, 'M-5 -26L-1.4 -24.6', lt(a1, 0.5), 1.1); }
   else if (A.p === 'casco') { pathS(c, T, a1); for (const [x, y] of [[1, -22], [-4.4, -25], [6, -25], [-4.4, -18.6], [6, -18.6]]) flat(c, `M${x - 2.8} ${y}L${x - 1.4} ${y - 2.6}L${x + 1.4} ${y - 2.6}L${x + 2.8} ${y}L${x + 1.4} ${y + 2.6}L${x - 1.4} ${y + 2.6}z`, mix(a1, a2, 0.35), 0.9); }
   else if (A.p === 'rocha') { pathS(c, T, a1); line(c, 'M-7 -22L-2 -24L0 -19L6 -20L8.6 -24M0 -19L-1 -15', dk(a1, 0.5), 1.4); flat(c, 'M-6 -27C-3 -29 0 -27 -1 -25C-3 -24 -6 -24 -6 -27z', '#7a9a4a', 0); }
@@ -135,6 +140,7 @@ export function armorBody(c, key, a1, a2, w = 0) {
   if (A.roses) for (const [x, y] of [[5.6, -24.6], [-4.4, -20]]) { flat(c, `M${x - 3} ${y}a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z`, '#c8284a', 1); line(c, `M${x - 1.4} ${y}a1.4 1.4 0 1 1 1.4 1.4`, '#ffc4d2', 0.9); }
   if (A.stars) for (const [x, y, s] of [[-5, -19, 0.9], [6, -20, 0.8], [-4.4, -25, 0.7], [6, -26, 1]]) { c.fillStyle = '#fff'; c.beginPath(); for (let j = 0; j < 8; j++) { const q = j * TAU / 8, d = j % 2 ? s * 0.5 : s * 1.7; c.lineTo(x + cos(q) * d, y + sin(q) * d); } c.fill(); }
   if (A.rune) { c.save(); c.translate(1, -18.4); runes(c, -5, 6, 3, A.rune, 1.2, 0, 0.75); c.restore(); }
+  bodyFx(c, A);
   // cinto
   flat(c, 'M-9 -15.6L9.8 -15.6L10 -12L-9.4 -12z', dk(a2, 0.4), 1.2); if (A.trim) line(c, 'M-8.6 -14.8L9.4 -14.8', tr, 1); flat(c, 'M-1.6 -16.4L4.6 -16.4L4.6 -11.2L-1.6 -11.2z', A.trim && !A.nulo ? '#f2b84b' : A.nulo ? '#f7f4ee' : '#b8924a', 1.1);
   if (A.gem) gem(c, 1.4, A.p === 'nucleo' || A.p === 'sol' ? -22.6 : -23.4, A.p === 'nucleo' ? 3.6 : 2.4, A.gem);
@@ -142,7 +148,8 @@ export function armorBody(c, key, a1, a2, w = 0) {
 // ombreira: d=1 frente, d=-1 trás
 export function pauldron(c, key, a1, a2, d, t = 0) {
   const A = ARM[key] || ARM.trapos, tr = A.trim || dk(a1, 0.35), x = d > 0 ? 8.4 : -8.6; c.save(); c.translate(x, -26); c.scale(d, 1); const m = (p, col, o) => metal(c, p, col, { y0: -10, y1: 6, lw: 1.5, ...o });
-  if (A.o === 'pano') m('M-3 -3C4 -5 7 0 6 5L-1 3z', a1); else if (A.o === 'placa') { m('M-4 -4C4 -6 8 -1 7.4 4.6L-1.6 3z', a1); line(c, 'M0 -2.6C3 -2.6 5 -0.6 5.4 2', lt(a1, 0.55), 1.1); }
+  if (SHOULDER[A.o]) SHOULDER[A.o](c, m, a1, a2, tr, A, t);
+  else if (A.o === 'pano') m('M-3 -3C4 -5 7 0 6 5L-1 3z', a1); else if (A.o === 'placa') { m('M-4 -4C4 -6 8 -1 7.4 4.6L-1.6 3z', a1); line(c, 'M0 -2.6C3 -2.6 5 -0.6 5.4 2', lt(a1, 0.55), 1.1); }
   else if (A.o === 'casco') { m('M-4 -4C3 -9 10 -3 8.6 5L-2 3.4z', a1); line(c, 'M0 -5L2 3M5 -5L5.6 4', dk(a1, 0.5), 1.1); } else if (A.o === 'rocha') m('M-4 -4L1 -8L7 -6L9 0L7 5L-2 3z', a1);
   else if (A.o === 'dupla') { m('M-3 0C4 -2 9 3 8.4 9L0 6z', mix(a1, a2, 0.4)); m('M-4 -4C4 -8 10 -2 9 4L-2 2.6z', a1); line(c, 'M-2 1.6L8.4 3', tr, 1.4); }
   else if (A.o === 'espinho') { m('M-4 -4L-1 -7L2 -17L5 -8L13 -12L9 -2L11 5L-2 3z', a1); line(c, 'M1.6 -6L2 -13M6 -5L10 -9', lt(a1, 0.4), 1); if (A.core) line(c, 'M-2 1.6L9 3.4', tr, 1.4); }
@@ -159,7 +166,7 @@ export function pauldron(c, key, a1, a2, d, t = 0) {
 export const armored = k => (ARM[k]?.o || 'pano') !== 'pano';
 
 // ================= RELÍQUIAS =================
-const REL = {
+export const REL = {
   olho: (c, t) => { halo(c, 0, 0, 34, '#ff4a3d', 0.5); metal(c, 'M-26 0C-14 -20 14 -20 26 0C14 20 -14 20 -26 0z', '#8b9bb5', { y0: -16, y1: 16 }); flat(c, 'M-19 0C-10 -13 10 -13 19 0C10 13 -10 13 -19 0z', '#f3ecdb'); c.fillStyle = '#c8281c'; c.beginPath(); c.arc(sin(t) * 3, 0, 8.6, 0, TAU); c.fill(); c.fillStyle = INK; c.beginPath(); c.ellipse(sin(t) * 3, 0, 2.8, 7, 0, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(sin(t) * 3 - 3, -3, 2, 0, TAU); c.fill(); for (const x of [-14, 0, 14]) flat(c, `M${x - 3} ${-13 - (x ? 0 : 3)}L${x} ${-24 - (x ? 0 : 4)}L${x + 3} ${-13 - (x ? 0 : 3)}z`, '#8b9bb5'); },
   sino: (c, t) => { c.save(); c.rotate(sin(t * 3) * 0.14); halo(c, 0, 4, 34, '#62f0c4', 0.4); metal(c, 'M-5 -20C-5 -27 5 -27 5 -20', '#c9b27a'); metal(c, 'M-20 12C-14 6 -15 -20 0 -20C15 -20 14 6 20 12L20 17L-20 17z', '#c9b27a', { v: 1, x0: -20, x1: 24 }); line(c, 'M-15 7L15 7M-12 -4L12 -4', '#4a3a22', 1.8); flat(c, 'M-5 0C-6 -9 6 -9 5 0L3 4L-3 4z', '#efe6d6', 1); flat(c, 'M-3 -2a1.4 1.6 0 1 0 2.8 0a1.4 1.6 0 1 0 -2.8 0zM0.4 -2a1.4 1.6 0 1 0 2.8 0a1.4 1.6 0 1 0 -2.8 0z', INK, 0); metal(c, 'M-4 20a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z', '#8a7448', { y0: 16, y1: 24 }); c.restore(); },
   moeda: (c, t) => { halo(c, 0, 0, 36, '#ffc83d', 0.5); const k = max(0.2, abs(cos(t * 1.2))); c.save(); c.scale(k, 1); metal(c, 'M-22 0a22 22 0 1 0 44 0a22 22 0 1 0 -44 0z', '#ffc83d', { y0: -22, y1: 22 }); metal(c, 'M-16 0a16 16 0 1 0 32 0a16 16 0 1 0 -32 0z', '#d8982a', { y0: 16, y1: -16, lw: 1.1 }); flat(c, 'M-9 -2C-10 -14 10 -14 9 -2L7 3L7 9L-7 9L-7 3z', '#ffe9a0', 1.3); flat(c, 'M-6 -2a2.7 3 0 1 0 5.4 0a2.7 3 0 1 0 -5.4 0zM0.8 -2a2.7 3 0 1 0 5.4 0a2.7 3 0 1 0 -5.4 0z', '#7a1a12', 0); c.restore(); },
@@ -181,12 +188,13 @@ const REL = {
   relogio: (c, t) => { halo(c, 0, 4, 36, '#f3ecdb', 0.5); metal(c, 'M-5 -22L5 -22L5 -16L-5 -16z', GOLD, { y0: -22, y1: -16 }); line(c, 'M-7 -26a7 6 0 1 1 14 0a7 6 0 1 1 -14 0z', INK, 5); line(c, 'M-7 -26a7 6 0 1 1 14 0a7 6 0 1 1 -14 0z', GOLD, 2.6); metal(c, 'M-23 6a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z', '#2f333c', { y0: -17, y1: 29 }); flat(c, 'M-18 6a18 18 0 1 0 36 0a18 18 0 1 0 -36 0z', '#f3ecdb', 1.4); for (let i = 0; i < 12; i++) { const q = i * TAU / 12; line(c, `M${(cos(q) * 13.6).toFixed(1)} ${(6 + sin(q) * 13.6).toFixed(1)}L${(cos(q) * 16.4).toFixed(1)} ${(6 + sin(q) * 16.4).toFixed(1)}`, '#23262d', i % 3 ? 1 : 2.2); } line(c, 'M0 6L0 -5', '#23262d', 2.6); const j = Math.floor(t * 2) % 2 ? 0.04 : -0.04; c.save(); c.translate(0, 6); c.rotate(0.9 + j); line(c, 'M0 3L0 -13', '#c8281c', 1.4); c.restore(); line(c, 'M-12 -4L-5 4L-10 12L-3 20', al('#23262d', 0.7), 1.2); gem(c, 0, 6, 2.2, '#ff4a3d'); aura(c, 'vazio', t, -26, 26, '#fff', 14); },
   coroam: (c, t) => { halo(c, 0, 2, 40, '#b58cff', 0.75); for (const [x, h, w] of [[-20, 22, 7], [-11, 30, 7], [0, 42, 9], [11, 30, 7], [20, 22, 7]]) metal(c, `M${x - w * 0.6} 14L${x - w * 0.75} ${10 - h * 0.35}L${x} ${14 - h}L${x + w * 0.75} ${10 - h * 0.35}L${x + w * 0.6} 14z`, x % 2 || !x ? '#2b1d4a' : '#3d2a68', { v: 1, x0: x - w, x1: x + w }); line(c, 'M-20 9L-20 -2M-11 9L-11 -9M0 9L0 -20M11 9L11 -9M20 9L20 -2', '#b58cff', 1.6); metal(c, 'M-27 10C-14 17 14 17 27 10L25 24C13 30 -13 30 -25 24z', GOLD, { y0: 10, y1: 29 }); c.save(); c.translate(0, 20); runes(c, -17, 17, 6, '#5a2a9a', t, 0, 1); c.restore(); gem(c, 0, 20, 4.4, '#b58cff'); gem(c, 0, -28 + sin(t * 2) * 1.6, 3.2, '#d9c4ff'); aura(c, 'sombra', t, -24, 28, '#8a5cff', 20); aura(c, 'estrela', t, -24, 24, '#e6d8ff', 24); }
 };
+Object.assign(REL, RELS);
 // ícone para inventário, loja e fichas
 export function drawItem(c, key, s, star = 0, t = 0) {
   const i = ITEMS[key]; c.save(); c.translate(s / 2, s / 2);
-  if (i.t === 'w') { const L = { adaga: [9, 48], espada: [18, 62], katana: [20, 66], foice: [10, 88], lanca: [20, 104], marreta: [16, 78] }[i.cls], k = s / (L[1] + (i.r >= 8 && i.cls !== 'foice' ? 28 : i.r >= 6 ? 14 : 4)); c.rotate(i.cls === 'foice' ? -PI / 2 + 0.35 : -PI / 4); c.scale(k, k); c.translate(-L[0], i.cls === 'foice' ? -12 : 0); drawWeapon(c, key, star, t); }
-  else if (i.t === 'a') { const k = s / (ARM[key]?.crown ? 58 : 46); c.scale(k, k); c.translate(-1, ARM[key]?.crown ? 25 : 21); if (star) halo(c, 0, -20, 26, star === 1 ? '#ffc83d' : '#ff8ae0', 0.7); armorBack(c, key, i.c1, i.c2, t); pauldron(c, key, i.c1, i.c2, -1, t); armorBody(c, key, i.c1, i.c2, 0); pauldron(c, key, i.c1, i.c2, 1, t); }
+  if (i.t === 'w') { const L = { adaga: [9, 48], espada: [18, 62], katana: [20, 66], foice: [10, 88], lanca: [20, 104], marreta: [16, 78] }[i.cls], k = s / (L[1] + (i.r >= 9 ? (i.cls === 'lanca' ? 16 : i.r > 12 ? 34 : 24) : i.r >= 8 && i.cls !== 'foice' ? 28 : i.r >= 6 ? 14 : 4)); c.rotate(i.cls === 'foice' ? -PI / 2 + 0.35 : -PI / 4); c.scale(k, k); c.translate(-L[0], i.cls === 'foice' ? -12 : 0); drawWeapon(c, key, star, t); }
+  else if (i.t === 'a') { const wide = ARM[key]?.crown ? 62 : /vidro|esquadro|concha|brasa/.test(ARM[key]?.o) ? 58 : 46, k = s / wide; c.scale(k, k); c.translate(-1, wide > 50 ? 26 : 21); if (star) halo(c, 0, -20, 26, star === 1 ? '#ffc83d' : '#ff8ae0', 0.7); armorBack(c, key, i.c1, i.c2, t); pauldron(c, key, i.c1, i.c2, -1, t); armorBody(c, key, i.c1, i.c2, 0); pauldron(c, key, i.c1, i.c2, 1, t); }
   else { const k = s / 74; c.scale(k, k); if (star) halo(c, 0, 0, 36, '#ffc83d', 0.7); REL[key](c, t); }
   c.restore();
 }
-export { metal, flat, line, halo, gem, runes, aura, al, dk, lt, mix, INK };
+export { metal, flat, line, halo, gem, runes, aura, grip, pommel, al, dk, lt, mix, INK };
