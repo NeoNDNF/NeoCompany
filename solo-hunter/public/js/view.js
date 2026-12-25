@@ -15,7 +15,7 @@ const out3 = k => 1 - (1 - k) ** 3, wrap = a => Math.atan2(sin(a), cos(a)), lerp
 export class View {
   constructor(cv) { this.cv = cv; this.c = cv.getContext('2d', { alpha: false }); this.reset(); }
   reset() { this.fx = []; this.nums = []; this.trails = []; this.sh = 0; this.cam = { x: W / 2, y: H * 0.6 }; this.sw = {}; this.sa = {}; this.es = {}; this.flash = 0; this.flashC = '#fff'; this.floor = null; this.t = 0; this.zoom = 1; this.motes = Array.from({ length: 26 }, () => [rnd(0, W), rnd(0, H), rnd(0.4, 1), rnd(0, 9)]); this.pos = new Map(); this.stop = 0; this.punch = 0; this.dec = []; this.vis = {}; this.last = new Map(); }
-  resize(w, h) { const d = min(window.devicePixelRatio || 1, opts.q === 1 ? 1 : opts.q === 2 ? 2 : 2.5); this.w = w; this.h = h; this.d = d; this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d); this.k = max(w / VW, h / 760); this.vig = null; S.setQuality(min(3, max(1, Math.round(this.k * d * 2) / 2))); }
+  resize(w, h) { const d = min(window.devicePixelRatio || 1, opts.q === 1 ? 1 : opts.q === 2 ? 2 : 2.5); this.w = w; this.h = h; this.d = d; this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d); this.k = max(w / VW, h / 760); this.vigId = null; S.setQuality(min(3, max(1, Math.round(this.k * d * 2) / 2))); }
 
   // ---------- chão ----------
   buildFloor(r) {

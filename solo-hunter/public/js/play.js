@@ -63,7 +63,7 @@ function press(k) {
 }
 function aim() {
   const p = play.me; let x = 0, y = 0; if (joy) { x = joy.dx; y = joy.dy; const m = Math.hypot(x, y); if (m < 0.16) x = y = 0; else if (m > 0.75) { x /= m; y /= m; } }
-  if (keys.size) { x = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0); y = (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0); const m = Math.hypot(x, y) || 1; x /= m; y /= m; } p.mx = x; p.my = y; return x || y;
+  if (keys.size) { x = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0); y = (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0); const m = Math.hypot(x, y) || 1; x /= m; y /= m; } if (x || y || !play.auto) { p.mx = x; p.my = y; } return x || y;
 }
 
 // ---------- quadro ----------
@@ -75,7 +75,7 @@ play.frame = dt => {
     else {
       const n = Math.max(1, Math.ceil(d / 0.02)); for (let i = 0; i < n; i++) { if (play.auto && !hand) drive(r, me, d / n, 0.8); else if (A.set.autosk && r.en.length) autoCast(r, me); step(r, d / n); }
     }
-    flow(r, me, dt);
+    flow(r, me, dt); if (play.run !== r) return;
   }
   const ev = r.ev; r.ev = []; for (const e of ev) hear(r, e); view.consume(r, ev, me.id); view.draw(r, play.paused && !play.co ? 0 : dt, me.id); tick(r, me);
 };
@@ -175,9 +175,9 @@ function extFrame(dt) {
   c.save(); c.translate(cx, cy + R0 * 0.9); c.scale(1, 0.34); c.strokeStyle = '#62f0c4'; c.rotate(e.ph * 0.25); c.globalAlpha = 0.35 + 0.5 * k; c.lineWidth = 3; for (const q of [1.9, 1.7, 1]) { c.beginPath(); c.arc(0, 0, R0 * q, 0, 7); c.stroke(); } for (let i = 0; i < 7; i++) { const a = i * 0.8976, b = a + 0.8976 * 3; c.beginPath(); c.moveTo(Math.cos(a) * R0 * 1.7, Math.sin(a) * R0 * 1.7); c.lineTo(Math.cos(b) * R0 * 1.7, Math.sin(b) * R0 * 1.7); c.stroke(); } c.restore();
   if (e.fx.length < (up ? 90 : 34)) e.fx.push({ x: cx + (Math.random() - 0.5) * R0 * 3.4, y: cy + R0, v: 30 + Math.random() * (up ? 240 : 60), s: 6 + Math.random() * 16, t: 0, l: 0.8 + Math.random() * 1.4 });
   for (let i = e.fx.length - 1; i >= 0; i--) { const p = e.fx[i]; p.t += dt; p.y -= p.v * dt; if (p.t > p.l) { e.fx.splice(i, 1); continue; } c.globalAlpha = (1 - p.t / p.l) * 0.5; c.drawImage(S.glow('#62f0c4', 0.9), p.x - p.s, p.y - p.s, p.s * 2, p.s * 2); } c.globalAlpha = 1;
-  const f = up ? Math.floor(e.ph * 4) % 8 : 0, s = R0 / 34 * (0.82 + 0.3 * k) / Math.max(1, (B.s || 2) / 2.4), y = cy + R0 * 0.95, shx = e.st === 'no' ? Math.sin(e.stT * 60) * 6 * Math.max(0, 1 - e.stT * 2) : 0;
-  c.save(); if (!up) { c.globalAlpha = 0.9; S.blit(c, S.silhouette(S.sprite(e.b, 0, '', 2), '#0d2b2d', 'x' + e.b), cx + shx, y, 1, s, s * 0.92, 0); c.globalAlpha = 0.35 + 0.2 * Math.sin(e.ph * 3); S.blit(c, S.sprite(e.b, 0, 's', 2), cx + shx, y, 1, s, s * 0.92, 0); }
-  else { c.globalAlpha = Math.min(1, k * 1.5); S.blit(c, S.sprite(e.b, f, 's', 2), cx, y - Math.sin(k * Math.PI) * 20, 1, s, s * (0.7 + 0.3 * k)); c.globalAlpha = Math.max(0, 1 - k * 1.3); S.blit(c, S.sprite(e.b, f, 'w', 2), cx, y, 1, s, s); } c.restore();
+  const f = up ? Math.floor(e.ph * 4) % 8 : 0, s = R0 / 68 * (0.82 + 0.3 * k), y = cy + R0 * 0.95, shx = e.st === 'no' ? Math.sin(e.stT * 60) * 6 * Math.max(0, 1 - e.stT * 2) : 0;
+  c.save(); if (!up) { c.globalAlpha = 0.9; const sp = S.sprite(e.b, 0, '', 4); S.blit(c, { ...sp, cv: S.silhouette(sp, '#0d2b2d', 'x4' + e.b) }, cx + shx, y, 1, s, s * 0.92, 0); c.globalAlpha = 0.35 + 0.2 * Math.sin(e.ph * 3); S.blit(c, S.sprite(e.b, 0, 's', 4), cx + shx, y, 1, s, s * 0.92, 0); }
+  else { c.globalAlpha = Math.min(1, k * 1.5); S.blit(c, S.sprite(e.b, f, 's', 4), cx, y - Math.sin(k * Math.PI) * 20, 1, s, s * (0.7 + 0.3 * k)); c.globalAlpha = Math.max(0, 1 - k * 1.3); S.blit(c, S.sprite(e.b, f, 'w', 4), cx, y, 1, s, s); } c.restore();
   if (e.st === 'wait' || e.st === 'no') { const q = e.st === 'wait' ? ringR(e.t) : e.hold, near = Math.abs(q - 1) < 0.24; c.lineWidth = 7; c.strokeStyle = 'rgba(243,236,219,.9)'; c.beginPath(); c.arc(cx, cy, R0 * 1.35, 0, 7); c.stroke(); c.lineWidth = 5; c.strokeStyle = near ? '#62f0c4' : '#ff5238'; c.beginPath(); c.arc(cx, cy, R0 * 1.35 * q, 0, 7); c.stroke(); }
   if (e.st !== 'wait' && e.stT < 1.1) { c.font = '800 34px "Grenze Gotisch",serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = '#060b0e'; c.fillStyle = e.q ? '#62f0c4' : '#ff8a74'; c.strokeText(e.tx, cx, cy - R0 * 1.6 - e.stT * 18); c.fillText(e.tx, cx, cy - R0 * 1.6 - e.stT * 18); }
   if (up) { const l = Math.max(0, 1 - e.stT * 1.6); if (l > 0) { c.globalAlpha = l; c.fillStyle = '#c9ffee'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; } }
@@ -192,8 +192,8 @@ function results() {
   ext = null; const { won, x, g, o, got } = rez, s = A.S, L = x.loot, bio = x.run.biome ?? 0, exam = o.mode === 'exam', f = $('#full'); music('menu');
   const T = won ? exam ? 'Aprovado' : o.mode === 'castle' ? 'Conquistado' : 'Vitória' : o.mode === 'abyss' ? `Profundidade ${Math.max(0, x.floor - 1)}` : x.note ? 'Retirada' : 'Você caiu';
   const next = won && o.mode === 'portal' && R.canRank(s);
-  f.className = 'full res'; f.innerHTML = `${cv(`land:${bio}:${x.run.lastBoss && D.BOSSES[x.run.lastBoss] ? x.run.lastBoss : ''}`)}<div style="position:absolute;inset:0;background:linear-gradient(#070d1066,#070d10f0 46%)"></div><div class="in"><div style="flex:1;min-height:1rem"></div><h1 class="${won ? 'gold' : ''}">${T}</h1><p class="sub">${[x.note, o.mode === 'castle' && !won ? `Andar ${x.floor}` : '', clock(x.secs), `${fmt(g.kills)} abates`, x.n > 1 ? `${x.n} caçadores` : ''].filter(Boolean).join(' · ')}${g.rec ? `<br><b class="mint">${g.rec}</b>` : ''}</p>
-  ${exam && won ? `<div class="box gold" style="text-align:center"><div style="display:grid;place-items:center">${seal(s.rank, 7)}</div><h2>Rank ${D.RANKS[s.rank]}</h2><p class="lead">${D.BIOMES[s.rank].n} está aberto para você.</p></div>` : exam ? '<div class="box"><p class="lead">O Examinador anotou cada erro. Suba uns níveis, aprimore a arma e volte.</p></div>' : `<div class="loot">${lootBox(L)}</div>`}
+  f.className = 'full res'; f.innerHTML = `${cv(`land:${bio}:${x.run.lastBoss && D.BOSSES[x.run.lastBoss] ? x.run.lastBoss : ''}`, 'rl')}<div class="rs"></div><div class="in"><div style="flex:1;min-height:1rem"></div><h1 class="${won ? 'gold' : ''}">${T}</h1><p class="sub">${[x.note, o.mode === 'castle' && !won ? `Andar ${x.floor}` : '', clock(x.secs), `${fmt(g.kills)} ${g.kills === 1 ? 'abate' : 'abates'}`, x.n > 1 ? `${x.n} caçadores` : ''].filter(Boolean).join(' · ')}${g.rec ? `<br><b class="mint">${g.rec}</b>` : ''}</p>
+  ${exam && won ? `<div class="box gold" style="text-align:center"><div style="display:grid;place-items:center">${seal(s.rank, 7)}</div><h2>Rank ${D.RANKS[s.rank]}</h2><p class="lead">${D.BIOMES[s.rank].n} agora está no seu mapa.</p></div>` : exam ? '<div class="box"><p class="lead">O Examinador anotou cada erro. Suba uns níveis, aprimore a arma e volte.</p></div>' : `<div class="loot">${lootBox(L)}</div>`}
   <div class="box deep"><div class="row"><b class="grow">Nível <span id="rl">${g.before.lvl}</span></b>${g.up ? `<span class="tag gold">${ic('up')} +${g.up} ${g.up > 1 ? 'níveis' : 'nível'} · +${g.up * 3} pontos</span>` : ''}</div><div class="bar t" style="margin-top:.35rem"><i id="rx" style="width:${g.before.exp / D.expNeed(g.before.lvl) * 100}%"></i></div>${g.sk.map(k => `<p class="mint" style="margin-top:.4rem;font-weight:700">Nova habilidade: ${D.SKILLS[k].n}</p>`).join('')}</div>
   ${got.length ? `<div class="army" style="margin-bottom:.7rem">${got.map(q => `<div class="sh ${q.z ? 'on' : ''}" style="min-height:7rem">${cv(`boss:${q.b}:${q.z ? 0 : '-'}`)}<span>${D.BOSSES[q.b].n}</span><small>${q.z ? 'Sombra nova' : q.lost ? 'Escapou' : 'Absorvida'}</small></div>`).join('')}</div>` : ''}
   ${L.items.length ? `<div class="sec">Encontrado</div><div class="grid">${L.items.slice(0, 15).map(i => tile(i, { a: 'peekI' })).join('')}</div>${g.sold ? `<p class="dim">Inventário cheio: ${g.sold} vendidos na hora.</p>` : ''}` : ''}
