@@ -695,7 +695,7 @@ Atravessar o portal|Cross the portal
 Região {}|Region {}
 Próximo alvo|Next target
 Nível {} e {} vitórias abrem o desafio|Level {} and {} wins open the challenge
-O trono é seu. Cace à vontade|The throne is yours. Hunt as you please
+O trono é seu. Cace à vontade|The throne is yours. Hunt freely
 O último portal|The last portal
 Caçar|Hunt
 Ele guarda a ponte entre as vidas. Vença e ele deixa você renascer pela segunda vez, e vem junto como sombra.|It guards the bridge between lives. Defeat it and it lets you be reborn a second time, and comes along as your shadow.
