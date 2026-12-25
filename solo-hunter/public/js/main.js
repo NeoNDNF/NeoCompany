@@ -40,7 +40,7 @@ function frame(n) {
 
 net.on.change = soft => { if (!play.run && ui.name === 'coop' && !document.activeElement?.matches?.('#rcode') && !st.classList.contains('play')) { if (soft && (net.room || $('#sheet').className)) return; draw(); } };
 net.on.toast = (m, k) => K.toast(m, k);
-A.onConflict = conflict; A.onLogout = () => { net.close(); K.toast('Sua sessão expirou. Entre de novo', 'bad'); if (!play.run) go('title', null, true); else play.after = () => go('title', null, true); };
+A.onConflict = r => { if (ui.name === 'boot') late = r; else conflict(r); }; A.onLogout = () => { net.close(); K.toast('Sua sessão expirou. Entre de novo', 'bad'); if (ui.name === 'boot') return; if (!play.run) go('title', null, true); else play.after = () => go('title', null, true); };
 setGo(go); play.conf = confBody;
 
 addEventListener('resize', size); visualViewport?.addEventListener('resize', size);
@@ -52,11 +52,23 @@ document.addEventListener('keydown', e => { if (e.code === 'Escape' && !play.run
 // Botão voltar do Android fecha folhas e telas em vez de sair do jogo.
 try { history.pushState({ g: 1 }, ''); addEventListener('popstate', () => { if (back()) history.pushState({ g: 1 }, ''); }); } catch { /* moldura sem histórico */ }
 
+// Procura o servidor sem travar o jogo: dá para caçar sozinho enquanto ele acorda.
+let looking = false, late = null;
+async function reach() {
+  if (looking || A.online || A.solo) return; looking = A.wait = true; await probe(); looking = A.wait = false;
+  if (A.online) { if (A.acc) { if (play.run || !['boot', 'title', 'hub'].includes(ui.name)) push(); else await resume(); } if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {}); }
+  if (!play.run && ['title', 'rank', 'conf'].includes(ui.name) && !$('#sheet').className) draw();
+}
+setInterval(() => { if (!document.hidden) reach(); }, 25000); addEventListener('online', () => { reach(); if (A.acc && A.acc.dirty) push(); });
+let inst = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); inst = e; ui.inst = true; });
+K.actions.install = () => { inst?.prompt(); inst = null; ui.inst = false; draw(); };
+K.actions.full = () => { const d = document; if (d.fullscreenElement) d.exitFullscreen().catch(() => {}); else d.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('portrait')).catch(() => {}); };
+
 async function boot() {
   ui.name = 'boot'; K.installFrames(); K.bindActions(document.body); applySet(); size(); requestAnimationFrame(frame);
   await Promise.race([Promise.all(['700 20px "Grenze Gotisch"', '800 20px "Grenze Gotisch"', '500 16px Barlow', '600 16px Barlow', '700 16px Barlow'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
-  music('menu'); await probe(); if (A.acc && A.online) await resume(); else if (A.acc) { A.sync = 'off'; load(); }
-  go('title', null, true); document.body.dataset.ready = '1';
+  music('menu'); const p = reach(); await Promise.race([p, new Promise(r => setTimeout(r, 2200))]);
+  if (A.acc && !A.S && !A.online) { A.sync = 'off'; load(); } if (ui.name === 'boot') go('title', null, true); if (late) { const r = late; late = null; conflict(r); } document.body.dataset.ready = '1';
 }
 if (location.hash === '#teste') Object.assign(window, { A, D, ui, go, play, net, draw });
 boot();

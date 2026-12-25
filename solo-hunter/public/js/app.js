@@ -16,15 +16,17 @@ export function adopt(raw, name) { A.S = cleanSave(raw, name); rollDaily(A.S, !!
 export const card = () => publicCard(A.S), power = () => derive(A.S).power;
 
 let tm = null, busy = false, again = false;
-export function commit() { if (!A.S) return; A.S.saved = Date.now(); if (!ls.set(key(), A.S)) A.sync = 'fail'; if (A.acc) { clearTimeout(tm); tm = setTimeout(push, 900); } }
+const mark = d => { if (A.acc.dirty !== d) { A.acc.dirty = d; ls.set('acc', A.acc); } }; // 1 = há progresso que a nuvem ainda não tem
+export function commit() { if (!A.S) return; A.S.saved = Math.max(Date.now(), (A.S.saved || 0) + 1); if (!ls.set(key(), A.S)) A.sync = 'fail'; if (A.acc) { mark(1); clearTimeout(tm); tm = setTimeout(push, 900); } }
 export async function push() {
-  clearTimeout(tm); if (!A.acc || !A.S) return true; if (busy) { again = true; return false; } busy = true; A.sync = 'busy';
+  clearTimeout(tm); if (!A.acc || !A.S) return true; if (busy) { again = true; return false; } busy = true; A.sync = 'busy'; const at = A.S.saved;
   try {
     const r = await api('save', { save: A.S, rev: A.acc.rev });
-    if (r.conflict) { A.sync = 'conflict'; A.onConflict?.(r); return false; } A.acc.rev = r.rev; ls.set('acc', A.acc); A.sync = 'cloud'; return true;
+    if (r.conflict) { A.sync = 'conflict'; A.onConflict?.(r); return false; } A.acc.rev = r.rev; if (A.S?.saved === at) A.acc.dirty = 0; ls.set('acc', A.acc); A.sync = 'cloud'; return true;
   } catch (e) { A.sync = 'off'; if (e.code === 401) drop(true); return false; } finally { busy = false; if (again) { again = false; tm = setTimeout(push, 300); } }
 }
-export function resolve(r, cloud) { A.acc.rev = r.rev; ls.set('acc', A.acc); if (cloud) adopt(r.save, A.acc.name); else commit(); }
+export function resolve(r, cloud) { A.acc.rev = r.rev; ls.set('acc', A.acc); if (cloud) fromCloud(r); else commit(); }
+function fromCloud(r) { A.acc.rev = r.rev; A.acc.dirty = 0; ls.set('acc', A.acc); A.sync = 'cloud'; A.S = cleanSave(r.save, A.acc.name); rollDaily(A.S, true); ls.set(key(), A.S); }
 
 export async function api(path, body, wait = 12000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), wait); let r;
@@ -33,13 +35,18 @@ export async function api(path, body, wait = 12000) {
   let j; try { j = await r.json(); } catch { throw Object.assign(new Error('Resposta inválida do servidor'), { code: r.status }); }
   if (!r.ok) throw Object.assign(new Error(j.err || 'Algo deu errado'), { code: r.status }); return j;
 }
-export async function probe() { try { const r = await api('status', null, 7000); A.online = !!r.ok; A.servers = r.servers; } catch { A.online = false; } return A.online; }
-function enter(r, name) { A.acc = { token: r.token, id: r.id, name, rev: r.rev }; ls.set('acc', A.acc); A.sync = 'cloud'; adopt(r.save, name); }
+// O servidor grátis dorme: a primeira resposta pode levar quase um minuto.
+export async function probe() { try { const r = await api('status', null, 75000); A.online = !!r.ok; } catch (e) { A.online = false; if (e.code) A.solo = true; } return A.online; } // solo: esta página não tem servidor
+function enter(r, name) { A.acc = { token: r.token, id: r.id, name, rev: r.rev }; ls.set('acc', A.acc); A.sync = 'cloud'; fromCloud(r); }
 export async function login(user, pass) { const r = await api('login', { user, pass }); enter(r, r.save.name); return r; }
-export async function register(user, pass, bring) { const g = bring ? ls.get('save.guest') : null, r = await api('register', { user, pass, save: g }); enter(r, user); return r; }
+export async function register(user, pass, bring) { const g = bring ? (!A.acc && A.S) || ls.get('save.guest') : null, r = await api('register', { user, pass, save: g }); enter(r, user); return r; }
 export async function recover(user, code, pass) { const r = await api('recover', { user, code, pass }); enter(r, r.save.name); return r; }
-// Reabre a sessão: o save mais novo entre aparelho e nuvem vence.
-export async function resume() { if (!A.acc) return false; try { const r = await api('me'), mine = ls.get(key()); A.sync = 'cloud'; if (mine && r.rev === A.acc.rev && mine.saved > r.save.saved) { load(); commit(); } else { A.acc.rev = r.rev; ls.set('acc', A.acc); adopt(r.save, A.acc.name); } return true; } catch (e) { if (e.code === 401) { drop(); return false; } A.sync = 'off'; return !!load(); } }
+// Reabre a sessão. Se este aparelho e a nuvem mudaram separados, quem escolhe é o jogador.
+export async function resume() {
+  if (!A.acc) return false;
+  try { const r = await api('me'), mine = ls.get(key()), d = A.acc.dirty && mine; if (!d) fromCloud(r); else { if (!A.S) load(); if (r.rev === A.acc.rev) push(); else { A.sync = 'conflict'; A.onConflict?.(r); } } return true; }
+  catch (e) { if (e.code === 401) { drop(true); return false; } A.sync = 'off'; return !!(A.S || load()); }
+}
 function drop(tell) { if (A.acc) ls.del('acc'); A.acc = null; A.S = null; if (tell) A.onLogout?.(); }
 export async function logout() { const ok = await push(); if (!ok && A.sync !== 'cloud') throw new Error('Não consegui salvar na nuvem agora. Tente de novo com internet.'); try { await api('logout', {}); } catch { /* a sessão expira sozinha */ } ls.del(key()); drop(); }
 export async function removeAccount(pass) { await api('delete', { pass }); ls.del(key()); drop(); }

@@ -44,6 +44,12 @@ export function title(c, w, h, t) {
   const f = c.createLinearGradient(0, h * 0.8, 0, h); f.addColorStop(0, 'rgba(7,13,16,0)'); f.addColorStop(0.5, 'rgba(7,13,16,.86)'); f.addColorStop(1, '#070d10'); c.fillStyle = f; c.fillRect(0, h * 0.78, w, h * 0.22); const f2 = c.createLinearGradient(0, 0, 0, h * 0.3); f2.addColorStop(0, 'rgba(7,13,16,.72)'); f2.addColorStop(1, 'rgba(7,13,16,0)'); c.fillStyle = f2; c.fillRect(0, 0, w, h * 0.3); motes(c, w, h, t, '#a8ffe2');
 }
 
+// ícone do aplicativo (tools/icon.html gera os PNG)
+export function emblem(c, w, k = 1) {
+  const g = c.createRadialGradient(w / 2, w * 0.46, w * 0.05, w / 2, w * 0.5, w * 0.75); g.addColorStop(0, '#1f6a62'); g.addColorStop(0.55, '#10343a'); g.addColorStop(1, '#081216'); c.fillStyle = g; c.fillRect(0, 0, w, w);
+  c.save(); c.translate(w / 2, w / 2); c.scale(k, k); c.translate(-w / 2, -w / 2); portal(c, w / 2, w * 0.47, w * 0.36, 2.2); c.translate(w * 0.51, w * 1.08); c.scale(w / 268, w / 268); backHunter(c, 0.6); c.restore();
+}
+
 export function hunterBig(c, x, y, k, card, t, fl = 1) {
   c.save(); c.translate(x, y); c.scale(k * fl, k); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(1, 1, 19, 5.5, 0, 0, TAU); c.fill(); const f = (t * 0.32) % 1; S.hero(c, { look: card.look, ak: card.ak, f, idle: true });
   const long = ['lanca', 'foice'].includes(card.wcls); c.save(); c.translate(long ? 15 : 12, -13.6 + sin(f * TAU) * 0.7); c.rotate((long ? -1.08 : -0.72) + sin(t * 2) * 0.02); c.scale(0.9, 0.9); S.drawWeapon(c, card.wk, card.wstar || 0, t); S.S(c, 'M-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z', S.dark(D.LOOK.skin[card.look.skin], 0.1), { lw: 1.4 }); c.restore(); c.restore();

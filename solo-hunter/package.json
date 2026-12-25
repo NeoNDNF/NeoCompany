@@ -6,7 +6,7 @@
   "description": "RPG de ação mobile: solo e co-op para até 4 caçadores",
   "scripts": {
     "start": "node server/index.js",
-    "test": "node --test tools/",
+    "test": "node --test \"tools/*.test.js\"",
     "balance": "node tools/balance.js"
   },
   "engines": {

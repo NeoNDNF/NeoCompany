@@ -162,3 +162,5 @@ label.f{display:block;font-weight:700;margin-bottom:.75rem}label.f span{display:
 .iris{position:absolute;inset:0;z-index:50;pointer-events:none;background:radial-gradient(circle at 50% 46%,#0000 var(--r),#62f0c4 calc(var(--r) + 3px),#0b3b3a calc(var(--r) + 14px),#05090b calc(var(--r) + 60px))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
 @media (max-height:640px){.act{transform:scale(.88);transform-origin:100% 100%}.left .act{transform:scale(-.88,.88);transform-origin:0 100%}.doll{height:13.5rem}}
+
+#sheet h2+form{margin-top:.7rem}

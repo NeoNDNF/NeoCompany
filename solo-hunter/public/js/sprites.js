@@ -317,6 +317,11 @@ export function heroSprite(id, o, frame, idle, variant = '') {
   if (variant) r = { cv: post(heroSprite(id, o, frame, idle).cv, variant, w, h, Q), s: 1.05 }; else { const v = mk(w, h), c = v.getContext('2d'); c.scale(q, q); c.translate(BW, BU); hero(c, { ...o, f: frame / FRAMES, idle }); r = { cv: v, s: 1.05 }; }
   cache.set(k, r); return r;
 }
+// meia largura ocupada pelo desenho, para criaturas compridas caberem na tela
+export function reach(spr) {
+  if (spr.hw) return spr.hw; const v = mk(BW * 2, BU + BD), c = v.getContext('2d', { willReadFrequently: true }); c.drawImage(spr.cv, 0, 0, v.width, v.height); const d = c.getImageData(0, 0, v.width, v.height).data; let m = 8;
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 90) m = Math.max(m, Math.abs(((i - 3) / 4) % v.width - BW)); return spr.hw = m;
+}
 export function blit(c, spr, x, y, fl = 1, sx = 1, sy = 1, rot = 0) {
   const s = spr.s; c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(fl * sx, sy); c.drawImage(spr.cv, -BW * s, -BU * s, BW * 2 * s, (BU + BD) * s); c.restore();
 }
