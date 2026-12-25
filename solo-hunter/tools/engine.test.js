@@ -114,3 +114,21 @@ test('duas armas: direita, esquerda e as duas juntas, para todo par de tipos', (
     const s = L.map(e => e[4]).join(''); assert.ok(s.startsWith('1536153'), `${a}+${b}: ${s}`); assert.ok(L.every(e => e[3] === (e[4] > 4 ? b : a)), `${a}+${b}`); assert.equal(L[2][8], 1);
   }
 });
+
+// ---------- habilidades do Outro Lado ----------
+const RG = Object.keys(D.SKILLS).filter(k => D.SKILLS[k].rg), arena = (k, o = { mode: 'portal', tier: 9 }) => {
+  const S = R.newSave('x'); S.lvl = 60; const p = hero(S), r = createRun({ ...o, players: [p] }); p.st.skills = [{ k, lv: 1 }, null, null]; p.st.team = []; p.hp = p.max = p.st.hp = 1e9;
+  const big = () => { p.hp = p.max; for (const e of r.en) if (e.max !== 1e12) e.hp = e.max = 1e12; }; for (let i = 0; i < 900 && !(r.state === 'fight' && r.en.length > 1 && r.en.every(e => e.born <= 0)); i++) { big(); step(r, 1 / 30); } p.atkCd = 1e9; r.ev.length = 0; return { r, p, big };
+};
+test('cada habilidade do Outro Lado acerta, fere e termina sem deixar resto', () => {
+  assert.deepEqual(RG.map(k => D.SKILLS[k].rg), [9, 10, 11, 12, 13]); for (const [i, k] of RG.entries()) if (i) assert.ok(R.skillNote(k).all > R.skillNote(RG[i - 1]).all, k); const top = Math.max(...Object.keys(D.SKILLS).filter(k => !D.SKILLS[k].rg).map(k => R.skillNote(k).all)); assert.ok(R.skillNote(RG[0]).all > top);
+  for (const k of RG) { const { r, p } = arena(k); const e = r.en[0]; p.x = 340; p.y = 480; for (const q of r.en) { q.x = 400; q.y = 460; } assert.ok(castSkill(r, p, 0), k); const hp = e.hp; for (let i = 0; i < 110; i++) { p.hp = p.max; step(r, 1 / 30); JSON.stringify(r.ev); assert.ok(Number.isFinite(p.x + e.x + e.hp)); } assert.ok(r.en.every(q => q.hp < q.max), k + ' não feriu todos'); assert.ok(e.hp < hp); assert.ok(!r.zones.some(z => z.own === p.id), k + ' deixou zona'); assert.ok(!(r.still > 0)); }
+});
+test('Parar o Tempo segura inimigos, tiros e golpes, e solta tudo depois', () => {
+  const { r, p } = arena('tempo'); for (let i = 0; i < 40; i++) { p.hp = p.max; step(r, 1 / 30); } r.zones = [{ id: 9e5, k: 'c', x: p.x, y: p.y, r: 90, tel: 1, t: 0, dmg: 50, foe: 1, a: 0 }]; r.shots = [{ id: 9e6, x: 200, y: 200, vx: 60, vy: 0, r: 6, life: 9, foe: 1, dmg: 5 }]; p.hp = p.max;
+  const f = r.en.map(e => [e.x, e.y]); assert.ok(castSkill(r, p, 0)); assert.ok(!castSkill(r, p, 0)); for (let i = 0; i < 60; i++) step(r, 1 / 30); assert.deepEqual(r.en.slice(0, f.length).map(e => [e.x, e.y]), f); assert.equal(r.zones[0].t, 0); assert.equal(r.shots[0].x, 200); assert.equal(p.hp, p.max);
+  let end = 0; for (let i = 0; i < 80; i++) { step(r, 1 / 30); end ||= r.ev.some(e => e[0] === 'still' && !e[1]); } assert.ok(end); assert.ok(p.hp < p.max);
+});
+test('Morte Vendida salva uma vez por partida, e nunca no boss da semana', () => {
+  for (const [mode, ok] of [['portal', true], ['week', false]]) { const { r, p } = arena('pacto', mode === 'week' ? { mode, tier: 5, boss: D.PORTAL_BOSS[5][0] } : undefined); let n = 0; for (let q = 0; q < 2; q++) { for (let i = 0; i < 400 && !p.down && (p.sold | 0) === q; i++) { p.hp = 1; p.ifr = 0; r.zones.push({ id: 8e5 + i, k: 'c', x: p.x, y: p.y, r: 90, tel: 0.01, t: 0, dmg: 1e12, foe: 1, a: 0 }); step(r, 1 / 30); } n += p.sold && !p.down ? 1 : 0; r.zones = []; } assert.equal(n, ok ? 1 : 0, mode); assert.ok(p.down || r.state === 'lost'); }
+});

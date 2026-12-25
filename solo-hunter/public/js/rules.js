@@ -69,7 +69,7 @@ export function cleanSave(raw, name) {
   let sp = S.lvl - 1;
   S.skills = {};
   const had = { ...raw.skills }; for (const o in D.SKILL_OLD) if (had[o] != null) { const n = D.SKILL_OLD[o]; had[n] = Math.max(int(had[o], 1, D.SKILL_MAX, 1), int(had[n], 1, D.SKILL_MAX, 1)); }
-  for (const k in SKILLS) if (S.lvl >= SKILLS[k].lvl) { const lv = clamp(int(had[k], 1, D.SKILL_MAX, 1), 1, 1 + Math.max(0, sp)); S.skills[k] = lv; sp -= lv - 1; }
+  for (const k in SKILLS) if (D.skillOpen({ rank: S.rank, lvl: S.lvl, flags: { trono: raw.flags?.trono && S.rank === D.LAST } }, k)) { const lv = clamp(int(had[k], 1, D.SKILL_MAX, 1), 1, 1 + Math.max(0, sp)); S.skills[k] = lv; sp -= lv - 1; }
   S.sp = Math.max(0, sp);
   const used = new Set();
   S.slots = [0, 1, 2].map(i => { const q = raw.slots?.[i], k = Object.hasOwn(D.SKILL_OLD, q) ? D.SKILL_OLD[q] : q; return S.skills[k] && !used.has(k) && used.add(k) ? k : null; });
@@ -198,19 +198,22 @@ export const cross = S => { const z = nextStep(S); if (z?.k !== 'cross' || !z.ok
 export function crown(S) { if (S.flags.trono || S.rank < D.LAST) return false; S.flags.trono = 1; S.shadows.push({ id: newId(), b: 'voce', lv: 1, star: 0 }); return true; }
 
 // Boss da semana: todo mundo entra com os mesmos números. Só a classe da arma e as habilidades são suas.
+// As do Outro Lado entram na força das melhores comuns (q), senão quem já passou por lá sairia na frente.
 export function weekStats(S) {
   const st = derive(S), N = newSave(), c = CLASSES[st.cls]; N.lvl = 40; N.rank = D.WEEK_TIER; for (const k in N.attr) N.attr[k] = 23;
   N.inv = [{ id: 'w', k: 'espectral', star: 0, plus: 3, aff: [] }, { id: 'a', k: 'flamejantea', star: 0, plus: 3, aff: [] }]; N.eq = { w: 'w', a: 'a', s: null, r: null };
-  const b = derive(N); return { ...b, crit: b.crit + (c.crit || 0), critd: b.critd + (c.critd || 0), cls: st.cls, wk: st.wk, ak: st.ak, c1: st.c1, c2: st.c2, wstar: st.wstar, ac1: st.ac1, ac2: st.ac2, w2: null, skills: S.slots.map(k => k && { k, lv: 5 }), team: [], lvl: S.lvl, rank: S.rank };
+  const b = derive(N); return { ...b, crit: b.crit + (c.crit || 0), critd: b.critd + (c.critd || 0), cls: st.cls, wk: st.wk, ak: st.ak, c1: st.c1, c2: st.c2, wstar: st.wstar, ac1: st.ac1, ac2: st.ac2, w2: null, skills: S.slots.map(k => k && { k, lv: 5, ...(SKILLS[k].rg ? { q: 50 / SKILLS[k].rt[1] } : {}) }), team: [], lvl: S.lvl, rank: S.rank };
 }
 
+// Entrega as habilidades que o nível e as regiões vencidas já liberaram.
+export function learn(S) { for (const k in SKILLS) if (!S.skills[k] && D.skillOpen(S, k)) { S.skills[k] = 1; const f = S.slots.indexOf(null); if (f >= 0) S.slots[f] = k; } }
 export function addExp(S, n) {
   const top = maxLvl(S); if (S.lvl >= top) return 0;
   S.exp += Math.round(n);
   let up = 0;
   while (S.lvl < top && S.exp >= D.expNeed(S.lvl)) {
     S.exp -= D.expNeed(S.lvl); S.lvl++; S.pts += 3; S.sp++; S.gems += 3; up++;
-    for (const k in SKILLS) if (S.lvl >= SKILLS[k].lvl && !S.skills[k]) { S.skills[k] = 1; const f = S.slots.indexOf(null); if (f >= 0) S.slots[f] = k; }
+    learn(S);
   }
   if (S.lvl >= top) S.exp = 0;
   return up;

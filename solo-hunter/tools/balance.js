@@ -38,7 +38,7 @@ export function live(S, skill, end, log = () => {}) {
       const res = play(S, { mode: 'portal', tier }, skill); runs++; time += res.t; if (res.won) { wins++; const p = S.portals[tier] ||= { c: 0, n: 0, best: 0 }; p.c++; } else lost.push(res.r.wave); bank(S, res); autoSpend(S);
       const z = R.nextStep(S); if (!z?.ok) continue; if (last && !z.b) break; if (R.cross(S)) break;
       const ex = play(S, z.b ? { mode: 'lord', boss: z.b } : { mode: 'exam', tier: tier + 0.6 }, skill); time += ex.t; if (!ex.won) { lost.push('prova'); continue; }
-      if (z.k === 'throne') { R.crown(S); break; } S.rank++; break;
+      if (z.k === 'throne') { R.crown(S); R.learn(S); break; } S.rank++; R.learn(S); if (S.rank > D.OUT) R.equipBestSkills(S); break;
     }
     total += time; const d = R.derive(S);
     log(`${D.rankName(tier).padEnd(11)} lvl ${l0}->${S.lvl}  partidas ${runs}  vitórias ${wins}  média ${(time / runs / 60).toFixed(1)}min  total ${(time / 60).toFixed(0)}min  poder ${pw0}->${d.power}  atk ${Math.round(d.atk)} def ${d.def} hp ${d.hp}  cash ${R.fmt(S.cash)}  ess ${R.fmt(S.ess)}  perdeu em ${lost.join(',') || '-'}`);

@@ -1794,4 +1794,29 @@ duas|two
 Português|Português
 Duas armas de verdade: o caçador segura a segunda arma na mão esquerda e luta com as duas. Cada tipo tem golpes próprios, e o terceiro golpe usa as duas juntas.|True dual wielding: your hunter holds the second weapon in the left hand and fights with both. Each type has its own strikes, and the third strike uses both together.
 Chegou mais na {}|More just landed in {}
+Troca de Almas|Soul Swap
+Morte Vendida|Death's Bargain
+Maré de Vidro|Glass Tide
+Parar o Tempo|Time Stop
+Decreto do Trono|Throne's Decree
+Troca de lugar|Swap places
+Ceifa e salva|Reaps and saves
+Varre a arena|Sweeps the arena
+Congela tudo|Freezes everything
+O golpe final|The final blow
+Sua alma fica no lugar e você surge atrás do inimigo mais forte. Tudo no caminho é cortado, e a alma explode.|Your soul stays behind and you appear at the strongest enemy's back. Everything on the way is cut, and the soul explodes.
+A Morte ceifa os inimigos, com até o dobro do dano em quem está ferido. Uma vez por partida, se você cair, ela vem no seu lugar e você volta com metade da vida.|Death reaps your enemies, dealing up to double damage to the wounded. Once per run, if you fall, she comes instead and you return with half your health.
+Uma onda gigante atravessa a arena, arrasta os inimigos, apaga os tiros deles e quebra em estilhaços.|A giant wave crosses the arena, drags enemies along, wipes out their shots and bursts into shards.
+Por 2,6 s nada se move, só você e as suas sombras. Quando o relógio quebra, metade do dano que você causou volta de uma vez.|For 2.6 s nothing moves but you and your shadows. When the clock breaks, half the damage you dealt hits again all at once.
+Suas sombras se ajoelham, atacam juntas o inimigo mais forte e a Espada do Trono cai do céu.|Your shadows kneel, strike the strongest enemy together, and the Sword of the Throne falls from the sky.
+Outro Lado|Other Side
+Ensina ao ser vencido|Teaches you when defeated
+Nova habilidade|New skill
+Levar para a luta|Take into battle
+{} pronta para a luta|{} ready for battle
+vença {}|defeat {}
+Ainda não!|Not yet!
+Decreto|Decree
+Cinco habilidades do Outro Lado, uma por senhor vencido, cada uma mais forte que a anterior: Troca de Almas, Morte Vendida, Maré de Vidro, Parar o Tempo e Decreto do Trono. Quem já venceu recebe na hora.|Five skills from the Other Side, one for each lord you defeat, each stronger than the last: Soul Swap, Death's Bargain, Glass Tide, Time Stop and Throne's Decree. If you already beat them, you get yours right away.
+Do Mercado dos Ossos em diante os inimigos têm um pouco mais de vida, para acompanhar as habilidades novas.|From the Bone Market onward enemies have a little more health, to keep up with the new skills.
 `;

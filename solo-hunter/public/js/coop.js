@@ -1,6 +1,6 @@
 // Cliente do co-op: conexão, sala e uma cópia local da luta que o servidor comanda.
 import * as D from './data.js';
-import { makePlayer, movePlayer, moveShot, startDodge, zoneLife, MOVE, W, H } from './engine.js';
+import { makePlayer, movePlayer, moveShot, startDodge, zoneLife, halts, MOVE, W, H } from './engine.js';
 import { A, flush } from './app.js';
 import { NET } from './version.js';
 
@@ -74,6 +74,7 @@ function event(r, e, me) {
     case 'orbx': r.orbs = r.orbs.filter(o => o.id !== e[1]); break;
     case 'clr': r.shots = []; r.zones = []; return;
     case 'boon': { const p = r.players.find(q => q.id === e[1]); if (p) { p.bl[e[2]] = (p.bl[e[2]] || 0) + 1; if (e[2] === 'cura') delete p.bl.cura; } delete r.offers[e[1]]; break; }
+    case 'still': r.still = e[1]; break;
     case 'next': r.orbs = []; break;
     case 'dodge': if (e[1] === r.me) return; { const p = r.players.find(q => q.id === e[1]); if (p) p.dashT = MOVE.dashT; } break;
     case 'dash': if (e[1] === r.me) { me.dx = Math.cos(e[2]); me.dy = Math.sin(e[2]); me.dashT = e[3]; } break;
@@ -97,9 +98,10 @@ net.step = (r, dt) => {
   }
   for (const e of r.en) { e.x += (e.tx - e.x) * k; e.y += (e.ty - e.y) * k; e.z += ((e.tz || 0) - (e.z || 0)) * k; if (e.born > 0) e.born = Math.max(0, e.born - dt); }
   for (const s of r.sh) { s.x += (s.tx - s.x) * k; s.y += (s.ty - s.y) * k; }
-  for (const s of r.shots) { let tx = null, ty; if (s.home) { let bd = 1e9; for (const e of s.foe ? r.players.filter(p => !p.down && !p.gone) : r.en) { const d = hyp(e.x - s.x, e.y - s.y); if (d < bd) { bd = d; tx = e.x; ty = e.y; } } } moveShot(s, dt, tx, ty); }
+  if (r.still > 0) r.still = Math.max(0, r.still - dt);
+  for (const s of r.shots) { if (r.still > 0 && s.foe) continue; let tx = null, ty; if (s.home) { let bd = 1e9; for (const e of s.foe ? r.players.filter(p => !p.down && !p.gone) : r.en) { const d = hyp(e.x - s.x, e.y - s.y); if (d < bd) { bd = d; tx = e.x; ty = e.y; } } } moveShot(s, dt, tx, ty); }
   r.shots = r.shots.filter(s => s.life > 0 && s.x > 0 && s.x < W && s.y > 0 && s.y < H + 20);
-  for (const z of r.zones) { z.t += dt; if (z.k === 'beam') { if (z.t > z.tel) z.a += z.va * dt; const b = z.srcId && r.en.find(e => e.id === z.srcId); if (b) { z.x = b.x; z.y = b.y; } } if (z.k === 'swords' && z.n > 0) z.n -= dt * 7; }
+  for (const z of r.zones) { if (r.still > 0 && halts(z)) continue; z.t += dt; if (z.k === 'beam') { if (z.t > z.tel) z.a += z.va * dt; const b = z.srcId && r.en.find(e => e.id === z.srcId); if (b) { z.x = b.x; z.y = b.y; } } if (z.k === 'swords' && z.n > 0) z.n -= dt * 7; }
   r.zones = r.zones.filter(z => z.t < zoneLife(z) + 0.13);
 };
 net.dodge = r => { const me = r.players.find(p => p.id === r.me); if (!me) return false; const b = me.bl; me.bl = { ...b, rastro: 0 }; const ok = startDodge(r, me); me.bl = b; if (!ok) return false; net.send({ t: 'dodge', x: Math.round(me.dx * 100) / 100, y: Math.round(me.dy * 100) / 100 }); return true; };

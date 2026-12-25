@@ -48,6 +48,7 @@ Abra <http://localhost:8080>. Sem `DATABASE_URL`, as contas ficam no arquivo `da
 
 | Arquivo | Conteúdo |
 | --- | --- |
+| `public/js/arcana.js` | Desenho das cinco habilidades do Outro Lado |
 | `public/js/data.js` | Itens, inimigos, chefes, habilidades, preços e textos |
 | `public/js/rules.js` | Níveis, loja, fusão, missões e validação do progresso |
 | `public/js/engine.js` | A luta. O mesmo código roda no celular e no servidor |

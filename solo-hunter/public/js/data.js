@@ -10,7 +10,7 @@ export const MAX_LVL = 130, OUT_LVL = 200; // nível máximo das duas primeiras 
 export const rankName = q => q < OUT ? 'rank ' + RANKS[q] : 'domínio ' + RANKS[q];
 
 // Curvas por tier (E..N, I..V). O motor interpola entre elas para castelos e abismo.
-export const MOB_HP = [62, 320, 900, 2150, 4600, 9600, 20000, 40000, 76000, 150000, 290000, 545000, 1000000, 1800000];
+export const MOB_HP = [62, 320, 900, 2150, 4600, 9600, 20000, 40000, 76000, 150000, 305000, 590000, 1120000, 2060000];
 export const MOB_ATK = [17, 52, 104, 178, 300, 500, 860, 1450, 2350, 4600, 8100, 13600, 23000, 38500];
 export const DEF_K = [22, 42, 74, 120, 195, 315, 510, 830, 1350, 2250, 3900, 6700, 11300, 19000];
 export const RUN_CASH = [90, 420, 1400, 4200, 12500, 36000, 100000, 280000, 780000, 2e6, 5e6, 12.5e6, 31e6, 78e6];
@@ -226,8 +226,16 @@ export const SKILLS = {
   contra:   { n: 'Contra-ataque', lvl: 33, cd: 10, m: 6.2, x: 1, rt: [29, 24], tag: 'Na hora certa', d: 'Postura de 1,1 s. Se te acertarem, você não sofre nada e devolve um corte devastador.', col: '#ff8a5a' },
   ecos:     { n: 'Ecos do Caçador', lvl: 58, cd: 22, m: 0.68, x: 14, rt: [24, 40], tag: 'Dois clones', d: 'Dois reflexos seus lutam ao seu lado por 9 s.', col: '#7fe0c8' },
   dragao:   { n: 'Dragão Espectral', lvl: 80, cd: 22, m: 10, x: 1.4, rt: [47, 42], tag: 'Corredor enorme', d: 'Um dragão de sombra atravessa a arena e deixa fogo no caminho.', col: '#5affc8' },
-  frenesi:  { n: 'Frenesi', lvl: 65, cd: 20, m: 0, x: 0, rt: [27, 37], tag: 'Reforço e cura', d: 'Por 8 s, ataca duas vezes mais rápido e cada golpe cura você.', col: '#ff5a4a' }
+  frenesi:  { n: 'Frenesi', lvl: 65, cd: 20, m: 0, x: 0, rt: [27, 37], tag: 'Reforço e cura', d: 'Por 8 s, ataca duas vezes mais rápido e cada golpe cura você.', col: '#ff5a4a' },
+  // Do Outro Lado: cada senhor vencido ensina a sua. rg = região de onde ela vem.
+  almas:    { n: 'Troca de Almas', rg: 9, cd: 13, m: 3.5, x: 2, rt: [54, 60], tag: 'Troca de lugar', d: 'Sua alma fica no lugar e você surge atrás do inimigo mais forte. Tudo no caminho é cortado, e a alma explode.', col: '#8fa8ff' },
+  pacto:    { n: 'Morte Vendida', rg: 10, cd: 15, m: 9, x: 1.4, rt: [60, 64], tag: 'Ceifa e salva', d: 'A Morte ceifa os inimigos, com até o dobro do dano em quem está ferido. Uma vez por partida, se você cair, ela vem no seu lugar e você volta com metade da vida.', col: '#ffb84a' },
+  mare:     { n: 'Maré de Vidro', rg: 11, cd: 18, m: 5, x: 3, rt: [66, 67], tag: 'Varre a arena', d: 'Uma onda gigante atravessa a arena, arrasta os inimigos, apaga os tiros deles e quebra em estilhaços.', col: '#8ff0ff' },
+  tempo:    { n: 'Parar o Tempo', rg: 12, cd: 24, m: 18, x: 1.4, rt: [69, 71], tag: 'Congela tudo', d: 'Por 2,6 s nada se move, só você e as suas sombras. Quando o relógio quebra, metade do dano que você causou volta de uma vez.', col: '#ffe08a' },
+  decreto:  { n: 'Decreto do Trono', rg: 13, cd: 28, m: 2.9, x: 10, rt: [77, 84], tag: 'O golpe final', d: 'Suas sombras se ajoelham, atacam juntas o inimigo mais forte e a Espada do Trono cai do céu.', col: '#ff4a62' }
 };
+// A do trono só vem com a última luta; as outras, ao deixar a região para trás.
+export const skillOpen = (S, k) => { const z = SKILLS[k]; return z.rg ? S.rank > z.rg || z.rg === LAST && !!S.flags.trono : S.lvl >= z.lvl; };
 // Habilidades aposentadas: quem tinha recebe a nova no mesmo nível e no mesmo espaço.
 export const SKILL_OLD = { egide: 'solar' };
 export const SKILL_MAX = 10;
