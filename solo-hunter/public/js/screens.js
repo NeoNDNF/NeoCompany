@@ -260,7 +260,7 @@ const affRow = i => i.aff.map(([k, v]) => `<dt class="mint">${D.AFFIX[k][0]}</dt
 function versus(i) {
   const s = A.S, t = D.ITEMS[i.k].t, cur = s.eq[t] && R.item(s, s.eq[t]); if (!cur || cur === i || s.eq.s === i.id) return '';
   const q = { id: '_', star: 0, plus: 0, aff: [], ...i }, a = power(), b = R.derive({ ...s, inv: [...s.inv.filter(z => z.id !== q.id), q], eq: { ...s.eq, [t]: q.id } }).power, d = b - a, val = (z, k) => k === 'm' ? R.itemPow(z) : z.aff.find(f => f[0] === k)?.[1] || 0;
-  const rows = [...(t === 'r' ? [] : [['m', t === 'w' ? 'Dano' : 'Defesa']]), ...[...new Set([...cur.aff, ...q.aff].map(f => f[0]))].map(k => [k, D.AFFIX[k][0]])];
+  const rows = [...(t === 'r' ? [] : [['m', t === 'w' ? 'Dano' : 'Defesa']]), ...[...new Set([...cur.aff, ...q.aff].map(f => f[0]))].map(k => [k, k === 'atk' ? 'Bônus de dano' : D.AFFIX[k][0]])];
   return `<div class="vs"><div class="vt">${tile(cur, { a: 'shut' })}<small>Em uso</small></div><div class="vm"><b class="${d > 0 ? 'mint' : d < 0 ? 'bad' : ''}">${d > 0 ? '+' : d < 0 ? '−' : ''}${fmt(Math.abs(d))}</b><small>de poder ao trocar</small></div><div class="vt">${tile(q, { a: 'shut' })}<small>Este</small></div>${t === 'r' ? `<p>${D.ITEMS[cur.k].desc}</p><i></i><p>${D.ITEMS[q.k].desc}</p>` : ''}${rows.map(([k, n]) => { const x = val(cur, k), y = val(q, k), u = k === 'm' ? '' : '%'; return `<span class="${x > y ? 'mint' : ''}">${fmt(x)}${u}</span><small>${n}</small><span class="${y > x ? 'mint' : ''}">${fmt(y)}${u}</span>`; }).join('')}</div>`;
 }
 const famLine = k => { const z = D.SETS.find(q => q.p.includes(k)); return z ? `<button class="link fml" data-a="gearSets">${ic('orbit')} Família ${z.n}</button>` : ''; };
