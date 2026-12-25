@@ -366,7 +366,7 @@ export function landscape(c, w, h, tier, t = 0, boss = null) {
       else { c.lineTo(x + s * 0.42, y0); c.lineTo(x + s * 0.46, y0 - H2 * 1.5); c.lineTo(x + s * 0.3, y0 - H2 * 1.8); c.lineTo(x + s * 0.5, y0 - H2 * 1.62); c.lineTo(x + s * 0.68, y0 - H2 * 1.95); c.lineTo(x + s * 0.56, y0 - H2 * 1.4); c.lineTo(x + s * 0.58, y0); }
       x += s; c.lineTo(x, y0 + (R() - 0.5) * 5);
     } c.lineTo(w, h); c.closePath(); c.fill();
-    if (l === 0 && boss) { const q = h / 92; c.save(); c.translate(sx, h * 0.86); c.scale(-q * 1.05, q * 1.05); const sp = sprite(boss, 1, '', 1), v = silhouette(sp, light ? '#f4f1e8' : dark(b.sky[0], 0.35), boss + tier); c.drawImage(v, -BW, -BU, BW * 2, BU + BD); c.restore(); }
+    if (l === 0 && boss) { const q = h / 92; c.save(); c.translate(sx, h * 0.86); c.scale(-q * 1.05, q * 1.05); const z = q > 2 ? 4 : 1, sp = sprite(boss, 1, '', z), v = silhouette(sp, light ? '#f4f1e8' : dark(b.sky[0], 0.35), boss + tier + z); c.drawImage(v, -BW, -BU, BW * 2, BU + BD); c.restore(); }
   }
   c.fillStyle = b.dust; for (let i = 0; i < 16; i++) { const px = (R() * w + sin(t * 0.4 + i) * 12 + w) % w, py = (R() * h - t * (5 + i % 4 * 3) % h + h * 4) % h; c.globalAlpha = 0.25 + 0.5 * Math.abs(sin(t + i)); c.beginPath(); c.arc(px, py, 1 + (i % 3) * 0.5, 0, TAU); c.fill(); } c.globalAlpha = 1;
 }
