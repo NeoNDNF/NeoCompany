@@ -1,6 +1,7 @@
 // Cenas ilustradas dos menus: tela de título, acampamento e palco do grupo.
 import * as S from './sprites.js';
 import * as D from './data.js';
+import { AURAS, AU, WS, skinWeapon } from './style.js';
 const TAU = Math.PI * 2, { sin, cos, min, max } = Math;
 
 function portal(c, x, y, r, t, col = '#62f0c4', core = '#eafff6') {
@@ -50,9 +51,24 @@ export function emblem(c, w, k = 1) {
   c.save(); c.translate(w / 2, w / 2); c.scale(k, k); c.translate(-w / 2, -w / 2); portal(c, w / 2, w * 0.47, w * 0.36, 2.2); c.translate(w * 0.51, w * 1.08); c.scale(w / 268, w / 268); backHunter(c, 0.6); c.restore();
 }
 
-export function hunterBig(c, x, y, k, card, t, fl = 1) {
-  c.save(); c.translate(x, y); c.scale(k * fl, k); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(1, 1, 19, 5.5, 0, 0, TAU); c.fill(); const f = (t * 0.32) % 1; S.hero(c, { look: card.look, ak: card.ak, f, idle: true });
-  const long = ['lanca', 'foice'].includes(card.wcls); c.save(); c.translate(long ? 15 : 12, -13.6 + sin(f * TAU) * 0.7); c.rotate((long ? -1.08 : -0.72) + sin(t * 2) * 0.02); c.scale(0.9, 0.9); S.drawWeapon(c, card.wk, card.wstar || 0, t); S.S(c, 'M-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z', S.dark(D.LOOK.skin[card.look.skin], 0.1), { lw: 1.4 }); c.restore(); c.restore();
+// Entrada no portal, versão dos menus: p vai de 0 a 1. Devolve [altura, opacidade, largura, altura do corpo].
+export function gateArt(c, kind, p, t, col = '#62f0c4') {
+  const G = (q, a, r) => { c.globalAlpha = a; c.drawImage(S.glow(q, 0.9), -r, -r, r * 2, r * 2); c.globalAlpha = 1; }, ring = (r, q, a, lw = 2) => { c.globalAlpha = max(0, a); c.strokeStyle = q; c.lineWidth = lw; c.beginPath(); c.ellipse(0, 0, r, r * 0.36, 0, 0, TAU); c.stroke(); c.globalAlpha = 1; };
+  if (kind === 1) { const q = min(1, p / 0.4), y = -150 * (1 - q * q); if (q < 1) { c.globalAlpha = 0.75; c.fillStyle = '#cfe9ff'; for (const x of [-9, -3, 4, 10]) c.fillRect(x, y - 110 + x * 2, 1.6, 66); c.globalAlpha = 1; return [y, 1, 0.88, 1.16]; } const k = (p - 0.4) / 0.6; ring(18 + 44 * k, '#ffe9c8', 1 - k, 5); c.globalAlpha = 1 - k; c.strokeStyle = '#ffe0b0'; c.lineWidth = 1.8; for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.3; c.beginPath(); c.moveTo(cos(a) * 9, sin(a) * 3.4); c.lineTo(cos(a + 0.16) * 24, sin(a + 0.16) * 8); c.lineTo(cos(a) * 38, sin(a) * 13); c.stroke(); } c.globalAlpha = 1; const u = max(0, 1 - k * 3); return [0, 1, 1 + 0.2 * u, 1 - 0.28 * u]; }
+  if (kind === 2) { if (p < 0.6) { const R = S.rng(Math.floor(p * 9) + 3); G('#8fd0ff', 0.8, 52); for (let b = 0; b < 2; b++) { c.beginPath(); c.moveTo((R() - 0.5) * 60, -130); for (let q = 1; q < 6; q++) c.lineTo((R() - 0.5) * 46 * (1 - q / 6), -130 + 22 * q); c.lineTo(0, 2); for (const [q, lw] of [['rgba(111,192,255,.5)', 6], ['#f2fbff', 1.8]]) { c.strokeStyle = q; c.lineWidth = lw; c.stroke(); } } } ring(14 + 50 * p, '#8fd0ff', 1 - p, 4); return [0, p > 0.4 ? 1 : 0, 1, 1]; }
+  if (kind === 3) { for (let i = 0; i < 16; i++) { const a = i * TAU / 16 + p * 2, d = p < 0.55 ? 78 * (1 - p / 0.55) + 6 : 150 * (p - 0.55), f = sin(t * 18 + i) * 4; c.globalAlpha = p < 0.55 ? 0.95 : max(0, 1 - (p - 0.55) * 2.4); c.save(); c.translate(cos(a) * d, -24 + sin(a) * d * 0.7); c.fillStyle = '#0b0e14'; c.strokeStyle = '#8a5cff'; c.lineWidth = 1; c.beginPath(); c.moveTo(-8, -f); c.quadraticCurveTo(-3, -3, 0, 0); c.quadraticCurveTo(3, -3, 8, -f); c.quadraticCurveTo(3, 2, 0, 4); c.quadraticCurveTo(-3, 2, -8, -f); c.fill(); c.stroke(); c.restore(); } c.globalAlpha = 1; return [0, min(1, max(0, p - 0.5) * 5), 1, 1]; }
+  if (kind === 4) { G('#ff9ac4', 0.45 * (1 - p), 46); for (let i = 0; i < 26; i++) { const a = i * 1.7 + p * 9, d = 34 * (1 - p * 0.5) + (i % 5) * 4, y = -((i * 2.3 + p * 60) % 62); c.save(); c.globalAlpha = max(0, 1 - max(0, p - 0.7) * 3); c.translate(cos(a) * d, y + sin(a) * 6); c.rotate(a); c.fillStyle = ['#ff9ac4', '#fff0f6', '#ffd0e2'][i % 3]; c.beginPath(); c.ellipse(0, 0, 3.6, 1.9, 0, 0, TAU); c.fill(); c.restore(); } c.globalAlpha = 1; return [0, min(1, max(0, p - 0.3) * 2.6), 1, 1]; }
+  const e = 1 - Math.pow(1 - min(1, p * 1.6), 3); G(col, 0.8 * (1 - p), 50); for (const q of [30, 22, 13]) ring(q * (1 - p * 0.3), col, 1 - p, 2.6); return [22 * (1 - e), min(1, p * 2.4), 0.55 + 0.45 * e, 0.5 + 0.5 * e];
+}
+
+// O caçador grande dos menus, com tudo o que ele veste: aparência copiada, tema da arma, presença e entrada.
+export function hunterBig(c, x, y, k, card, t, fl = 1, o = {}) {
+  const L = card.look, sh = S.shown(L, card), au = o.face ? null : AURAS[AU[L.au]], skin = WS[L.ws]; let g = null;
+  c.save(); c.translate(x, y); c.scale(k * fl, k); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(1, 1, 19, 5.5, 0, 0, TAU); c.fill(); const f = (t * 0.32) % 1; if (au) au.g(c, t);
+  if (o.gate) { g = gateArt(c, o.gate[0], o.gate[1], t, L.shc ? D.SHC[L.shc] : undefined); c.save(); c.translate(0, g[0]); c.scale(g[2], g[3]); c.globalAlpha = max(o.gate[2] || 0, g[1]); }
+  S.hero(c, { look: L, ak: sh.ak, f, idle: true });
+  const long = ['lanca', 'foice'].includes(card.wcls); if (!o.bare) { c.save(); c.translate(long ? 15 : 12, -13.6 + sin(f * TAU) * 0.7); c.rotate((long ? -1.08 : -0.72) + sin(t * 2) * 0.02); c.scale(0.9, 0.9); if (skin) { c.save(); c.scale(1.12, 1.12); skinWeapon(c, skin, card.wcls, t); c.restore(); } else S.drawWeapon(c, sh.wk, card.wstar || 0, t); S.S(c, 'M-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z', S.dark(S.sleeve(L, sh.ak)[1], 0.1), { lw: 1.4 }); c.restore(); }
+  if (g) { c.restore(); c.globalAlpha = 1; } else if (au) au.v(c, t); c.restore();
 }
 
 // acampamento da guilda: fogueira, tendas, portal ao longe
@@ -69,7 +85,7 @@ export function camp(c, w, h, t, card, team, tier) {
   const fx = w * 0.79, fy = gy + 40 * q, fl = 0.8 + 0.2 * sin(t * 11) * sin(t * 7.3); c.globalAlpha = 0.6 * fl; c.drawImage(S.glow('#ff9a3c', 0.9), fx - 130 * q, fy - 120 * q, 260 * q, 210 * q); c.globalAlpha = 1; c.save(); c.translate(fx, fy); c.scale(q, q); S.S(c, 'M-24 2L18 -9L21 -3L-21 8z', '#6a4428', { lw: 1.8 }); S.S(c, 'M24 2L-18 -9L-21 -3L21 8z', '#7a5030', { lw: 1.8 }); for (const [a, col] of [[1, '#ff5a2a'], [0.68, '#ffa03c'], [0.36, '#ffe9a0']]) { c.fillStyle = col; c.beginPath(); c.moveTo(-15 * a, -3); c.bezierCurveTo(-19 * a, -20 * a, -6 * a, -24 * a, (-3 + sin(t * 9) * 4) * a, -46 * a * fl - 4); c.bezierCurveTo(3 * a, -32 * a, 19 * a, -24 * a, 15 * a, -3); c.fill(); } c.restore();
   for (let i = 0; i < 9; i++) { const k = (t * 0.45 + i / 9) % 1; c.globalAlpha = 1 - k; c.fillStyle = '#ffb45a'; c.beginPath(); c.arc(fx + sin(i * 5 + t) * 15 * q, fy - 20 * q - k * 120 * q, 1.7 * q, 0, TAU); c.fill(); } c.globalAlpha = 1;
   // sombras atrás do caçador
-  const pos = [[0.27, 34, 1.5], [0.68, 28, 1.45], [0.12, 58, 1.6], [0.9, 78, 1.6], [0.38, 12, 1.2], [0.6, 8, 1.2]]; team.slice(0, 6).map((s, i) => [s, ...pos[i]]).sort((a, b2) => a[2] - b2[2]).forEach(([s, x, y, k], i) => S.blit(c, S.sprite(s.b, Math.floor(t * 2.2 + i * 3) % 8, ['s', 's1', 's2'][s.star], 1), x * w, gy + y * q, x < 0.5 ? 1 : -1, k * q, k * q));
+  const pos = [[0.27, 34, 1.5], [0.68, 28, 1.45], [0.12, 58, 1.6], [0.9, 78, 1.6], [0.38, 12, 1.2], [0.6, 8, 1.2]]; team.slice(0, 6).map((s, i) => [s, ...pos[i]]).sort((a, b2) => a[2] - b2[2]).forEach(([s, x, y, k], i) => S.blit(c, S.sprite(s.b, Math.floor(t * 2.2 + i * 3) % 8, S.shVar(s.star, card.look.shc), 1), x * w, gy + y * q, x < 0.5 ? 1 : -1, k * q, k * q));
   hunterBig(c, w * 0.49, gy + 82 * q, 3.15 * q, card, t);
   const f = c.createLinearGradient(0, h * 0.66, 0, h); f.addColorStop(0, 'rgba(11,18,22,0)'); f.addColorStop(1, '#0d161a'); c.fillStyle = f; c.fillRect(0, h * 0.66, w, h * 0.34);
 }
@@ -81,5 +97,5 @@ export function stage(c, w, h, t, cards, tier) {
 }
 export function portrait(c, w, h, card, t = 0) {
   const b = D.BANNERS[card.prof?.banner || 0], g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, b[1]); g.addColorStop(1, b[2]); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = S.alpha(b[3], 0.16); c.lineWidth = h * 0.05; for (let i = -2; i < 9; i++) { c.beginPath(); c.moveTo(i * w * 0.2, h); c.lineTo(i * w * 0.2 + h * 0.8, 0); c.stroke(); }
-  hunterBig(c, w * 0.47, h * 1.46, h / 40, card, t);
+  hunterBig(c, w * 0.47, h * 1.46, h / 40, card, t, 1, { face: 1 });
 }

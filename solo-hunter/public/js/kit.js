@@ -89,7 +89,7 @@ function draw(c, w, h, [k, a, b, e], t) {
   else painters[k]?.(c, w, h, a, t, b, e);
 }
 export const cv = (spec, cls = '', live) => `<canvas class="${cls}" data-cv="${spec}" ${live ? 'data-live="1"' : ''}></canvas>`;
-export function tile(i, o = {}) { const it = D.ITEMS[i.k]; return `<button class="tile r${it.r} ${i.star ? 'st' + i.star : ''} ${o.on ? 'on' : ''} ${o.c || ''}" data-a="${o.a || 'item'}" data-v="${esc(o.v ?? i.id ?? i.k)}" aria-label="${esc(itemName({ star: 0, plus: 0, ...i }))}">${cv(`item:${i.k}:${i.star || 0}`)}<em>${D.RANKS[it.r]}</em>${i.plus ? `<b>+${i.plus}</b>` : ''}${i.star ? `<u>${ic('fuse')}</u>` : ''}${o.on ? `<s>${ic('check')}</s>` : ''}${o.up ? `<q>${ic('up')}</q>` : ''}</button>`; }
+export function tile(i, o = {}) { const it = D.ITEMS[i.k]; return `<button class="tile r${it.r} ${i.star ? 'st' + i.star : ''} ${o.on ? 'on' : ''} ${o.c || ''}" data-a="${o.a || 'item'}" data-v="${esc(o.v ?? i.id ?? i.k)}" aria-label="${esc(itemName({ star: 0, plus: 0, ...i }))}">${cv(`item:${i.k}:${i.star || 0}`)}<em>${D.RANKS[it.r]}</em>${i.plus ? `<b>+${i.plus}</b>` : ''}${i.star ? `<u>${ic('fuse')}</u>` : ''}${o.on ? `<s>${ic('check')}</s>` : ''}${o.up ? `<q>${ic('up')}</q>` : ''}${i.fv ? `<i class="fv">${ic('heart')}</i>` : ''}</button>`; }
 
 // ---------- avisos e folhas ----------
 let tq;

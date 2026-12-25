@@ -54,6 +54,9 @@ function frame(n) {
 net.on.change = soft => { if (!play.run && ui.name === 'coop' && !document.activeElement?.matches?.('#rcode') && !st.classList.contains('play')) { if (soft && (net.room || $('#sheet').className)) return; draw(); } };
 net.on.toast = (m, k) => K.toast(m, k);
 A.onConflict = r => { if (ui.name === 'boot') late = r; else conflict(r); }; A.onLogout = () => { net.close(); K.toast('Sua sessão expirou. Entre de novo', 'bad'); if (ui.name === 'boot') return; if (!play.run) go('title', null, true); else play.after = () => go('title', null, true); };
+A.onFix = n => { K.toast('O servidor ajustou um valor que não bateu com o tempo de jogo'); if (!play.run && ui.name !== 'boot') draw(); };
+A.onOtherTab = () => { if (play.run && !play.co) return; K.sheet(`<h2>Aberto em outra janela</h2><p class="lead" style="margin-bottom:.9rem">Seu caçador avançou em outra janela ou aba. Recarregue para continuar daqui.</p>${K.btn('Recarregar', 'reload', { c: 'mint', k: 'w100' })}`, { c: 'small', w: 'mid', lock: 1 }); };
+K.actions.reload = () => location.reload();
 setGo(go); play.conf = confBody;
 
 addEventListener('resize', size); visualViewport?.addEventListener('resize', size);
