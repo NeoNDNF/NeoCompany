@@ -154,7 +154,7 @@ export function derive(S) {
     aspd: 1 + soft * 0.008 + x.aspd / 100, spd: 132 * (1 + soft * 0.0035 + x.spd / 100),
     cdr: Math.min(45, x.cdr) / 100, shadow: 1 + x.shadow / 100, cash: (1 + x.cash / 100) * re.cash, exp: (1 + x.exp / 100) * re.exp, ls: x.ls / 100,
     taken: 1 + x.taken / 100, regen: x.regen / 100, dodge: 1 + x.dodge, boon: x.boon,
-    cls: cw.cls, wk: w.k, ak: a.k, c1: cw.c1, c2: cw.c2, wstar: w.star, w2: s2 ? { k: s2.k, cls: ITEMS[s2.k].cls, c1: ITEMS[s2.k].c1, c2: ITEMS[s2.k].c2 } : null,
+    cls: cw.cls, wk: w.k, ak: a.k, c1: cw.c1, c2: cw.c2, wstar: w.star, w2: s2 ? { k: s2.k, star: s2.star, cls: ITEMS[s2.k].cls, c1: ITEMS[s2.k].c1, c2: ITEMS[s2.k].c2 } : null,
     ac1: ITEMS[a.k].c1, ac2: ITEMS[a.k].c2,
     skills: S.slots.map(k => k && { k, lv: S.skills[k] || 1 }),
     team: team.map(z => ({ b: z.b, star: z.star, ...shadowStats(S, z) }))
@@ -390,6 +390,6 @@ export const pending = S => (S.daily?.q.filter(q => !q.done && q.n >= questGoal(
 export function publicCard(S) {
   const st = derive(S), w = item(S, S.eq.w);
   const fav = S.shadows.find(z => z.id === S.prof.fav) || S.shadows.find(z => z.id === S.team[0]);
-  return { name: S.name, lvl: S.lvl, rank: S.rank, re: S.re, power: st.power, look: S.look, prof: { ...S.prof, fav: undefined }, w: itemName(w), a: itemName(item(S, S.eq.a)), wk: w.k, wstar: w.star, ak: st.ak, wcls: st.cls, fav: fav ? { b: fav.b, star: fav.star, lv: fav.lv } : null, stats: { kills: S.stats.kills, bosses: S.stats.bosses, awake: S.stats.awake, coop: S.stats.coop }, abyss: S.abyss };
+  return { name: S.name, lvl: S.lvl, rank: S.rank, re: S.re, power: st.power, look: S.look, prof: { ...S.prof, fav: undefined }, w: itemName(w), a: itemName(item(S, S.eq.a)), wk: w.k, wstar: w.star, w2: st.w2 && { k: st.w2.k, star: st.w2.star }, ak: st.ak, wcls: st.cls, fav: fav ? { b: fav.b, star: fav.star, lv: fav.lv } : null, stats: { kills: S.stats.kills, bosses: S.stats.bosses, awake: S.stats.awake, coop: S.stats.coop }, abyss: S.abyss };
 }
 export const fmt = n => { n = Math.round(n); if (n < 1e4) return n.toLocaleString('pt-BR'); for (const [v, s] of [[1e12, ' tri'], [1e9, ' bi'], [1e6, ' mi'], [1e3, ' mil']]) if (n >= v) { const q = n / v; return (q >= 100 ? Math.floor(q) : Math.floor(q * 10) / 10).toLocaleString('pt-BR') + s; } };

@@ -241,7 +241,7 @@ export function hero(c, o) {
   for (const [x, s, z] of [[-3.4, -st, 0.2], [3.6, st, 0]]) { const up = Math.max(0, s * 0.35); S(c, `M${x - 3.4} -14L${x + 3.4} -14L${n1(x + s + 3)} ${n1(-4 - up)}L${n1(x + s - 3.2)} ${n1(-4 - up)}z`, dark(pants, z), { lw: 1.6 }); S(c, `M${n1(x + s - 3.6)} ${n1(-6 - up)}L${n1(x + s + 3.4)} ${n1(-6 - up)}L${n1(x + s + 6)} ${n1(-0.6 - up)}L${n1(x + s + 5.6)} ${n1(0.6 - up)}L${n1(x + s - 3.8)} ${n1(0.6 - up)}z`, dark(boot, z), { lw: 1.6 }); }
   c.save(); c.translate(0, bob);
   // braço de trás
-  S(c, `M-6 -26C-12 -24 ${n1(-13 - st * 0.5)} -17 ${n1(-11 - st * 0.7)} -13L${n1(-7 - st * 0.7)} -13C-6 -17 -4 -20 -4 -24z`, dark(tunic, 0.25));
+  if (!o.dual) S(c, `M-6 -26C-12 -24 ${n1(-13 - st * 0.5)} -17 ${n1(-11 - st * 0.7)} -13L${n1(-7 - st * 0.7)} -13C-6 -17 -4 -20 -4 -24z`, dark(tunic, 0.25));
   // tronco: túnica, peitoral e cinto
   S(c, 'M-7.4 -28C-9.4 -21 -9 -14 -9.8 -9L-4 -7.4L1 -9L6 -7.4L10.4 -9.6C9.2 -15 9.4 -21 7.6 -28z', tunic);
   const sh = d => { if (!fit) return pauldron(c, ak, A1, A2, d, at); c.save(); c.translate(d > 0 ? 8.4 : -8.6, -26); c.scale(d, 1); fit.sh(c, d, f); c.restore(); };
@@ -346,7 +346,14 @@ export const shVar = (star, col) => star ? 's' + star : col ? 'h' + col : 's';
 const armed = (c, key, star, t, skin) => { if (!skin) return drawWeapon(c, key, star, t); c.save(); c.scale(1.22, 1.22); skinWeapon(c, WS[skin], ITEMS[key].cls, t); c.restore(); };
 export function weaponSprite(key, star = 0, t = 0, skin = 0) { const f = skin || ITEMS[key].r >= 3 || star ? Math.floor(t * 10) % 8 : 0, k = skin ? 'WK' + skin + ITEMS[key].cls + f : 'W' + key + star + f; let r = cache.get(k); if (r) return r; r = mk(WW * Q, WH * Q); const c = r.getContext('2d'); c.scale(Q, Q); c.translate(WX, WY); armed(c, key, star, f / 8 * 3.2, skin); cache.set(k, r); return r; }
 export function weaponSil(key, col, skin = 0) { const k = 'WS' + (skin ? skin + ITEMS[key].cls : key) + col; let r = cache.get(k); if (r) return r; r = mk(WW * Q, WH * Q); const c = r.getContext('2d'); c.scale(Q, Q); c.translate(WX, WY); setFx(false); armed(c, key, 0, 0, skin); setFx(true); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, r.width, r.height); cache.set(k, r); return r; }
-export function pauldronSprite(key, fit = 0) { const k = 'O' + (fit ? 'f' + fit : key); let r = cache.get(k); if (r) return r; const v = mk(60 * Q, 60 * Q), c = v.getContext('2d'); c.scale(Q, Q); c.translate(22, 56); if (FITS[fit]) { c.translate(8.4, -26); FITS[fit].sh(c, 1, 0); } else pauldron(c, key, ITEMS[key].c1, ITEMS[key].c2, 1, 0); cache.set(k, v); return v; }
+export function pauldronSprite(key, fit = 0, d = 1) { const k = 'O' + d + (fit ? 'f' + fit : key); let r = cache.get(k); if (r) return r; const v = mk(60 * Q, 60 * Q), c = v.getContext('2d'); c.scale(Q, Q); c.translate(d > 0 ? 22 : 38, 56); if (FITS[fit]) { c.translate(d > 0 ? 8.4 : -8.6, -26); c.scale(d, 1); FITS[fit].sh(c, d, 0); } else pauldron(c, key, ITEMS[key].c1, ITEMS[key].c2, d, 0); cache.set(k, v); return v; }
+// Segunda arma: como cada tipo descansa na mão esquerda. [ângulo, lado do fio, mão x, mão y]
+export const HOLD = { espada: [2.86, -1, -12, -13.4], katana: [2.94, -1, -12, -14], adaga: [2.3, -1, -11.4, -14.6], foice: [-2.28, -1, -11, -15], lanca: [-2.08, 1, -11.6, -14.4], marreta: [-2.3, 1, -11, -15] };
+// Braço esquerdo com a arma por cima do corpo. draw() desenha a arma com a mão na origem.
+export function offArm(c, look, ak, hx, hy, bob, draw, big) {
+  const [slv, skin] = sleeve(look, ak), x = -6.4, y = -24 + bob, ex = (x + hx) / 2 - (hx < x + 4 ? 2.6 : 0), ey = (y + hy) / 2 + 2; c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(ex, ey, hx, hy); c.stroke(); c.strokeStyle = dark(slv, 0.12); c.lineWidth = 5.8; c.stroke();
+  c.save(); c.translate(hx, hy); draw(); c.restore(); c.fillStyle = INK; c.beginPath(); c.arc(hx, hy, 4.1, 0, TAU); c.fill(); c.fillStyle = skin; c.beginPath(); c.arc(hx, hy, 2.8, 0, TAU); c.fill(); if (big) { const f = FITS[look.fit]; c.save(); c.translate(0, bob); if (f) { c.translate(-8.6, -26); c.scale(-1, 1); f.sh(c, -1, 0); } else pauldron(c, ak, ITEMS[ak].c1, ITEMS[ak].c2, -1, 0); c.restore(); } else c.drawImage(pauldronSprite(ak, look.fit, -1), -38, -56 + bob, 60, 60);
+}
 // cor da manga e da mão que segura a arma
 export const sleeve = (look, ak) => { const f = FITS[look.fit]; return [f ? dark(f.tunic, 0.12) : dark(ITEMS[ak].c2, 0.25), f?.glove || LOOK.skin[look.skin] || '#c98']; };
 export function glow(col, a = 1) { const k = 'G' + col + a; let r = cache.get(k); if (r) return r; r = mk(64, 64); const c = r.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, alpha(col, a)); g.addColorStop(0.35, alpha(col, a * 0.42)); g.addColorStop(1, alpha(col, 0)); c.fillStyle = g; c.fillRect(0, 0, 64, 64); cache.set(k, r); return r; }

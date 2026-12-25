@@ -102,3 +102,15 @@ test('poção gasta um uso a cada 10 andares e o efeito acaba junto', () => {
 test('o Abismo continua depois do andar 55', () => {
   for (const floor of [54, 55, 60, 100, 250]) { const p = hero(R.newSave('t')); p.hp = p.max = 1e12; const r = createRun({ mode: 'abyss', floor, players: [p] }); for (let i = 0; i < 400; i++) { p.hp = p.max; step(r, 1 / 60); } assert.ok(r.en.length || r.boss, 'andar ' + floor); }
 });
+
+test('duas armas: direita, esquerda e as duas juntas, para todo par de tipos', () => {
+  const K = {}; for (const i of Object.values(D.ITEMS)) if (i.t === 'w') K[i.cls] ||= i.k;
+  for (const a in K) for (const b in K) {
+    const S = R.newSave('x'); S.lvl = 60; const w = R.makeItem(K[a]), o = R.makeItem(K[b]); S.inv.push(w, o); S.eq.w = w.id; S.eq.s = o.id;
+    const p = hero(S), r = createRun({ mode: 'portal', tier: 0, players: [p] }); assert.equal(p.st.w2.k, K[b]); assert.equal(p.st.w2.star, 0);
+    const L = []; for (let i = 0; i < 1200 && L.length < 12; i++) {
+      p.hp = p.max; for (const e of r.en) { e.hp = e.max = 1e9; if (e.born <= 0) { e.x = p.x + 30; e.y = p.y; } } step(r, 1 / 30); for (const e of r.ev.splice(0)) if (e[0] === 'sw') L.push(e);
+    }
+    const s = L.map(e => e[4]).join(''); assert.ok(s.startsWith('1536153'), `${a}+${b}: ${s}`); assert.ok(L.every(e => e[3] === (e[4] > 4 ? b : a)), `${a}+${b}`); assert.equal(L[2][8], 1);
+  }
+});

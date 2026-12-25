@@ -72,7 +72,7 @@ scr.title = () => {
       : `${btn(g ? 'Continuar' : 'Jogar', 'guest', { c: 'red big' })}<p>${A.wait ? 'Acordando o servidor. Enquanto isso, dá para jogar sozinho.' : A.acc ? 'Sem conexão agora. Seu progresso fica neste aparelho até a internet voltar.' : 'Modo solo. O progresso fica salvo neste aparelho.'}</p>`}<div class="sign">${K.brand}<span>Um jogo<b>Neo Company</b></span><button class="link" data-a="news">Versão ${VERSION}</button></div></div>`;
 };
 actions.enter = () => go('hub', null, true);
-actions.guest = () => { if (!A.acc && load()) return go('hub', null, true); if (A.acc && load()) return go('hub', null, true); A.set.seen = VERSION; start(t('Caçador')); go('look', 'new', true); };
+actions.guest = () => { if (!A.acc && load()) return go('hub', null, true); if (A.acc && load()) return go('hub', null, true); A.set.seen = VERSION; A.set.rev = NEWS[0].rev || 0; start(t('Caçador')); go('look', 'new', true); };
 const field = (n, l, o = '') => `<label class="f"><span>${l}</span><input class="in" name="${n}" ${o}></label>`;
 let mode = 'login';
 function authForm(m) {
@@ -93,7 +93,7 @@ async function send() {
   catch (e) { err(e.message); b.disabled = false; $('span', b).textContent = 'Tentar de novo'; } finally { sending = false; }
 }
 function recovery(code, fresh) {
-  actions.recOk = () => { shut(true); if (fresh) { A.set.seen = VERSION; applySet(); go('look', 'new', true); } else go('hub', null, true); };
+  actions.recOk = () => { shut(true); if (fresh) { A.set.seen = VERSION; A.set.rev = NEWS[0].rev || 0; applySet(); go('look', 'new', true); } else go('hub', null, true); };
   sheet(`<h2>Guarde este código</h2><p class="lead">É a única forma de recuperar sua conta se esquecer a senha. Ele não aparece de novo.</p><div class="box bone"><div class="code">${esc(code)}</div></div><div class="row">${btn('Copiar', 'copy', { v: code, i: 'copy' })}${btn('Já guardei', 'recOk', { c: 'mint' })}</div>`, { c: 'small', w: 'mid', lock: 1 });
 }
 actions.copy = async v => { try { await navigator.clipboard.writeText(v); toast('Copiado'); } catch { toast('Segure o texto para copiar', 'bad'); } };
@@ -109,7 +109,9 @@ const bigTag = `<span class="bigu"><i></i><b>Big Update</b><i></i></span>`;
 const newsBody = L => L.map((n, i) => { const now = n.v === VERSION; return n.big ? `<section class="nbig"><div class="ncov">${cv('land:13:voce', '', 1)}<div>${bigTag}<h2>${n.t}</h2><p><b>${n.v}</b> · <span>${n.d}</span>${now ? ' · <span class="mint">no ar</span>' : ''}</p></div></div><div class="nhi">${n.hi.map(([k, t, d]) => `<div>${ic(k)}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>${newsList(n)}</section>` : `<details class="nver" ${i ? '' : 'open'}><summary><span class="grow"><b>${n.t}</b><small><span>${n.v}</span> · <span>${n.d}</span></small></span>${ic('next')}</summary>${newsList(n)}</details>`; }).join('');
 actions.news = () => sheet(`<h2 class="nh">Notas de atualização</h2>${newsBody(NEWS.slice(0, 3))}`, { c: 'notes' });
 function greet() { // uma vez por versão, e só para quem já jogava
-  if (A.set.seen === VERSION || !A.S) return; const old = A.S.stats.runs > 0, i = NEWS.findIndex(n => n.v === A.set.seen), miss = NEWS.slice(0, i < 0 ? 1 : i); A.set.seen = VERSION; // quem ficou fora vê todas as versões que perdeu
+  if (!A.S) return; const rv = NEWS[0].rev || 0, was = A.set.rev || 0;
+  if (A.set.seen === VERSION) { if (was >= rv) return; A.set.rev = rv; applySet(); if (A.S.stats.runs) sheet(`<h2>Chegou mais na ${VERSION}</h2>${newsList({ l: NEWS[0].l.filter(q => q[2] > was) })}<div style="height:1.5rem"></div>${btn('Vamos caçar', 'shut', { c: 'red big', k: 'w100' })}`); return; }
+  const old = A.S.stats.runs > 0, i = NEWS.findIndex(n => n.v === A.set.seen), miss = NEWS.slice(0, i < 0 ? 1 : i); A.set.seen = VERSION; A.set.rev = NEWS[0].rev || 0; // quem ficou fora vê todas as versões que perdeu
   applySet(); if (!old) return;
   sheet(`<h2>O jogo foi atualizado</h2><p class="dim" style="font-weight:600">Versão ${VERSION}. Seu progresso está igual.</p>${newsBody(miss)}${btn('Vamos caçar', 'shut', { c: 'red big', k: 'w100' })}`);
 }

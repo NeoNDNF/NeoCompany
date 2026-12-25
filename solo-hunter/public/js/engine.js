@@ -17,7 +17,7 @@ export function makePlayer(id, name, look, st, slot = 0) {
   return {
     id, name, look, st, slot, x: W / 2 + (slot % 2 ? 34 : -34) * (slot ? 1 : 0), y: H * 0.72 + (slot > 1 ? 30 : 0), mx: 0, my: 0, face: -Math.PI / 2, fl: 1,
     hp: st.hp, max: st.hp, shield: 0, shT: 0, ifr: 0, dashT: 0, dx: 0, dy: 0, dodge: st.dodge, dodgeCd: 0, perf: 0, focus: 0,
-    atkCd: 0, kCash: 1, kExp: 1, combo: 0, comboT: 0, hits: 0, cds: [0, 0, 0], fren: 0, ult: 0, ultT: 0, bl: {}, down: false, rev: 0, gone: false, orb: 0, offCd: 0, guard: 0, guardD: 0, storm: 0, stormT: 0, stormD: 0, hurts: 0, pullX: 0, pullY: 0,
+    atkCd: 0, kCash: 1, kExp: 1, combo: 0, comboT: 0, hits: 0, cds: [0, 0, 0], fren: 0, ult: 0, ultT: 0, bl: {}, down: false, rev: 0, gone: false, orb: 0, offQ: null, guard: 0, guardD: 0, storm: 0, stormT: 0, stormD: 0, hurts: 0, pullX: 0, pullY: 0,
     loot: { cash: 0, exp: 0, ess: 0, gems: 0, items: [], kills: {}, perfect: 0, skills: 0, bosses: [], floors: 0, revives: 0, pots: 1 }, dmg: 0
   };
 }
@@ -348,7 +348,7 @@ function stepPlayer(r, p, dt) {
     return;
   }
   if (!p.remote) movePlayer(r, p, dt); else if (p.dashT > 0) p.dashT -= dt;
-  for (const k of ['ifr', 'perf', 'focus', 'fren', 'ultT', 'atkCd', 'offCd']) if (p[k] > 0) p[k] = Math.max(0, p[k] - dt);
+  for (const k of ['ifr', 'perf', 'focus', 'fren', 'ultT', 'atkCd']) if (p[k] > 0) p[k] = Math.max(0, p[k] - dt);
   if (p.guard > 0 && (p.guard -= dt) <= 0) counter(r, p, 0);
   if (p.storm > 0 && r.state === 'fight') {
     p.storm -= dt; if ((p.stormT -= dt) <= 0) {
@@ -366,6 +366,7 @@ function stepPlayer(r, p, dt) {
     for (let i = 0; i < n; i++) { const a = p.orb + i * TAU / n, x = p.x + Math.cos(a) * 58, y = p.y - 8 + Math.sin(a) * 58; for (const e of r.en) if (!e.dead && hyp(e.x - x, e.y - y) < e.r + 11 && !(p.orbHit[e.id] > r.t)) { p.orbHit[e.id] = r.t + 0.45; hitEnemy(r, e, pAtk(r, p) * 0.45, { p }); } }
   }
   if (r.state !== 'fight') return;
+  if (p.offQ && (p.offQ.t -= dt) <= 0) { const q = p.offQ, c = CLASSES[p.st.w2.cls]; p.offQ = null; swing(r, p, q.a, c, c.range * (1 + 0.15 * (p.bl.alcance || 0)), q.m, 6, p.st.w2.c1); }
   autoAttack(r, p);
   for (let i = r.orbs.length - 1; i >= 0; i--) { const o = r.orbs[i]; if (hyp(o.x - p.x, o.y - p.y) < 30) { heal(r, p, p.max * 0.14); r.orbs.splice(i, 1); ev(r, 'orbx', o.id, p.id); } }
 }
@@ -377,16 +378,18 @@ function autoAttack(r, p) {
   const c = CLASSES[p.st.cls], range = c.range * (1 + 0.15 * (p.bl.alcance || 0)), e = near(r, p.x, p.y, range * 0.92);
   if (!e) return;
   const sp = p.st.aspd * (1 + 0.12 * (p.bl.pressa || 0)) * (p.fren > 0 ? 2 : 1);
-  p.atkCd = 1 / (c.rate * sp); p.combo = p.combo % 3 + 1; p.comboT = 1.4;
+  const c2 = p.st.w2 && CLASSES[p.st.w2.cls], r2 = c2 && c2.range * (1 + 0.15 * (p.bl.alcance || 0)), hand = c2 && hyp(e.x - p.x, e.y - p.y) - e.r < r2 * 0.95; // a outra mão só entra quando alcança
+  p.offQ = null; p.atkCd = 1 / (c.rate * sp); p.combo = p.combo % 3 + 1; p.comboT = 1.4;
   const a = atan(e.y - p.y, e.x - p.x); p.face = a; if (Math.abs(Math.cos(a)) > 0.15) p.fl = Math.cos(a) < 0 ? -1 : 1;
-  swing(r, p, a, c, range, p.combo === 3 ? 1.5 : 1, p.combo, p.st.c1);
+  // Duas armas: direita, esquerda e, no 3º golpe, as duas em sequência. A soma do dano é a mesma de antes.
+  if (hand && p.combo === 2) swing(r, p, a, c2, r2, (c.mult + 0.55 * c2.mult) / c2.mult, 5, p.st.w2.c1);
+  else { swing(r, p, a, c, range, p.combo === 3 ? hand ? 1 : 1.5 : 1, p.combo, p.st.c1, hand && p.combo === 3 ? 1 : 0); if (hand && p.combo === 3) p.offQ = { t: Math.min(0.11, p.atkCd * 0.3), a, m: 0.5 * c.mult / c2.mult }; }
   if (p.bl.duplo && Math.random() < 0.2 * p.bl.duplo) { swing(r, p, a, c, range, 0.8, 4, p.st.c1); }
-  if (p.st.w2 && p.combo === 2) { const c2 = CLASSES[p.st.w2.cls]; swing(r, p, a, c2, c2.range * (1 + 0.15 * (p.bl.alcance || 0)), 0.55, 5, p.st.w2.c1); }
   if (p.bl.onda && p.combo === 3) shoot(r, p.x, p.y - 6, a, 330, { r: 22, life: 0.9, dmg: pAtk(r, p) * 0.9 * p.bl.onda, own: p.id, col: p.st.c1, st: 'wave', pier: 1 });
 }
-function swing(r, p, a, c, range, m, combo, col) {
-  const arc = combo === 3 && !c.line && !c.knock ? Math.min(6.28, c.arc * 1.75) : c.arc; // o 3º golpe é um giro
-  ev(r, 'sw', p.id, r1(a * 100) / 100, combo === 5 ? p.st.w2.cls : p.st.cls, combo, Math.round(range), r1(arc * 10) / 10, col);
+function swing(r, p, a, c, range, m, combo, col, two = 0) { // combo 5 e 6 são da mão esquerda; two avisa que as duas armas fecham a sequência
+  const arc = combo % 3 === 0 && !c.line && !c.knock ? Math.min(6.28, c.arc * 1.75) : c.arc; // o 3º golpe é um giro
+  ev(r, 'sw', p.id, r1(a * 100) / 100, combo > 4 ? p.st.w2.cls : p.st.cls, combo, Math.round(range), r1(arc * 10) / 10, col, two);
   let hit = 0;
   for (const e of r.en) {
     if (e.dead || e.born > 0) continue;

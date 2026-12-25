@@ -1792,4 +1792,6 @@ Tela inicial mais limpa: Ranking e Memórias ficam no seu perfil, e o Boss da se
 exp|EXP
 duas|two
 Português|Português
+Duas armas de verdade: o caçador segura a segunda arma na mão esquerda e luta com as duas. Cada tipo tem golpes próprios, e o terceiro golpe usa as duas juntas.|True dual wielding: your hunter holds the second weapon in the left hand and fights with both. Each type has its own strikes, and the third strike uses both together.
+Chegou mais na {}|More just landed in {}
 `;

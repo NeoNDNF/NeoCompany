@@ -75,7 +75,8 @@ export function hunterBig(c, x, y, k, card, t, fl = 1, o = {}) {
   const L = card.look, sh = S.shown(L, card), au = o.face ? null : AURAS[AU[L.au]], skin = WS[L.ws]; let g = null;
   c.save(); c.translate(x, y); c.scale(k * fl, k); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(1, 1, 19, 5.5, 0, 0, TAU); c.fill(); const f = (t * 0.32) % 1; if (au) au.g(c, t);
   if (o.gate) { g = gateArt(c, o.gate[0], o.gate[1], t, L.shc ? D.SHC[L.shc] : undefined); c.save(); c.translate(0, g[0]); c.scale(g[2], g[3]); c.globalAlpha = max(o.gate[2] || 0, g[1]); }
-  S.hero(c, { look: L, ak: sh.ak, f, idle: true });
+  const two = !o.bare && !o.face && D.ITEMS[card.w2?.k] ? card.w2 : null, bob = sin(f * TAU) * 0.7; S.hero(c, { look: L, ak: sh.ak, f, idle: true, dual: !!two });
+  if (two) { const cl = D.ITEMS[two.k].cls, [a, ey, hx, hy] = S.HOLD[cl]; S.offArm(c, L, sh.ak, hx, hy + bob, bob, () => { c.rotate(a - sin(t * 2) * 0.02); c.scale(0.9, 0.9 * ey); if (skin) { c.scale(1.12, 1.12); skinWeapon(c, skin, cl, t + 0.4); } else S.drawWeapon(c, two.k, two.star || 0, t); }, 1); }
   const long = ['lanca', 'foice'].includes(card.wcls); if (!o.bare) { c.save(); c.translate(long ? 15 : 12, -13.6 + sin(f * TAU) * 0.7); c.rotate((long ? -1.08 : -0.72) + sin(t * 2) * 0.02); c.scale(0.9, 0.9); if (skin) { c.save(); c.scale(1.12, 1.12); skinWeapon(c, skin, card.wcls, t); c.restore(); } else S.drawWeapon(c, sh.wk, card.wstar || 0, t); S.S(c, 'M-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z', S.dark(S.sleeve(L, sh.ak)[1], 0.1), { lw: 1.4 }); c.restore(); }
   if (g) { c.restore(); c.globalAlpha = 1; } else if (au) au.v(c, t); c.restore();
 }

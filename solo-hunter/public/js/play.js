@@ -22,7 +22,7 @@ play.rebuild = () => { if (play.run) { joy = null; cache = {}; build(); } };
 const root = () => $('#hud'), stage = () => $('#stage');
 
 // ---------- começo ----------
-const pick4 = q => ({ wk: q.wk, ak: q.ak, wstar: q.wstar });
+const pick4 = q => ({ wk: q.wk, ak: q.ak, wstar: q.wstar, w2: q.w2 && { k: q.w2.k, star: q.w2.star } });
 play.start = o => {
   const s = A.S, wk = o.mode === 'week', p = makePlayer('me', s.name, s.look, wk ? R.weekStats(s) : R.derive(s), 0); if (!wk) R.drink(s, p);
   if (!wk) S.setSelf({ look: s.look, ...pick4(p.st) }, s.past); play.o = o; // as três primeiras vitórias ensinam o jogo com inimigos mais brandos

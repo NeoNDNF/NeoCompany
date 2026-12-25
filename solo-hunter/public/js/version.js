@@ -4,7 +4,9 @@ export const NEWS = [
   {
     v: '3.0.0', d: '25/12/2026', t: 'Três vidas', big: 1,
     hi: [['phoenix', 'Dois Renascer', 'Bônus para sempre'], ['crown', 'O Outro Lado', 'Cinco regiões'], ['skull', 'Boss da semana', 'Corra pelo melhor tempo'], ['star', 'Vestiário', 'Trajes, asas e efeitos']], // só em atualização grande: destaque no painel
+    rev: 1, // novidade que entrou depois do lançamento, sem mudar a versão: suba o número e marque a linha com ele
     l: [
+      ['Novo', 'Duas armas de verdade: o caçador segura a segunda arma na mão esquerda e luta com as duas. Cada tipo tem golpes próprios, e o terceiro golpe usa as duas juntas.', 1],
       ['Novo', 'Renascer: no nível 130 e no rank N, recomece do zero ganhando 1,5× cash e 2× EXP para sempre. Sombras, gems, visuais e títulos ficam com você, e ainda vem um conjunto exclusivo.'],
       ['Novo', 'Segundo Renascer: vença o Guardião do Limiar. Ele vira a sombra mais forte do jogo e os bônus sobem para 2× cash e 3× EXP.'],
       ['Novo', 'O Outro Lado: na terceira vida, ao chegar no nível 130, outro mundo se abre. Cinco regiões, monstros, bosses, armas e armaduras inéditos, um trono no lugar da Base, uma história com final e nível máximo 200. Dá para ir e voltar quando quiser, e chamar amigos.'],

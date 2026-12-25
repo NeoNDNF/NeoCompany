@@ -6,7 +6,7 @@ import { VERSION } from './version.js';
 import { guess } from './i18n.js';
 
 const ls = { get(k) { try { return JSON.parse(localStorage.getItem('sh.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('sh.' + k, JSON.stringify(v)); return true; } catch { return false; } }, del(k) { try { localStorage.removeItem('sh.' + k); } catch { /* sem armazenamento */ } } };
-const DEF = { music: 0.6, sfx: 0.8, buzz: true, shake: true, nums: true, q: 2, move: 'flut', left: false, autos: [0, 0, 0, 0], hud: {}, hudA: 1, keys: {}, mouse: true, pc: 'l', land: 'p', seen: '', realm: 'alvorada', un: 0, side: 1, lang: '' };
+const DEF = { music: 0.6, sfx: 0.8, buzz: true, shake: true, nums: true, q: 2, move: 'flut', left: false, autos: [0, 0, 0, 0], hud: {}, hudA: 1, keys: {}, mouse: true, pc: 'l', land: 'p', seen: '', rev: 0, realm: 'alvorada', un: 0, side: 1, lang: '' };
 const set = { ...structuredClone(DEF), ...ls.get('set') };
 // ajustes de versões antigas
 if (!set.lang) set.lang = ls.get('set') ? 'pt' : guess(); // quem já jogava segue em português; quem chega agora usa o idioma do aparelho
