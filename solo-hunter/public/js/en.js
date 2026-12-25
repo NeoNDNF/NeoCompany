@@ -1774,4 +1774,22 @@ Renascer: no nível 130 e no rank N, recomece do zero ganhando 1,5× cash e 2× 
 Segundo Renascer: vença o Guardião do Limiar. Ele vira a sombra mais forte do jogo e os bônus sobem para 2× cash e 3× EXP.|Second Rebirth: defeat the Guardian of the Threshold. They become the strongest shadow in the game and your bonuses go up to 2× cash and 3× EXP.
 O Outro Lado: na terceira vida, ao chegar no nível 130, outro mundo se abre. Cinco regiões, monstros, bosses, armas e armaduras inéditos, um trono no lugar da Base, uma história com final e nível máximo 200. Dá para ir e voltar quando quiser, e chamar amigos.|The Other Side: in your third life, reaching level 130 opens another world. Five regions, all-new monsters, bosses, weapons and armor, a throne in place of the Camp, a story with an ending and a level cap of 200. Go back and forth whenever you like, and bring friends.
 O jogo agora fala inglês. Troque na tela de entrada ou em Ajustes. Cada um do grupo joga no seu idioma.|The game now speaks English. Switch on the title screen or in Settings. Everyone in a group plays in their own language.
+Notas|Updates
+Notas de atualização|Update notes
+Big Update|Big Update
+Melhorias|Improvements
+Correções|Fixes
+Mudanças|Changes
+Dois Renascer|Two Rebirths
+Bônus para sempre|Bonuses that last forever
+Cinco regiões|Five regions
+Corra pelo melhor tempo|Race for the best time
+Trajes, asas e efeitos|Outfits, wings and effects
+Prêmio recebido|Reward claimed
+{} de prêmio|{} reward
+de prêmio|reward
+Tela inicial mais limpa: Ranking e Memórias ficam no seu perfil, e o Boss da semana fica em Portais. O botão Notas mostra as últimas atualizações.|Cleaner home screen: Ranking and Memories are now in your profile, and the Weekly boss is under Portals. The Updates button shows the latest changes.
+exp|EXP
+duas|two
+Português|Português
 `;

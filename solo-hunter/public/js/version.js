@@ -2,7 +2,8 @@
 // Ao lançar: some uma entrada no topo e suba NET só quando celular antigo e servidor novo não puderem lutar juntos.
 export const NEWS = [
   {
-    v: '3.0.0', d: '25/12/2026', t: 'Três vidas',
+    v: '3.0.0', d: '25/12/2026', t: 'Três vidas', big: 1,
+    hi: [['phoenix', 'Dois Renascer', 'Bônus para sempre'], ['crown', 'O Outro Lado', 'Cinco regiões'], ['skull', 'Boss da semana', 'Corra pelo melhor tempo'], ['star', 'Vestiário', 'Trajes, asas e efeitos']], // só em atualização grande: destaque no painel
     l: [
       ['Novo', 'Renascer: no nível 130 e no rank N, recomece do zero ganhando 1,5× cash e 2× EXP para sempre. Sombras, gems, visuais e títulos ficam com você, e ainda vem um conjunto exclusivo.'],
       ['Novo', 'Segundo Renascer: vença o Guardião do Limiar. Ele vira a sombra mais forte do jogo e os bônus sobem para 2× cash e 3× EXP.'],
@@ -17,6 +18,7 @@ export const NEWS = [
       ['Novo', 'Dois castelos para os ranks G e N, com inimigos, bosses, armas e relíquias inéditos.'],
       ['Novo', 'Famílias: use 2 ou 3 peças que combinam e ganhe um bônus.'],
       ['Novo', 'Três conjuntos salvos. Troque equipamento, sombras, habilidades e visual com um toque.'],
+      ['Melhor', 'Tela inicial mais limpa: Ranking e Memórias ficam no seu perfil, e o Boss da semana fica em Portais. O botão Notas mostra as últimas atualizações.'],
       ['Melhor', 'Veja lado a lado o que muda antes de trocar um equipamento, filtre por tipo e marque favoritas para não vender sem querer.'],
       ['Melhor', 'A luta não engasga mais no começo, e a qualidade se ajusta sozinha em celular mais fraco.'],
       ['Corrigido', 'Fechar o jogo na tela “Desperte!” não perde mais a sombra. No Abismo e nos castelos, todas as sombras são pagas.'],

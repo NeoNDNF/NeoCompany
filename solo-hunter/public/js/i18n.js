@@ -26,7 +26,9 @@ function find(s, deep) {
   let e = exact.get(s); if (e != null) return e;
   const n = []; const k = s.replace(NUM, m => { n.push(num(m)); return '{}'; }); if (n.length && (e = exact.get(k)) != null) return fill(e, n);
   for (const [, r, x] of rules) { const m = r.exec(s); if (m) return fill(x, x.startsWith('{=}') ? [m[1], ...m.slice(2).map(q => tr(q, deep + 1))] : m.slice(1).map(q => tr(q, deep + 1))); }
-  let m = /^· (.+)$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return '· ' + e;
+  let m = /^“(.+)”$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return '“' + e + '”';
+  m = /^(.+) \((\d+) gems\)$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return `${e} (${m[2]} gems)`;
+  m = /^· (.+)$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return '· ' + e;
   m = /^(.*\S) ·$/.exec(s) || /^(.+[^.])\.$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return e + s.slice(m[1].length);
   m = /^([+−×-]?\d[\d.,]*%?(?: (?:mil|mi|bi|tri)(?= ))?) (?:de )?(\D.*)$/.exec(s); if (m && !/ e [+c]/.test(s) && (e = find(m[2], deep + 1)) != null) return m[1].replace(NUM, num) + ' ' + e;
   m = /^(\D.*?) ([+(]?\d[\d.,)]*)$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return e + ' ' + m[2];
