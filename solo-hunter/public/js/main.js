@@ -1,0 +1,62 @@
+// Arranque: fontes, sessão, laço de quadros e tamanho do palco.
+import * as K from './kit.js';
+import * as D from './data.js';
+import { A, applySet, load, probe, resume, push, card } from './app.js';
+import { ui, go, back, draw, conflict, confBody } from './screens.js';
+import { play, setGo } from './play.js';
+import { net } from './coop.js';
+import { title, camp, stage as lobbyStage } from './scenes.js';
+import { pauseAudio, unlock, music } from './audio.js';
+
+const { $, painters } = K, st = $('#stage'), scene = $('#scene'), c = scene.getContext('2d', { alpha: false });
+let w = 0, h = 0, T = 0, last = 0, acc = 0;
+
+function size() {
+  const W = innerWidth, H = innerHeight, nw = Math.round(Math.min(W, Math.max(320, H * 0.6))); if (nw === w && H === h) return; w = nw; h = H;
+  st.style.width = w + 'px'; st.style.height = h + 'px'; st.classList.toggle('wide', w < W); document.documentElement.style.fontSize = (16 * Math.max(0.86, Math.min(1.25, w / 390, h / 640))).toFixed(2) + 'px';
+  const d = Math.min(2, devicePixelRatio || 1); scene.width = Math.round(w * d); scene.height = Math.round(h * d); c.setTransform(d, 0, 0, d, 0, 0); play.layout(); if (ui.name !== 'boot' && !play.run) { const f = document.activeElement; if (!f?.matches?.('input')) draw(); }
+}
+
+// Logo: blackletter com espessura, cortado por um golpe.
+function logo(t) {
+  const y = Math.max(86, h * 0.145), s = Math.min(w * 0.235, h * 0.13), k = Math.min(1, Math.max(0, t - 0.15) * 2.2), e = 1 - (1 - k) ** 3, cut = Math.min(1, Math.max(0, t - 0.7) * 5);
+  c.save(); c.textAlign = 'center'; c.lineJoin = 'round'; const L = [['Solo', w * 0.5 - s * 0.95, y, s * 1.02], ['Hunter', w * 0.5 + s * 0.18, y + s * 0.86, s * 1.22]];
+  const text = (dx, dy) => { for (const [n, x, q, z] of L) { c.font = `800 ${z}px "Grenze Gotisch",serif`; c.globalAlpha = e; const X = x + dx, Y = q + dy - (1 - e) * 40; c.lineWidth = z * 0.2; c.strokeStyle = '#05090b'; c.strokeText(n, X, Y + z * 0.045); c.lineWidth = z * 0.075; c.strokeStyle = '#0f6a57'; for (let i = 5; i > 0; i--) c.strokeText(n, X, Y + i * z * 0.014); c.strokeStyle = '#0a1c1d'; c.strokeText(n, X, Y); const g = c.createLinearGradient(0, Y - z * 0.72, 0, Y + z * 0.16); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#f3ecdb'); g.addColorStop(0.52, '#c4ab74'); g.addColorStop(1, '#fff3cf'); c.fillStyle = g; c.fillText(n, X, Y); } };
+  // duas metades levemente deslocadas ao longo do corte
+  const x0 = w * 0.03, y0 = y + s * 1.02, x1 = w * 0.98, y1 = y - s * 0.42, off = 3.2 * cut;
+  for (const q of [0, 1]) { c.save(); c.beginPath(); c.moveTo(-20, y0 + (x0 + 20) * (y0 - y1) / (x1 - x0)); c.lineTo(w + 20, y1 - (w + 20 - x1) * (y0 - y1) / (x1 - x0)); if (q) { c.lineTo(w + 20, h); c.lineTo(-20, h); } else { c.lineTo(w + 20, -20); c.lineTo(-20, -20); } c.closePath(); c.clip(); text(q ? -off : off, q ? off * 0.5 : -off * 0.5); c.restore(); }
+  if (cut > 0) { const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(98,240,196,0)'); g.addColorStop(0.25, '#62f0c4'); g.addColorStop(0.75, '#ffffff'); g.addColorStop(1, 'rgba(255,255,255,0)'); const X = x0 + (x1 - x0) * cut, Y = y0 + (y1 - y0) * cut, th = 2.6 + 9 * Math.max(0, 1 - (t - 0.7) * 1.6); c.globalAlpha = 1; c.fillStyle = g; c.shadowColor = '#62f0c4'; c.shadowBlur = 12; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + X) / 2, (y0 + Y) / 2 - th, X, Y); c.quadraticCurveTo((x0 + X) / 2, (y0 + Y) / 2 + th, x0, y0); c.fill(); }
+  c.restore();
+}
+let logoT = 0;
+painters.stage = (g, W, H, tier, t) => { const r = net.room; lobbyStage(g, W, H, t, r ? r.m.map(m => ({ ...m.card, ready: m.ready })) : [{ ...card(), ready: 1 }], +tier || 0); };
+
+function frame(n) {
+  requestAnimationFrame(frame); const dt = Math.min(0.05, (n - last) / 1000 || 0); last = n; T += dt;
+  if (st.classList.contains('play')) { play.frame(dt); if (play.run) return; K.tickLive(T); return; }
+  K.tickLive(T); acc += dt; if (acc < 1 / 31) return; logoT += acc; acc = 0;
+  if (ui.name === 'title' || ui.name === 'boot') { title(c, w, h, T); logo(logoT); } else if (ui.name === 'hub' && A.S) { const s = A.S; camp(c, w, h, T, card(), s.team.map(id => s.shadows.find(z => z.id === id)).filter(Boolean), Math.min(8, s.rank)); }
+}
+
+net.on.change = soft => { if (!play.run && ui.name === 'coop' && !document.activeElement?.matches?.('#rcode') && !st.classList.contains('play')) { if (soft && (net.room || $('#sheet').className)) return; draw(); } };
+net.on.toast = (m, k) => K.toast(m, k);
+A.onConflict = conflict; A.onLogout = () => { net.close(); K.toast('Sua sessão expirou. Entre de novo', 'bad'); if (!play.run) go('title', null, true); else play.after = () => go('title', null, true); };
+setGo(go); play.conf = confBody;
+
+addEventListener('resize', size); visualViewport?.addEventListener('resize', size);
+document.addEventListener('input', e => { const k = e.target.dataset?.set; if (k) { A.set[k] = +e.target.value; applySet(); } });
+document.addEventListener('pointerdown', () => unlock(), { passive: true });
+document.addEventListener('contextmenu', e => { if (!e.target.matches?.('input,.code')) e.preventDefault(); });
+document.addEventListener('visibilitychange', () => { pauseAudio(document.hidden); if (document.hidden) { play.hide(); if (A.acc) push(); } });
+document.addEventListener('keydown', e => { if (e.code === 'Escape' && !play.run) back(); });
+// Botão voltar do Android fecha folhas e telas em vez de sair do jogo.
+try { history.pushState({ g: 1 }, ''); addEventListener('popstate', () => { if (back()) history.pushState({ g: 1 }, ''); }); } catch { /* moldura sem histórico */ }
+
+async function boot() {
+  ui.name = 'boot'; K.installFrames(); K.bindActions(document.body); applySet(); size(); requestAnimationFrame(frame);
+  await Promise.race([Promise.all(['700 20px "Grenze Gotisch"', '800 20px "Grenze Gotisch"', '500 16px Barlow', '600 16px Barlow', '700 16px Barlow'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
+  music('menu'); await probe(); if (A.acc && A.online) await resume(); else if (A.acc) { A.sync = 'off'; load(); }
+  go('title', null, true); document.body.dataset.ready = '1';
+}
+if (location.hash === '#teste') Object.assign(window, { A, D, ui, go, play, net, draw });
+boot();

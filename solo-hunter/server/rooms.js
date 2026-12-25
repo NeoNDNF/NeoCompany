@@ -62,7 +62,7 @@ function snapshot(r) {
 
 function finish(r) {
   const R = r.run, won = R.state === 'won', secs = Math.round((Date.now() - r.t0) / 1000), table = R.players.map(p => ({ id: p.id, name: p.name, dmg: Math.round(p.dmg), kills: Object.values(p.loot.kills).reduce((a, b) => a + b, 0), rev: p.loot.revives })).sort((a, b) => b.dmg - a.dmg);
-  for (const c of r.m.values()) { const p = R.players.find(q => q.id === c.id); if (p) send(c, { t: 'end', won, boss: R.lastBoss || null, wave: R.wave, floor: R.floor, secs, l: lootOf(p), table, n: R.n }); }
+  for (const c of r.m.values()) { const p = R.players.find(q => q.id === c.id); if (!p) continue; const m = { t: 'end', won, boss: R.lastBoss || null, wave: R.wave, floor: R.floor, secs, l: lootOf(p), table, n: R.n }; if (c.ws) send(c, m); else c.pend = m; }
   r.run = null; for (const c of [...r.m.values()]) if (!c.ws) leave(c); if (rooms.has(r.code)) push(r);
 }
 
@@ -107,6 +107,7 @@ export async function onMessage(c, d, store) {
 }
 export function attach(c) { // entrou ou voltou
   const old = online.get(c.id);
+  if (old?.pend) { send(c, old.pend); old.pend = null; }
   if (old && old !== c) { if (old.ws) { send(old, { t: 'bye', m: 'Sua conta entrou em outro aparelho' }); old.ws.close(4001); } clearTimeout(old.gone); if (old.room) { c.room = old.room; c.ready = old.ready; c.realm = old.realm; c.room.m.set(c.id, c); old.room = null; } }
   online.set(c.id, c); const r = c.room, p = r?.run?.players.find(q => q.id === c.id); if (p) { p.auto = false; p.remote = true; sendInit(r, c); } else if (r) push(r);
 }

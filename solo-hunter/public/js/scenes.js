@@ -46,14 +46,14 @@ export function title(c, w, h, t) {
 
 export function hunterBig(c, x, y, k, card, t, fl = 1) {
   c.save(); c.translate(x, y); c.scale(k * fl, k); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(1, 1, 19, 5.5, 0, 0, TAU); c.fill(); const f = (t * 0.32) % 1; S.hero(c, { look: card.look, ak: card.ak, f, idle: true });
-  const long = ['lanca', 'foice'].includes(card.wcls); c.save(); c.translate(11.4, -13.6 + sin(f * TAU) * 0.7); c.rotate((long ? -1.3 : -0.8) + sin(t * 2) * 0.02); c.scale(0.9, 0.9); S.drawWeapon(c, card.wk, card.wstar || 0, t); S.S(c, 'M-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z', S.dark(D.LOOK.skin[card.look.skin], 0.1), { lw: 1.4 }); c.restore(); c.restore();
+  const long = ['lanca', 'foice'].includes(card.wcls); c.save(); c.translate(long ? 15 : 12, -13.6 + sin(f * TAU) * 0.7); c.rotate((long ? -1.08 : -0.72) + sin(t * 2) * 0.02); c.scale(0.9, 0.9); S.drawWeapon(c, card.wk, card.wstar || 0, t); S.S(c, 'M-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z', S.dark(D.LOOK.skin[card.look.skin], 0.1), { lw: 1.4 }); c.restore(); c.restore();
 }
 
 // acampamento da guilda: fogueira, tendas, portal ao longe
 export function camp(c, w, h, t, card, team, tier) {
-  const b = D.BIOMES[tier], g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#101d26'); g.addColorStop(0.5, '#23454f'); g.addColorStop(0.72, '#5b6f62'); g.addColorStop(1, '#1a2826'); c.fillStyle = g; c.fillRect(0, 0, w, h); const gy = h * 0.7, q = min(w / 400, h / 480);
+  const b = D.BIOMES[tier], g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#101d26'); g.addColorStop(0.5, '#23454f'); g.addColorStop(0.72, '#5b6f62'); g.addColorStop(1, '#1a2826'); c.fillStyle = g; c.fillRect(0, 0, w, h); const gy = h * 0.545, q = min(w / 400, h / 480);
   const R = S.rng(41); c.fillStyle = '#fff'; for (let i = 0; i < 46; i++) { c.globalAlpha = 0.15 + 0.5 * Math.abs(sin(t * 0.6 + i)); c.fillRect(R() * w, R() * h * 0.42, 1.5, 1.5); } c.globalAlpha = 1;
-  ridge(c, w, h, h * 0.6, h * 0.3, 5, '#24474f', 34); portal(c, w * 0.82, h * 0.4, 34 * q, t, tier === 8 ? '#f3ecdb' : b.glow, '#fff'); ridge(c, w, h, h * 0.68, h * 0.16, 19, '#1a363b', 28);
+  ridge(c, w, h, h * 0.47, h * 0.26, 5, '#24474f', 34); portal(c, w * 0.5, h * 0.335, 52 * q, t, tier === 8 ? '#f3ecdb' : b.glow, '#fff'); ridge(c, w, h, h * 0.54, h * 0.14, 19, '#1a363b', 28);
   c.fillStyle = '#2b3a30'; c.beginPath(); c.moveTo(0, h); c.lineTo(0, gy); c.quadraticCurveTo(w * 0.5, gy - 22 * q, w, gy + 4); c.lineTo(w, h); c.fill(); c.fillStyle = '#223027'; c.beginPath(); c.ellipse(w * 0.5, gy + 52 * q, w * 0.62, 42 * q, 0, 0, TAU); c.fill();
   // tendas e estandarte
   const tent = (x, y, s, col) => { c.save(); c.translate(x, y); c.scale(s, s); S.S(c, 'M-62 0L-4 -78L6 -78L58 0z', col, { ox: -9, oy: -3, lw: 2.4 }); S.S(c, 'M-14 0L0 -58L16 0z', '#141c1f', { lw: 2 }); S.S(c, 'M-14 0L0 -58L-22 -4z', S.lite(col, 0.18), { lw: 1.8 }); c.strokeStyle = S.INK; c.lineWidth = 3; c.beginPath(); c.moveTo(1, -78); c.lineTo(1, -94); c.stroke(); S.S(c, `M2 -94L${22 + sin(t * 3) * 2} -89L2 -83z`, '#ff5238', { lw: 1.5 }); c.restore(); };
@@ -65,7 +65,7 @@ export function camp(c, w, h, t, card, team, tier) {
   // sombras atrás do caçador
   const pos = [[0.27, 34, 1.5], [0.68, 28, 1.45], [0.12, 58, 1.6], [0.9, 78, 1.6], [0.38, 12, 1.2], [0.6, 8, 1.2]]; team.slice(0, 6).map((s, i) => [s, ...pos[i]]).sort((a, b2) => a[2] - b2[2]).forEach(([s, x, y, k], i) => S.blit(c, S.sprite(s.b, Math.floor(t * 2.2 + i * 3) % 8, ['s', 's1', 's2'][s.star], 1), x * w, gy + y * q, x < 0.5 ? 1 : -1, k * q, k * q));
   hunterBig(c, w * 0.49, gy + 82 * q, 3.15 * q, card, t);
-  const f = c.createLinearGradient(0, h * 0.82, 0, h); f.addColorStop(0, 'rgba(11,18,22,0)'); f.addColorStop(1, '#0d161a'); c.fillStyle = f; c.fillRect(0, h * 0.82, w, h * 0.2);
+  const f = c.createLinearGradient(0, h * 0.66, 0, h); f.addColorStop(0, 'rgba(11,18,22,0)'); f.addColorStop(1, '#0d161a'); c.fillStyle = f; c.fillRect(0, h * 0.66, w, h * 0.34);
 }
 
 // palco do grupo no lobby
