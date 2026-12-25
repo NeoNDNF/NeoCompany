@@ -68,6 +68,7 @@ function event(r, e, me) {
     case 'sh': r.shots.push({ id: e[1], x: e[2], y: e[3], vx: e[4], vy: e[5], r: e[6], life: e[7], foe: e[8], col: e[9], st: e[10], home: e[11] }); return;
     case 'sx': r.shots = r.shots.filter(s => s.id !== e[1]); return;
     case 'z': r.zones.push({ ...e[1], t: 0, srcId: e[1].src }); return;
+    case 'zx': r.zones = r.zones.filter(z => z.id !== e[1]); return;
     case 'orb': r.orbs.push(e[1]); return;
     case 'orbx': r.orbs = r.orbs.filter(o => o.id !== e[1]); break;
     case 'clr': r.shots = []; r.zones = []; return;

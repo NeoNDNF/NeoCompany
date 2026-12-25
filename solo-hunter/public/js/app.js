@@ -13,6 +13,9 @@ export function applySet() { vol.music = A.set.music; vol.sfx = A.set.sfx; vol.b
 export function load() { const raw = ls.get(key()); A.S = raw ? cleanSave(raw, A.acc?.name || raw.name) : null; if (A.S) rollDaily(A.S, !!A.acc); return A.S; }
 export function start(name) { A.S = newSave(name); rollDaily(A.S, !!A.acc); commit(); }
 export function adopt(raw, name) { A.S = cleanSave(raw, name); rollDaily(A.S, !!A.acc); commit(); }
+// Partida solo em andamento: se o celular fechar o jogo no meio, o saque não se perde.
+export const keepRun = v => { if (v) ls.set('run', { ...v, own: key() }); else ls.del('run'); };
+export const lostRun = () => { const v = ls.get('run'); return v?.own === key() ? v : null; };
 export const card = () => publicCard(A.S), power = () => derive(A.S).power;
 
 let tm = null, busy = false, again = false;

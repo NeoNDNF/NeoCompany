@@ -22,7 +22,7 @@ const scr = {};
 export function go(name, arg = null, back) {
   if (!back && ui.name !== name && !['title', 'boot'].includes(ui.name)) { ui.hist.push([ui.name, ui.arg]); if (ui.hist.length > 12) ui.hist.shift(); }
   if (ROOT.includes(name)) ui.hist = name === 'hub' ? [] : [['hub', null]];
-  ui.name = name; ui.arg = arg; ui.try = null; shut(true); draw(true);
+  ui.name = name; ui.arg = arg; ui.try = null; shut(true); draw(true); if (name === 'hub') play.recover();
 }
 const ROOT = ['hub', 'hunter', 'gates', 'army', 'forge'];
 export function back() { if (shut()) return true; if (play.run) { play.pause(); return true; } const p = ui.hist.pop(); if (!p) return false; ui.name = p[0]; ui.arg = p[1]; ui.try = null; draw(true); return true; }

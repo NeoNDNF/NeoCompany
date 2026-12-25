@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as D from '../public/js/data.js';
 import * as R from '../public/js/rules.js';
-import { createRun, makePlayer, step, chooseBoon, castSkill, castUlt, startDodge, W, H } from '../public/js/engine.js';
+import { createRun, makePlayer, step, chooseBoon, castSkill, castUlt, startDodge, rollBoons, W, H } from '../public/js/engine.js';
 import { drive } from '../public/js/bot.js';
 
 const hero = (S, i = 0) => makePlayer(i, 'p' + i, S.look, R.derive(S), i);
@@ -28,3 +28,16 @@ test('co-op escala com o grupo e todos ganham saque', () => {
 test('castelo e abismo avançam de andar', () => { const c = sim({ mode: 'castle', tier: 0, castle: 'sombrio', floor: 1 }, 1, 3e4, 60); assert.ok(c.r.floor > 3 || c.r.state === 'won'); const a = sim({ mode: 'abyss', tier: 1, floor: 1 }, 1, 3e4, 60); assert.ok(a.r.floor > 3); });
 test('sem jogar, o caçador fraco perde', () => { const p = hero(R.newSave('t')), r = createRun({ mode: 'portal', tier: 6, players: [p] }); for (let i = 0; i < 30 * 120 && r.state !== 'lost'; i++) { step(r, 1 / 30); r.ev.length = 0; if (r.offers[p.id]) chooseBoon(r, p.id, 0); } assert.equal(r.state, 'lost'); });
 test('habilidade em recarga e especial vazio não disparam', () => { const p = hero(R.newSave('t')), r = createRun({ mode: 'portal', tier: 0, players: [p] }); for (let i = 0; i < 90; i++) step(r, 1 / 30); assert.ok(castSkill(r, p, 0)); assert.ok(!castSkill(r, p, 0)); assert.ok(!castSkill(r, p, 2)); p.ult = 10; assert.ok(!castUlt(r, p)); assert.ok(startDodge(r, p)); assert.ok(!startDodge(r, p)); });
+test('bênçãos quase esgotadas não travam a partida', () => {
+  const p = hero(R.newSave('t')), r = createRun({ mode: 'abyss', floor: 1, players: [p] }); for (const k in D.BOONS) p.bl[k] = D.BOONS[k].max;
+  p.bl.furia--; p.bl.pele--; assert.deepEqual(rollBoons(r, p).sort(), ['furia', 'pele']); p.bl.furia++; p.bl.pele++; assert.deepEqual(rollBoons(r, p), []);
+  r.wave = 2; r.state = 'clear'; r.stT = 0; step(r, 1 / 30); step(r, 1 / 30); assert.equal(r.state, 'ready');
+});
+test('inimigo congelado ou abatido não completa o golpe', () => {
+  for (const how of ['gelo', 'morte']) {
+    const p = hero(R.newSave('t')), r = createRun({ mode: 'portal', tier: 0, players: [p] }); p.st.atk = how === 'morte' ? 1e9 : 0; p.hp = p.max = 1e6; let e, i = 0;
+    p.atkCd = 1e9; for (; i < 3000 && !e; i++) { step(r, 1 / 60); e = r.en.find(q => q.st === 1 && r.zones.some(z => z.src === q)); } assert.ok(e);
+    if (how === 'morte') { p.atkCd = 0; p.x = e.x + e.r; p.y = e.y; } else { p.x = e.x + e.r; p.y = e.y; p.cds = [0, 0, 0]; p.st.skills[0] = { k: 'nova', lv: 1 }; castSkill(r, p, 0); }
+    for (let k = 0; k < 9; k++) step(r, 1 / 60); assert.ok(how === 'morte' ? e.dead : e.fz > 0, how); assert.ok(!r.zones.some(z => z.src === e), how);
+  }
+});

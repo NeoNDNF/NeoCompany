@@ -42,3 +42,4 @@ test('missões e conquistas pagam uma vez só', () => {
   S.stats.kills = 1e6; const a = D.ACHS.find(z => z[3] === 'kills'); assert.ok(R.claimAch(S, a[0]) > 0); assert.equal(R.claimAch(S, a[0]), 0);
 });
 test('redistribuir devolve exatamente os pontos do nível', () => { const S = rich(); R.upSkill(S, 'giro'); S.attr.str = S.pts; S.pts = 0; R.respec(S); assert.equal(S.pts, 3 * (S.lvl - 1)); assert.equal(S.sp, S.lvl - 1); });
+test('com o inventário cheio a loja recusa em vez de perder o item', () => { const S = R.newSave('t'); while (S.inv.length < 200) S.inv.push(R.makeItem('faca')); S.cash = 1e6; assert.match(R.buy(S, 'ferro'), /cheio/); assert.equal(S.cash, 1e6); assert.equal(S.inv.length, 200); });

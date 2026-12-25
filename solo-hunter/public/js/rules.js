@@ -155,6 +155,7 @@ export function makeItem(k, affN = 0, star = 0) {
 export function buy(S, k) {
   const it = ITEMS[k];
   if (S.rank < it.r) return 'Exige rank ' + D.RANKS[it.r];
+  if (S.inv.length >= 200) return 'Inventário cheio. Venda ou funda algo antes';
   if (!spend(S, { cash: it.price })) return 'Cash insuficiente';
   S.inv.push(makeItem(k)); return null;
 }

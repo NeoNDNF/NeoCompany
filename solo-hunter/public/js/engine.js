@@ -163,10 +163,12 @@ export function hitEnemy(r, e, base, o = {}) {
   ev(r, 'dn', r1(e.x), r1(e.y - e.r * 1.6), d, o.kind || (crit ? 1 : 0), e.id);
   if (e.hp <= 0) kill(r, e, p); return d;
 }
-function freeze(r, e, t) { if (e.boss) return; e.fz = Math.max(e.fz, t); ev(r, 'fx', 'ice', r1(e.x), r1(e.y)); }
+// Golpe anunciado some junto com quem o preparava.
+function hush(r, e) { for (const z of r.zones) if (z.src === e && z.t < z.tel + r.lag) { z.t = 1e3; ev(r, 'zx', z.id); } }
+function freeze(r, e, t) { if (e.boss) return; if (e.st === 1) { hush(r, e); rest(e, 0.8); e.z = 0; } e.fz = Math.max(e.fz, t); ev(r, 'fx', 'ice', r1(e.x), r1(e.y)); }
 
 function kill(r, e, p) {
-  e.dead = true; e.hp = 0;
+  e.dead = true; e.hp = 0; hush(r, e);
   ev(r, 'die', e.id, r1(e.x), r1(e.y), e.key, e.boss ? 2 : e.elite ? 1 : 0);
   const mult = lootMul(r), t = r.T, C = curve(D.RUN_CASH, t) * mult, X = curve(D.RUN_EXP, t) * mult, share = r.mode === 'portal' ? 1 : 0.15;
   let c = 0, x = 0, s = 0;
@@ -292,7 +294,7 @@ function stepShots(r, dt) {
     if (s.st !== 'wave') for (const b of r.ob) if (hyp(b.x - s.x, b.y - s.y) < b.r * 0.8) { s.life = 0; s.dead = 1; }
     if (s.life <= 0) { s.dead = 1; if (s.life > -5) ev(r, 'sx', s.id, r1(s.x), r1(s.y)); continue; }
     if (s.foe) {
-      for (const p of r.players) if (!p.down && hyp(p.x - s.x, p.y - s.y) < s.r + PR * 0.75) { const was = p.ifr > 0; hitPlayer(r, p, s.dmg, null); if (!was) { s.dead = 1; ev(r, 'sx', s.id, r1(s.x), r1(s.y)); break; } }
+      for (const p of r.players) if (!p.down && !p.gone && hyp(p.x - s.x, p.y - s.y) < s.r + PR * 0.75) { const was = p.ifr > 0; hitPlayer(r, p, s.dmg, null); if (!was) { s.dead = 1; ev(r, 'sx', s.id, r1(s.x), r1(s.y)); break; } }
       if (!s.dead) for (const z of r.sh) if (!z.down && hyp(z.x - s.x, z.y - s.y) < s.r + 12) { hitShadow(r, z, s.dmg); s.dead = 1; ev(r, 'sx', s.id, r1(s.x), r1(s.y)); break; }
     } else for (const e of r.en) if (!e.dead && e.born <= 0 && hyp(e.x - s.x, e.y - s.y) < s.r + e.r && !(s.hits && s.hits.has(e.id))) {
       hitEnemy(r, e, s.dmg, { p: byId(r, s.own), kn: 90, a: atan(s.vy, s.vx), kind: s.kind });
@@ -373,7 +375,7 @@ export function castSkill(r, p, i) {
   else if (s.k === 'estocada') { p.dx = Math.cos(a); p.dy = Math.sin(a); p.dashT = 0.3; p.ifr = Math.max(p.ifr, 0.45); addZone(r, { k: 'l', x: p.x, y: p.y, a, len: 185, w: 58, tel: 0.12, dmg: dm, own: p.id, col: '#62f0c4', st: 'thrust' }); ev(r, 'dash', p.id, r1(a * 100) / 100, 0.3); }
   else if (s.k === 'laminas') for (let q = 0; q < 6; q++) shoot(r, p.x, p.y - 10, a + (q - 2.5) * 0.42, 260, { r: 8, life: 2.2, dmg: dm, own: p.id, col: '#7fd8ff', st: 'blade', home: 7 });
   else if (s.k === 'nova') addZone(r, { k: 'c', x: p.x, y: p.y, r: 135 * rg, tel: 0.1, dmg: dm, own: p.id, col: '#b7ecff', st: 'nova', fz: 1.6 });
-  else if (s.k === 'egide') { for (const q of alive(r)) if (q === p || hyp(q.x - p.x, q.y - p.y) < 170) { q.shield = Math.max(q.shield, q.max * 0.28 * D.skillMul(s.lv)); q.shT = 6; ev(r, 'fx', 'shield', r1(q.x), r1(q.y)); } }
+  else if (s.k === 'egide') { for (const q of alive(r)) if (q === p || hyp(q.x - p.x, q.y - p.y) < 170) { q.shT = q.shield > 0 ? Math.max(q.shT, 6) : 6; q.shield = Math.max(q.shield, q.max * 0.28 * D.skillMul(s.lv)); ev(r, 'fx', 'shield', r1(q.x), r1(q.y)); } }
   else if (s.k === 'chuva') addZone(r, { k: 'swords', x: p.x, y: p.y, n: 9, dur: 1.6, dmg: dm, own: p.id });
   else if (s.k === 'passo') { const L = r.en.filter(z => !z.dead && z.born <= 0).sort((u, v) => hyp(u.x - p.x, u.y - p.y) - hyp(v.x - p.x, v.y - p.y)).slice(0, 4); p.ifr = Math.max(p.ifr, 0.7); const reps = L.length < 4 && L[0]?.boss ? [L[0], L[0], L[0], ...L.slice(1)] : L; for (const z of reps) { ev(r, 'cut', r1(z.x), r1(z.y), r1(rnd(0, TAU))); hitEnemy(r, z, dm, { p, crit: 100 }); } const z = L[0]; if (z) { p.x = clamp(z.x - Math.cos(a) * -(z.r + 24), 40, W - 40); p.y = clamp(z.y - Math.sin(a) * -(z.r + 24), 50, H - 40); bound(r, p, PR); ev(r, 'tp', p.id, r1(p.x), r1(p.y)); } }
   else if (s.k === 'buraco') addZone(r, { k: 'hole', x: e.x, y: e.y, r: 74 * rg, dur: 3, dmg: dm, own: p.id, col: '#8a6bff' });
@@ -523,7 +525,7 @@ const ATK = {
 // ---------- bênçãos ----------
 export function rollBoons(r, p) {
   const out = [], pool = Object.keys(D.BOONS).filter(k => (p.bl[k] || 0) < D.BOONS[k].max && !(k === 'cura' && p.hp > p.max * 0.8) && !(k === 'legiao' && !p.st.team.length) && !(k === 'fenix' && p.bl.fenix));
-  while (out.length < 3 && pool.length) { const x = Math.random(), rar = x < 0.07 ? 2 : x < 0.36 ? 1 : 0, L = pool.filter(k => D.BOONS[k].r === rar && !out.includes(k)); if (L.length) out.push(pick(L)); }
+  while (out.length < Math.min(3, pool.length)) { const x = Math.random(), rar = x < 0.07 ? 2 : x < 0.36 ? 1 : 0, L = pool.filter(k => D.BOONS[k].r === rar && !out.includes(k)); if (L.length) out.push(pick(L)); }
   return out;
 }
 export function giveBoon(r, p, k) {
@@ -567,7 +569,7 @@ export function step(r, dt) {
       break;
     }
     case 'bossout': if (r.stT <= 0) { if (r.mode === 'portal' || r.mode === 'exam') { r.state = 'won'; ev(r, 'won', r.lastBoss); } else endWave(r); } break;
-    case 'clear': if (r.stT <= 0) { if (boonDue(r)) { r.state = 'bless'; r.stT = 16; for (const p of r.players) if (!p.gone) { if (p.down) { p.down = false; p.hp = Math.round(p.max * 0.3); } r.offers[p.id] = rollBoons(r, p); } ev(r, 'bless'); } else next(r); } break;
+    case 'clear': if (r.stT <= 0) { if (boonDue(r)) { r.state = 'bless'; r.stT = 16; for (const p of r.players) if (!p.gone) { if (p.down) { p.down = false; p.hp = Math.round(p.max * 0.3); } const o = rollBoons(r, p); if (o.length) r.offers[p.id] = o; } ev(r, 'bless'); } else next(r); } break;
     case 'bless': if (r.co && r.stT <= 0) for (const id in r.offers) chooseBoon(r, r.players.find(p => String(p.id) === id).id, 0); if (!Object.keys(r.offers).length) next(r); break;
   }
 }

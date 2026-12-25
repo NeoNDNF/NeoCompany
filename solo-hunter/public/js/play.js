@@ -3,7 +3,7 @@ import * as D from './data.js';
 import * as R from './rules.js';
 import * as K from './kit.js';
 import * as S from './sprites.js';
-import { A, commit } from './app.js';
+import { A, commit, keepRun, lostRun } from './app.js';
 import { createRun, makePlayer, step, startDodge, castSkill, castUlt, chooseBoon } from './engine.js';
 import { drive, autoCast } from './bot.js';
 import { View } from './view.js';
@@ -89,6 +89,7 @@ function flow(r, me, dt) {
   if (!play.co && (r.state === 'won' || r.state === 'lost')) { over += dt; if (over > (r.state === 'won' ? 0.7 : 1.5)) { const run = r; end(r.state === 'won', { loot: me.loot, secs: r.t, floor: r.floor, n: 1, run, me }); } }
 }
 function hear(r, e) {
+  if (e[0] === 'clear' || e[0] === 'won') stash();
   if (e[0] === 'boss') { const b = D.BOSSES[e[1]]; music('boss', Math.round(r.biome % 5) - 2); ban(b.n, b.ttl, 'boss'); }
   else if (e[0] === 'wave') { if (r.mode === 'portal') ban(e[1] === r.waves ? 'Última onda' : `Onda ${e[1]}`, e[1] === 1 ? D.BIOMES[r.biome].n : ''); else ban(r.mode === 'abyss' ? `Profundidade ${e[2]}` : `Andar ${e[2]}`, ''); music('battle', Math.round((r.biome || 0) % 5) - 2); }
   else if (e[0] === 'won') { music(null); ban(r.mode === 'exam' ? 'Aprovado' : r.mode === 'castle' ? 'Castelo conquistado' : 'Portal fechado', ''); sfx('rank'); } else if (e[0] === 'lost') { music(null); sfx('fail'); ban('Você caiu', ''); }
@@ -133,10 +134,17 @@ actions.quit = () => ask('Sair da partida?', 'Você fica com o que ganhou até a
 actions.auto = (v, b) => { play.auto = !play.auto; b.style.color = play.auto ? 'var(--mint)' : ''; ban(play.auto ? 'Automático' : 'Manual', ''); };
 actions.talk = () => { const o = $('.says.hud', root()); if (o) return o.remove(); const e = document.createElement('div'); e.className = 'says hud'; e.innerHTML = D.PHRASES.map((p, i) => `<button data-a="sayHud" data-v="${i}">${p}</button>`).join(''); root().append(e); };
 actions.sayHud = v => { net.send({ t: 'say', i: +v }); $('.says.hud', root())?.remove(); };
-play.hide = () => { if (play.run && !play.co && !play.paused) play.pause(); };
+const stash = () => { const r = play.run, L = play.me?.loot; if (!r || play.co || !(L.exp || L.cash || L.items.length)) return; keepRun({ o: play.o, won: r.state === 'won', loot: L, secs: r.t, floor: r.floor, biome: r.biome, lastBoss: r.lastBoss || null }); };
+// O Android pode fechar o jogo em segundo plano. Na volta, o que já tinha sido ganho é entregue.
+play.recover = () => {
+  const v = lostRun(); if (!v || play.run || !A.S) return false; keepRun(null); if (!v.o || !v.loot?.kills) return false;
+  play.o = v.o; play.co = false; stage().classList.add('play'); finish(!!v.won, { loot: v.loot, secs: v.secs, floor: v.floor, n: 1, run: { biome: v.biome, lastBoss: v.lastBoss }, note: v.won ? '' : 'A partida foi interrompida' }); return true;
+};
+play.hide = () => { stash(); if (play.run && !play.co && !play.paused) play.pause(); };
 
 // ---------- fim: guarda o saque ----------
 function bank(won, x) {
+  R.rollDaily(A.S, !!A.acc); if (!play.co) keepRun(null);
   const s = A.S, L = x.loot, o = play.o, before = { lvl: s.lvl, exp: s.exp, sk: Object.keys(s.skills) }, sum = Object.values(L.kills).reduce((a, b) => a + b, 0);
   s.cash += Math.round(L.cash); s.ess += Math.round(L.ess); s.gems += L.gems || 0; const up = R.addExp(s, L.exp); let sold = 0; for (const i of L.items) if (s.inv.length < 200) s.inv.push(i); else { s.cash += R.sellPrice(i); sold++; }
   for (const k in L.kills) s.codex[k] = (s.codex[k] || 0) + L.kills[k]; delete s.codex.examinador; s.stats.kills += sum; s.stats.bosses += L.bosses.length + (won && o.mode === 'exam' ? 1 : 0); s.stats.perfect += L.perfect; s.stats.floors += o.mode === 'castle' ? L.floors : 0; s.stats.revives += L.revives; s.stats.runs++; s.stats.time += Math.round(x.secs); if (x.n > 1 && won) s.stats.coop++;
@@ -149,7 +157,10 @@ function bank(won, x) {
   return { up, before, sold, rec, sk: Object.keys(s.skills).filter(k => !before.sk.includes(k)), kills: sum };
 }
 function end(won, x) {
-  if (!play.run && !play.co) return; const g = bank(won, x); shut(true); play.run = null; play.paused = false; over = 0; joy = null; try { wake?.release(); } catch { /* já solto */ } wake = null;
+  if (!play.run && !play.co) return; finish(won, x);
+}
+function finish(won, x) {
+  const g = bank(won, x); shut(true); play.run = null; play.paused = false; over = 0; joy = null; try { wake?.release(); } catch { /* já solto */ } wake = null;
   root().innerHTML = ''; hud = {}; rez = { won, x, g, o: play.o, got: [] };
   const Bs = x.loot.bosses.filter(b => D.BOSSES[b]?.aura); if (Bs.length && (won || play.o.mode !== 'portal')) { rez.q = Bs.slice(-4); return extStart(); } results();
 }
