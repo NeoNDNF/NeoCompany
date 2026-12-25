@@ -22,12 +22,14 @@ export const curve = (arr, t) => {
   return arr[i] * Math.pow(arr[i + 1] / arr[i], t - i);
 };
 
-export const expNeed = l => Math.round(40 + 24 * l + 4.2 * l * l);
+// do 105 em diante cada nível pesa mais: a reta final até o Renascer é uma jornada
+const expBase = l => Math.round(40 + 24 * l + 4.2 * l * l);
+export const expNeed = l => Math.round(expBase(l) * (l < 105 ? 1 : 1.2 + (l - 105) * 0.11));
 // EXP de uma partida completa: o bastante para cruzar o rank em N partidas.
 export const RUN_EXP = RANK_LVL.map((lo, t) => {
   const hi = RANK_LVL[t + 1] || MAX_LVL;
   let s = 0;
-  for (let l = lo; l < hi; l++) s += expNeed(l);
+  for (let l = lo; l < hi; l++) s += expBase(l);
   return Math.round(s / RUNS_PER_RANK[t]);
 });
 
@@ -81,6 +83,9 @@ const list = [
   W('presa', 'Presa do Rei Sombrio', 2, 'katana', 84, 9000, '#8b9bb5', '#1c2233', 'Castelo Sombrio'),
   W('tridente', 'Tridente Infernal', 4, 'lanca', 250, 80000, '#ff5a2a', '#4a0f0a', 'Castelo Infernal'),
   W('eter', 'Fragmento do Éter', 6, 'adaga', 700, 640000, '#c8fff4', '#3f7fae', 'Cidadela do Éter'),
+  W('horizonte', 'Horizonte de Eventos', 8, 'foice', 1520, 5000000, '#ffb45a', '#16181d', 'Portal N'),
+  W('rosa', 'Rosa de Ferro', 7, 'katana', 1040, 1900000, '#ff6a8a', '#3a2028', 'Palácio das Rosas'),
+  W('punhais', 'Presas do Monarca', 8, 'adaga', 1600, 5400000, '#b58cff', '#150e26', 'Torre do Nada'),
 
   A('trapos', 'Trapos de Viajante', 0, 3, 0, '#6a6258', '#3d3832', 'Início'),
   A('ferrugem', 'Armadura de Ferro Enferrujada', 0, 7, 90, '#9a7a62', '#5a3d2e'),
@@ -103,7 +108,9 @@ const list = [
   A('trevas', 'Manto das Trevas', 5, 275, 200000, '#6a4f8a', '#1a1026', 'Portal S'),
   A('mantoapo', 'Manto do Apocalipse', 6, 520, 610000, '#d8564a', '#2a1212', 'Portal SS'),
   A('jardim', 'Casca do Jardim Morto', 7, 820, 1800000, '#cfe0a0', '#4d5a2a', 'Portal G'),
-  A('vazioa', 'Véu do Nada', 8, 1200, 5000000, '#f7f4ee', '#0d0f12', 'Portal N')
+  A('vazioa', 'Véu do Nada', 8, 1200, 5000000, '#f7f4ee', '#0d0f12', 'Portal N'),
+  A('espinhos', 'Couraça de Espinhos', 7, 870, 1900000, '#c94a6a', '#2f3a22', 'Palácio das Rosas'),
+  A('monarcaa', 'Armadura do Monarca', 8, 1310, 5400000, '#3a2a5c', '#120c1e', 'Torre do Nada')
 ];
 const R = (k, n, r, c1, c2, desc, fx, src) => list.push({ k, t: 'r', n, r, c1, c2, desc, fx, src, price: 4000 * (r + 1) * (r + 1) });
 R('olho', 'Olho do Rei Sombrio', 2, '#8b9bb5', '#ff4a3d', '+12% de chance crítica', { crit: 12 }, 'Castelo Sombrio');
@@ -114,15 +121,44 @@ R('presav', 'Presa de Vampiro', 4, '#f3ecdb', '#8a1a2a', 'Cura 3% da vida a cada
 R('ampulheta', 'Ampulheta de Éter', 6, '#a9fff0', '#7a5a2a', 'Habilidades recarregam 18% mais rápido', { cdr: 18 }, 'Cidadela do Éter');
 R('pena', 'Pena do Arcanjo', 6, '#fff3c4', '#b08a3a', '+1 carga de esquiva', { dodge: 1 }, 'Cidadela do Éter');
 R('mascara', 'Máscara do Primeiro', 8, '#ffffff', '#111417', 'Começa cada partida com uma bênção rara', { boon: 1 }, 'Portal N');
+// relíquias dos portais: a terceira peça de cada conjunto
+R('dente', 'Colar de Dentes', 0, '#efe3c4', '#6a4a2a', '+7% de dano e +6% de cash', { atk: 7, cash: 6 }, 'Portal E');
+R('frasco', 'Frasco do Brejo', 1, '#9ade5a', '#2f4a2a', '+10% de vida e regenera 0,4% por segundo', { hp: 10, regen: 0.4 }, 'Portal D');
+R('tambor', 'Tambor de Guerra', 2, '#c9803a', '#5a2a18', '+9% de velocidade de ataque e +6% de dano', { aspd: 9, atk: 6 }, 'Portal C');
+R('lanterna', 'Lanterna das Almas', 3, '#a5f3ff', '#33506a', '+20% de dano das sombras e +10% de EXP', { shadow: 20, exp: 10 }, 'Portal B');
+R('perola', 'Pérola Abissal', 4, '#bfeaff', '#1f5a8a', '+14% de vida e +14% de defesa', { hp: 14, def: 14 }, 'Portal A');
+R('aureola', 'Auréola Partida', 5, '#ffe27a', '#4a1f3a', '+7% de crítico e +32% de dano crítico', { crit: 7, critd: 32 }, 'Portal S');
+R('brasao', 'Brasão das Cinzas', 6, '#ff7a4a', '#2a1512', '+16% de dano, mas recebe +6% de dano', { atk: 16, taken: 6 }, 'Portal SS');
+R('muda', 'Muda da Árvore Morta', 7, '#a7e07a', '#5a3b20', '+24% de vida e regenera 1,2% por segundo', { hp: 24, regen: 1.2 }, 'Portal G');
+R('polen', 'Pólen Dourado', 7, '#ffd35a', '#7a4a12', '+55% de cash e +25% de EXP', { cash: 55, exp: 25 }, 'Palácio das Rosas');
+R('coroaesp', 'Coroa de Espinhos', 7, '#e0506a', '#2f3a22', '+20% de dano e cura 2% por abate', { atk: 20, ls: 2 }, 'Palácio das Rosas');
+R('relogio', 'Relógio Parado', 8, '#f3ecdb', '#23262d', 'Recarga 24% mais rápida e +1 carga de esquiva', { cdr: 24, dodge: 1 }, 'Torre do Nada');
+R('coroam', 'Coroa do Monarca', 8, '#b58cff', '#1a1030', 'Sombras causam +55% de dano', { shadow: 55 }, 'Torre do Nada');
 export const ITEMS = Object.fromEntries(list.map(i => [i.k, i]));
 export const SHOP_W = list.filter(i => i.t === 'w' && !i.src).map(i => i.k);
 export const SHOP_A = list.filter(i => i.t === 'a' && !i.src).map(i => i.k);
+
+// Conjuntos: arma, armadura e relíquia do mesmo portal. b2 vale com duas peças, b3 com as três.
+export const SETS = [
+  { n: 'Tesouro Goblin', p: ['goblins', 'arcano', 'pedra', 'dente'], b2: { cash: 12 }, b3: { atk: 10 } },
+  { n: 'Fôlego do Brejo', p: ['tormenta', 'pantano', 'couraca', 'frasco'], b2: { hp: 8 }, b3: { aspd: 10 } },
+  { n: 'Guerra dos Clãs', p: ['senhororc', 'banshee', 'vale', 'tambor'], b2: { atk: 6 }, b3: { crit: 8 } },
+  { n: 'Corte Espectral', p: ['espectral', 'hidra', 'flamejantea', 'lanterna'], b2: { shadow: 12 }, b3: { cdr: 10 } },
+  { n: 'Fundo do Mar', p: ['leviata', 'celestial', 'escabismo', 'perola'], b2: { def: 14 }, b3: { hp: 16 } },
+  { n: 'Anjos Caídos', p: ['caos', 'arcanjo', 'trevas', 'aureola'], b2: { crit: 6 }, b3: { critd: 40 } },
+  { n: 'Último Império', p: ['fim', 'cinzas', 'mantoapo', 'brasao'], b2: { atk: 9 }, b3: { ls: 2, atk: 9 } },
+  { n: 'Jardim Morto', p: ['raiz', 'nome', 'jardim', 'muda'], b2: { hp: 12 }, b3: { regen: 1, atk: 12 } },
+  { n: 'O Nada', p: ['nulidade', 'horizonte', 'vazioa', 'mascara'], b2: { atk: 10 }, b3: { cdr: 12, critd: 40 } },
+  { n: 'Rosas Mortas', p: ['rosa', 'espinhos', 'coroaesp', 'polen'], b2: { aspd: 8 }, b3: { ls: 2, crit: 8 } },
+  { n: 'Regalia do Monarca', p: ['punhais', 'monarcaa', 'coroam', 'relogio'], b2: { shadow: 25 }, b3: { atk: 15, shadow: 25 } }
+];
+export const setOf = k => SETS.find(z => z.p.includes(k)) || null;
 
 export const AFFIX = {
   atk: ['Dano', 4, 10], crit: ['Chance crítica', 3, 7], critd: ['Dano crítico', 10, 24], aspd: ['Vel. de ataque', 4, 9],
   hp: ['Vida', 5, 11], cdr: ['Recarga', 3, 7], shadow: ['Dano das sombras', 6, 15], spd: ['Movimento', 3, 6], cash: ['Cash', 6, 15], ls: ['Cura por abate', 1, 2]
 };
-export const STAT_NAME = { atk: 'Dano', crit: 'Chance crítica', critd: 'Dano crítico', aspd: 'Velocidade de ataque', hp: 'Vida', cdr: 'Recarga', shadow: 'Dano das sombras', spd: 'Movimento', cash: 'Cash', ls: 'Cura por abate', def: 'Defesa', exp: 'EXP' };
+export const STAT_NAME = { atk: 'Dano', crit: 'Chance crítica', critd: 'Dano crítico', aspd: 'Velocidade de ataque', hp: 'Vida', cdr: 'Recarga', shadow: 'Dano das sombras', spd: 'Movimento', cash: 'Cash', ls: 'Cura por abate', def: 'Defesa', exp: 'EXP', regen: 'Vida por segundo' };
 
 // ---------- Atributos ----------
 export const ATTR = {
@@ -144,6 +180,10 @@ export const SKILLS = {
   chuva:    { n: 'Chuva de Espadas', lvl: 28, cd: 14, m: 1.05, x: 9, rt: [43, 54], tag: 'Vários alvos', d: '9 espadas caem sobre os inimigos.', col: '#fff0c9' },
   passo:    { n: 'Passo do Vazio', lvl: 38, cd: 12, m: 1.5, x: 1, rt: [34, 47], tag: 'Crítico certo', d: 'Surge atrás de até 4 inimigos e corta cada um com crítico.', col: '#b58cff' },
   buraco:   { n: 'Buraco Negro', lvl: 50, cd: 18, m: 0.8, x: 10, rt: [36, 32], tag: 'Puxa e prende', d: 'Puxa e esmaga inimigos por 3 s.', col: '#8a6bff' },
+  tempestade: { n: 'Coração da Tempestade', lvl: 24, cd: 14, m: 0.62, x: 9, rt: [38, 34], tag: 'Raios em volta', d: 'Por 5 s, raios caem sozinhos nos inimigos perto de você.', col: '#8fd0ff' },
+  contra:   { n: 'Contra-ataque', lvl: 33, cd: 10, m: 5.2, x: 1, rt: [20, 34], tag: 'Na hora certa', d: 'Postura de 1,1 s. Se te acertarem, você não sofre nada e devolve um corte devastador.', col: '#ff8a5a' },
+  ecos:     { n: 'Ecos do Caçador', lvl: 58, cd: 22, m: 0.42, x: 14, rt: [34, 44], tag: 'Dois clones', d: 'Dois reflexos seus lutam ao seu lado por 9 s.', col: '#7fe0c8' },
+  dragao:   { n: 'Dragão Espectral', lvl: 80, cd: 24, m: 6.5, x: 1.5, rt: [48, 52], tag: 'Corredor enorme', d: 'Um dragão de sombra atravessa a arena e deixa fogo no caminho.', col: '#5affc8' },
   frenesi:  { n: 'Frenesi', lvl: 65, cd: 20, m: 0, x: 0, rt: [27, 37], tag: 'Reforço e cura', d: 'Por 8 s, ataca duas vezes mais rápido e cada golpe cura você.', col: '#ff5a4a' }
 };
 // Habilidades aposentadas: quem tinha recebe a nova no mesmo nível e no mesmo espaço.
@@ -248,7 +288,15 @@ export const MOBS = {
   brutamonte: M('Carrasco Infernal', 'slam', hum({ skin: '#8a2a22', cloth: '#1f1212', hood: 1, wpn: 'machado', fat: 1, lava: 1 }), { hp: 2.8, atk: 1.6, spd: 46, r: 21, s: 1.5 }),
   fantasma: M('Fantasma Etéreo', 'cast', { f: 'ghost', c: '#c8fff4', c2: '#4aa8b8' }, { hp: 1, spd: 66, fly: 1 }),
   eterno: M('Guarda Etéreo', 'charge', hum({ skin: '#b8f0e8', cloth: '#3a7a9a', helm: 1, wpn: 'lanca', ghost: 1 }), { hp: 1.7, atk: 1.2, spd: 86, r: 15, s: 1.15 }),
-  prisma: M('Prisma Vigia', 'shoot', { f: 'golem', c: '#8ad8e8', c2: '#ffffff', crystal: 1 }, { hp: 1.6, spd: 40, r: 17, s: 1.1, tri: 1 })
+  prisma: M('Prisma Vigia', 'shoot', { f: 'golem', c: '#8ad8e8', c2: '#ffffff', crystal: 1 }, { hp: 1.6, spd: 40, r: 17, s: 1.1, tri: 1 }),
+  espinheiro: M('Cavaleiro de Espinhos', 'chase', hum({ skin: '#6a7a4a', cloth: '#8a2a44', helm: 1, wpn: 'espada', shield: 1 }), { hp: 1.8, spd: 68, r: 15, s: 1.15, armor: .2 }),
+  mariposa: M('Mariposa Pálida', 'dive', { f: 'bird', c: '#e8d0dc', c2: '#ff8ab0' }, { hp: 1, atk: 1.2, spd: 106, r: 13, s: 1.05, fly: 1 }),
+  dama: M('Dama das Pétalas', 'cast', { f: 'ghost', c: '#ffc8d8', c2: '#c0304a', hair: 1 }, { hp: 1.2, spd: 62, fly: 1 }),
+  topiaria: M('Topiaria Viva', 'slam', { f: 'golem', c: '#4a6a3a', c2: '#ff8ab0' }, { hp: 3, atk: 1.6, spd: 46, r: 21, s: 1.45, armor: .15 }),
+  sentinela: M('Sentinela do Nada', 'chase', hum({ skin: '#1a1d21', cloth: '#2a2438', helm: 1, wpn: 'lanca', shield: 1, void: 1 }), { hp: 2, spd: 74, r: 15, s: 1.2, armor: .25 }),
+  olhonada: M('Olho Vazio', 'shoot', { f: 'skull', c: '#1a1d21', c2: '#b58cff', eyeball: 1 }, { hp: 1.1, spd: 66, r: 13, fly: 1, tri: 1 }),
+  dragnada: M('Cria do Nada', 'charge', { f: 'dragon', c: '#2a2438', c2: '#b58cff' }, { hp: 1.6, atk: 1.3, spd: 98, r: 16, s: 1.15 }),
+  tecelao: M('Tecelão do Nada', 'cast', hum({ skin: '#1a1d21', cloth: '#3a2a5c', hood: 1, wpn: 'cajado', void: 1 }), { hp: 1.2, spd: 58 })
 };
 export const PORTAL_MOBS = [
   ['goblin', 'goblinarq', 'morcego', 'goblinsup'], ['lobo', 'sapo', 'vespa', 'tigre'], ['orc', 'escorpiao', 'xama', 'minotauro'],
@@ -296,6 +344,26 @@ export const BOSSES = {
     ttl: 'Todo túmulo é um canteiro', hp: 1.3, r: 38, spd: 32, role: 'tank', aura: ['hp', 14], p1: [['pools', 7], ['summon', 'semente', 3], ['rain', 9]], p2: [['gap', 3], ['spiral', 40], ['homing', 7]] }),
   primeiro: Z('O Primeiro Caçador', 8, { f: 'hero', void: 1 }, {
     ttl: 'Ele também começou no rank E', hp: 1.3, r: 24, s: 2.2, spd: 92, role: 'melee', aura: ['shadow', 20], p1: [['blink', 3], ['dash', 5], ['fan', 9, 2]], p2: [['summon', 'eco1', 3], ['laser', 4], ['spiral', 46], ['cross', 6]] }),
+  reisapo: Z('Rei do Lodo', 1, { f: 'frog', c: '#5f9a4a', c2: '#ffd35a', crown: 1 }, {
+    ttl: 'Engoliu a coroa e o antigo dono', hp: 1.1, r: 34, s: 2.6, role: 'tank', aura: ['cash', 10], p1: [['leap', 2], ['pools', 4], ['summon', 'sapo', 2]], p2: [['leap', 3], ['ring', 14], ['cage', 8]] }),
+  rainhaesc: Z('Rainha das Dunas', 2, { f: 'scorp', c: '#d8903a', c2: '#ffe0a0', crown: 1 }, {
+    ttl: 'A areia inteira é o ferrão dela', hp: 1.05, r: 34, s: 2.6, spd: 70, role: 'melee', aura: ['aspd', 5], p1: [['dash', 3], ['fan', 5, 2], ['grid', 1]], p2: [['cage', 9], ['dash', 4], ['pools', 5]] }),
+  corvoz: Z('Corvo dos Enterros', 3, { f: 'bird', c: '#1f2230', c2: '#8fb8ff' }, {
+    ttl: 'Chega antes da má notícia', r: 32, s: 2.5, spd: 80, role: 'melee', aura: ['crit', 5], p1: [['dash', 3], ['fan', 7, 2], ['rain', 6]], p2: [['grid', 2], ['homing', 6], ['dash', 4]] }),
+  dragaogel: Z('Dragão da Geleira', 4, { f: 'dragon', c: '#8fcfe8', c2: '#ffffff' }, {
+    ttl: 'O inverno tem dentes', hp: 1.2, r: 38, s: 2.6, spd: 50, role: 'ranged', aura: ['critd', 14], p1: [['fan', 9, 2], ['grid', 1], ['slam']], p2: [['laser', 2], ['cage', 10], ['ring', 20, 2]] }),
+  olhoz: Z('Olho Que Julga', 5, { f: 'skull', c: '#e8dcc8', c2: '#ff4a3d', eyeball: 1, winged: 1 }, {
+    ttl: 'Já decidiu, mas gosta de assistir', r: 34, s: 2.6, spd: 52, role: 'ranged', aura: ['exp', 8], p1: [['laser', 2], ['homing', 5], ['burst', 3]], p2: [['laser', 4], ['grid', 2], ['burst', 4]] }),
+  fenixz: Z('Fênix do Fim', 6, { f: 'bird', c: '#7a1f14', c2: '#ffb04a' }, {
+    ttl: 'Renasce só para acabar de novo', hp: 1.15, r: 36, s: 2.7, spd: 84, role: 'melee', aura: ['atk', 9], p1: [['dash', 4], ['pools', 6], ['burst', 3]], p2: [['cage', 11], ['rain', 12], ['spiral', 38]] }),
+  dragaonada: Z('Dragão do Nada', 8, { f: 'dragon', c: '#1d1a2a', c2: '#b58cff' }, {
+    ttl: 'Comeu as estrelas e ainda tem fome', hp: 1.35, r: 40, s: 2.8, spd: 58, role: 'tank', aura: ['hp', 16], p1: [['burst', 4], ['fan', 11, 2], ['grid', 2]], p2: [['laser', 4], ['cage', 12], ['gap', 3], ['leap', 3]] }),
+  monarcac: Z('Monarca Caído', 8, hum({ skin: '#2a2438', cloth: '#1a1030', crown: 1, wings: '#2a1a4a', wpn: 'foice', cape: '#4a2a8a', halo: '#b58cff', void: 1 }), {
+    ttl: 'O exército dele não acordou', hp: 1.2, r: 30, s: 2.6, spd: 86, role: 'melee', aura: ['shadow', 18], p1: [['blink', 3], ['summon', 'eco3', 2], ['cross', 5]], p2: [['cage', 12], ['spiral', 44], ['dash', 5], ['burst', 4]] }),
+  rainharosa: Z('Rainha das Rosas Mortas', 8.2, hum({ skin: '#e8c8c8', cloth: '#8a1f3a', crown: 1, dress: 1, wpn: 'foice', hair: '#2a1018', cape: '#3a0f1c' }), {
+    ttl: 'Rega o jardim com quem entra', hp: 1.25, r: 32, s: 2.7, spd: 70, role: 'ranged', aura: ['ls', 1], p1: [['cage', 9], ['fan', 9, 2], ['pools', 6]], p2: [['grid', 3], ['summon', 'dama', 3], ['spiral', 42], ['burst', 4]] }),
+  arquiteto: Z('O Arquiteto', 9.2, hum({ skin: '#f3ecdb', cloth: '#1a1d21', halo: '#ffffff', arms: 1, wings: '#2a2e36', wpn: 'cetro', skullface: 1 }), {
+    ttl: 'Desenhou os portais. Você foi o erro', hp: 1.35, r: 34, s: 2.8, spd: 70, role: 'ranged', aura: ['atk', 14], p1: [['grid', 3], ['laser', 3], ['burst', 4]], p2: [['cage', 14], ['laser', 5], ['gap', 3], ['blink', 4], ['spiral', 48]] }),
   reisombrio: Z('Rei Sombrio', 2.4, hum({ skin: '#5a5a70', cloth: '#1f1f33', crown: 1, helm: 1, wpn: 'espada', cape: '#5a1a2a', pads: 1 }), {
     ttl: 'O trono está frio há séculos', hp: 1.15, role: 'melee', aura: ['def', 8], p1: [['slam'], ['fan', 5, 2], ['summon', 'cavsom', 2]], p2: [['cross', 4], ['dash', 3], ['gap', 1]] }),
   senhorinf: Z('Senhor Infernal', 5, hum({ skin: '#c03a2a', cloth: '#2a0f0f', horns: 1, wings: '#4a1212', wpn: 'lanca', fat: 1, lava: 1, tail: 1 }), {
@@ -305,13 +373,16 @@ export const BOSSES = {
   examinador: Z('Examinador da Associação', 0, hum({ skin: '#c89a7a', cloth: '#2a4a5a', wpn: 'lanca', cape: '#ff5238', pads: 1, hair: '#e8e2d0' }), {
     ttl: 'Reprova mais do que aprova', r: 22, s: 1.9, spd: 84, p1: [['dash', 2], ['fan', 5], ['slam']], p2: [['leap', 2], ['ring', 14], ['cross', 3]] })
 };
-export const PORTAL_BOSS = [['rainha', 'goarcano', 'golem'], ['cobra', 'jacare'], ['senhororc', 'banshee'], ['reiesp', 'hidraf'], ['leviataz', 'furia'], ['arcanjoz', 'caosz'], ['imperador', 'arauto'], ['semnome', 'raizes'], ['primeiro']];
-export const PORTAL_DROPS = [['goblins', 'arcano', 'pedra'], ['tormenta', 'pantano', 'couraca'], ['senhororc', 'banshee', 'vale'], ['espectral', 'hidra', 'flamejantea'], ['leviata', 'celestial', 'escabismo'], ['caos', 'arcanjo', 'trevas'], ['fim', 'cinzas', 'mantoapo'], ['raiz', 'nome', 'jardim'], ['nulidade', 'vazioa', 'mascara']];
+export const PORTAL_BOSS = [['rainha', 'goarcano', 'golem'], ['cobra', 'jacare', 'reisapo'], ['senhororc', 'banshee', 'rainhaesc'], ['reiesp', 'hidraf', 'corvoz'], ['leviataz', 'furia', 'dragaogel'], ['arcanjoz', 'caosz', 'olhoz'], ['imperador', 'arauto', 'fenixz'], ['semnome', 'raizes'], ['primeiro', 'dragaonada', 'monarcac']];
+// arma, arma, armadura, relíquia
+export const PORTAL_DROPS = SETS.slice(0, 9).map(z => z.p);
 
 export const CASTLES = {
   sombrio: { n: 'Castelo Sombrio', rank: 1, floors: 30, t0: .8, t1: 3, biome: 3, tint: '#7a86b0', mobs: ['cavsom', 'arqsom', 'gargula', 'goblinsup'], boss: 'reisombrio', mids: ['golem', 'jacare'], relics: ['olho', 'sino', 'moeda'], wpn: 'presa', d: 'Trinta andares e um trono vazio.' },
   infernal: { n: 'Castelo Infernal', rank: 3, floors: 40, t0: 2.8, t1: 5.4, biome: 6, tint: '#ff6a3a', mobs: ['demonio', 'diabrete', 'xama', 'brutamonte'], boss: 'senhorinf', mids: ['hidraf', 'senhororc', 'reiesp'], relics: ['coracao', 'presav'], wpn: 'tridente', d: 'Quanto mais alto, mais quente.' },
-  eter: { n: 'Cidadela do Éter', rank: 5, floors: 50, t0: 4.8, t1: 7.6, biome: 4, tint: '#a8fff0', mobs: ['fantasma', 'eterno', 'prisma', 'anjo'], boss: 'monarca', mids: ['furia', 'leviataz', 'arcanjoz', 'arauto'], relics: ['ampulheta', 'pena'], wpn: 'eter', d: 'Cinquenta andares acima das nuvens.' }
+  eter: { n: 'Cidadela do Éter', rank: 5, floors: 50, t0: 4.8, t1: 7.6, biome: 4, tint: '#a8fff0', mobs: ['fantasma', 'eterno', 'prisma', 'anjo'], boss: 'monarca', mids: ['furia', 'leviataz', 'arcanjoz', 'arauto'], relics: ['ampulheta', 'pena'], wpn: 'eter', d: 'Cinquenta andares acima das nuvens.' },
+  rosas: { n: 'Palácio das Rosas', rank: 7, floors: 50, t0: 6.8, t1: 8.6, biome: 7, tint: '#ff8ab0', mobs: ['espinheiro', 'mariposa', 'dama', 'topiaria'], boss: 'rainharosa', mids: ['raizes', 'fenixz', 'semnome', 'olhoz'], relics: ['coroaesp', 'polen'], wpn: 'rosa', arm: 'espinhos', d: 'Lindo de longe. De perto, sangra.' },
+  nada: { n: 'Torre do Nada', rank: 8, floors: 60, t0: 7.6, t1: 9.8, biome: 8, tint: '#b58cff', mobs: ['sentinela', 'olhonada', 'tecelao', 'dragnada'], boss: 'arquiteto', mids: ['dragaonada', 'monarcac', 'primeiro', 'rainharosa', 'monarca'], relics: ['coroam', 'relogio'], wpn: 'punhais', arm: 'monarcaa', d: 'O último lugar que alguém desenhou.' }
 };
 
 export const POTIONS = {
@@ -332,26 +403,43 @@ export const UNSTABLE = {
 export const LOOK = {
   hair: ['Raspado', 'Curto', 'Moicano', 'Longo', 'Franja', 'Rabo de cavalo', 'Cacheado', 'Tranças'],
   hood: ['Sem capuz', 'Capuz', 'Meia máscara', 'Coroa de ossos', 'Chifres', 'Elmo'],
-  cape: ['Sem capa', 'Capa rasgada', 'Cachecol', 'Manto longo', 'Asas partidas'],
+  cape: ['Sem capa', 'Capa rasgada', 'Cachecol', 'Manto longo', 'Asas partidas', 'Manto do monarca', 'Asas de serafim', 'Véu de estrelas', 'Manto em brasas', 'Asas de dragão'],
+  fit: ['Só a armadura', 'Terno de gala', 'Quimono da lua', 'Lobo fantasma', 'Arauto do gelo', 'Dragão carmesim', 'Natal sombrio', 'Rei das sombras'],
+  ws: ['A própria arma', 'Gelo eterno', 'Cerejeira', 'Trovão', 'Néon', 'Realeza'],
+  au: ['Nenhuma', 'Selo do monarca', 'Tempestade', 'Jardim noturno'],
+  gate: ['Passo do portal', 'Queda do céu', 'Relâmpago', 'Revoada', 'Pétalas'],
+  shc: ['Alma', 'Violeta', 'Carmesim', 'Ouro velho', 'Gelo', 'Rosa'],
   mark: ['Nenhuma', 'Cicatriz', 'Pintura de guerra', 'Runas'],
   skin: ['#fbe0c8', '#f0c49a', '#d99f6c', '#b87a4a', '#8a5531', '#5c3620', '#a9c7c0', '#8f86b8'],
   hairc: ['#15181c', '#4a2f20', '#8a5a2a', '#d8a94a', '#e8e6e0', '#c23a2a', '#3a7ad8', '#8a4ad0', '#35c48f', '#f07ab0'],
   capec: ['#24333a', '#8f1f24', '#1f5a8a', '#2f6a44', '#5a3a8a', '#c98a1f', '#e8e2d2', '#101214', '#d8508a', '#16887a'],
   eye: ['#62f0c4', '#ff5238', '#ffc24d', '#7fc8ff', '#c79bff', '#ffffff', '#ff8ac0', '#a8f04a']
 };
-// Requisito de cada visual: r = rank mínimo, g = preço em gems, a = conquista
+export const SHC = ['#62f0c4', '#b58cff', '#ff5a5a', '#ffd35a', '#a9ecff', '#ff9ad0'];
+// Requisito de cada visual: r = rank mínimo, g = preço em gems, a = conquista, w = boss da semana, re = Renascer, x = época do ano
 export const LOOK_REQ = {
   hood: { 2: { g: 60 }, 3: { r: 2 }, 4: { r: 4 }, 5: { g: 150 } },
-  cape: { 3: { g: 120 }, 4: { r: 6 } },
-  mark: { 2: { g: 40 }, 3: { r: 3 } }
+  cape: { 3: { g: 120 }, 4: { r: 6 }, 5: { r: 8 }, 6: { g: 1200 }, 7: { g: 700 }, 8: { r: 5 }, 9: { w: 1 } },
+  mark: { 2: { g: 40 }, 3: { r: 3 } },
+  fit: { 1: { g: 400 }, 2: { g: 500 }, 3: { g: 600 }, 4: { g: 600 }, 5: { g: 900 }, 6: { x: 'natal' }, 7: { re: 1 } },
+  ws: { 1: { g: 450 }, 2: { g: 450 }, 3: { g: 600 }, 4: { g: 600 }, 5: { g: 800 } },
+  au: { 1: { r: 7 }, 2: { g: 700 }, 3: { g: 600 } },
+  gate: { 1: { g: 250 }, 2: { g: 350 }, 3: { a: 's2' }, 4: { g: 300 } },
+  shc: { 1: { g: 200 }, 2: { g: 200 }, 3: { a: 'b2' }, 4: { g: 200 }, 5: { g: 200 } },
+  banner: { 3: { r: 2 }, 4: { r: 1 }, 5: { r: 4 }, 6: { g: 80 }, 7: { r: 8 } },
+  frame: { 1: { r: 5 }, 2: { g: 300 }, 3: { a: 's2' }, 4: { g: 300 } },
+  title: { 0: { g: 350 }, 1: { g: 350 }, 2: { g: 500 } }
 };
+export const FRAMES = ['Simples', 'Ouro real', 'Geleira', 'Sombria', 'Néon'];
+export const TITLES = ['Filho do Trovão', 'Flor da Meia-Noite', 'Estrela Cadente']; // à venda; os outros vêm das conquistas
+// Efeito nas letras de cada título especial (classe de estilo em style.css)
+export const TITLE_FX = { 'Caçador de Elite': 'prata', 'Orgulho Nacional': 'ouro', 'General Sombrio': 'sombra', 'Fim das Dinastias': 'brasa', Abissal: 'mar', 'O Segundo Caçador': 'vazio', Renascido: 'aurora', Eterno: 'aurora', 'Carrasco de Deuses': 'brasa', 'Comandante da Legião': 'sombra', 'Senhor das Torres': 'ouro', 'O Nada Olhou Primeiro': 'vazio', 'Lenda da Semana': 'ouro', 'Filho do Trovão': 'raio', 'Flor da Meia-Noite': 'flor', 'Estrela Cadente': 'astro' };
 export const EMBLEMS = ['lobo', 'coroa', 'cranio', 'chama', 'olho', 'lua', 'espadas', 'corvo', 'raio', 'rosa'];
 export const BANNERS = [
   ['Noite de caça', '#12313a', '#0b161b', '#62f0c4'], ['Sangue e ferro', '#6a1a1c', '#1d0c0e', '#ff8a6a'], ['Alvorada', '#c9672f', '#4a1f3a', '#ffe0a0'],
   ['Geleira', '#2f7a9a', '#123044', '#e0f8ff'], ['Floresta velha', '#3a6a35', '#13251a', '#d8f0a0'], ['Ouro da guilda', '#a8781f', '#3a240c', '#fff0c0'],
   ['Vinho', '#6a2a5a', '#241026', '#ffc0e0'], ['O Nada', '#ece7da', '#b8b2a2', '#15181c']
 ];
-export const BANNER_REQ = { 3: { r: 2 }, 4: { r: 1 }, 5: { r: 4 }, 6: { g: 80 }, 7: { r: 8 } };
 
 // ---------- Missões e conquistas ----------
 export const QUESTS = {
@@ -359,6 +447,16 @@ export const QUESTS = {
   skill: ['Use {n} habilidades', [30, 60, 90], 10], perfect: ['Faça {n} esquivas perfeitas', [5, 10, 15], 15], floor: ['Vença {n} andares de castelo', [5, 10, 15], 20],
   upgrade: ['Aprimore equipamentos {n} vezes', [2, 4, 6], 10], coop: ['Conclua {n} portal em grupo', [1, 1, 2], 30]
 };
+// Missões da semana: três por vez, iguais para todos.
+export const WEEKLY = {
+  kill: ['Abata {n} inimigos', 1200], portal: ['Conclua {n} portais', 20], shadow: ['Desperte ou absorva {n} sombras', 12], skill: ['Use {n} habilidades', 400],
+  perfect: ['Faça {n} esquivas perfeitas', 60], floor: ['Vença {n} andares de castelo', 60], upgrade: ['Aprimore equipamentos {n} vezes', 15], boss: ['Derrote {n} bosses', 25]
+};
+export const WEEK_PAY = { quest: 60, bonus: 120, boss: 80 };
+// Boss da semana: a luta é nivelada, todos entram com a mesma força. Vale a habilidade.
+export const WEEK_ORDER = ['senhororc', 'corvoz', 'leviataz', 'rainhaesc', 'arcanjoz', 'reisapo', 'furia', 'olhoz', 'hidraf', 'caosz', 'dragaogel', 'imperador', 'banshee', 'fenixz', 'reiesp', 'semnome', 'cobra', 'arauto', 'monarcac', 'golem', 'raizes', 'dragaonada', 'primeiro'];
+export const WEEK_TIER = 3;
+export const RE_BONUS = { atk: 10, hp: 10, exp: 20, cash: 10, pts: 10, max: 10 }; // por Renascer
 export const ACHS = [
   ['k1', 'Primeiro sangue', 'Abata 50 inimigos', 'kills', 50, 20, 'Novato'], ['k2', 'Ceifador', 'Abata 1.000 inimigos', 'kills', 1000, 80, 'Ceifador'],
   ['k3', 'Lenda dos mil portões', 'Abata 10.000 inimigos', 'kills', 10000, 250, 'Praga dos Portões'], ['b1', 'Mata-reis', 'Derrote 10 bosses', 'bosses', 10, 40, 'Mata-reis'],
@@ -368,7 +466,14 @@ export const ACHS = [
   ['c2', 'Dono do castelo', 'Vença 200 andares de castelo', 'floors', 200, 220, 'Castelão'], ['g1', 'Ferreiro amador', 'Faça 5 fusões', 'fuses', 5, 50, 'Ferreiro'],
   ['r1', 'Gente grande', 'Alcance o rank B', 'rank', 3, 80, 'Caçador de Elite'], ['r2', 'Nível nacional', 'Alcance o rank S', 'rank', 5, 200, 'Orgulho Nacional'],
   ['r3', 'O segundo caçador', 'Alcance o rank N', 'rank', 8, 500, 'O Segundo Caçador'], ['m1', 'Ninguém caça só', 'Conclua 5 partidas em grupo', 'coop', 5, 60, 'Companheiro'],
-  ['m2', 'Coração de guilda', 'Levante aliados 20 vezes', 'revives', 20, 120, 'Anjo da Guarda'], ['a1', 'Olhou de volta', 'Chegue à profundidade 25 do Abismo', 'abyss', 25, 150, 'Abissal']
+  ['m2', 'Coração de guilda', 'Levante aliados 20 vezes', 'revives', 20, 120, 'Anjo da Guarda'], ['a1', 'Olhou de volta', 'Chegue à profundidade 25 do Abismo', 'abyss', 25, 150, 'Abissal'],
+  ['k4', 'Extinção', 'Abata 50.000 inimigos', 'kills', 50000, 500, 'Extinção'], ['b3', 'Carrasco de deuses', 'Derrote 500 bosses', 'bosses', 500, 400, 'Carrasco de Deuses'],
+  ['s3', 'A legião inteira', 'Desperte 150 sombras', 'awake', 150, 300, 'Comandante da Legião'], ['p3', 'Já não estava lá', 'Faça 1.000 esquivas perfeitas', 'perfect', 1000, 300, 'Miragem'],
+  ['c3', 'Vista de cima', 'Vença 600 andares de castelo', 'floors', 600, 350, 'Senhor das Torres'], ['g2', 'Mestre da bigorna', 'Faça 40 fusões', 'fuses', 40, 200, 'Mestre Ferreiro'],
+  ['a2', 'O Nada piscou', 'Chegue à profundidade 50 do Abismo', 'abyss', 50, 400, 'O Nada Olhou Primeiro'], ['m3', 'Guilda de verdade', 'Conclua 50 partidas em grupo', 'coop', 50, 250, 'Líder de Guilda'],
+  ['w1', 'Alvo da semana', 'Vença 1 boss da semana', 'weeks', 1, 80, 'Caçador da Semana'], ['w2', 'Agenda cheia', 'Vença 8 bosses da semana', 'weeks', 8, 300, 'Lenda da Semana'],
+  ['l1', 'Colecionador', 'Tenha 30 equipamentos diferentes', 'col', 30, 200, 'Colecionador'], ['t1', 'Sem hora para dormir', 'Cace por 10 horas', 'time', 36000, 150, 'Incansável'],
+  ['x1', 'De volta ao começo', 'Renasça pela primeira vez', 're', 1, 500, 'Renascido'], ['x2', 'Sem fim', 'Renasça 3 vezes', 're', 3, 800, 'Eterno']
 ];
 
 export const SERVERS = [
