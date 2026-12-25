@@ -213,6 +213,7 @@ function end(won, x) {
 }
 function finish(won, x) {
   const dup = x.run?.rid && (App.paid ? App.paid(x.run.rid) : A.S.ran.includes(x.run.rid)); if (dup) { shut(true); play.run = null; play.paused = false; root().innerHTML = ''; hud = {}; close(); return uiGo('hub'); }
+  if (A.stale && App.takeOver) App.takeOver(); // outra aba salvou antes: o saque entra no progresso mais novo
   const g = bank(won, x); shut(true); play.run = null; play.paused = false; over = 0; joy = null; try { wake?.release(); } catch { /* já solto */ } wake = null;
   root().innerHTML = ''; hud = {}; rez = { won, x, g, o: play.o, got: [] };
   const Bs = x.loot.bosses.filter(b => D.BOSSES[b]?.aura);
