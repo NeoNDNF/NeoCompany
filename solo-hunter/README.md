@@ -1,0 +1,64 @@
+# Solo Hunter
+
+RPG de ação para celular, em português. Você começa como caçador rank E, atravessa portais de cinco ondas e um boss, desperta os chefes derrotados como sombras e sobe até o rank N. Dá para jogar sozinho ou em grupo de até quatro, com conta e senha.
+
+O jogo roda no navegador do celular e pode ser instalado como aplicativo. Não usa imagens nem sons prontos: desenhos, animações, efeitos sonoros e música são gerados pelo próprio código.
+
+## Colocar online (login e grupo)
+
+Precisa de duas contas grátis: uma para o banco de dados e outra para o servidor.
+
+**1. Banco de dados, no Neon**
+
+1. Entre em <https://neon.com> e crie um projeto. Qualquer nome serve.
+2. Clique em **Connect** e copie o endereço que começa com `postgresql://`.
+3. Esse endereço contém a senha do banco. Não publique nem mande para ninguém.
+
+**2. Servidor, no Render**
+
+1. Entre em <https://render.com> com a sua conta do GitHub.
+2. Clique em **New** e depois em **Blueprint**. Escolha o repositório `NeoCompany` e a branch onde está o jogo.
+3. O Render lê o arquivo `render.yaml` e pede o valor de `DATABASE_URL`. Cole o endereço do Neon.
+4. Confirme e espere terminar. O endereço do jogo aparece no topo da página, parecido com `https://solo-hunter.onrender.com`.
+
+**3. No celular**
+
+Abra o endereço no Chrome, toque no menu e escolha **Adicionar à tela inicial**. O jogo abre em tela cheia, com ícone próprio. Mande o mesmo endereço para os amigos.
+
+No plano grátis o servidor dorme depois de 15 minutos sem ninguém e leva cerca de um minuto para acordar. O modo solo continua funcionando nesse tempo.
+
+## Rodar no computador
+
+Precisa do Node.js 22.13 ou mais novo.
+
+```
+cd solo-hunter
+npm install
+npm start
+```
+
+Abra <http://localhost:8080>. Sem `DATABASE_URL`, as contas ficam no arquivo `data/solo-hunter.db`.
+
+| Comando | O que faz |
+| --- | --- |
+| `npm test` | Testa regras, lutas, contas, salas e reconexão |
+| `npm run balance` | Um robô joga a campanha inteira e mostra o ritmo da progressão |
+
+## Onde mexer
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `public/js/data.js` | Itens, inimigos, chefes, habilidades, preços e textos |
+| `public/js/rules.js` | Níveis, loja, fusão, missões e validação do progresso |
+| `public/js/engine.js` | A luta. O mesmo código roda no celular e no servidor |
+| `public/js/sprites.js`, `gear.js` | Desenho de personagens, criaturas e equipamentos |
+| `public/js/audio.js` | Efeitos sonoros e música |
+| `public/js/screens.js`, `play.js` | Menus e tela de luta |
+| `server/` | Contas, banco de dados e salas em grupo |
+
+## Limites conhecidos
+
+- A luta em grupo é calculada no servidor. No modo solo ela roda no celular, então alguém com conhecimento técnico consegue alterar o próprio progresso. O servidor só recusa valores impossíveis.
+- As partidas ficam na memória do servidor. Se ele reiniciar, a luta em andamento se perde, mas as contas não.
+
+Fontes: Grenze Gotisch e Barlow, licença OFL.

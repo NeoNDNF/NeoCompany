@@ -5,6 +5,8 @@ import { dirname } from 'node:path';
 
 export async function openStore(url = process.env.DATABASE_URL, file = process.env.SQLITE_FILE || 'data/solo-hunter.db') {
   let q, close, kind;
+  // no Render o disco é apagado a cada reinício: sem banco externo, as contas sumiriam
+  if (!url && process.env.RENDER) throw new Error('Falta DATABASE_URL. Crie o banco no Neon e cole o endereço nas variáveis do Render.');
   if (url) {
     const { default: pg } = await import('pg');
     const pool = new pg.Pool({ connectionString: url, max: 5, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: true } });
