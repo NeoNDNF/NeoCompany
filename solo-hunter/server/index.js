@@ -98,7 +98,9 @@ const http = createServer(async (q, s) => {
   } catch (e) { if (s.headersSent) return s.end(); if (!e.code || typeof e.code !== 'number') { console.error(e); return json(500, { err: 'O servidor tropeçou. Tente de novo' }); } json(e.code, { err: e.message }); }
 });
 
-const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: 8192 });
+// Lutas em grupo viajam compactadas (uns 14% do tamanho). ZIP=0 no ambiente desliga.
+const ZIP = process.env.ZIP !== '0' && { threshold: 200, serverMaxWindowBits: 13, clientMaxWindowBits: 10, clientNoContextTakeover: true, zlibDeflateOptions: { level: 1, memLevel: 7 }, concurrencyLimit: 1 };
+const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: 8192, perMessageDeflate: ZIP });
 wss.on('connection', (ws, q) => {
   // só aceita páginas servidas por este mesmo endereço
   const o = q.headers.origin; if (o) { let h; try { h = new URL(o).host; } catch { h = ''; } if (h !== q.headers.host) return ws.close(4003); }
