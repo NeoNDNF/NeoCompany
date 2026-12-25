@@ -49,3 +49,6 @@ test('poção gasta um uso a cada 10 andares e o efeito acaba junto', () => {
   R.usePotions(S, p.loot.pots); assert.deepEqual(S.pots, { cash: [2, 6] }); assert.ok(base > 0);
   const Q = R.newSave('t'); Q.pots = { exp: [3, 5] }; R.usePotions(Q); assert.deepEqual(Q.pots, { exp: [3, 4] });
 });
+test('o Abismo continua depois do andar 55', () => {
+  for (const floor of [54, 55, 60, 100, 250]) { const p = hero(R.newSave('t')); p.hp = p.max = 1e12; const r = createRun({ mode: 'abyss', floor, players: [p] }); for (let i = 0; i < 400; i++) { p.hp = p.max; step(r, 1 / 60); } assert.ok(r.en.length || r.boss, 'andar ' + floor); }
+});

@@ -7,7 +7,6 @@ import { guard, rewind, coSum, progress, dayN, noteText, WEEK_MIN, CREDIT_MAX, B
 import { play, autoSpend } from './balance.js';
 
 // O motor sorteia inimigos de um tier que não existe depois do andar 55 do Abismo.
-for (let i = 9; i < 40; i++) D.PORTAL_MOBS[i] ||= D.PORTAL_MOBS[8];
 
 const T0 = Date.UTC(2027, 2, 3, 15), HOUR = 36e5, DAY = 864e5, copy = o => JSON.parse(JSON.stringify(o));
 // Um jogador com o próprio relógio e a conta dele no servidor.

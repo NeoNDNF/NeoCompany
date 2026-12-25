@@ -73,7 +73,7 @@ function planWave(r) {
     const c = D.CASTLES[r.castle]; roster = c.mobs; n = 5 + Math.min(4, Math.floor(r.floor / 8));
     if (r.floor === c.floors) boss = c.boss; else if (r.floor % 10 === 0) boss = c.mids[(r.floor / 10 - 1) % c.mids.length];
   } else if (r.mode === 'abyss') {
-    const k = Math.floor(rnd(Math.max(0, t - 2), Math.min(8.99, t + 1))); roster = D.PORTAL_MOBS[k]; n = 6 + Math.min(4, Math.floor(w / 3));
+    const k = Math.floor(rnd(Math.max(0, Math.min(t - 2, 7)), Math.min(8.99, t + 1))); roster = D.PORTAL_MOBS[k]; n = 6 + Math.min(4, Math.floor(w / 3));
     if (r.floor % 5 === 0) boss = pick(D.PORTAL_BOSS[clamp(Math.floor(t), 0, 8)]);
   } else boss = r.foe;
   if (boss) { r.bossKey = boss; r.total = 0; return; }
