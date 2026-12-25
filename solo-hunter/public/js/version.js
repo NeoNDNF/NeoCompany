@@ -2,14 +2,17 @@
 // Ao lançar: some uma entrada no topo e suba NET só quando celular antigo e servidor novo não puderem lutar juntos.
 export const NEWS = [
   {
-    v: '3.0.0', d: '25/12/2026', t: 'Renascer',
+    v: '3.0.0', d: '25/12/2026', t: 'Três vidas',
     l: [
+      ['Novo', 'Renascer: no nível 130 e no rank N, recomece do zero ganhando 1,5× cash e 2× EXP para sempre. Sombras, gems, visuais e títulos ficam com você, e ainda vem um conjunto exclusivo.'],
+      ['Novo', 'Segundo Renascer: vença o Guardião do Limiar. Ele vira a sombra mais forte do jogo e os bônus sobem para 2× cash e 3× EXP.'],
+      ['Novo', 'O Outro Lado: na terceira vida, ao chegar no nível 130, outro mundo se abre. Cinco regiões, monstros, bosses, armas e armaduras inéditos, um trono no lugar da Base, uma história com final e nível máximo 200. Dá para ir e voltar quando quiser, e chamar amigos.'],
+      ['Novo', 'O jogo agora fala inglês. Troque na tela de entrada ou em Ajustes. Cada um do grupo joga no seu idioma.'],
       ['Novo', 'Vestiário completo: trajes que cobrem a armadura, temas de arma, presenças, entradas no portal, cor das sombras e capas refeitas. Prove tudo antes de comprar. É só estilo, ninguém fica mais forte.'],
       ['Novo', 'Copiar aparência: use de graça o visual de qualquer arma ou armadura que você já teve.'],
       ['Novo', 'Títulos difíceis brilham, queimam ou piscam. A licença ganhou molduras.'],
       ['Novo', 'Boss da semana: todos entram com a mesma força e o melhor tempo aparece no ranking.'],
       ['Novo', 'Missões da semana e 14 conquistas novas.'],
-      ['Novo', 'Renascer: no nível 130 e no rank N, volte ao começo com bônus que ficam para sempre.'],
       ['Novo', 'Quatro habilidades: Coração da Tempestade, Contra-ataque, Ecos do Caçador e Dragão Espectral.'],
       ['Novo', 'Dois castelos para os ranks G e N, com inimigos, bosses, armas e relíquias inéditos.'],
       ['Novo', 'Famílias: use 2 ou 3 peças que combinam e ganhe um bônus.'],

@@ -75,6 +75,6 @@ export async function openStore(url = process.env.DATABASE_URL, file = process.e
     async sweep(w) { const t = Date.now(); await q('DELETE FROM sessions WHERE exp<$1', [t]); await q('DELETE FROM pays WHERE at<$1', [t - 15 * DAY]); await q('DELETE FROM history WHERE at<$1', [t - 15 * DAY]); if (w) await q('DELETE FROM weekly WHERE w<$1', [w - 8]); },
     remove: async id => { for (const t of ['sessions', 'guards', 'history', 'weekly', 'pays']) await q(`DELETE FROM ${t} WHERE uid=$1`, [id]); await q('DELETE FROM hunters WHERE id=$1', [id]); },
     // quem renasceu não despenca: primeiro a vida, depois rank, nível e poder
-    top: by => q(`SELECT name, card, lvl, hrank, power, abyss, re FROM hunters ORDER BY ${by === 'abyss' ? 'abyss DESC, power DESC' : 're DESC, hrank DESC, lvl DESC, power DESC'} LIMIT 50`)
+    top: by => q(`SELECT name, card, lvl, hrank, power, abyss, re FROM hunters ORDER BY ${by === 'abyss' ? 'abyss DESC, power DESC' : 're DESC, power DESC, lvl DESC'} LIMIT 50`)
   };
 }

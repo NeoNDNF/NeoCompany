@@ -380,7 +380,6 @@ Cada partida gasta um uso. Em castelo e no Abismo, gasta mais um a cada 10 andar
 ×{} por mais {} {}|×{} for {} more {}
 {} usos|{} uses
 usos|uses
-Poção de {}{}|{} potion{}
 Poção de {}|{} potion
 {} de 3 · {}|{} of 3 · {}
 Nada para fundir|Nothing to fuse
@@ -439,8 +438,7 @@ Frase|Quote
 Vidas|Lives
 Carreira|Career
 Tempo de caça|Time hunting
-{}{} min|{}{} min
-Exige {}|Needs {}
+Exige {}|Requires {}
 Liberar por {} gems?|Unlock for {} gems?
 Sombra favorita|Favorite shadow
 Sem conexão|No connection
@@ -559,7 +557,6 @@ Caiu|Dropped
 Esperando|Waiting
 Remover|Remove
 Ver ficha|View license
-{}{} de poder|{}{} power
 de poder|power
 Com {} caçadores: {}% mais inimigos, {}% mais vida neles e saque {}% maior.|With {} hunters: {}% more enemies, {}% more health on them and {}% more loot.
 A dificuldade e o saque sobem a cada caçador que entrar.|Difficulty and loot go up with every hunter who joins.
@@ -601,7 +598,6 @@ Dominando|Capturing
 Volte para o círculo|Go back to the circle
 Reconectando…|Reconnecting…
 ou segurando o botão do mouse|or by holding the mouse button
-Ande com {}{}|Move with {}{}
 Ande com {}|Move with {}
 Use as setas para andar|Use the arrows to move
 Use o direcional para andar|Use the stick to move
@@ -635,8 +631,6 @@ Toque|Tap
 {} quando os anéis se encontrarem.|{} when the rings meet.
 quando os anéis se encontrarem.|when the rings meet.
 Desperte!|Arise!
-Absorver {}{} {}{}|Absorb {}{} {}{}
-Absorver {}{} {}|Absorb {}{} {}
 Absorver as {} que restam|Absorb the {} left
 A primeira sombra sempre atende|The first shadow always answers
 {} {} · chance {}% + precisão|{} {} · {}% chance + accuracy
@@ -922,8 +916,6 @@ Sala cheia|Room is full
 Essa sala exige rank|That room needs rank
 O jogo está sendo atualizado. Tente em um minuto|The game is being updated. Try again in a minute
 Nem todos estão prontos|Not everyone is ready
-{} ainda não é rank {}|{} is not rank {} yet
-ainda não é rank {}|is not rank {} yet
 Atualização do jogo em {} s. Seu saque está garantido|Game update in {} s. Your loot is safe
 O jogo foi atualizado. Você ficou com tudo o que ganhou|The game was updated. You kept everything you earned
 Alguém do grupo não tem rank para isso|Someone in the group doesn't have the rank for that
@@ -1739,4 +1731,47 @@ inimigos atacam e correm 25% mais rápido|enemies attack and run 25% faster
 do|of the
 SH2…|SH2…
 E|E
+Domine três e enfrente o boss|Capture three and face the boss
+Quanto maior, mais rápido você vence.|The higher it is, the faster you win.
+English|English
+e|and
+o|the
+a|the
+dia|day
+dias|days
+hora|hour
+horas|hours
+pontos|points
+ponto|point
+golpe|hit
+golpes|hits
+peça|piece
+peças|pieces
+abate|kill
+andares|floors
+andar|floor
+vez|time
+vezes|times
+Entrar​|Enter
+Melhor​|Improved
+Você precisa ser {}|You need to be {}
+Essa sala exige {}|That room needs {}
+Alguém do grupo ainda não é {}|Someone in the group isn't {} yet
+Alguém do grupo ainda não chegou ao {}|Someone in the group hasn't reached {} yet
+{} ainda não é {}|{=} isn't {} yet
+{} ainda não chegou ao {}|{=} hasn't reached {} yet
+domínio {}|domain {}
+Sair​|Leave
+Pronto​|Ready
+Três vidas|Three Lives
+Junte 3 para uma versão prismática.|Collect 3 for a prismatic version.
+Junte 3 para uma versão dourada.|Collect 3 for a golden version.
+valem {}|are worth {}
+{} valem {}|{} are worth {}
+{} vale {}|{} is worth {}
+Ele anda. Acompanhe para dominar. Domine três e enfrente o boss.|It moves. Follow it to capture it. Capture three and face the boss.
+Renascer: no nível 130 e no rank N, recomece do zero ganhando 1,5× cash e 2× EXP para sempre. Sombras, gems, visuais e títulos ficam com você, e ainda vem um conjunto exclusivo.|Rebirth: at level 130 and rank N, start over with 1.5× cash and 2× EXP forever. You keep your shadows, gems, looks and titles, and get an exclusive set on top.
+Segundo Renascer: vença o Guardião do Limiar. Ele vira a sombra mais forte do jogo e os bônus sobem para 2× cash e 3× EXP.|Second Rebirth: defeat the Guardian of the Threshold. They become the strongest shadow in the game and your bonuses go up to 2× cash and 3× EXP.
+O Outro Lado: na terceira vida, ao chegar no nível 130, outro mundo se abre. Cinco regiões, monstros, bosses, armas e armaduras inéditos, um trono no lugar da Base, uma história com final e nível máximo 200. Dá para ir e voltar quando quiser, e chamar amigos.|The Other Side: in your third life, reaching level 130 opens another world. Five regions, all-new monsters, bosses, weapons and armor, a throne in place of the Camp, a story with an ending and a level cap of 200. Go back and forth whenever you like, and bring friends.
+O jogo agora fala inglês. Troque na tela de entrada ou em Ajustes. Cada um do grupo joga no seu idioma.|The game now speaks English. Switch on the title screen or in Settings. Everyone in a group plays in their own language.
 `;

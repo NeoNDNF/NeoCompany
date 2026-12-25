@@ -1,5 +1,6 @@
 // Idiomas. O jogo é escrito em português; em outro idioma, cada texto é trocado antes de a tela ser pintada.
 // O dicionário (en.js) tem uma linha por texto: português|inglês. {} marca o que muda: números, nomes, outros textos.
+// {=} no começo é nome de jogador: fica como está.
 // Nomes digitados pelos jogadores vêm dentro de <bdi> e nunca são traduzidos.
 export let lang = 'pt';
 export const LANGS = { pt: ['Português', 'BR'], en: ['English', 'EN'] };
@@ -11,7 +12,7 @@ const num = s => { const [n, u] = s.split(' '); return n.replace(/[.,]/g, c => c
 const DATE = /\b(\d\d)\/(\d\d)\/(\d{4})\b/g, date = (_, d, m, y) => `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${+d}, ${y}`;
 const ONE = /(^|[^\d.,])1 (wins|floors|uses|kills|levels|hunters|points|bosses|hits|enemies|hours|days|pieces)\b/g, one = (_, a, w) => `${a}1 ${w === 'enemies' ? 'enemy' : w === 'bosses' ? 'boss' : w.slice(0, -1)}`;
 const quote = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), WORD = /[A-Za-zÀ-ú]{2}/;
-const fill = (e, a) => { let i = 0; return e.replace(/\{(\d?)\}/g, (_, k) => a[k ? k - 1 : i++] ?? ''); };
+const fill = (e, a) => { let i = 0; return e.replace(/\{=?(\d?)\}/g, (_, k) => a[k ? k - 1 : i++] ?? ''); };
 
 function learn(text) {
   exact = new Map(); rules = []; cache = new Map();
@@ -24,8 +25,9 @@ function learn(text) {
 function find(s, deep) {
   let e = exact.get(s); if (e != null) return e;
   const n = []; const k = s.replace(NUM, m => { n.push(num(m)); return '{}'; }); if (n.length && (e = exact.get(k)) != null) return fill(e, n);
-  for (const [, r, x] of rules) { const m = r.exec(s); if (m) return fill(x, m.slice(1).map(q => tr(q, deep + 1))); }
-  let m = /^(.*\S) ·$/.exec(s) || /^(.+[^.])\.$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return e + s.slice(m[1].length);
+  for (const [, r, x] of rules) { const m = r.exec(s); if (m) return fill(x, x.startsWith('{=}') ? [m[1], ...m.slice(2).map(q => tr(q, deep + 1))] : m.slice(1).map(q => tr(q, deep + 1))); }
+  let m = /^· (.+)$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return '· ' + e;
+  m = /^(.*\S) ·$/.exec(s) || /^(.+[^.])\.$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return e + s.slice(m[1].length);
   m = /^([+−×-]?\d[\d.,]*%?(?: (?:mil|mi|bi|tri)(?= ))?) (?:de )?(\D.*)$/.exec(s); if (m && !/ e [+c]/.test(s) && (e = find(m[2], deep + 1)) != null) return m[1].replace(NUM, num) + ' ' + e;
   m = /^(\D.*?) ([+(]?\d[\d.,)]*)$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return e + ' ' + m[2];
   for (const c of [' · ', '. ', ', ', ': ', ' e ']) if (s.includes(c)) { const a = s.split(c), b = a.map(q => WORD.test(q.replace(NUM, '')) ? find(q.trim(), deep + 1) : q.replace(NUM, num)); if (b.every(q => q != null)) return b.join(c === ' e ' ? ' and ' : c); }
@@ -35,7 +37,7 @@ function find(s, deep) {
 }
 function tr(s, deep = 0) {
   const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); let c = m[2]; if (!c) return s; let r = cache.get(c);
-  if (r == null) { const k = c.replace(/\s+/g, ' ').replace(DATE, date); if (!WORD.test(k.replace(NUM, ''))) r = k.replace(NUM, num); else { r = find(k, deep); if (r == null) { if (!deep) missing.add(k); r = k.replace(NUM, num); } } r = r.replace(ONE, one); if (cache.size > 6000) cache.clear(); cache.set(c, r); }
+  if (r == null) { const k = c.replace(/\s+/g, ' ').replace(DATE, date); if (exact.has(k)) r = exact.get(k); else if (!WORD.test(k.replace(NUM, ''))) r = k.replace(NUM, num); else { r = find(k, deep); if (r == null) { missing.add((deep ? '> ' : '') + k); r = k.replace(NUM, num); } } r = r.replace(ONE, one); if (cache.size > 6000) cache.clear(); cache.set(c, r); }
   return m[1] + r + m[3];
 }
 // Para textos desenhados no canvas.

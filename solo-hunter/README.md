@@ -1,6 +1,6 @@
 # Solo Hunter
 
-RPG de ação para celular, em português. Você começa como caçador rank E, atravessa portais de cinco ondas e um boss, desperta os chefes derrotados como sombras e sobe até o rank N. Dá para jogar sozinho ou em grupo de até quatro, com conta e senha.
+RPG de ação para celular e computador, em português e inglês. Você começa como caçador rank E, atravessa portais de cinco ondas e um boss, desperta os chefes derrotados como sombras e sobe até o rank N. Depois pode renascer duas vezes e chegar ao Outro Lado, um segundo mundo com cinco regiões. Dá para jogar sozinho ou em grupo de até quatro, com conta e senha.
 
 O jogo roda no navegador do celular e pode ser instalado como aplicativo. Não usa imagens nem sons prontos: desenhos, animações, efeitos sonoros e música são gerados pelo próprio código.
 
@@ -52,6 +52,9 @@ Abra <http://localhost:8080>. Sem `DATABASE_URL`, as contas ficam no arquivo `da
 | `public/js/rules.js` | Níveis, loja, fusão, missões e validação do progresso |
 | `public/js/engine.js` | A luta. O mesmo código roda no celular e no servidor |
 | `public/js/sprites.js`, `gear.js` | Desenho de personagens, criaturas e equipamentos |
+| `public/js/lives.js`, `throne.js`, `lands.js`, `beyond.js` | Renascer, história e desenhos do Outro Lado |
+| `public/js/i18n.js`, `en.js` | Idiomas. O jogo é escrito em português e `en.js` tem uma linha por texto: `português\|inglês`. Texto sem tradução aparece em português |
+| `public/js/guard.js` | Confere se os ganhos combinam com o tempo de jogo. Toda fonte nova de gems ou itens precisa entrar aqui |
 | `public/js/audio.js` | Efeitos sonoros e música |
 | `public/js/screens.js`, `play.js` | Menus e tela de luta |
 | `public/js/input.js`, `hud.js` | Teclado, controle de videogame e arrumação dos botões |
@@ -67,7 +70,8 @@ Fontes: Grenze Gotisch e Barlow, licença OFL.
 ## Lançar uma versão
 
 1. Em `public/js/version.js`, ponha uma entrada nova no topo de `NEWS` e repita o número em `package.json`. O jogo mostra essa lista uma vez para cada jogador.
-2. Se celular antigo e servidor novo não puderem lutar juntos, suba também `NET`.
-3. Envie para o GitHub. O Render publica sozinho em alguns minutos.
+2. Ponha a tradução dos textos novos em `public/js/en.js` e todo arquivo novo na lista de `public/sw.js`.
+3. Se celular antigo e servidor novo não puderem lutar juntos, suba também `NET`.
+4. Envie para o GitHub. O Render publica sozinho em alguns minutos.
 
 Quem está em grupo recebe um aviso, joga mais 20 segundos (`DRAIN_MS`) e fica com o saque. Quem está sozinho não percebe nada e atualiza pela faixa na Base ou ao abrir o jogo de novo.
