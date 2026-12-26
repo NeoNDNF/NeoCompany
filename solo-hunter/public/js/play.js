@@ -70,7 +70,7 @@ function build() {
     for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => clearTimeout(hold));
   }
   joyFixed(); marks();
-  if (canAuto() && !play.auto && !A.S.flags.auto) { const b = document.createElement('div'); b.className = 'tipa'; b.innerHTML = '<b>Você já venceu aqui</b><span>Toque em AUTO e o caçador anda, luta e desvia sozinho.</span>'; e.append(b); setTimeout(() => { if (b.isConnected) { A.S.flags.auto = 1; b.remove(); } }, 11000); }
+  if (canAuto() && !play.auto && !A.S.flags.auto) { const b = document.createElement('div'); b.className = 'tipa'; b.innerHTML = `<b>${play.o.mode === 'abyss' ? 'Luta automática' : 'Você já venceu aqui'}</b><span>Toque em AUTO e o caçador anda, luta e desvia sozinho.</span>`; e.append(b); setTimeout(() => { if (b.isConnected) { A.S.flags.auto = 1; b.remove(); } }, 11000); }
 }
 // Segurar o botão liga e desliga o uso automático daquele poder.
 function autoSlot(i) { if (!play.run || play.paused) return; A.set.autos[i] = A.set.autos[i] ? 0 : 1; applySet(); buzz(30); sfx(A.set.autos[i] ? 'equip' : 'back'); marks(); const n = i === 3 ? 'Legião' : D.SKILLS[play.me.st.skills[i].k].n; ban(A.set.autos[i] ? 'Automático' : 'Manual', n, 'small'); }
