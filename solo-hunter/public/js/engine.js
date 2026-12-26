@@ -209,6 +209,7 @@ export function hitEnemy(r, e, base, o = {}) {
   d = Math.max(1, Math.round(d)); e.hp -= d; e.hit = 0.12;
   if (!e.boss && !e.thing && o.kn) { const k = o.kn * (e.elite === 'blindado' ? 0.1 : 1) / Math.sqrt(e.m.hp); e.kx += Math.cos(o.a) * k; e.ky += Math.sin(o.a) * k; }
   ev(r, 'dn', r1(e.x), r1(e.y - e.r * 1.6), d, o.kind || (crit ? 1 : 0), e.id);
+  if (r.mode === 'queda' && e.boss) e.hp = e.max; // desta vez não tem como vencer
   if (e.hp <= 0) kill(r, e, p); return d;
 }
 // Golpe anunciado some junto com quem o preparava.

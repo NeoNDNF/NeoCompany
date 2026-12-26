@@ -309,11 +309,11 @@ export const SKILLS = {
   tempo:    { n: 'Parar o Tempo', rg: 12, cd: 24, m: 25, x: 1.4, rt: [61, 104], tag: 'Congela tudo', d: 'Por 2,6 s nada se move, só você e as suas sombras. Quando o relógio quebra, metade do dano que você causou volta de uma vez.', col: '#ffe08a' },
   decreto:  { n: 'Decreto do Trono', rg: 13, cd: 28, m: 3.2, x: 10, rt: [67, 110], tag: 'O golpe final', d: 'Suas sombras se ajoelham, atacam juntas o alvo mais perigoso e a Espada do Trono cai do céu.', col: '#ff4a62' },
   // Da Ruína e da Origem.
-  covas:    { n: 'Vala Comum', rg: 14, cd: 18, m: 1.55, x: 9, rt: [74, 104], tag: 'Prende no chão', d: 'O chão se abre. Mãos enormes agarram todo mundo por 3 s e puxam para baixo, esmagando sem parar.', col: '#8af0b8' },
-  correntes: { n: 'Correntes do Fundo', rg: 16, cd: 20, m: 4.4, x: 4, rt: [76, 112], tag: 'Puxa e bate', d: 'Quatro âncoras voam para os lados, voltam arrastando os inimigos e batem todos no mesmo lugar.', col: '#6fdcff' },
-  ruinas:   { n: 'O Céu Caiu', rg: 18, cd: 30, m: 5.6, x: 7, rt: [84, 122], tag: 'A arena inteira', d: 'O golpe que derrubou o seu império, agora na sua mão. O céu racha e cai em pedaços em cima de todos.', col: '#ff5a3a' },
-  floresta: { n: 'Mundo Novo', rg: 19, cd: 24, m: 1.7, x: 14, rt: [86, 120], tag: 'Cresce e cura', d: 'Uma floresta nasce em volta de você por 6 s. As raízes atravessam os inimigos e curam o grupo.', col: '#8dffb0' },
-  primluz:  { n: 'Primeira Luz', rg: 21, cd: 32, m: 34, x: 1.6, rt: [90, 135], tag: 'Antes de tudo', d: 'Tudo escurece. Você abre uma porta de luz e um corte só atravessa a arena de ponta a ponta.', col: '#fff0b0' }
+  covas:    { n: 'Vala Comum', rg: 14, cd: 18, m: 2.1, x: 9, rt: [78, 102], tag: 'Prende no chão', d: 'O chão se abre. Mãos enormes agarram todo mundo por 3 s e puxam para baixo, esmagando sem parar.', col: '#8af0b8' },
+  correntes: { n: 'Correntes do Fundo', rg: 16, cd: 20, m: 4.4, x: 4, rt: [82, 108], tag: 'Puxa e bate', d: 'Quatro âncoras voam para os lados, voltam arrastando os inimigos e batem todos no mesmo lugar.', col: '#6fdcff' },
+  ruinas:   { n: 'O Céu Caiu', rg: 18, cd: 30, m: 5.6, x: 7, rt: [92, 118], tag: 'A arena inteira', d: 'O golpe que derrubou o seu império, agora na sua mão. O céu racha e cai em pedaços em cima de todos.', col: '#ff5a3a' },
+  floresta: { n: 'Mundo Novo', rg: 19, cd: 24, m: 2.1, x: 14, rt: [98, 124], tag: 'Cresce e cura', d: 'Uma floresta nasce em volta de você por 6 s. As raízes atravessam os inimigos e curam o grupo.', col: '#8dffb0' },
+  primluz:  { n: 'Primeira Luz', rg: 21, cd: 28, m: 58, x: 1.6, rt: [100, 142], tag: 'Antes de tudo', d: 'Tudo escurece. Você abre uma porta de luz e um corte só atravessa a arena de ponta a ponta.', col: '#fff0b0' }
 };
 // A do trono só vem com a última luta; as outras, ao deixar a região para trás.
 const RG_FLAG = { [LAST]: 'trono', [RUI_LAST]: 'ruina', [ORI_LAST]: 'origem' };
