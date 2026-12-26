@@ -58,6 +58,8 @@ export class View {
   shake(v) { this.sh = min(14, max(this.sh, v)); }
   num(x, y, v, kind) { if (!opts.nums && kind !== 3) return; if (this.nums.length > 46) this.nums.shift(); this.nums.push({ x: x + rnd(-9, 9), y, v: v >= 1e8 ? Math.round(v / 1e6) + 'M' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e5 ? Math.round(v / 1e3) + 'k' : String(v), k: kind, t: 0, vx: rnd(-16, 16) }); }
 
+  // Eventos de quando ninguém estava olhando: só esquece quem morreu e o tempo parado que acabou.
+  skip(evs) { for (const e of evs) if (e[0] === 'die') { this.pos.delete(e[1]); this.last.delete(e[1]); } else if (e[0] === 'still' && !e[1]) this.still = null; }
   consume(r, evs, me) {
     const pl = id => r.players.find(p => p.id === id), mine = id => id === me;
     for (const e of evs) switch (e[0]) {

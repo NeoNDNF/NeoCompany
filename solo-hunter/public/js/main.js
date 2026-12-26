@@ -47,8 +47,15 @@ function logo(t) {
 let logoT = 0;
 painters.stage = (g, W, H, tier, t, code, nm) => { const r = net.room; lobbyStage(g, W, H, t, r ? r.m.map(m => ({ ...m.card, id: m.id, ready: m.ready })) : [{ ...card(), id: 'me', ready: 1 }], +tier || 0, nm, code); };
 
+// Em outra aba ou com outra janela na frente, a luta continua. Se o aparelho congelar a página, ela espera a volta.
+let beat = null, beatT = 0;
+const beatOn = () => { const n = performance.now(); let d = Math.min(2, (n - beatT) / 1000); beatT = n; if (!document.hidden) return; for (; d > 0.001 && play.run; d -= 0.05) play.frame(Math.min(0.05, d), true); };
+function away(on) {
+  beat?.(); beat = null; if (!on || !play.run) return; beatT = performance.now(); let h = null, w = null; const slow = () => { h ||= setInterval(beatOn, 250); };
+  try { w = new Worker(new URL('beat.js', import.meta.url)); w.onmessage = beatOn; w.onerror = slow; } catch { slow(); } beat = () => { w?.terminate(); clearInterval(h); };
+}
 function frame(n) {
-  requestAnimationFrame(frame); const dt = Math.min(0.05, (n - last) / 1000 || 0); last = n; T += dt; poll();
+  requestAnimationFrame(frame); const dt = Math.min(0.05, (n - last) / 1000 || 0); last = n; if (document.hidden) return; T += dt; poll();
   if (st.classList.contains('play')) { play.frame(dt); if (play.run) return; K.tickLive(T); return; }
   K.tickLive(T); acc += dt; if (acc < 1 / 31) return; logoT += acc; acc = 0;
   if (ui.name === 'title' || ui.name === 'boot') { title(c, w, h, T, land); logo(logoT); } else if (ui.name === 'hub' && A.S && !telling()) { const s = A.S, tm = s.team.map(id => s.shadows.find(z => z.id === id)).filter(Boolean); if (beyond()) throneCamp(c, w, h, T, card(), tm, s.flags.trono ? 5 : s.rank - D.OUT); else camp(c, w, h, T, card(), tm, Math.min(D.TOP, s.rank)); }
@@ -68,7 +75,7 @@ addEventListener('resize', size); visualViewport?.addEventListener('resize', siz
 document.addEventListener('input', e => { const k = e.target.dataset?.set; if (k) { A.set[k] = +e.target.value; applySet(); } });
 document.addEventListener('pointerdown', () => unlock(), { passive: true });
 document.addEventListener('contextmenu', e => { if (!e.target.matches?.('input,.code')) e.preventDefault(); });
-document.addEventListener('visibilitychange', () => { pauseAudio(document.hidden); if (!document.hidden) check(); if (document.hidden) { play.hide(); if (A.acc) push(); } });
+document.addEventListener('visibilitychange', () => { pauseAudio(document.hidden); if (!document.hidden) check(); if (document.hidden) { play.hide(); if (A.acc) push(); } away(document.hidden); });
 input.back = () => { if ($('#hued')) K.actions.hudNo(); else if ($('[data-a=shut],[data-a=resume],[data-a=keysOk]', $('#sheet')) || !$('#sheet').className && !$('#full').className) { if ($('[data-a=keysOk]', $('#sheet'))) K.actions.keysOk(); else back(); } };
 // Botão voltar do Android fecha folhas e telas em vez de sair do jogo.
 try { history.pushState({ g: 1 }, ''); addEventListener('popstate', () => { if (back()) history.pushState({ g: 1 }, ''); }); } catch { /* moldura sem histórico */ }

@@ -1981,4 +1981,5 @@ No Pesadelo, só na mão.|In Nightmare, you fight it yourself.
 O caçador anda, luta e desvia sozinho. Dá para mudar durante a luta.|Your hunter moves, fights and dodges alone. You can change it mid-fight.
 Chegue ao último andar para liberar.|Reach the top floor to unlock.
 Vença aqui uma vez para liberar.|Clear this once to unlock.
+O jogo não pausa mais quando você troca de aba ou de janela: a luta continua. Para parar, use o botão de pausa.|The game no longer pauses when you switch tabs or windows: the fight goes on. To stop, use the pause button.
 `;

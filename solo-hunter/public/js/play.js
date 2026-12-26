@@ -118,10 +118,11 @@ function aim() {
 }
 
 // ---------- quadro ----------
-play.frame = dt => {
-  if (ext) return extFrame(dt); const r = play.run; if (!r) return; const me = play.me;
+// far: o jogo está em outra aba. A luta anda, mas nada é desenhado.
+play.frame = (dt, far) => {
+  if (ext) return far ? 0 : extFrame(dt); const r = play.run; if (!r) return; const me = play.me;
   if (hold) { K.tickLive(performance.now() / 1000); if (play.co) net.step(r, dt); if (view.work(22) && performance.now() < hold) return; hold = 0; $('.opening')?.remove(); iris(); }
-  view.ahead(r); if (view.jobs.length) view.work(r.state === 'fight' ? 3 : 9); if (!play.paused) view.pace(dt);
+  view.ahead(r); if (view.jobs.length) view.work(r.state === 'fight' ? 3 : 9); if (!play.paused && !far) view.pace(dt); if (far) view.stop = 0;
   if (!play.paused) {
     const hand = aim(); let d = dt; if (view.stop > 0) { view.stop -= dt; if (!play.co) d = dt * 0.08; }
     if (play.co) { if (me.down) me.mx = me.my = 0; net.step(r, dt); if (A.set.autos.some(Boolean) && r.state === 'fight') autoNet(r, me); }
@@ -130,7 +131,7 @@ play.frame = dt => {
     }
     flow(r, me, dt); if (play.run !== r) return;
   }
-  const ev = r.ev; r.ev = []; for (const e of ev) hear(r, e); view.consume(r, ev, me.id); view.draw(r, play.paused && !play.co ? 0 : dt, me.id); tick(r, me);
+  const ev = r.ev; r.ev = []; for (const e of ev) hear(r, e); if (far) return view.skip(ev); view.consume(r, ev, me.id); view.draw(r, play.paused && !play.co ? 0 : dt, me.id); tick(r, me);
 };
 let autoT = 0;
 const near = (r, me) => r.en.some(q => !(q.born > 0) && Math.hypot(q.x - me.x, q.y - me.y) < 140);
@@ -204,7 +205,8 @@ play.recover = () => {
   if (A.S.souls.length) { play.o = { mode: 'soul' }; play.co = false; stage().classList.add('play'); rez = { solo: 1, got: [] }; extStart(); return true; }
   return false;
 };
-play.hide = () => { stash(); if (play.run && !play.co && !play.paused) play.pause(); };
+// Trocar de aba ou de janela não pausa: só solta os controles, para ninguém ficar andando sozinho.
+play.hide = () => { stash(); if (!play.run) return; joy = null; joyFixed(); keys.clear(); input.x = input.y = 0; };
 
 // ---------- fim: guarda o saque ----------
 function bank(won, x) {
