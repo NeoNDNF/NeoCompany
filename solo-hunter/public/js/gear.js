@@ -3,6 +3,7 @@
 import { ITEMS } from './data.js';
 import { ARTS, ARMS, RELS, CHEST, SHOULDER, backFx, bodyFx } from './forge.js';
 import { NARTS } from './night.js';
+import { RUIN_ARTS, RUIN_ARMS, RUIN_RELS, RUIN_UP } from './ruinforge.js';
 const TAU = Math.PI * 2, { sin, cos, abs, max, min, PI } = Math, INK = '#0c1216';
 const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const al = (c, a) => `rgba(${hx(c).join(',')},${a})`, dk = (c, t) => mix(c, '#0a0f16', t), lt = (c, t) => mix(c, '#ffffff', t);
@@ -95,10 +96,10 @@ export const ART = {
     for (const [r, k] of [[9.6, dk(a, 0.45)], [7.4, dk(a, 0.18)], [5, a], [2.6, lt(a, 0.35)]]) { c.fillStyle = k; c.strokeStyle = INK; c.lineWidth = 1; for (let i = 0; i < 6; i++) { const q = i * TAU / 6 + r * 0.7; c.beginPath(); c.ellipse(2 + cos(q) * r * 0.55, sin(q) * r * 0.55, r * 0.62, r * 0.46, q + 1.2, 0, TAU); c.fill(); c.stroke(); } } gem(c, 2, 0, 1.9, '#ffe27a'); pommel(c, -20.6, '#6a8a3c', 2.8, a); aura(c, 'petala', t, 6, 62, a, 12); },
   punhais: (c, a, b, t) => { halo(c, 20, 0, 34, a, 0.66); grip(c, -11, 2, '#150e26', a, 3.6); metal(c, 'M4 -7C18 -14 34 -10 52 4C38 0 30 1 24 5C18 9 10 8 4 5z', '#2b1d4a', { y0: -11, y1: 7 }); metal(c, 'M10 -5C20 -9 31 -7 43 0C32 -2 25 -1 20 2C16 4 12 3 9 2z', a, { y0: -8, y1: 3, lw: 0.9 }); line(c, 'M6 -7.6C19 -13 34 -9.6 49 2.4', '#efe2ff', 1.3); line(c, 'M13 -3L20 -5L18 -1L26 -3.4', '#ffffff', 1.1); for (const d of [1, -1]) metal(c, `M2 ${2 * d}C-6 ${7 * d} -7 ${14 * d} 1 ${19 * d}C-1 ${13 * d} 3 ${10 * d} 8 ${8 * d}L6 ${2 * d}z`, '#2b1d4a', { y0: -17, y1: 17, lw: 1.3 }); flat(c, 'M-2 -4.6L0 -9L3 -5.4L6 -9.6L7 -4z', GOLD, 1); gem(c, 3, 0, 3.7, a); metal(c, 'M-11 0L-15 -5L-22 0L-15 5z', GOLD, { y0: -5, y1: 5, lw: 1.2 }); aura(c, 'sombra', t, 6, 50, a, 9); aura(c, 'estrela', t, 4, 50, '#d9c4ff', 10); }
 };
-Object.assign(ART, ARTS, NARTS);
+Object.assign(ART, ARTS, NARTS, RUIN_ARTS);
 export const WSCALE = 0.92;
 // O fio fica sempre para +y e a ponta curva sobe. Estas foram desenhadas ao contrário das irmãs de classe.
-const UPRIGHT = new Set(['rosa', 'reflexo', 'primeiram', 'insone', 'enguia']), DROOP = new Set(['punhais', 'cambista', 'sussurro']);
+const UPRIGHT = new Set(['rosa', 'reflexo', 'primeiram', 'insone', 'enguia', ...RUIN_UP]), DROOP = new Set(['punhais', 'cambista', 'sussurro']);
 export function drawWeapon(c, key, star = 0, t = 0) { const i = ITEMS[key] || ITEMS.ferro; if (star) halo(c, 28, 0, 40, star === 1 ? '#ffc83d' : '#ff8ae0', 0.6); const m = i.cls === 'katana' ? !UPRIGHT.has(key) : DROOP.has(key); if (m) { c.save(); c.scale(1, -1); MIR = true; } (ART[key] || ART.ferro)(c, i.c1, i.c2, t); if (m) { c.restore(); MIR = false; } if (star) aura(c, 'estrela', t + 3, 0, 48, star === 1 ? '#ffd35a' : '#ff9ae8', 12); }
 export const animated = k => ITEMS[k] && ITEMS[k].r >= 3 && ITEMS[k].t === 'w';
 
@@ -115,7 +116,7 @@ export const ARM = {
   nexus: { p: 'nucleo', o: 'flutua', s: 'longa', trim: '#ffc83d', gem: '#ff5238', core: '#ff7a3a', rune: '#ffb03c' }, jardim: { p: 'casca', o: 'galho', s: 'longa', trim: '#ffe27a', gem: '#ff9ac0', core: '#a7e07a' }, vazioa: { p: 'nucleo', o: 'flutua', s: 'longa', trim: '#0d0f12', gem: '#ff4a3d', core: '#ffffff', nulo: 1 },
   espinhos: { p: 'casca', o: 'espinho', s: 'placas', trim: '#ff9ab4', gem: '#ff4a6b', core: '#e0506a', roses: 1 }, monarcaa: { p: 'costela', o: 'asanegra', s: 'longa', trim: '#ffc83d', gem: '#b58cff', core: '#8a5cff', rune: '#c9a8ff', crown: 1 }
 };
-Object.assign(ARM, ARMS);
+Object.assign(ARM, ARMS, RUIN_ARMS);
 const pathS = (c, d, col, o) => metal(c, d, col, { y0: -30, y1: -8, lw: 1.5, ...o });
 export function armorBack(c, key, a1, a2, t) { const A = ARM[key]; if (!A) return; if (A.core) { halo(c, 0, -22, 34, A.core, 0.3 + 0.08 * sin(t * TAU)); } if (A.p === 'sol') for (let i = 0; i < 11; i++) { c.save(); c.translate(0, -26); c.rotate(PI + i * PI / 10); flat(c, `M14 -1.7L${i % 2 ? 20 : 25} 0L14 1.7z`, i % 2 ? '#fff0b8' : '#ffb42e', 1.1); c.restore(); } backFx(c, A, a1, a2, t); if (A.crown === 1) for (let i = 0; i < 7; i++) { c.save(); c.translate(0, -27); c.rotate(PI + 0.35 + i * (PI - 0.7) / 6); flat(c, `M13 -2L${i % 2 ? 22 : 28 + sin(t * TAU + i)} 0L13 2z`, i % 2 ? '#ffc83d' : '#6a45b8', 1.1); c.restore(); } if (A.nulo) for (let i = 0; i < 5; i++) { const q = t * TAU + i * TAU / 5; c.save(); c.translate(cos(q) * 19, -24 + sin(q) * 14); c.rotate(q * 2); flat(c, 'M-3 0L0 -2L3.6 0L0 2z', i % 2 ? '#fff' : INK, 0.9); c.restore(); } }
 export function armorBody(c, key, a1, a2, w = 0) {
@@ -191,7 +192,7 @@ export const REL = {
   relogio: (c, t) => { halo(c, 0, 4, 36, '#f3ecdb', 0.5); metal(c, 'M-5 -22L5 -22L5 -16L-5 -16z', GOLD, { y0: -22, y1: -16 }); line(c, 'M-7 -26a7 6 0 1 1 14 0a7 6 0 1 1 -14 0z', INK, 5); line(c, 'M-7 -26a7 6 0 1 1 14 0a7 6 0 1 1 -14 0z', GOLD, 2.6); metal(c, 'M-23 6a23 23 0 1 0 46 0a23 23 0 1 0 -46 0z', '#2f333c', { y0: -17, y1: 29 }); flat(c, 'M-18 6a18 18 0 1 0 36 0a18 18 0 1 0 -36 0z', '#f3ecdb', 1.4); for (let i = 0; i < 12; i++) { const q = i * TAU / 12; line(c, `M${(cos(q) * 13.6).toFixed(1)} ${(6 + sin(q) * 13.6).toFixed(1)}L${(cos(q) * 16.4).toFixed(1)} ${(6 + sin(q) * 16.4).toFixed(1)}`, '#23262d', i % 3 ? 1 : 2.2); } line(c, 'M0 6L0 -5', '#23262d', 2.6); const j = Math.floor(t * 2) % 2 ? 0.04 : -0.04; c.save(); c.translate(0, 6); c.rotate(0.9 + j); line(c, 'M0 3L0 -13', '#c8281c', 1.4); c.restore(); line(c, 'M-12 -4L-5 4L-10 12L-3 20', al('#23262d', 0.7), 1.2); gem(c, 0, 6, 2.2, '#ff4a3d'); aura(c, 'vazio', t, -26, 26, '#fff', 14); },
   coroam: (c, t) => { halo(c, 0, 2, 40, '#b58cff', 0.75); for (const [x, h, w] of [[-20, 22, 7], [-11, 30, 7], [0, 42, 9], [11, 30, 7], [20, 22, 7]]) metal(c, `M${x - w * 0.6} 14L${x - w * 0.75} ${10 - h * 0.35}L${x} ${14 - h}L${x + w * 0.75} ${10 - h * 0.35}L${x + w * 0.6} 14z`, x % 2 || !x ? '#2b1d4a' : '#3d2a68', { v: 1, x0: x - w, x1: x + w }); line(c, 'M-20 9L-20 -2M-11 9L-11 -9M0 9L0 -20M11 9L11 -9M20 9L20 -2', '#b58cff', 1.6); metal(c, 'M-27 10C-14 17 14 17 27 10L25 24C13 30 -13 30 -25 24z', GOLD, { y0: 10, y1: 29 }); c.save(); c.translate(0, 20); runes(c, -17, 17, 6, '#5a2a9a', t, 0, 1); c.restore(); gem(c, 0, 20, 4.4, '#b58cff'); gem(c, 0, -28 + sin(t * 2) * 1.6, 3.2, '#d9c4ff'); aura(c, 'sombra', t, -24, 28, '#8a5cff', 20); aura(c, 'estrela', t, -24, 24, '#e6d8ff', 24); }
 };
-Object.assign(REL, RELS);
+Object.assign(REL, RELS, RUIN_RELS);
 // ícone para inventário, loja e fichas
 // Arma viva tem forma livre: mede o desenho uma vez e enquadra pelo que ele ocupa de verdade.
 const FIT = {};

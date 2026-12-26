@@ -2,22 +2,22 @@
 import { ITEMS } from './data.js';
 import { drawWeapon } from './gear.js';
 import { S, P, mix, dark, lite, alpha, INK, eye, hero, crown, MOBW, DEFAULT_LOOK, HOLD, offArm } from './sprites.js';
-const TAU = Math.PI * 2, { sin, cos, PI, abs, max } = Math, n = v => Math.round(v * 10) / 10;
-const F = (c, d, col) => { c.fillStyle = col; c.fill(P(d)); };
-const L = (c, d, col, w = 1.6) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(P(d)); };
-const LL = (c, d, col, w) => { L(c, d, INK, w + 2.6); L(c, d, col, w); };
-const el = (x, y, rx, ry) => `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0z`;
-const gl = (c, x, y, r, col, a = 0.6) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, alpha(col, a)); g.addColorStop(0.45, alpha(col, a * 0.4)); g.addColorStop(1, alpha(col, 0)); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
-const at = (c, x, y, r, fn, s = 1) => { c.save(); c.translate(x, y); if (r) c.rotate(r); if (s !== 1) c.scale(s, s); fn(c); c.restore(); };
-const grad = (c, x0, y0, x1, y1, ...k) => { const g = c.createLinearGradient(x0, y0, x1, y1); k.forEach((q, i) => g.addColorStop(i / (k.length - 1), q)); return g; };
+const TAU = Math.PI * 2, { sin, cos, PI, abs, max } = Math; export const n = v => Math.round(v * 10) / 10;
+export const F = (c, d, col) => { c.fillStyle = col; c.fill(P(d)); };
+export const L = (c, d, col, w = 1.6) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(P(d)); };
+export const LL = (c, d, col, w) => { L(c, d, INK, w + 2.6); L(c, d, col, w); };
+export const el = (x, y, rx, ry) => `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0z`;
+export const gl = (c, x, y, r, col, a = 0.6) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, alpha(col, a)); g.addColorStop(0.45, alpha(col, a * 0.4)); g.addColorStop(1, alpha(col, 0)); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
+export const at = (c, x, y, r, fn, s = 1) => { c.save(); c.translate(x, y); if (r) c.rotate(r); if (s !== 1) c.scale(s, s); fn(c); c.restore(); };
+export const grad = (c, x0, y0, x1, y1, ...k) => { const g = c.createLinearGradient(x0, y0, x1, y1); k.forEach((q, i) => g.addColorStop(i / (k.length - 1), q)); return g; };
 // forma com degradê e contorno, para vidro, metal e tecido nobre
-const G = (c, d, fill, lw = 1.7, ol = INK) => { const p = P(d); c.fillStyle = fill; c.fill(p); if (lw) { c.strokeStyle = ol; c.lineWidth = lw; c.lineJoin = 'round'; c.stroke(p); } };
-const inside = (c, d, fn) => { c.save(); c.clip(P(d)); fn(); c.restore(); };
-const tint = (c, col) => { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = col; c.fillRect(-66, -82, 132, 94); c.restore(); };
-const legs = (c, st, col, w = 1, y = -13) => { S(c, `M${n(-7 * w - st * 0.6)} ${y}L${n(-1 - st * 0.6)} ${y}L${n(-0.5 - st)} 0L${n(-8.5 * w - st)} 0z`, dark(col, 0.25)); S(c, `M${n(1 + st * 0.6)} ${y}L${n(7 * w + st * 0.6)} ${y}L${n(9.5 * w + st)} 0L${n(1 + st)} 0z`, col); };
-const wisp = (c, x, y, r, b, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x - r, y); c.bezierCurveTo(x - r * 1.2, y - r * 1.8, x + b - r * 0.4, y - r * 2.4, x + b, y - r * 4); c.bezierCurveTo(x + b + r * 0.5, y - r * 2.2, x + r * 1.3, y - r * 1.4, x + r, y); c.arc(x, y, r, 0, PI); c.fill(); };
+export const G = (c, d, fill, lw = 1.7, ol = INK) => { const p = P(d); c.fillStyle = fill; c.fill(p); if (lw) { c.strokeStyle = ol; c.lineWidth = lw; c.lineJoin = 'round'; c.stroke(p); } };
+export const inside = (c, d, fn) => { c.save(); c.clip(P(d)); fn(); c.restore(); };
+export const tint = (c, col) => { c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = col; c.fillRect(-66, -82, 132, 94); c.restore(); };
+export const legs = (c, st, col, w = 1, y = -13) => { S(c, `M${n(-7 * w - st * 0.6)} ${y}L${n(-1 - st * 0.6)} ${y}L${n(-0.5 - st)} 0L${n(-8.5 * w - st)} 0z`, dark(col, 0.25)); S(c, `M${n(1 + st * 0.6)} ${y}L${n(7 * w + st * 0.6)} ${y}L${n(9.5 * w + st)} 0L${n(1 + st)} 0z`, col); };
+export const wisp = (c, x, y, r, b, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x - r, y); c.bezierCurveTo(x - r * 1.2, y - r * 1.8, x + b - r * 0.4, y - r * 2.4, x + b, y - r * 4); c.bezierCurveTo(x + b + r * 0.5, y - r * 2.2, x + r * 1.3, y - r * 1.4, x + r, y); c.arc(x, y, r, 0, PI); c.fill(); };
 // espada simples fincada ou voando, lâmina para baixo
-const stuck = (c, x, y, r, s, col = '#cfd6dc', gd = '#8a5a3a') => at(c, x, y, r, () => { S(c, 'M-2.4 -6L2.4 -6L2 14L0 19L-2 14z', col, { lw: 1.3 }); L(c, 'M0 -4L0 13', lite(col, 0.6), 0.8); S(c, 'M-7 -8.6L7 -8.6L6 -5.4L-6 -5.4z', gd, { lw: 1.2 }); L(c, 'M0 -9L0 -16', INK, 4); L(c, 'M0 -9L0 -16', dark(gd, 0.3), 2.2); S(c, el(0, -17.4, 2, 2), gd, { lw: 1 }); }, s);
+export const stuck = (c, x, y, r, s, col = '#cfd6dc', gd = '#8a5a3a') => at(c, x, y, r, () => { S(c, 'M-2.4 -6L2.4 -6L2 14L0 19L-2 14z', col, { lw: 1.3 }); L(c, 'M0 -4L0 13', lite(col, 0.6), 0.8); S(c, 'M-7 -8.6L7 -8.6L6 -5.4L-6 -5.4z', gd, { lw: 1.2 }); L(c, 'M0 -9L0 -16', INK, 4); L(c, 'M0 -9L0 -16', dark(gd, 0.3), 2.2); S(c, el(0, -17.4, 2, 2), gd, { lw: 1 }); }, s);
 
 // O próprio jogador (Seu Reflexo) e a foto da primeira vida (última luta). A tela preenche os dois.
 export const SELF = { me: null, past: null };

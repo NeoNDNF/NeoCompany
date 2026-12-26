@@ -1,10 +1,11 @@
 // Vestiário de gala: capas, roupas, armas de vaidade e presenças. Nada aqui muda dano, vida ou poder.
 // Tudo se repete em f (0 a 1), para caber nos quadros em cache do caçador. Origem nos pés, olhando para a direita.
 import { metal, flat, line, halo, gem, runes, aura, al, dk, lt, mix, INK } from './gear.js';
+import { FITS6, CAPES6, SKINS6, AURAS6 } from './ruinstyle.js';
 const TAU = Math.PI * 2, { sin, cos, PI, max, min } = Math, r1 = v => Math.round(v * 10) / 10;
 const path = (c, d) => new Path2D(d);
-const star = (c, x, y, s, col, a = 1) => { c.globalAlpha = a; c.fillStyle = col; c.beginPath(); for (let j = 0; j < 8; j++) { const q = j * TAU / 8, d = j % 2 ? s * 0.28 : s; c.lineTo(x + cos(q) * d, y + sin(q) * d); } c.fill(); c.globalAlpha = 1; };
-const flame = (c, x, y, r, b, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x - r, y); c.bezierCurveTo(x - r * 1.2, y - r * 1.8, x + b - r * 0.4, y - r * 2.4, x + b, y - r * 4); c.bezierCurveTo(x + b + r * 0.5, y - r * 2.2, x + r * 1.3, y - r * 1.4, x + r, y); c.arc(x, y, r, 0, PI); c.fill(); };
+export const star = (c, x, y, s, col, a = 1) => { c.globalAlpha = a; c.fillStyle = col; c.beginPath(); for (let j = 0; j < 8; j++) { const q = j * TAU / 8, d = j % 2 ? s * 0.28 : s; c.lineTo(x + cos(q) * d, y + sin(q) * d); } c.fill(); c.globalAlpha = 1; };
+export const flame = (c, x, y, r, b, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x - r, y); c.bezierCurveTo(x - r * 1.2, y - r * 1.8, x + b - r * 0.4, y - r * 2.4, x + b, y - r * 4); c.bezierCurveTo(x + b + r * 0.5, y - r * 2.2, x + r * 1.3, y - r * 1.4, x + r, y); c.arc(x, y, r, 0, PI); c.fill(); };
 
 // ================= CAPAS =================
 // pena: haste no eixo x, do ombro para a ponta
@@ -13,7 +14,7 @@ function feather(c, len, w, col, edge, lw = 1.1) {
   g.addColorStop(0, dk(col, 0.4)); g.addColorStop(0.5, col); g.addColorStop(1, edge); c.fillStyle = g; c.fill(p); c.strokeStyle = INK; c.lineWidth = lw; c.lineJoin = 'round'; c.stroke(p); line(c, `M${len * 0.12} 0L${len * 0.82} ${w * 0.12}`, al(lt(edge, 0.35), 0.7), 0.6);
 }
 // asa de penas: três camadas em leque, a de trás mais comprida
-function plume(c, side, f, o) {
+export function plume(c, side, f, o) {
   const far = side > 0; c.save(); c.translate(far ? 2 : -5, -27); c.scale(side * (far ? 0.82 : 1) * (o.s || 1), (far ? 0.88 : 1) * (o.s || 1)); c.rotate((far ? 0.05 : 0) - 0.06 + sin(f * TAU + (far ? 0.5 : 0)) * 0.07);
   const row = (n, a0, a1, L, w, x, col, edge) => { for (let i = 0; i < n; i++) { const u = i / (n - 1), cut = o.broken?.[i % 7] ?? 1; c.save(); c.translate(3 + x * (1 - u) * 0.9, -8 * (1 - u) * (x / 14) + 1); c.rotate(a0 + (a1 - a0) * u + sin(f * TAU + u * 1.5) * 0.035); feather(c, L * (1 - 0.42 * u * u) * cut, w, far ? dk(col, 0.35) : col, far ? dk(edge, 0.3) : edge); c.restore(); } };
   row(7, -1.05, 1.1, 43, 4.4, 16, o.c1, o.e1); row(6, -0.9, 0.95, 29, 3.9, 13, mix(o.c1, o.c2, 0.5), mix(o.e1, o.e2, 0.5)); row(5, -0.75, 0.7, 17, 3.4, 9, o.c2, o.e2);
@@ -22,7 +23,7 @@ function plume(c, side, f, o) {
   c.restore();
 }
 // manto: tecido com dobras que ondula; "in" pinta dentro do recorte
-function mantle(c, f, w, bob, o) {
+export function mantle(c, f, w, bob, o) {
   const a = sin(f * TAU) * 2.2 + w * 0.7, b = sin(f * TAU + 1.6) * 2.4 + w * 0.5, L = o.len || 0, hem = o.hem === 'rasga' ? `L${r1(-29 - a - L)} ${r1(-3 + b * 0.3)}L${r1(-24 - a)} ${r1(-7)}L${r1(-19 - a)} ${r1(1.6)}L${r1(-13)} -5L${r1(-8 - b)} 2L-3 -4L${r1(2 - b)} 2` : `C${r1(-24 - a)} ${r1(3 + b * 0.4)} ${r1(-18 - a)} ${r1(-1)} ${r1(-12 - b)} 1.6C-6 3.6 0 0 ${r1(5 - b * 0.4)} 1.6`;
   const d = `M-6 ${r1(-30 + bob)}C-20 -27 ${r1(-22 - a * 0.6 - L * 0.5)} -13 ${r1(-30 - a - L)} ${r1(-3 + b * 0.6)}${hem}L8 ${r1(-27 + bob)}z`, p = path(c, d), g = c.createLinearGradient(-10, -30, -18, 2); o.cols.forEach((q, i) => g.addColorStop(i / (o.cols.length - 1), q));
   c.fillStyle = g; c.fill(p); c.save(); c.clip(p); for (const [x0, x1, k] of [[-9, -24, 0.5], [-5, -14, 0.42], [-1, -5, 0.38]]) { c.fillStyle = al('#05080c', k); c.beginPath(); c.moveTo(x0, -28); c.quadraticCurveTo(x0 - 4, -12, x1 - a, 4); c.lineTo(x1 - a + 5, 4); c.quadraticCurveTo(x0 + 1, -12, x0 + 1.4, -28); c.fill(); } line(c, `M-8 -28C-19 -24 ${r1(-21 - a * 0.6 - L * 0.5)} -12 ${r1(-27 - a - L)} -4`, al(o.rim || '#ffffff', 0.55), 1.2); o.in?.(a, b); c.restore();
@@ -39,9 +40,9 @@ export const CAPES = {
 };
 
 // ================= ROUPAS =================
-const TORSO = 'M-7.6 -28.8C-9.4 -23 -8.4 -18 -7.4 -13L8.8 -13C10.2 -19 9.6 -25 7.8 -28.8z', p2 = (c, d, col, o) => metal(c, d, col, { y0: -30, y1: -6, lw: 1.5, ...o });
-const fur = (c, pts, col, r = 2.6) => { for (const [x, y] of pts) flat(c, `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`, col, 1.2); for (const [x, y] of pts) { c.fillStyle = lt(col, 0.35); c.beginPath(); c.arc(x, y - 0.4, r * 0.62, 0, TAU); c.fill(); } };
-const tail = (c, w, col, trim, k = 0) => { p2(c, `M-8 -16L4 -16L${2 + w * 0.3} -1.6L${-4 + w * 0.4} -4L${-13 - w - k} 0C${-12 - w * 0.6} -7 -9 -12 -8 -16z`, col, { y0: -16, y1: 2 }); line(c, `M${-12 - w - k} -0.8C${-11 - w * 0.6} -7 -8 -11 -7.4 -15`, trim, 1.1); };
+export const TORSO = 'M-7.6 -28.8C-9.4 -23 -8.4 -18 -7.4 -13L8.8 -13C10.2 -19 9.6 -25 7.8 -28.8z', p2 = (c, d, col, o) => metal(c, d, col, { y0: -30, y1: -6, lw: 1.5, ...o });
+export const fur = (c, pts, col, r = 2.6) => { for (const [x, y] of pts) flat(c, `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`, col, 1.2); for (const [x, y] of pts) { c.fillStyle = lt(col, 0.35); c.beginPath(); c.arc(x, y - 0.4, r * 0.62, 0, TAU); c.fill(); } };
+export const tail = (c, w, col, trim, k = 0) => { p2(c, `M-8 -16L4 -16L${2 + w * 0.3} -1.6L${-4 + w * 0.4} -4L${-13 - w - k} 0C${-12 - w * 0.6} -7 -9 -12 -8 -16z`, col, { y0: -16, y1: 2 }); line(c, `M${-12 - w - k} -0.8C${-11 - w * 0.6} -7 -8 -11 -7.4 -15`, trim, 1.1); };
 export const FITS = {
   1: { tunic: '#1c222b', pants: '#14181f', boot: '#0e1116', glove: '#e9e4d8', // Terno de gala
     back: (c, w) => tail(c, w, '#1a2029', '#5d6b80', 3),
@@ -109,6 +110,7 @@ export function skinWeapon(c, key, cls, t) {
   else if (key === 'eclipse') { c.save(); c.rotate(t * 0.5); for (let i = 0; i < 12; i++) { c.save(); c.rotate(i * TAU / 12); flat(c, `M8 -2.1L${i % 2 ? 12 : 17} 0L8 2.1z`, i % 2 ? '#fff0c8' : '#ff8a3a', 1); c.restore(); } c.restore(); flat(c, 'M-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z', '#fff0d8', 1.3); flat(c, 'M-6.6 0a7.6 7.6 0 1 0 15.2 0a7.6 7.6 0 1 0 -15.2 0z', '#0b0608', 0); line(c, 'M-4 -5.4C-6.4 -2 -6.4 2 -4 5.4', '#ff5a3a', 1.2); }
   else if (key === 'chave') { for (const d of [1, -1]) { metal(c, `M-2 0L-3 ${d * 16}L4 ${d * 16}L4 ${d * 12}L8 ${d * 12}L8 ${d * 8}L4 ${d * 8}L4 0z`, s.gd, { y0: -16, y1: 16, lw: 1.3 }); } flat(c, 'M-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0z', '#0c0d2a', 1.3); line(c, 'M-4.6 0a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0', s.gm, 1.4); flat(c, 'M-1.8 -1.4a1.8 1.8 0 1 1 3.6 0L2.6 3L-2.6 3z', '#ffffff', 0); }
   else if (key === 'neon') { metal(c, 'M-4 -10L3 -10L5 -4L5 4L3 10L-4 10L-2 0z', s.gd, { y0: -10, y1: 10, lw: 1.3 }); line(c, 'M-1.6 -8L1.8 -8M-1.6 8L1.8 8', s.gm, 1.6); gem(c, 1, 0, 2.8, s.gm); }
+  else if (s.gf) s.gf(c, t);
   else { for (const d of [1, -1]) metal(c, `M-3 0C-8 ${d * 4} -8 ${d * 12} -2 ${d * 15}C-2 ${d * 11} 1 ${d * 10} 5 ${d * 12}C3 ${d * 8} 4 ${d * 4} 4 0z`, s.gd, { y0: -14, y1: 14, lw: 1.3 }); metal(c, 'M-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z', s.gd, { y0: -5, y1: 5, lw: 1.2 }); gem(c, 0, 0, 3, '#ff5a6a'); }
   c.restore(); if (cls === 'foice') { c.save(); c.translate(0, 18); aura(c, s.au, t, 4, 42, s.gm, 9); c.restore(); } else aura(c, s.au, t, t0, t1, s.gm, min(b.w, 8));
 }
@@ -120,7 +122,7 @@ export const AURAS = {
   jardim: { n: 'Jardim noturno', g: (c, t) => { halo(c, 0, 0, 32, '#ff8ac0', 0.4); for (let i = 0; i < 9; i++) { const q = i * TAU / 9, k = 0.8 + 0.2 * sin(t * 2 + i); c.save(); c.translate(cos(q) * 29, sin(q) * 9); c.scale(k, k); for (let j = 0; j < 5; j++) { c.fillStyle = i % 2 ? '#ff9ac4' : '#fff0f6'; c.beginPath(); c.ellipse(cos(j * TAU / 5) * 2.4, sin(j * TAU / 5) * 1.6, 2, 1.4, j * TAU / 5, 0, TAU); c.fill(); } c.fillStyle = '#ffd35a'; c.beginPath(); c.arc(0, 0, 1.2, 0, TAU); c.fill(); c.restore(); } }, v: (c, t) => { for (let i = 0; i < 12; i++) { const k = (t * 0.22 + i * 0.31) % 1, x = cos(i * 2.1 + k * 3) * 30; c.save(); c.translate(x, -68 + k * 68); c.rotate(t * 1.4 + i); c.globalAlpha = sin(k * PI); c.fillStyle = i % 3 ? '#ff9ac4' : '#ffe0ec'; c.beginPath(); c.ellipse(0, 0, 2.8, 1.5, 0, 0, TAU); c.fill(); c.restore(); } } }
 };
 // ordem das opções em LOOK.ws e LOOK.au
-export const WS = ['', 'gelo', 'cerejeira', 'trovao', 'neon', 'realeza', 'eclipse', 'chave'], AU = ['', 'selo', 'tempestade', 'jardim', 'eclipse', 'limiar'];
+export const WS = ['', 'gelo', 'cerejeira', 'trovao', 'neon', 'realeza', 'eclipse', 'chave', 'primeira'], AU = ['', 'selo', 'tempestade', 'jardim', 'eclipse', 'limiar', 'brasa', 'aurora'];
 
 // ================= PRÊMIOS DOS DOIS RENASCERES =================
 const sunBlack = (c, x, y, r, f, k = 1) => { halo(c, x, y, r * 2.9, '#ff7a2a', 0.75 * k); c.save(); c.translate(x, y); for (let i = 0; i < 18; i++) { const l = r * (i % 3 === 0 ? 1.95 : 1.4) + sin(f * TAU * 2 + i * 1.9) * r * 0.1; c.save(); c.rotate(i * TAU / 18 + f * TAU / 18); c.fillStyle = i % 3 ? '#ffb45a' : '#fff0c8'; c.beginPath(); c.moveTo(r * 0.9, -r * 0.16); c.lineTo(l, 0); c.lineTo(r * 0.9, r * 0.16); c.fill(); c.restore(); } c.fillStyle = '#fff4dc'; c.beginPath(); c.arc(0, 0, r * 1.08, 0, TAU); c.fill(); c.fillStyle = '#0a0507'; c.beginPath(); c.arc(r * 0.07, 0, r, 0, TAU); c.fill(); c.restore(); };
@@ -146,3 +148,4 @@ Object.assign(AURAS, {
   eclipse: { n: 'Eclipse', g: (c, t) => { halo(c, 0, 0, 44, '#ff7a2a', 0.7); c.save(); c.scale(1, 0.36); c.rotate(t * 0.25); for (let i = 0; i < 20; i++) { const l = i % 2 ? 38 : 46 + sin(t * 3 + i) * 2; c.save(); c.rotate(i * TAU / 20); c.fillStyle = i % 2 ? '#ffb45a' : '#fff0c8'; c.beginPath(); c.moveTo(30, -3.4); c.lineTo(l, 0); c.lineTo(30, 3.4); c.fill(); c.restore(); } c.fillStyle = '#fff4dc'; c.beginPath(); c.arc(0, 0, 33, 0, TAU); c.fill(); c.fillStyle = '#0c0608'; c.beginPath(); c.arc(1.4, 0, 30.6, 0, TAU); c.fill(); c.strokeStyle = al('#ff7a2a', 0.8); c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, 22, t, t + 4.6); c.stroke(); c.restore(); }, v: (c, t) => { c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 14; i++) { const k = (t * 0.55 + i * 0.29) % 1, q = i * 2.4; c.globalAlpha = (1 - k) * 0.8; flame(c, cos(q) * 34, sin(q) * 11 - k * 34, 2.5 * (1 - k) + 0.3, sin(t * 3 + i) * 1.8, k < 0.3 ? '#ffe0a0' : k < 0.65 ? '#ff8a3a' : '#c8301a'); } c.restore(); } },
   limiar: { n: 'Círculo do Limiar', g: (c, t) => { halo(c, 0, 0, 46, '#9a86ff', 0.75); c.save(); c.scale(1, 0.36); c.fillStyle = al('#0c0d2a', 0.75); c.beginPath(); c.arc(0, 0, 35, 0, TAU); c.fill(); for (let i = 0; i < 5; i++) { c.strokeStyle = al(i % 2 ? '#ffffff' : '#a898ff', 0.75); c.lineWidth = 2; c.beginPath(); for (let j = 0; j <= 14; j++) { const q = i * TAU / 5 + j * 0.22 - t * 0.9, r = 4 + j * 2; c.lineTo(cos(q) * r, sin(q) * r); } c.stroke(); } c.restore(); doorRing(c, 0, 0, 37, t * 0.4 % 1, 0.36); c.save(); c.scale(1, 0.36); for (let i = 0; i < 10; i++) { c.save(); c.rotate(i * TAU / 10 - t * 0.3); c.translate(27, 0); c.rotate(PI / 2); runes(c, 0, 0, 1, '#e6deff', t + i, 0, 1.5); c.restore(); } c.restore(); }, v: (c, t) => { for (let i = 0; i < 5; i++) { const q = t * 0.8 + i * TAU / 5, y = -30 + sin(t * 1.4 + i * 1.3) * 7; if (sin(q) < -0.25) c.globalAlpha = 0.55; c.save(); c.translate(cos(q) * 36, y + sin(q) * 10); c.rotate(PI / 2 + sin(t + i) * 0.12); metal(c, 'M-9 -1.8L4 -2.6L10 0L4 2.6L-9 1.8z', i % 2 ? '#e6deff' : '#8a7ae8', { y0: -3, y1: 3, lw: 1.1 }); flat(c, 'M-10 -4L-7.6 -4L-7.6 4L-10 4z', '#f2c860', 0.9); c.restore(); c.globalAlpha = 1; } for (let i = 0; i < 8; i++) { const k = (t * 0.4 + i * 0.27) % 1; star(c, cos(i * 2.1) * 33, 6 - k * 62, 2.6 * sin(k * PI) + 0.1, i % 2 ? '#ffffff' : '#f2d48a', sin(k * PI)); } } }
 });
+Object.assign(FITS, FITS6); Object.assign(CAPES, CAPES6); Object.assign(SKINS, SKINS6); Object.assign(AURAS, AURAS6);

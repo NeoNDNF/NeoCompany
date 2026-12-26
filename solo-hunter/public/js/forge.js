@@ -1,5 +1,6 @@
 // Forja do Outro Lado: armas, armaduras e relíquias das cinco regiões. Usa os mesmos pincéis de gear.js.
 import { metal, flat, line, halo, gem, runes, aura, grip, pommel, al, dk, lt, mix, INK } from './gear.js';
+import { RUIN_CHEST, RUIN_SHOULDER, RUIN_BACK } from './ruinforge.js';
 const TAU = Math.PI * 2, { sin, cos, abs, max, PI } = Math, GOLD = '#f2b84b', n = v => v.toFixed(1);
 const memo = new Map(), P = d => { let p = memo.get(d); if (!p) memo.set(d, p = new Path2D(d)); return p; };
 const both = (c, fn) => { for (const d of [1, -1]) { c.save(); c.scale(1, d); fn(d); c.restore(); } };
@@ -91,7 +92,9 @@ export const SHOULDER = {
   trono: (c, m, a, b, tr, A, t) => { for (const [r, l, k] of [[-1.42, 27, 0.6], [-1.08, 29, 0.35], [-0.72, 24, 0.15], [-0.34, 17, 0]]) { c.save(); c.translate(1, -2); c.rotate(r + sin(t * TAU) * 0.025); m(`M0 -3L${l * 0.45} -4.6L${l * 0.5} -2.6L${l} 0L${l * 0.5} 2.4L${l * 0.42} 4L0 3z`, mix(a, '#8a1a2c', k), { lw: 1.3, y0: -4, y1: 4 }); line(c, `M3 -0.6L${l - 5} -0.2`, al('#ff5a6e', 0.9), 1); c.restore(); } m('M-5 -5C4 -11 12 -5 11 4L-2 3z', a); line(c, 'M-2 2L10.4 3.2M-3 -3C3 -7.6 8 -5 9.6 -1', tr, 1.8); gem(c, 4, -2, 2.6, A.gem); }
 };
 // detalhes de corpo inteiro: cachecol, brasão, cacos em órbita, encosto do trono
+Object.assign(CHEST, RUIN_CHEST); Object.assign(SHOULDER, RUIN_SHOULDER);
 export function backFx(c, A, a, b, t) {
+  if (A.bk) RUIN_BACK[A.bk](c, A, a, b, t);
   if (A.throne) { for (let i = 0; i < 9; i++) { c.save(); c.translate(0, -27); c.rotate(PI + 0.28 + i * (PI - 0.56) / 8); const l = i % 2 ? 24 : 31 + sin(t * TAU + i) * 0.8; metal(c, `M12 -2.6L${l * 0.7} -2.2L${l} 0L${l * 0.7} 2.2L12 2.6z`, i % 2 ? GOLD : '#4a1420', { y0: -3, y1: 3, lw: 1.1 }); c.restore(); } }
   if (A.shards) for (let i = 0; i < 6; i++) { const q = t * TAU + i * TAU / 6; at(c, cos(q) * 20, -24 + sin(q) * 13, q * 2, () => flat(c, 'M-3.6 0.4L0 -2.6L4 0L0.4 2.6z', i % 2 ? '#ffffff' : A.shards, 0.9)); }
   if (A.dial) { c.save(); c.translate(0, -25); c.rotate(t * 0.8); c.strokeStyle = al('#ffe08a', 0.75); c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, 19, 0, TAU); c.stroke(); for (let i = 0; i < 12; i++) { c.save(); c.rotate(i * TAU / 12); line(c, `M19 0L${i % 3 ? 21 : 23.4} 0`, '#ffe08a', i % 3 ? 1 : 2); c.restore(); } c.restore(); }

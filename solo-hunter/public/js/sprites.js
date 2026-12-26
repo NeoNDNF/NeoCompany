@@ -3,6 +3,8 @@ import { MOBS, BOSSES, BIOMES, LOOK, ITEMS, SHC } from './data.js';
 import { drawWeapon, armorBack, armorBody, pauldron, armored, setFx } from './gear.js';
 import { CAPES, FITS, WS, skinWeapon, throneCrown } from './style.js';
 import { BEYOND, SELF } from './beyond.js';
+import { emperorCrown } from './ruinstyle.js';
+import { RUINART, cracks } from './ruinart.js';
 import { PROPS, hasPlan, vista } from './lands.js';
 export { drawItem, drawWeapon, animated } from './gear.js';
 
@@ -247,13 +249,13 @@ export function hero(c, o) {
   const sh = d => { if (!fit) return pauldron(c, ak, A1, A2, d, at); c.save(); c.translate(d > 0 ? 8.4 : -8.6, -26); c.scale(d, 1); fit.sh(c, d, f); c.restore(); };
   if (fit) { if (!o.dual) sh(-1); fit.body(c, w * 0.35, f); } else { armorBody(c, ak, A1, A2, w * 0.35); if (!o.dual) sh(-1); } // com duas armas, quem desenha este ombro é o braço (offArm)
   if (k.cape === 2) { S(c, `M-7 -30C-16 -30 ${n1(-24 - w)} ${n1(-30 + w)} ${n1(-31 - w)} ${n1(-24 + w * 1.6)}L${n1(-27 - w)} ${n1(-20 + w * 1.6)}C${n1(-20 - w)} ${n1(-24 + w)} -14 -24 -6 -25z`, cc); S(c, 'M-8 -31.4C-3 -28 6 -28 9.6 -31.4L9 -25.6C4 -23.4 -4 -23.4 -8 -26z', cc); }
-  if (fit?.head) { head(c, { ...k, hood: k.hood === 2 ? 2 : 0, hair: k.fit >= 7 ? k.hair : 0 }, { sk, hc, cc, ec, V, w }); fit.head(c, -38, ec, w * 0.5, f); } else head(c, k, { sk, hc, cc, ec, V, w });
+  if (fit?.head) { head(c, { ...k, hood: k.hood === 2 ? 2 : 0, hair: k.fit >= 7 ? k.hair : 0 }, { sk, hc, cc, ec, V, w, f }); fit.head(c, -38, ec, w * 0.5, f); } else head(c, k, { sk, hc, cc, ec, V, w, f });
   // braço da frente (a arma é desenhada pelo jogo, girando na mão)
   if (!o.noArm) { S(c, `M6 -27C11.6 -26 ${n1(13.6 + st * 0.4)} -20 ${n1(12.6 + st * 0.6)} -15L${n1(8.4 + st * 0.6)} -14.4C7.6 -18 6 -21 5 -24z`, tunic); S(c, el(n1(10.8 + st * 0.6), -13.4, 3, 3), fit?.glove || (k.hood === 5 && !fit ? a1 : dark(sk, 0.05)), { lw: 1.5 }); }
   if (!o.noArm) sh(1);
   c.restore();
 }
-function head(c, k, { sk, hc, cc, ec, V, w }) {
+function head(c, k, { sk, hc, cc, ec, V, w, f = 0 }) {
   const y = -38, hooded = k.hood === 1, helm = k.hood === 5;
   if (!hooded && !helm) { // cabelo de trás
     if (k.hair === 3) S(c, `M-9 ${y - 4}C-15 ${y + 6} ${n1(-15 - w)} ${y + 16} ${n1(-13 - w)} ${y + 22}L${n1(-4 - w * 0.5)} ${y + 20}L3 ${y + 6}z`, hc);
@@ -283,17 +285,17 @@ function head(c, k, { sk, hc, cc, ec, V, w }) {
     if (k.hair === 6) for (const [x, q, r] of [[-2, -9, 5.6], [4, -9.4, 5.4], [9, -6, 4], [-7, -4, 4.6]]) S(c, el(x, y + q, r, r), hc, { lw: 1.5 });
   }
   if (hooded) { S(c, `M-10 ${y + 11}C-14 ${y - 8} -3 ${y - 17} 5 ${y - 15}C12 ${y - 12} 13 ${y - 3} 11.6 ${y + 4}C10 ${y - 6} 1 ${y - 8} -2 ${y}C-3 ${y + 6} -3 ${y + 9} 1 ${y + 11.6}z`, cc); L(c, `M-1.6 ${y + 1}C0 ${y - 7} 9 ${y - 6.4} 11 ${y + 2}`, lite(cc, 0.28), 1.1); }
-  if (k.hood === 6) throneCrown(c, y);
+  if (k.hood === 6) throneCrown(c, y); if (k.hood === 7) emperorCrown(c, y, f);
   if (k.hood === 3) { S(c, `M-9 ${y - 3}L-11.6 ${y - 14}L-6 ${y - 9.6}L-3.4 ${y - 18}L0.6 ${y - 10.6}L4.4 ${y - 18.6}L6.4 ${y - 10}L11.6 ${y - 14}L10.4 ${y - 3}C5 ${y - 6.4} -4 ${y - 6.4} -9 ${y - 3}z`, '#ece4d0'); F(c, el(0.8, y - 7.6, 1.6, 2), ec); }
   if (helm) { S(c, `M-10 ${y + 8}C-14 ${y - 13} 11 ${y - 17} 12 ${y - 1}L11.6 ${y + 7}L7 ${y + 9.6}L6.4 ${y + 3}L-1 ${y + 3}L-1.4 ${y + 11}z`, '#b9c4c9'); F(c, `M-1.6 ${y - 1.6}L12 ${y - 2.4}L12 ${y + 2.8}L-1.6 ${y + 2.8}z`, INK); for (const x of [2.4, 7.8]) F(c, el(x, y + 0.6, 1.7, 1.5), ec); S(c, `M-1 ${y - 12}C-5 ${y - 23} -18 ${y - 18} -19 ${y - 7}C-14 ${y - 13} -8 ${y - 13} 2 ${y - 10}z`, cc); }
 }
 
-const FN = { hum, beast, serp, golem, ghost, bat, bird, skull, frog, scorp, dragon, hero: (c, p, f) => { hero(c, { look: { hood: 1, cape: 3 }, f, void: p.void }); c.save(); c.translate(11, -15); c.rotate(-0.8); drawWeapon(c, 'nulidade'); c.restore(); }, ...BEYOND };
+const FN = { hum, beast, serp, golem, ghost, bat, bird, skull, frog, scorp, dragon, hero: (c, p, f) => { hero(c, { look: { hood: 1, cape: 3 }, f, void: p.void }); c.save(); c.translate(11, -15); c.rotate(-0.8); drawWeapon(c, 'nulidade'); c.restore(); }, ...BEYOND, ...RUINART };
 // Quem é "você" para o reflexo e para a última luta. Trocar limpa só esses dois desenhos.
 export function setSelf(me, past) { const k = JSON.stringify([me, past]); if (setSelf.k === k) return; setSelf.k = k; SELF.me = me; SELF.past = past || me; for (const id of [...cache.keys()]) if (/^(SIL)?(copia|voce)\b/.test(id)) cache.delete(id); }
 // 'bau#' é o baú fechado, antes de mostrar os dentes
 export const def = key => { if (key.endsWith('#')) key = key.slice(0, -1); return MOBS[key] || BOSSES[key]; };
-export function creature(c, key, f) { const m = def(key); FN[m.spr.f](c, key.endsWith('#') ? { ...m.spr, shut: 1 } : m.spr, f); }
+export function creature(c, key, f) { const m = def(key); FN[m.spr.f](c, key.endsWith('#') ? { ...m.spr, shut: 1 } : m.spr, f); if (m.spr.rot) cracks(c, m.spr.c2, m.r + m.t); }
 
 // ---------- cache de quadros ----------
 // Celular tem pouca memória de vídeo. Passou do teto, saem os quadros parados há mais tempo; os da luta atual ficam.
@@ -343,7 +345,7 @@ function post(src, variant, w, h, q, ey) {
   return v;
 }
 // Chefes altos ou largos demais para o quadro comum.
-const BIG = [78, 106, 26], TALL = new Set(['caosz', 'primeiro', 'guardiao', 'estandarteb', 'mercador', 'levvidro', 'rainhar', 'relojoeira', 'torre', 'arqverd', 'carrasco', 'carregador', 'torrinha', 'voce']);
+const BIG = [78, 106, 26], TALL = new Set(['caosz', 'primeiro', 'guardiao', 'estandarteb', 'mercador', 'levvidro', 'rainhar', 'relojoeira', 'torre', 'arqverd', 'carrasco', 'carregador', 'torrinha', 'voce', ...Object.keys(BOSSES).filter(k => BOSSES[k].t >= 14)]);
 export function sprite(key, frame, variant = '', s = 1) {
   const id = key + '|' + frame + '|' + variant + '|' + s; let r = cache.get(id); if (r) return r;
   const b = TALL.has(key.replace('#', '')) ? BIG : null, [X, U, V] = b || BOX, q = Math.min(Q * s, Math.max(s, 5)) * (variant === 'w' ? 0.5 : 1), w = Math.ceil(X * 2 * q), h = Math.ceil((U + V) * q);
