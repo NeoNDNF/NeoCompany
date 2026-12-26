@@ -80,7 +80,7 @@ export const boonIc = k => ic(BI[k]);
 
 // selo de rank: lacre facetado, com mais pontas a cada rank
 export function seal(r, size = 2.6) {
-  const col = D.RANK_COL[r], dk = S.dark(col, 0.55), md = S.dark(col, 0.28), lt = S.lite(col, 0.4), n = [6, 8, 8, 10, 10, 12, 12, 14, 16, 9, 9, 9, 9, 9][r], P = (R1, R2, k) => { let d = ''; for (let i = 0; i < k * 2; i++) { const a = i * Math.PI / k - Math.PI / 2, q = i % 2 ? R2 : R1; d += (i ? 'L' : 'M') + (32 + Math.cos(a) * q).toFixed(1) + ' ' + (32 + Math.sin(a) * q).toFixed(1); } return d + 'z'; };
+  const col = D.RANK_COL[r], dk = S.dark(col, 0.55), md = S.dark(col, 0.28), lt = S.lite(col, 0.4), n = [6, 8, 8, 10, 10, 12, 12, 14, 16, 9, 9, 9, 9, 9, 7, 7, 7, 7, 7, 18, 18, 18][r], P = (R1, R2, k) => { let d = ''; for (let i = 0; i < k * 2; i++) { const a = i * Math.PI / k - Math.PI / 2, q = i % 2 ? R2 : R1; d += (i ? 'L' : 'M') + (32 + Math.cos(a) * q).toFixed(1) + ' ' + (32 + Math.sin(a) * q).toFixed(1); } return d + 'z'; };
   const L = D.RANKS[r]; return `<svg class="seal" style="width:${size}rem;height:${size}rem" viewBox="0 0 64 64" role="img" aria-label="Rank ${L}"><path d="${P(31, r > 3 ? 23 : 26, n)}" fill="${dk}" stroke="#060b0e" stroke-width="2"/><path d="${P(27, r > 3 ? 21 : 23.5, n)}" fill="${md}"/><circle cx="32" cy="32" r="20" fill="${col}" stroke="${dk}" stroke-width="2"/><path d="M32 13.500a18.5 18.5 0 0 1 18.5 18.500h-37A18.5 18.5 0 0 1 32 13.500z" fill="${lt}" opacity=".55"/><circle cx="32" cy="32" r="16.5" fill="none" stroke="${dk}" stroke-width="1.3" stroke-dasharray="2.5 2"/><text x="32" y="${L.length > 1 ? 41 : 43.5}" text-anchor="middle" font-family="'Grenze Gotisch',serif" font-weight="800" font-size="${L.length > 1 ? 26 : 34}" fill="#0d1214" stroke="${lt}" stroke-width="1.6" paint-order="stroke">${L}</text></svg>`;
 }
 export const chip = (k, v) => `<span class="chip">${ic(k)}<b>${v}</b></span>`;
@@ -104,7 +104,7 @@ export function tickLive(t) { if (Math.abs(t - lt) < 0.055) return; lt = t; for 
 export const painters = { ...paintDream };
 function draw(c, w, h, [k, a, b, e], t) {
   if (k === 'item') S.drawItem(c, a, Math.min(w, h), +b || 0, t);
-  else if (k === 'boss') { const m = S.def(a), hum = !m.spr || m.spr.f === 'hum' || m.spr.f === 'hero', s = Math.min(w / 74, h / 66) * (hum ? (D.BOSSES[a] ? 0.94 : 1.12) : 0.86); S.blit(c, S.sprite(a, Math.floor(t * 4) % 8, b === '-' ? '' : b === 'n' ? 'n' : ['s', 's1', 's2'][+b || 0], 2), w / 2, h * 0.93, 1, s / 2 * 2 * 0.5, s * 0.5); }
+  else if (k === 'boss') { const m = S.def(a), hum = !m.spr || m.spr.f === 'hum' || m.spr.f === 'hero', s = Math.min(w / 74, h / 66) * (hum ? (D.BOSSES[a] ? 0.94 : 1.12) : 0.86), sp = S.sprite(a, Math.floor(t * 4) % 8, b === '-' ? '' : b === 'n' ? 'n' : ['s', 's1', 's2'][+b || 0], 2), z = sp.b ? Math.min(s, h * 0.9 / S.rise(S.sprite(a, 0, '', 2)), w * 0.52 / S.reach(S.sprite(a, 0, '', 2))) : s; S.blit(c, sp, w / 2, h * 0.93, 1, z * 0.5, z * 0.5); }
   else if (k === 'land') S.landscape(c, w, h, +a, t, b || null);
   else painters[k]?.(c, w, h, a, t, b, e);
 }

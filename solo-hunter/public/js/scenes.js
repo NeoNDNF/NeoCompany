@@ -75,7 +75,7 @@ export function gateArt(c, kind, p, t, col = '#62f0c4') {
 // O caçador grande dos menus, com tudo o que ele veste: aparência copiada, tema da arma, presença e entrada.
 export function hunterBig(c, x, y, k, card, t, fl = 1, o = {}) {
   const L = card.look, sh = S.shown(L, card), au = o.face ? null : AURAS[AU[L.au]], skin = WS[L.ws]; let g = null;
-  c.save(); c.translate(x, y); c.scale(k * fl, k); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(1, 1, 19, 5.5, 0, 0, TAU); c.fill(); const A = o.amp || 1, f = (t * (o.amp ? 0.5 : 0.32)) % 1, wv = o.wave || 0; if (au) au.g(c, t);
+  c.save(); c.translate(x, y); c.scale(k * fl, k); if (!o.air) { c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(1, 1, 19, 5.5, 0, 0, TAU); c.fill(); } const A = o.amp || 1, f = (t * (o.amp ? 0.5 : 0.32)) % 1, wv = o.wave || 0; if (au) au.g(c, t);
   if (o.gate) { g = gateArt(c, o.gate[0], o.gate[1], t, L.shc ? D.SHC[L.shc] : undefined); c.save(); c.translate(0, g[0]); c.scale(g[2], g[3]); c.globalAlpha = max(o.gate[2] || 0, g[1]); }
   const two = !o.bare && !o.face && D.ITEMS[card.w2?.k] ? card.w2 : null, bob = sin(f * TAU) * 0.7 * A; if (o.lean) c.rotate(o.lean); S.hero(c, { look: L, ak: sh.ak, f, idle: true, dual: !!two, amp: A });
   if (two) { const cl = D.ITEMS[two.k].cls, [a, ey, hx, hy] = S.HOLD[cl]; S.offArm(c, L, sh.ak, hx, hy + bob, bob, () => { c.rotate(a - sin(t * 2) * 0.02 * A - wv * 0.5); c.scale(0.9, 0.9 * ey); if (skin) { c.scale(1.12, 1.12); skinWeapon(c, skin, cl, t + 0.4); } else S.drawWeapon(c, two.k, two.star || 0, t); }, 1, f * 8); }

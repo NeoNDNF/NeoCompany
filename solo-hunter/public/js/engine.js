@@ -745,6 +745,8 @@ export function step(r, dt) {
     if (r.en.some(e => e.dead)) r.en = r.en.filter(e => !e.dead);
   } else if (r.still > 0) { r.still = 0; ev(r, 'still', 0, 0, 0, 1); } else if (r.shots.length || r.zones.length) { if (r.state !== 'bossout') { r.shots = []; r.zones = []; ev(r, 'clr'); } }
 
+  // Na festa, cair cedo não encerra nada: o caçador se levanta e a Ruína chega.
+  if (r.mode === 'queda' && r.state === 'fight' && !r.boss && r.players.every(p => p.down || p.gone)) { for (const p of r.players) if (!p.gone) { p.down = false; p.hp = Math.round(p.max * 0.6); p.ifr = 2; } for (const e of [...r.en]) kill(r, e, null); r.queue = []; }
   if (r.mode === 'queda' && r.state === 'fight' && r.boss && ((r.fallT -= dt) <= 0 || r.players.every(p => p.down))) { if (r.fallT <= 0) for (const p of r.players) if (!p.down) { p.hp = 0; p.down = true; ev(r, 'down', p.id, r1(p.x), r1(p.y)); } r.state = 'won'; r.fell = 1; ev(r, 'fell'); return; }
   if (r.state !== 'won' && r.state !== 'lost' && r.players.every(p => p.down || p.gone)) { r.state = 'lost'; r.stT = 1.6; ev(r, 'lost'); return; }
   switch (r.state) {

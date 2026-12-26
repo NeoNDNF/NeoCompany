@@ -345,10 +345,10 @@ function post(src, variant, w, h, q, ey) {
   return v;
 }
 // Chefes altos ou largos demais para o quadro comum.
-const BIG = [78, 106, 26], TALL = new Set(['caosz', 'primeiro', 'guardiao', 'estandarteb', 'mercador', 'levvidro', 'rainhar', 'relojoeira', 'torre', 'arqverd', 'carrasco', 'carregador', 'torrinha', 'voce', ...Object.keys(BOSSES).filter(k => BOSSES[k].t >= 14)]);
+const BIG = [78, 106, 26], TALL = new Set(['caosz', 'primeiro', 'guardiao', 'estandarteb', 'mercador', 'levvidro', 'rainhar', 'relojoeira', 'torre', 'arqverd', 'carrasco', 'carregador', 'torrinha', 'voce', 'monarcac', 'rainharosa', 'jardineiro', 'cervinho']), HUGE = [104, 156, 30], VAST = new Set(Object.keys(BOSSES).filter(k => BOSSES[k].t >= 14));
 export function sprite(key, frame, variant = '', s = 1) {
   const id = key + '|' + frame + '|' + variant + '|' + s; let r = cache.get(id); if (r) return r;
-  const b = TALL.has(key.replace('#', '')) ? BIG : null, [X, U, V] = b || BOX, q = Math.min(Q * s, Math.max(s, 5)) * (variant === 'w' ? 0.5 : 1), w = Math.ceil(X * 2 * q), h = Math.ceil((U + V) * q);
+  const n = key.replace('#', ''), b = VAST.has(n) ? HUGE : TALL.has(n) ? BIG : null, [X, U, V] = b || BOX, q = Math.min(Q * s, Math.max(s, 5)) * (variant === 'w' ? 0.5 : 1), w = Math.ceil(X * 2 * q), h = Math.ceil((U + V) * q);
   if (variant) { const o = sprite(key, frame, '', s); r = { cv: post(o.cv, variant, w, h, Math.max(1, q / s), o.eyes), s, b }; if (variant === 'n') cache.old(key + '|' + frame + '||' + s); } else { const v = mk(w, h), c = v.getContext('2d'); c.scale(q, q); c.translate(X, U); eyes = []; setFx(false); creature(c, key, frame / FRAMES); setFx(true); r = { cv: v, s, eyes, b }; eyes = null; }
   cache.set(id, r); return r;
 }
@@ -360,10 +360,15 @@ export function heroSprite(id, o, frame, idle, variant = '') {
   if (variant) r = { cv: post(heroSprite(id, o, frame, idle).cv, variant, w, h, Q), s: 1.05, b }; else { const v = mk(w, h), c = v.getContext('2d'); c.scale(q, q); c.translate(X, U); hero(c, { ...o, f: frame / FRAMES, idle }); r = { cv: v, s: 1.05, b }; }
   cache.set(k, r); return r;
 }
+// altura ocupada acima do chão, para criaturas altas caberem no retrato
+export function rise(spr) {
+  if (spr.up) return spr.up; const [, U, V] = spr.b || BOX, H = Math.ceil(U + V), v = mk(8, H), c = v.getContext('2d', { willReadFrequently: true }); c.drawImage(spr.cv, 0, 0, 8, H); const d = c.getImageData(0, 0, 8, H).data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < 8; x++) if (d[(y * 8 + x) * 4 + 3] > 24) return spr.up = Math.max(20, U - y); return spr.up = U;
+}
 // meia largura ocupada pelo desenho, para criaturas compridas caberem na tela
 export function reach(spr) {
   if (spr.hw) return spr.hw; const v = mk(BW * 2, BU + BD), c = v.getContext('2d', { willReadFrequently: true }); c.drawImage(spr.cv, 0, 0, v.width, v.height); const d = c.getImageData(0, 0, v.width, v.height).data; let m = 8;
-  for (let i = 3; i < d.length; i += 4) if (d[i] > 90) m = Math.max(m, Math.abs(((i - 3) / 4) % v.width - BW)); return spr.hw = m;
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 90) m = Math.max(m, Math.abs(((i - 3) / 4) % v.width - BW)); return spr.hw = m * (spr.b ? spr.b[0] / BW : 1);
 }
 export function blit(c, spr, x, y, fl = 1, sx = 1, sy = 1, rot = 0) {
   const s = spr.s, [X, U, V] = spr.b || BOX; c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(fl * sx, sy); c.drawImage(spr.cv, -X * s, -U * s, X * 2 * s, (U + V) * s); c.restore();
@@ -411,7 +416,7 @@ export function prop(c, type, r, v, b) {
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 export function landscape(c, w, h, tier, t = 0, boss = null) {
   const b = BIOMES[tier], R = rng(tier * 97 + 13), light = tier === 8;
-  const shade = sx => { if (!boss) return; const q = h / 92; c.save(); c.translate(sx, h * 0.86); c.scale(-q * 1.05, q * 1.05); const z = q > 2 ? 4 : 1, sp = sprite(boss, 1, '', z), v = silhouette(sp, light ? '#f4f1e8' : dark(b.sky[0], 0.35), boss + tier + z); c.drawImage(v, -BW, -BU, BW * 2, BU + BD); c.restore(); };
+  const shade = sx => { if (!boss) return; const q = h / 92; c.save(); c.translate(sx, h * 0.86); c.scale(-q * 1.05, q * 1.05); const z = q > 2 ? 4 : 1, sp = sprite(boss, 1, '', z), v = silhouette(sp, light ? '#f4f1e8' : dark(b.sky[0], 0.35), boss + tier + z); const [X, U, V] = sp.b || BOX, f = sp.b ? Math.min(1, 118 / (U + V)) : 1; c.drawImage(v, -X * f, -U * f, X * 2 * f, (U + V) * f); c.restore(); };
   if (hasPlan(tier)) vista(c, w, h, tier, t, R, shade); else {
   let g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, b.sky[0]); g.addColorStop(0.72, b.sky[1]); g.addColorStop(1, lite(b.sky[1], 0.2)); c.fillStyle = g; c.fillRect(0, 0, w, h);
   const sx = w * 0.68, sy = h * 0.4, sr = h * 0.27; c.drawImage(glow(light ? '#111417' : lite(b.glow, 0.4), 0.55), sx - sr * 2.6, sy - sr * 2.6, sr * 5.2, sr * 5.2);

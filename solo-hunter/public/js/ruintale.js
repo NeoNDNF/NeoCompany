@@ -79,6 +79,24 @@ export function ruinCamp(c, w, h, t, card, team, n, clear) {
 }
 export function army(c, w, gy, q, t, card, team, pos) { team.slice(0, 8).map((s, i) => [s, ...pos[i]]).sort((a, b) => a[2] - b[2]).forEach(([s, x, y, k], i) => S.blit(c, S.sprite(s.b, Math.floor(t * 2.2 + i * 3) % 8, S.shVar(s.star, card.look.shc), 1), x * w, gy + y * q, x < 0.5 ? 1 : -1, k * q, k * q)); }
 
+// ---------- a descida até a Origem: o caçador cai ao longo da raiz, de noite em noite, até a primeira manhã ----------
+export function downArt(c, w, h, t, card) {
+  const q = min(w / 400, h / 620), cx = w / 2, d = ease(t / 5.2), y0 = d * 7 * h, K = [['#101a1c', '#17332c'], ['#17332c', '#1f5a44'], ['#1f5a44', '#1c2f66'], ['#1c2f66', '#3a2f86'], ['#3a2f86', '#7a5ab8'], ['#7a5ab8', '#f0a8b0'], ['#f0a8b0', '#ffe9b0'], ['#ffe9b0', '#fffdf2']];
+  K.forEach(([a, b], i) => { const Y = i * h - y0; if (Y < h && Y > -h) vgrad(c, w, Y, Y + h, [[0, a], [1, b]]); });
+  const rnd = S.rng('desc'); for (let i = 0; i < 90; i++) { const x = rnd() * w, y = rnd() * 6 * h - y0 * (0.55 + (i % 3) * 0.15), r = (0.7 + (i % 4) * 0.5) * q; if (y < -9 || y > h) continue; c.globalAlpha = (0.4 + 0.5 * sin(t * 3 + i) ** 2) * (1 - cl((d - 0.7) / 0.25)); c.fillStyle = i % 5 ? '#ffffff' : '#a8ffd0'; c.fillRect(x, y, r, r * (1 + 14 * sin(d * PI))); } c.globalAlpha = 1;
+  // duas camadas da raiz: a de trás passa mais devagar
+  for (const [par, x, wd, col, hi, seed] of [[0.62, -96, 30, '#22463a', '#3f7a5c', 2], [1, 92, 58, '#3d5a3c', '#8fe0a0', 5]]) {
+    const off = y0 * par, X = y => cx + (x + 42 * sin(y / (h * 0.42) + seed) + 16 * sin(y / (h * 0.17))) * q; let p = ''; for (let y = -40; y <= h + 40; y += 24) p += (p ? 'L' : 'M') + f1(X(y + off)) + ' ' + y;
+    L(c, p, INK, (wd + 8) * q); L(c, p, col, wd * q); L(c, p, dark(col, 0.3), wd * 0.32 * q); L(c, p, hi, 4 * q);
+    const st = h * 0.36, n0 = Math.floor((off - 60) / st); for (let n = n0; n < n0 + 5; n++) { const Y = n * st - off, s = n % 2 ? 1 : -1, bx = X(n * st) + s * wd * 0.4 * q, l = (70 + (n * 37 % 50)) * q, b = `M${f1(bx)} ${f1(Y)}q${f1(s * l * 0.4)} ${f1(-l * 0.1)} ${f1(s * l)} ${f1(-l * 0.62)}`; L(c, b, INK, wd * 0.34 * q + 5 * q); L(c, b, col, wd * 0.34 * q); for (let i = 0; i < 5; i++) at(c, bx + s * l + cos(i * 1.26 + n) * 12 * q, Y - l * 0.62 + sin(i * 1.26 + n) * 10 * q, i * 1.26 + n + sin(t * 2 + i) * 0.1, q * wd / 46, () => S.S(c, 'M0 -9C8 -5 8 5 0 10C-8 5 -8 -5 0 -9z', i % 2 ? '#8af0b0' : '#5cc890', { lw: 1.4 })); }
+    for (let i = 0; i < 5; i++) { const Y = ((t * 0.5 + i / 5) % 1) * (h + 80) - 40; lum(c, X(Y + off), Y, 26 * q, '#c8ffd8', 1, 0.8); }
+  }
+  c.save(); c.globalCompositeOperation = 'lighter'; const v = sin(cl(t / 5) * PI); for (let i = 0; i < 16; i++) { const x = (i * 0.618 % 1) * w, u = 1 - ((t * (1.6 + i % 4 * 0.4) + i * 0.29) % 1); c.globalAlpha = 0.3 * v; c.fillStyle = '#ffffff'; c.fillRect(x, u * h * 1.3 - h * 0.15, 1.6 * q, h * 0.16); } c.restore(); c.globalAlpha = 1;
+  const Y = h * (0.3 + 0.16 * d) + sin(t * 2.6) * 7 * q - (1 - ease(t / 0.7)) * h * 0.5; lum(c, cx - 8 * q, Y - 40 * q, 150 * q, '#fff2c8', 1, 0.35 + 0.4 * d); at(c, cx - 8 * q, Y, sin(t * 1.4) * 0.13, 1, () => hunterBig(c, 0, 34 * q, 2.5 * q, card, t * 1.6, 1, { air: 1 }));
+  const g = cl((t - 4.1) / 1); if (g > 0) { lum(c, cx, h * 1.05, h * (0.5 + 1.1 * g), '#fffbe8', 1, g); c.globalAlpha = ease(g); c.fillStyle = '#fffdf4'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
+  const k = ease((t - 5.1) / 1); if (k > 0) { c.globalAlpha = k; at(c, cx, h * 0.72, 0, q * (1.1 + 0.1 * k), () => doorArt(c, t, 0.1 + 0.2 * k)); c.globalAlpha = 1; }
+}
+
 // ---------- a base na Origem: a primeira manhã ----------
 // A Porta: duas folhas de pedra clara, com a luz que sobra entre elas. op = quanto está aberta
 export function doorArt(c, t, op = 0, col = '#fff2c8', dim = 0) {

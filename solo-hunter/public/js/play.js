@@ -226,7 +226,7 @@ function bank(won, x) {
   if (o.mode === 'castle') { const f = won ? D.CASTLES[o.castle].floors : Math.max(0, x.floor - 1), q = s.castles[o.castle] || 0; if (f > q && L.floors) { s.castles[o.castle] = f; rec = 'Andar mais alto até agora'; } }
   if (o.mode === 'abyss') { const f = Math.max(0, x.floor - 1); if (f > s.abyss) { s.abyss = f; rec = 'Novo recorde no Abismo'; } }
   let wk = null; if (o.mode === 'week') { if (won) { wk = { ...R.weekWin(s, x.ms), ms: x.ms }; if (wk.best && !wk.first) rec = 'Seu melhor tempo na semana'; if (A.acc && wk.best) App.sendWeek?.(Math.round(x.ms)); } } else R.usePotions(s, L.pots);
-  if (o.mode === 'exam' && won) s.rank = Math.min(D.TOP, s.rank + 1); const r0 = s.rank; if (o.mode === 'lord' && won) { R.lordWin(s, o.boss); R.learn(s); } let fallen = null; if (o.mode === 'queda' && won) fallen = R.fall(s);
+  if (o.mode === 'exam' && won) s.rank = Math.min(D.TOP, s.rank + 1); const r0 = s.rank; if (o.mode === 'lord' && won) { const z = R.lordWin(s, o.boss), T6 = { ruina: ['e4', 'Fim da Ruína'], origem: ['o5', 'O Começo'] }[o.boss]; R.learn(s); if (z && T6 && R.claimAch(s, T6[0])) s.prof.title = T6[1]; } let fallen = null; if (o.mode === 'queda' && won) fallen = R.fall(s);
   if (o.mode === 'fuse' && won && s.rank <= o.tier) R.fuseWin(s); else if (s.re > 2) R.fuseUp(s); if (won) s.flags.tut = 1; commit();
   return { up, before, sold, rec, wk, fallen, rank: s.rank > r0 ? s.rank : 0, sk: Object.keys(s.skills).filter(k => !before.sk.includes(k)), kills: sum };
 }
