@@ -6,6 +6,7 @@ import * as S from './sprites.js';
 import * as App from './app.js';
 import { createRun, makePlayer, step, startDodge, castSkill, castUlt, chooseBoon, weekScore } from './engine.js';
 import { drive, autoCast } from './bot.js';
+import { ready } from './aim.js';
 import { View, opts } from './view.js';
 import { sfx, buzz, music } from './audio.js';
 import { net } from './coop.js';
@@ -124,7 +125,7 @@ play.frame = dt => {
     const hand = aim(); let d = dt; if (view.stop > 0) { view.stop -= dt; if (!play.co) d = dt * 0.08; }
     if (play.co) { if (me.down) me.mx = me.my = 0; net.step(r, dt); if (A.set.autos.some(Boolean) && r.state === 'fight') autoNet(r, me); }
     else {
-      const n = Math.max(1, Math.ceil(d / 0.02)); for (let i = 0; i < n; i++) { if (play.auto && !hand) drive(r, me, d / n, 0.8); else if (near(r, me) && A.set.autos.some(Boolean)) autoCast(r, me, A.set.autos); step(r, d / n); }
+      const n = Math.max(1, Math.ceil(d / 0.02)); for (let i = 0; i < n; i++) { if (play.auto && !hand) drive(r, me, d / n, 0.8); else if (A.set.autos.some(Boolean)) autoCast(r, me, A.set.autos); step(r, d / n); }
     }
     flow(r, me, dt); if (play.run !== r) return;
   }
@@ -132,7 +133,7 @@ play.frame = dt => {
 };
 let autoT = 0;
 const near = (r, me) => r.en.some(q => !(q.born > 0) && Math.hypot(q.x - me.x, q.y - me.y) < 140);
-function autoNet(r, me) { const t = performance.now(), on = A.set.autos; if (t < autoT || me.down || !near(r, me)) return; for (let i = 0; i < 3; i++) if (on[i] && me.st.skills[i] && me.cds[i] <= 0) { net.send({ t: 'sk', i }); autoT = t + 400; return; } if (on[3] && me.st.team.length && me.ult >= 100 && r.en.length > (r.boss ? 0 : 3)) { net.send({ t: 'ult' }); autoT = t + 900; } }
+function autoNet(r, me) { const t = performance.now(), on = A.set.autos; if (t < autoT || me.down) return; for (let i = 0; i < 3; i++) if (on[i] && ready(r, me, i)) { net.send({ t: 'sk', i }); autoT = t + 400; return; } if (on[3] && near(r, me) && me.st.team.length && me.ult >= 100 && r.en.length > (r.boss ? 0 : 3)) { net.send({ t: 'ult' }); autoT = t + 900; } }
 function flow(r, me, dt) {
   if (r.offers[me.id]) { if (!offered) { offered = true; boonSheet(r, me); } else if (play.co) { const c = $('#bt'); if (c) c.textContent = Math.max(0, Math.ceil(r.stT)); } } else if (offered) { offered = false; if ($('.boons')) shut(true); }
   if (tut) tutStep(r, me);

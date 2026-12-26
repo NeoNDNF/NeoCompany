@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as D from '../public/js/data.js';
 import * as R from '../public/js/rules.js';
-import { createRun, makePlayer, step, chooseBoon, castSkill, castUlt, startDodge, rollBoons, hitEnemy, W, H } from '../public/js/engine.js';
+import { createRun, makePlayer, step, chooseBoon, castSkill, castUlt, startDodge, rollBoons, hitEnemy, inZone, W, H } from '../public/js/engine.js';
+import * as Aim from '../public/js/aim.js';
 import { drive } from '../public/js/bot.js';
 
 const hero = (S, i = 0) => makePlayer(i, 'p' + i, S.look, R.derive(S), i);
@@ -144,4 +145,33 @@ test('Buraco Negro implode no fim e Frenesi bate mais rápido e mais forte', () 
   const rnd = Math.random; let z = 7; Math.random = () => (z = z * 16807 % 2147483647) / 2147483647; // sorteio fixo: crítico não decide a comparação
   const avg = k => { let d = 0; for (let i = 0; i < 12; i++) d += dps(k); return d / 12; };
   try { const f = avg(true), c = avg(false); assert.ok(f > c * 1.7, `${f / c}`); } finally { Math.random = rnd; }
+});
+
+// ---------- mira das habilidades ----------
+const field = (k, at, o = {}) => { // at: [x, y, dados do inimigo]
+  const { r, p } = arena(k); r.ob = []; r.zones = []; r.shots = []; p.x = 340; p.y = 480; p.hp = p.max; const m = r.en[0]; r.queue = [];
+  r.en = at.map(([x, y, z], i) => ({ ...m, id: 900 + i, x, y, r: 14, elite: null, ai: 'chase', st: 0, born: 0, hp: 1e9, max: 1e9, ifr: 0, fz: 0, vx: 0, vy: 0, dead: false, ...z })); Object.assign(p, o); return { r, p };
+};
+const PACK = [[520, 400], [545, 420], [530, 440], [555, 395]], LONE = [[300, 470]];
+test('Mira: áreas caem no meio do bando, não em quem está mais perto', () => {
+  for (const k of ['solar', 'buraco', 'pacto']) { const { r, p } = field(k, [...LONE, ...PACK]); assert.ok(castSkill(r, p, 0)); const z = r.zones[0]; for (const e of r.en.slice(1)) assert.ok(Math.hypot(e.x - z.x, e.y - z.y) < z.r + e.r * 0.6, k); }
+  const { r, p } = field('dragao', [...LONE, ...PACK]); castSkill(r, p, 0); const l = r.zones.find(z => z.k === 'l'); assert.ok(r.en.slice(1).every(e => inZone(l, e.x, e.y, e.r)));
+});
+test('Mira: o boss pesa mais que um comum, e quem cura ou está para morrer pesa mais que o resto', () => {
+  const { r, p } = field('pacto', [[190, 470], [470, 470, { boss: true, r: 34 }]]); castSkill(r, p, 0); assert.ok(Math.hypot(r.zones[0].x - 470, r.zones[0].y - 470) < 30);
+  const c = { hp: 10, max: 1e9 }, a = field('laminas', [[250, 470], [430, 470, { ai: 'cura' }]]); castSkill(a.r, a.p, 0); assert.ok(a.r.shots.filter(s => s.tg === 901).length >= 3);
+  assert.ok(Aim.worth({ ...a.r.en[0], hp: 100 }, 100, a.p) > Aim.worth(a.r.en[0], 100, a.p)); assert.ok(Aim.worth({ ...a.r.en[0], ...c }, 1e6, a.p) < 0.6, 'dano que sobra não conta');
+});
+test('Mira: Chuva de Espadas não gasta nove espadas em quem cai com uma', () => {
+  const { r, p } = field('chuva', [[250, 400, { hp: 1 }], [450, 400, { hp: 1 }], [250, 580, { hp: 1 }], [450, 580, { hp: 1 }]]); castSkill(r, p, 0); const at = []; for (let i = 0; i < 40; i++) { p.hp = p.max; p.atkCd = 9; for (const e of r.en) e.spd = 0; step(r, 1 / 30); for (const z of r.zones) if (z.st === 'sword' && !at.includes(z)) at.push(z); }
+  assert.equal(new Set(at.slice(0, 4).map(z => (z.x < 340) + '|' + (z.y < 490))).size, 4, 'as quatro primeiras vão uma em cada');
+});
+test('Mira: Giro e Nova deslizam até o bando, param se já pegam alguém e não entram em golpe anunciado', () => {
+  const near = field('nova', [[400, 480]]); castSkill(near.r, near.p, 0); assert.equal(near.r.zones[0].x, near.p.x);
+  const a = field('nova', [[560, 480], [570, 500]]); castSkill(a.r, a.p, 0); assert.ok(a.p.dashT > 0); const x = a.r.zones[0].x; for (let i = 0; i < 12; i++) { a.p.atkCd = 9; step(a.r, 1 / 30); } assert.ok(Math.abs(a.p.x - x) < 25, `${a.p.x} ${x}`); assert.ok(a.r.en.some(e => e.fz > 0));
+  const b = field('nova', [[560, 480]]); b.r.zones.push({ id: 1, k: 'c', x: 460, y: 480, r: 90, t: 0, tel: 1, dur: 0, foe: 1, dmg: 1, a: 0 }); castSkill(b.r, b.p, 0); assert.equal(b.p.dashT, 0);
+});
+test('Mira: no automático, a habilidade grande não é gasta em resto de onda', () => {
+  const a = field('dragao', [[400, 480, { hp: 5 }]]); assert.equal(Aim.ready(a.r, a.p, 0), false); const b = field('dragao', PACK); assert.equal(Aim.ready(b.r, b.p, 0), true); const c = field('contra', PACK); assert.equal(Aim.ready(c.r, c.p, 0), false);
+  assert.ok(castSkill(a.r, a.p, 0), 'na mão, sai quando o jogador quiser');
 });

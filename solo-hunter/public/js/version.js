@@ -4,11 +4,12 @@
 export const NEWS = [
   {
     v: '3.5.0', d: '26/12/2026', t: 'Mais fortes, mais vivos', big: 1,
-    hi: [['bolt', 'Habilidades', 'Uma escada de força'], ['trophy', 'Perfil novo', 'Títulos em ordem'], ['people', 'Sala viva', 'Todos em movimento'], ['bag', 'Mochila esperta', 'Venda e equipe certo']],
+    hi: [['bolt', 'Habilidades', 'Mira inteligente'], ['trophy', 'Perfil novo', 'Títulos em ordem'], ['people', 'Sala viva', 'Todos em movimento'], ['bag', 'Mochila esperta', 'Venda e equipe certo']],
     l: [
       ['Novo', 'O painel de habilidades foi refeito: uma escada só, da mais forte à mais fraca, com a força de cada uma e o que falta para a próxima.'],
       ['Novo', 'Toque numa habilidade para ver ela em ação antes de escolher.'],
-      ['Mudou', 'Cada habilidade nova agora é mais forte que todas as anteriores. Quase todas ficaram mais fortes; Lâminas, Tempestade e Chuva de Espadas baixaram um pouco para caber na ordem.'],
+      ['Mudou', 'Cada habilidade nova agora é mais forte que todas as anteriores.'],
+      ['Melhor', 'As habilidades agora miram sozinhas no melhor lugar: contam quantos inimigos pegam, quem morre com o golpe e quem é mais perigoso. No automático, também esperam a hora certa.'],
       ['Mudou', 'Ao trocar de habilidade, a que entra herda o nível da que sai. Nenhum ponto se perde.'],
       ['Melhor', 'Visual novo para as habilidades: cristais de gelo, espadas gigantes caindo do céu, um Buraco Negro que implode e um Frenesi em chamas.'],
       ['Novo', 'Perfil refeito em três abas. Os títulos aparecem do mais raro ao mais comum, com o que falta para ganhar cada um.'],

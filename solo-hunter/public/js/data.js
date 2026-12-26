@@ -232,25 +232,25 @@ export const ATTR = {
 // Da mais fraca à mais forte, na ordem em que liberam. Cada uma tem de ser melhor que a anterior: tools/skills.js mede.
 // x: golpes por uso num mesmo alvo. rt: quanto acelera as ondas e o boss, em %, medido no nível 5. g: ganho do Frenesi.
 export const SKILLS = {
-  giro:     { n: 'Corte Giratório', lvl: 1, cd: 6, m: 2.3, x: 1.25, rt: [19, 31], tag: 'Em volta de você', d: 'Gira a lâmina e acerta tudo ao redor.', col: '#ffd9a0' },
-  estocada: { n: 'Estocada Sombria', lvl: 4, cd: 8, m: 3.1, x: 1, rt: [25, 31], tag: 'Em linha', d: 'Avança em linha, atravessando inimigos sem levar dano.', col: '#62f0c4' },
-  laminas:  { n: 'Lâminas Espectrais', lvl: 8, cd: 9, m: 0.7, x: 6, rt: [26, 40], tag: 'Persegue alvos', d: 'Dispara 6 lâminas de luz que perseguem os inimigos.', col: '#7fd8ff' },
-  nova:     { n: 'Nova Gélida', lvl: 14, cd: 13, m: 4.75, x: 1, rt: [37, 33], tag: 'Congela em volta', d: 'O chão congela e cristais rompem em volta de você. Quem for pego fica preso por 1,6 s.', col: '#b7ecff' },
-  solar:    { n: 'Pilar Solar', lvl: 20, cd: 13, m: 4.2, x: 1.52, rt: [39, 37], tag: 'Área e cura', d: 'Um pilar de luz esmaga o inimigo mais forte e deixa um chão sagrado que queima os inimigos e cura o grupo.', col: '#ffc83d' },
-  tempestade: { n: 'Coração da Tempestade', lvl: 24, cd: 14, m: 0.45, x: 9, rt: [45, 36], tag: 'Raios em volta', d: 'Por 5 s, raios caem sozinhos nos inimigos perto de você.', col: '#8fd0ff' },
-  chuva:    { n: 'Chuva de Espadas', lvl: 28, cd: 14, m: 0.92, x: 9, rt: [39, 50], tag: 'Vários alvos', d: 'O céu se abre e 9 espadas gigantes caem sobre os inimigos.', col: '#fff0c9' },
-  contra:   { n: 'Contra-ataque', lvl: 33, cd: 10, m: 14, x: 1, rt: [41, 54], tag: 'Na hora certa', d: 'Postura de 1,1 s. Se te acertarem, você não sofre nada e devolve um corte devastador.', col: '#ff8a5a' },
-  passo:    { n: 'Passo do Vazio', lvl: 38, cd: 12, m: 1.62, x: 1, rt: [42, 58], tag: 'Crítico certo', d: 'Surge atrás de até 4 inimigos e corta cada um com crítico.', col: '#b58cff' },
-  buraco:   { n: 'Buraco Negro', lvl: 50, cd: 18, m: 1.02, x: 15, rt: [45, 60], tag: 'Puxa e prende', d: 'Puxa e esmaga inimigos por 3 s, depois implode e solta tudo de uma vez.', col: '#8a6bff' },
-  ecos:     { n: 'Ecos do Caçador', lvl: 58, cd: 22, m: 1.13, x: 14, rt: [41, 69], tag: 'Dois clones', d: 'Dois reflexos seus lutam ao seu lado por 9 s.', col: '#7fe0c8' },
-  frenesi:  { n: 'Frenesi', lvl: 65, cd: 20, m: 0, x: 0, g: 1.2, rt: [46, 68], tag: 'Reforço e cura', d: 'Por 8 s você luta como uma fera: ataca quase duas vezes mais rápido, bate mais forte e cada golpe cura você.', col: '#ff5a4a' },
-  dragao:   { n: 'Dragão Espectral', lvl: 80, cd: 22, m: 17.5, x: 1.4, rt: [40, 81], tag: 'Corredor enorme', d: 'Um dragão de sombra atravessa a arena e deixa fogo no caminho.', col: '#5affc8' },
+  giro:     { n: 'Corte Giratório', lvl: 1, cd: 6, m: 2, x: 1.25, rt: [24, 34], tag: 'Em volta de você', d: 'Gira a lâmina e acerta tudo ao redor. Se não houver ninguém perto, desliza até o bando.', col: '#ffd9a0' },
+  estocada: { n: 'Estocada Sombria', lvl: 4, cd: 8, m: 2.79, x: 1, rt: [35, 31], tag: 'Em linha', d: 'Avança em linha, atravessando inimigos sem levar dano.', col: '#62f0c4' },
+  laminas:  { n: 'Lâminas Espectrais', lvl: 8, cd: 9, m: 0.7, x: 6, rt: [28, 41], tag: 'Persegue alvos', d: 'Dispara 6 lâminas de luz que perseguem os inimigos.', col: '#7fd8ff' },
+  nova:     { n: 'Nova Gélida', lvl: 14, cd: 13, m: 5.1, x: 1, rt: [40, 35], tag: 'Congela em volta', d: 'O chão congela e cristais rompem em volta de você. Quem for pego fica preso por 1,6 s. Se todos estiverem longe, desliza até eles.', col: '#b7ecff' },
+  solar:    { n: 'Pilar Solar', lvl: 20, cd: 13, m: 3.6, x: 1.52, rt: [47, 34], tag: 'Área e cura', d: 'Um pilar de luz cai onde pega mais inimigos e deixa um chão sagrado que queima eles e cura o grupo.', col: '#ffc83d' },
+  tempestade: { n: 'Coração da Tempestade', lvl: 24, cd: 14, m: 0.5, x: 9, rt: [46, 43], tag: 'Raios em volta', d: 'Por 5 s, raios caem sozinhos nos inimigos perto de você.', col: '#8fd0ff' },
+  chuva:    { n: 'Chuva de Espadas', lvl: 28, cd: 14, m: 0.92, x: 9, rt: [45, 52], tag: 'Vários alvos', d: 'O céu se abre e 9 espadas gigantes caem, cada uma no alvo que mais vale.', col: '#fff0c9' },
+  contra:   { n: 'Contra-ataque', lvl: 33, cd: 10, m: 15.4, x: 1, rt: [43, 64], tag: 'Na hora certa', d: 'Postura de 1,1 s. Se te acertarem, você não sofre nada e devolve um corte devastador.', col: '#ff8a5a' },
+  passo:    { n: 'Passo do Vazio', lvl: 38, cd: 12, m: 1.67, x: 1, rt: [46, 65], tag: 'Crítico certo', d: 'Corta com crítico os 4 inimigos mais perigosos por perto e surge num lugar seguro.', col: '#b58cff' },
+  buraco:   { n: 'Buraco Negro', lvl: 50, cd: 18, m: 0.84, x: 15, rt: [62, 53], tag: 'Puxa e prende', d: 'Puxa e esmaga inimigos por 3 s, depois implode e solta tudo de uma vez.', col: '#8a6bff' },
+  ecos:     { n: 'Ecos do Caçador', lvl: 58, cd: 22, m: 1.14, x: 14, rt: [46, 74], tag: 'Dois clones', d: 'Dois reflexos seus lutam ao seu lado por 9 s.', col: '#7fe0c8' },
+  frenesi:  { n: 'Frenesi', lvl: 65, cd: 20, m: 0, x: 0, g: 1.34, rt: [51, 75], tag: 'Reforço e cura', d: 'Por 8 s você luta como uma fera: ataca quase duas vezes mais rápido, bate mais forte e cada golpe cura você.', col: '#ff5a4a' },
+  dragao:   { n: 'Dragão Espectral', lvl: 80, cd: 22, m: 14.8, x: 1.4, rt: [61, 67], tag: 'Corredor enorme', d: 'Um dragão de sombra atravessa a arena e deixa fogo no caminho.', col: '#5affc8' },
   // Do Outro Lado: cada senhor vencido ensina a sua. rg = região de onde ela vem.
-  almas:    { n: 'Troca de Almas', rg: 9, cd: 13, m: 3.5, x: 2, rt: [57, 68], tag: 'Troca de lugar', d: 'Sua alma fica no lugar e você surge atrás do inimigo mais forte. Tudo no caminho é cortado, e a alma explode.', col: '#8fa8ff' },
-  pacto:    { n: 'Morte Vendida', rg: 10, cd: 15, m: 9, x: 1.4, rt: [50, 84], tag: 'Ceifa e salva', d: 'A Morte ceifa os inimigos, com até o dobro do dano em quem está ferido. Uma vez por partida, se você cair, ela vem no seu lugar e você volta com metade da vida.', col: '#ffb84a' },
-  mare:     { n: 'Maré de Vidro', rg: 11, cd: 18, m: 6, x: 3, rt: [55, 85], tag: 'Varre a arena', d: 'Uma onda gigante atravessa a arena, arrasta os inimigos, apaga os tiros deles e quebra em estilhaços.', col: '#8ff0ff' },
-  tempo:    { n: 'Parar o Tempo', rg: 12, cd: 24, m: 23.5, x: 1.4, rt: [58, 91], tag: 'Congela tudo', d: 'Por 2,6 s nada se move, só você e as suas sombras. Quando o relógio quebra, metade do dano que você causou volta de uma vez.', col: '#ffe08a' },
-  decreto:  { n: 'Decreto do Trono', rg: 13, cd: 28, m: 3.2, x: 10, rt: [63, 101], tag: 'O golpe final', d: 'Suas sombras se ajoelham, atacam juntas o inimigo mais forte e a Espada do Trono cai do céu.', col: '#ff4a62' }
+  almas:    { n: 'Troca de Almas', rg: 9, cd: 13, m: 3.7, x: 2, rt: [61, 74], tag: 'Troca de lugar', d: 'Sua alma fica no lugar e você surge atrás do melhor alvo. Tudo no caminho é cortado, e a alma explode.', col: '#8fa8ff' },
+  pacto:    { n: 'Morte Vendida', rg: 10, cd: 15, m: 8.1, x: 1.4, rt: [65, 79], tag: 'Ceifa e salva', d: 'A Morte ceifa os inimigos, com até o dobro do dano em quem está ferido. Uma vez por partida, se você cair, ela vem no seu lugar e você volta com metade da vida.', col: '#ffb84a' },
+  mare:     { n: 'Maré de Vidro', rg: 11, cd: 18, m: 6.1, x: 3, rt: [56, 95], tag: 'Varre a arena', d: 'Uma onda gigante atravessa a arena, arrasta os inimigos, apaga os tiros deles e quebra em estilhaços.', col: '#8ff0ff' },
+  tempo:    { n: 'Parar o Tempo', rg: 12, cd: 24, m: 25, x: 1.4, rt: [61, 104], tag: 'Congela tudo', d: 'Por 2,6 s nada se move, só você e as suas sombras. Quando o relógio quebra, metade do dano que você causou volta de uma vez.', col: '#ffe08a' },
+  decreto:  { n: 'Decreto do Trono', rg: 13, cd: 28, m: 3.2, x: 10, rt: [67, 110], tag: 'O golpe final', d: 'Suas sombras se ajoelham, atacam juntas o alvo mais perigoso e a Espada do Trono cai do céu.', col: '#ff4a62' }
 };
 // A do trono só vem com a última luta; as outras, ao deixar a região para trás.
 export const skillOpen = (S, k) => { const z = SKILLS[k]; return z.rg ? S.rank > z.rg || z.rg === LAST && !!S.flags.trono : S.lvl >= z.lvl; };

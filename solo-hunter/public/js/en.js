@@ -1968,4 +1968,14 @@ São as peças dois ranks ou mais abaixo do que você usa. Favoritos, armas viva
 {} de cash|{} cash
 {} delas são douradas|{} of them are golden
 1 delas é dourada|1 of them is golden
+Gira a lâmina e acerta tudo ao redor. Se não houver ninguém perto, desliza até o bando.|Spin your blade and hit everything around you. If nobody is close, you slide into the pack.
+O chão congela e cristais rompem em volta de você. Quem for pego fica preso por 1,6 s. Se todos estiverem longe, desliza até eles.|The ground freezes and crystals burst around you. Anyone caught is stuck for 1.6 s. If everyone is far, you slide to them.
+Um pilar de luz cai onde pega mais inimigos e deixa um chão sagrado que queima eles e cura o grupo.|A pillar of light falls where it hits the most enemies and leaves holy ground that burns them and heals the group.
+O céu se abre e 9 espadas gigantes caem, cada uma no alvo que mais vale.|The sky opens and 9 giant swords fall, each on the target that matters most.
+Corta com crítico os 4 inimigos mais perigosos por perto e surge num lugar seguro.|Critically slashes the 4 most dangerous enemies nearby and appears somewhere safe.
+Sua alma fica no lugar e você surge atrás do melhor alvo. Tudo no caminho é cortado, e a alma explode.|Your soul stays behind and you appear behind the best target. Everything in between is cut, and the soul explodes.
+Suas sombras se ajoelham, atacam juntas o alvo mais perigoso e a Espada do Trono cai do céu.|Your shadows kneel, strike the most dangerous target together, and the Sword of the Throne falls from the sky.
+As habilidades agora miram sozinhas no melhor lugar: contam quantos inimigos pegam, quem morre com o golpe e quem é mais perigoso. No automático, também esperam a hora certa.|Skills now aim themselves at the best spot: they weigh how many enemies they hit, who dies from it and who is most dangerous. On auto, they also wait for the right moment.
+Cada habilidade nova agora é mais forte que todas as anteriores.|Each new skill is now stronger than all the ones before it.
+Mira inteligente|Smart aim
 `;

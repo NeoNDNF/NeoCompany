@@ -1,6 +1,6 @@
 // Cliente do co-op: conexão, sala e uma cópia local da luta que o servidor comanda.
 import * as D from './data.js';
-import { makePlayer, movePlayer, moveShot, startDodge, zoneLife, halts, MOVE, W, H } from './engine.js';
+import { makePlayer, movePlayer, moveShot, homeOn, startDodge, zoneLife, halts, MOVE, W, H } from './engine.js';
 import { A, flush } from './app.js';
 import { NET } from './version.js';
 
@@ -74,7 +74,7 @@ function snap(r, m) {
 }
 function event(r, e, me) {
   switch (e[0]) {
-    case 'sh': r.shots.push({ id: e[1], x: e[2], y: e[3], vx: e[4], vy: e[5], r: e[6], life: e[7], foe: e[8], col: e[9], st: e[10], home: e[11] }); return;
+    case 'sh': r.shots.push({ id: e[1], x: e[2], y: e[3], vx: e[4], vy: e[5], r: e[6], life: e[7], foe: e[8], col: e[9], st: e[10], home: e[11], tg: e[12] || 0 }); return;
     case 'sx': r.shots = r.shots.filter(s => s.id !== e[1]); return;
     case 'z': r.zones.push({ ...e[1], t: 0, srcId: e[1].src }); return;
     case 'zx': r.zones = r.zones.filter(z => z.id !== e[1]); return;
@@ -85,7 +85,7 @@ function event(r, e, me) {
     case 'still': r.still = e[1]; break;
     case 'next': r.orbs = []; break;
     case 'dodge': if (e[1] === r.me) return; { const p = r.players.find(q => q.id === e[1]); if (p) p.dashT = MOVE.dashT; } break;
-    case 'dash': if (e[1] === r.me) { me.dx = Math.cos(e[2]); me.dy = Math.sin(e[2]); me.dashT = e[3]; } break;
+    case 'dash': if (e[1] === r.me) { me.dx = Math.cos(e[2]); me.dy = Math.sin(e[2]); me.dashT = e[3]; me.slip = e[3] < 0.25 ? 1 : 0; } break;
     case 'tp': { const p = r.players.find(q => q.id === e[1]); if (p) { p.x = p.tx = e[2]; p.y = p.ty = e[3]; if (p === me) r.off = -0.4; } break; }
   }
   r.ev.push(e);
@@ -107,7 +107,7 @@ net.step = (r, dt) => {
   for (const e of r.en) { e.x += (e.tx - e.x) * k; e.y += (e.ty - e.y) * k; e.z += ((e.tz || 0) - (e.z || 0)) * k; if (e.born > 0) e.born = Math.max(0, e.born - dt); }
   for (const s of r.sh) { s.x += (s.tx - s.x) * k; s.y += (s.ty - s.y) * k; }
   if (r.still > 0) r.still = Math.max(0, r.still - dt);
-  for (const s of r.shots) { if (r.still > 0 && s.foe) continue; let tx = null, ty; if (s.home) { let bd = 1e9; for (const e of s.foe ? r.players.filter(p => !p.down && !p.gone) : r.en) { const d = hyp(e.x - s.x, e.y - s.y); if (d < bd) { bd = d; tx = e.x; ty = e.y; } } } moveShot(s, dt, tx, ty); }
+  for (const s of r.shots) { if (r.still > 0 && s.foe) continue; let tx = null, ty; if (s.home) { const e = homeOn(s, s.foe ? r.players.filter(p => !p.down && !p.gone) : r.en); if (e) { tx = e.x; ty = e.y; } } moveShot(s, dt, tx, ty); }
   r.shots = r.shots.filter(s => s.life > 0 && s.x > 0 && s.x < W && s.y > 0 && s.y < H + 20);
   for (const z of r.zones) { if (r.still > 0 && halts(z)) continue; z.t += dt; if (z.k === 'beam') { if (z.t > z.tel) z.a += z.va * dt; const b = z.srcId && r.en.find(e => e.id === z.srcId); if (b) { z.x = b.x; z.y = b.y; } } if (z.k === 'swords' && z.n > 0) z.n -= dt * 7; }
   r.zones = r.zones.filter(z => z.t < zoneLife(z) + 0.13);

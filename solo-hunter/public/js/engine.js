@@ -2,6 +2,7 @@
 // Tudo que precisa ser mostrado sai em run.ev como [tipo, ...dados].
 import * as D from './data.js';
 import { clamp, rnd, pick, makeItem } from './rules.js';
+import * as Aim from './aim.js';
 
 export const W = 720, H = 960, PR = 12;
 const TAU = Math.PI * 2, { MOBS, BOSSES, CLASSES, SKILLS, curve } = D;
@@ -169,9 +170,9 @@ function bound(r, p, rad) {
   for (const b of r.ob) { const dx = p.x - b.x, dy = p.y - b.y, d = hyp(dx, dy) || 1, m = b.r + rad * 0.8; if (d < m) { p.x = b.x + dx / d * m; p.y = b.y + dy / d * m; } }
 }
 export function startDodge(r, p) {
-  if (p.down || p.dodge < 1 || p.dashT > 0) return false;
+  if (p.down || p.dodge < 1 || p.dashT > 0 && !p.slip) return false; // o deslize de Giro e Nova pode ser cortado por uma esquiva
   const m = hyp(p.mx, p.my), a = m > 0.2 ? atan(p.my, p.mx) : p.face;
-  p.dodge--; p.dx = Math.cos(a); p.dy = Math.sin(a); p.dashT = MOVE.dashT; p.ifr = Math.max(p.ifr, 0.32 + (r.co ? 0.12 : 0)); p.perf = 0.3 + (r.co ? 0.12 : 0); p.perfOk = 1;
+  p.dodge--; p.dx = Math.cos(a); p.dy = Math.sin(a); p.slip = 0; p.dashT = MOVE.dashT; p.ifr = Math.max(p.ifr, 0.32 + (r.co ? 0.12 : 0)); p.perf = 0.3 + (r.co ? 0.12 : 0); p.perfOk = 1;
   if (p.bl.rastro) for (let i = 0; i < 4; i++) addZone(r, { k: 'pool', x: p.x + p.dx * i * 28, y: p.y + p.dy * i * 28, r: 24, tel: 0.05 * i, dur: 2.4, dps: p.st.atk * 0.55 * p.bl.rastro, own: p.id, col: '#ff8a3c', st: 'fire' });
   ev(r, 'dodge', p.id, r1(p.x), r1(p.y), r1(a)); return true;
 }
@@ -274,9 +275,11 @@ function hitShadow(r, s, dmg) { if (s.down > 0) return; s.hp -= dmg * (s.life ? 
 // ---------- projéteis e zonas ----------
 function shoot(r, x, y, a, sp, o) {
   if (r.shots.length > 220) return;
-  const s = { id: r.id++, x: r1(x), y: r1(y), vx: r1(Math.cos(a) * sp), vy: r1(Math.sin(a) * sp), r: o.r || 6, life: o.life || 4, foe: o.foe ? 1 : 0, dmg: o.dmg, col: o.col || '#ff5238', st: o.st || 'orb', home: o.home || 0, own: o.own, src: o.src, pier: o.pier || 0, hits: null, kind: o.kind, tg: 0 };
-  r.shots.push(s); ev(r, 'sh', s.id, s.x, s.y, s.vx, s.vy, s.r, s.life, s.foe, s.col, s.st, s.home); return s;
+  const s = { id: r.id++, x: r1(x), y: r1(y), vx: r1(Math.cos(a) * sp), vy: r1(Math.sin(a) * sp), r: o.r || 6, life: o.life || 4, foe: o.foe ? 1 : 0, dmg: o.dmg, col: o.col || '#ff5238', st: o.st || 'orb', home: o.home || 0, own: o.own, src: o.src, pier: o.pier || 0, hits: null, kind: o.kind, tg: o.tg || 0 };
+  r.shots.push(s); ev(r, 'sh', s.id, s.x, s.y, s.vx, s.vy, s.r, s.life, s.foe, s.col, s.st, s.home, s.tg); return s;
 }
+// Teleguiado: segue o alvo que recebeu; se ele cair, o mais perto.
+export function homeOn(s, L) { let b = null, bd = 1e9; for (const e of L) { if (s.tg && e.id === s.tg) return e; const d = hyp(e.x - s.x, e.y - s.y); if (d < bd) { bd = d; b = e; } } return b; }
 export function moveShot(s, dt, tx, ty) {
   if (s.home && tx != null) { const sp = hyp(s.vx, s.vy), a = atan(s.vy, s.vx), d = angd(atan(ty - s.y, tx - s.x), a), n = a + clamp(d, -s.home * dt, s.home * dt); s.vx = Math.cos(n) * sp; s.vy = Math.sin(n) * sp; }
   s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
@@ -332,7 +335,7 @@ function stepZones(r, dt) {
         if (z.t - g.t > 0.75 || wall && z.t - g.t > 0.12) { g.n = 9; hitEnemy(r, e, z.dmg * 0.6, { p }); ev(r, 'fx', 'crash', r1(e.x), r1(e.y)); } else { e.x += C * TIDE.v * 0.62 * dt; e.y += Q * TIDE.v * 0.62 * dt; ebound(r, e); }
       }
     } else if (z.k === 'decree') { // seis investidas das sombras e a espada no fim, sempre atrás do mesmo alvo
-      const p = byId(r, z.own); let e = r.en.find(q => q.id === z.tg && !q.dead); if (!e) { e = strong(r, z.x, z.y, 400); z.tg = e?.id; } if (e) { const d = hyp(e.x - z.x, e.y - z.y), v = Math.min(d, 260 * dt); if (d > 1) { z.x += (e.x - z.x) / d * v; z.y += (e.y - z.y) / d * v; } }
+      const p = byId(r, z.own); let e = r.en.find(q => q.id === z.tg && !q.dead); if (!e) { e = throned(r, z.x, z.y, 400, z.dmg); z.tg = e?.id; } if (e) { const d = hyp(e.x - z.x, e.y - z.y), v = Math.min(d, 260 * dt); if (d > 1) { z.x += (e.x - z.x) / d * v; z.y += (e.y - z.y) / d * v; } }
       if (z.n < 6 && z.t > z.tel + z.n * 0.13) { const L = r.sh.filter(s => s.own === z.own && !(s.down > 0)), s = L[z.n % (L.length || 1)], a = z.n * 2.4 + 0.6; z.n++; if (s) { s.x = clamp(z.x + Math.cos(a) * 52, 30, W - 30); s.y = clamp(z.y + Math.sin(a) * 40, 44, H - 30); s.cd = 0.5; ev(r, 'sa', s.id); } ev(r, 'fx', 'charge', r1(z.x), r1(z.y), r1(a)); for (const q of r.en) if (!q.dead && hyp(q.x - z.x, q.y - z.y) < 105 + q.r) hitEnemy(r, q, z.dmg * (q.boss ? 0.9 : 0.7), { p, kind: 4 }); }
       if (!z.fell && z.t > z.tel + 0.85) { z.fell = 1; addZone(r, { k: 'c', x: z.x, y: z.y, r: z.r, tel: 0.5, dmg: z.dmg * 4.6, own: z.own, col: '#ff4a62', st: 'verdict' }); }
     } else if (z.k === 'hole') {
@@ -341,16 +344,21 @@ function stepZones(r, dt) {
       else if (!z.fell) { z.fell = 1; addZone(r, { k: 'c', x: z.x, y: z.y, r: z.r * 1.5, tel: 0.05, dmg: z.dmg * 5, own: z.own, col: '#b58cff', st: 'implode' }); }
     } else if (z.k === 'swords') {
       const p = byId(r, z.own); z.tick = (z.tick || 0) - dt;
-      if (z.n > 0 && z.tick <= 0) { z.tick = 0.13; z.n--; const L = r.en.filter(e => !e.dead && e.born <= 0), e = L.length ? pick(L) : null, x = e ? e.x + rnd(-14, 14) : z.x + rnd(-90, 90), y = e ? e.y + rnd(-14, 14) : z.y + rnd(-90, 90); addZone(r, { k: 'c', x, y, r: 40, tel: 0.32, dmg: z.dmg, own: p?.id, col: '#fff0c9', st: 'sword' }); }
+      if (z.n > 0 && z.tick <= 0) { z.tick = 0.13; z.n--; const e = rain(r, z, p || z, 40, z.est, 0.32, 460), x = e ? e.x + rnd(-6, 6) : z.x + rnd(-90, 90), y = e ? e.y + rnd(-6, 6) : z.y + rnd(-90, 90); addZone(r, { k: 'c', x, y, r: 40, tel: 0.32, dmg: z.dmg, own: p?.id, col: '#fff0c9', st: 'sword' }); }
     }
   }
   r.zones = r.zones.filter(z => z.t < zoneLife(z) + r.lag);
 }
 
+// Golpes que caem do céu em série: cada um vê o que os anteriores já vão fazer e não cai em quem já está condenado.
+function rain(r, o, p, R, dm, tel, reach) {
+  const T = o.plan = (o.plan || []).filter(q => q.t > r.t), pend = e => T.reduce((s, q) => q.id === e.id ? s + q.d : s, 0), z = Aim.spot(r, p, R, dm, { reach, tel, pend }) || Aim.spot(r, p, R, dm, { reach, tel }); if (!z) return null;
+  for (const e of Aim.live(r)) { const [x, y] = Aim.lead(r, e, tel); if (hyp(x - z.x, y - z.y) < R + e.r * 0.6) T.push({ id: e.id, d: dm, t: r.t + tel + 0.05 }); } return z;
+}
 function stepShots(r, dt) {
   for (const s of r.shots) {
     if (r.still > 0 && s.foe) continue; let tx = null, ty;
-    if (s.home) { const list = s.foe ? alive(r) : r.en.filter(e => !e.dead && e.born <= 0); let bd = 1e9; for (const e of list) { const d = hyp(e.x - s.x, e.y - s.y); if (d < bd) { bd = d; tx = e.x; ty = e.y; } } }
+    if (s.home) { const e = homeOn(s, s.foe ? alive(r) : Aim.live(r)); if (e) { tx = e.x; ty = e.y; } }
     moveShot(s, dt, tx, ty);
     if (s.x < 0 || s.x > W || s.y < 0 || s.y > H + 20) s.life = 0;
     if (s.st !== 'wave') for (const b of r.ob) if (hyp(b.x - s.x, b.y - s.y) < b.r * 0.8) { s.life = 0; s.dead = 1; }
@@ -379,7 +387,7 @@ function stepPlayer(r, p, dt) {
   if (p.guard > 0 && (p.guard -= dt) <= 0) counter(r, p, 0);
   if (p.storm > 0 && r.state === 'fight') {
     p.storm -= dt; if ((p.stormT -= dt) <= 0) {
-      p.stormT = 0.5; const L = r.en.filter(e => !e.dead && e.born <= 0 && hyp(e.x - p.x, e.y - p.y) < 230).sort((a, b) => (b.boss ? 1 : 0) - (a.boss ? 1 : 0) || Math.random() - 0.5).slice(0, 2);
+      p.stormT = 0.5; const L = [rain(r, p.stormO ||= {}, p, 40, p.stormE, 0.05, 230), rain(r, p.stormO, p, 40, p.stormE, 0.05, 230)].filter((z, i, A) => z && hyp(z.x - p.x, z.y - p.y) < 260 && !(i && A[0] && hyp(z.x - A[0].x, z.y - A[0].y) < 12));
       for (const e of L) addZone(r, { k: 'c', x: e.x, y: e.y, r: 40, tel: 0.05, dmg: p.stormD * (L.length > 1 ? 1 : 1.25), own: p.id, col: '#8fd0ff', st: 'storm', kind: 6 });
     }
   }
@@ -436,49 +444,60 @@ function swing(r, p, a, c, range, m, combo, col, two = 0) { // combo 5 e 6 são 
   }
 }
 
-// O alvo que vale a pena: boss primeiro, depois quem tem mais vida por perto.
-const strong = (r, x, y, d) => r.en.filter(e => !e.dead && e.born <= 0 && (e.boss || hyp(e.x - x, e.y - y) < d)).sort((a, b) => (b.boss ? 1 : 0) - (a.boss ? 1 : 0) || b.hp - a.hp)[0];
 // O relógio quebra: cada inimigo leva a pancada e metade do que apanhou parado, com teto.
 function shatter(r) {
   const p = byId(r, r.stillBy), dm = r.stillD; r.still = 0; ev(r, 'still', 0, p ? r1(p.x) : W / 2, p ? r1(p.y) : H / 2); if (!p) return;
   for (const e of [...r.en]) if (!e.dead && e.born <= 0) { const k = e.clk || 0; e.clk = 0; hitEnemy(r, e, dm * (e.boss ? 1.15 : 0.45) + Math.min(k * 0.5, dm), { p, nocrit: 1, kind: 1 }); }
 }
+// O alvo do Decreto: o que tem mais ameaça em volta de si, porque as sombras e a espada pegam área.
+const throned = (r, x, y, d, dm) => { const L = Aim.live(r), V = L.map(q => [q, Aim.worth(q, dm * 5, null)]); return L.filter(q => q.boss || hyp(q.x - x, q.y - y) < d).map(q => [q, V.reduce((s, [m, v]) => { const D = hyp(m.x - q.x, m.y - q.y); return s + (D < 105 + m.r ? v : D < 185 + m.r * 0.6 ? v * 0.5 : 0); }, 0) + Aim.threat(q)]).sort((a, b) => b[1] - a[1])[0]?.[0]; };
 const FREN = 1.8; // velocidade de ataque no Frenesi; o resto do ganho vem em dano
 export function castSkill(r, p, i) {
   const s = p.st.skills[i];
   if (!s || p.cds[i] > 0 || p.down || r.state !== 'fight') return false;
-  const K = SKILLS[s.k], e = near(r, p.x, p.y), a = e ? atan(e.y - p.y, e.x - p.x) : p.face, dm = pAtk(r, p) * K.m * D.skillMul(s.lv) * (s.q || 1), rg = 1 + 0.15 * (p.bl.alcance || 0);
+  const K = SKILLS[s.k], e = near(r, p.x, p.y); let a = e ? atan(e.y - p.y, e.x - p.x) : p.face; const dm = pAtk(r, p) * K.m * D.skillMul(s.lv) * (s.q || 1), hit = dm * (1 + Math.min(1, p.st.crit / 100) * p.st.critd / 100), rg = 1 + 0.15 * (p.bl.alcance || 0);
   if (!e && s.k !== 'frenesi' && s.k !== 'ecos' || s.k === 'tempo' && r.still > 0) return false;
+  // Giro e Nova saem do corpo: se não pegariam ninguém, o caçador desliza até o bando antes.
+  let gx = p.x, gy = p.y, late = 0;
+  if (s.k === 'giro' || s.k === 'nova') { const Q = (s.k === 'giro' ? 88 : 150) * rg; if (!Aim.live(r).some(q => hyp(q.x - p.x, q.y - p.y) < Q + q.r * 0.6)) { const z = Aim.spot(r, p, Q, hit, { reach: Q + 130 }), d = hyp(z.x - p.x, z.y - p.y), go = Math.min(130, d - Q * 0.45), A = atan(z.y - p.y, z.x - p.x); if (d - Q < 130 && !Aim.danger(r, p.x + Math.cos(A) * go, p.y + Math.sin(A) * go)) { late = go / MOVE.dashV; p.dx = Math.cos(A); p.dy = Math.sin(A); p.dashT = late; p.slip = 1; p.ifr = Math.max(p.ifr, late + 0.1); gx += p.dx * go; gy += p.dy * go; ev(r, 'dash', p.id, r1(A * 100) / 100, r1(late * 100) / 100); } } }
+  const line = s.k === 'estocada' ? Aim.ray(r, p, 185, 58, hit, { tel: 0.12, cost: q => Aim.danger(r, p.x + Math.cos(q) * 168, p.y + Math.sin(q) * 168) ? 0.8 : 0 }) : s.k === 'dragao' ? Aim.ray(r, p, 1000, 132 * rg, hit, { tel: 0.42, back: 240 }) : null;
+  if (line) a = line.a; else if (s.k === 'mare') a = Aim.push(r, p, hit);
   p.cds[i] = K.cd * (1 - p.st.cdr) * Math.pow(0.86, p.bl.foco || 0); p.cdm ||= []; p.cdm[i] = p.cds[i]; p.loot.skills++;
   ev(r, 'skill', p.id, s.k, r1(p.x), r1(p.y), r1(a * 100) / 100);
-  if (s.k === 'giro') for (let q = 0; q < 2; q++) addZone(r, { k: 'c', x: p.x, y: p.y, r: 88 * rg, tel: 0.06 + q * 0.2, dmg: dm / 1.6, own: p.id, col: p.st.c1, st: 'spin' });
-  else if (s.k === 'estocada') { p.dx = Math.cos(a); p.dy = Math.sin(a); p.dashT = 0.3; p.ifr = Math.max(p.ifr, 0.45); addZone(r, { k: 'l', x: p.x, y: p.y, a, len: 185, w: 58, tel: 0.12, dmg: dm, own: p.id, col: '#62f0c4', st: 'thrust' }); ev(r, 'dash', p.id, r1(a * 100) / 100, 0.3); }
-  else if (s.k === 'laminas') for (let q = 0; q < 6; q++) shoot(r, p.x, p.y - 10, a + (q - 2.5) * 0.42, 260, { r: 8, life: 2.2, dmg: dm, own: p.id, col: '#7fd8ff', st: 'blade', home: 7 });
-  else if (s.k === 'nova') addZone(r, { k: 'c', x: p.x, y: p.y, r: 150 * rg, tel: 0.1, dmg: dm, own: p.id, col: '#b7ecff', st: 'nova', fz: 1.6 });
-  else if (s.k === 'solar') { // cai no mais resistente por perto; o chão sagrado fica
-    const z = r.en.filter(q => !q.dead && q.born <= 0 && hyp(q.x - p.x, q.y - p.y) < 300).sort((u, v) => v.hp - u.hp)[0] || e, R = 92 * rg;
+  if (s.k === 'giro') for (let q = 0; q < 2; q++) addZone(r, { k: 'c', x: gx, y: gy, r: 88 * rg, tel: late + 0.06 + q * 0.2, dmg: dm / 1.6, own: p.id, col: p.st.c1, st: 'spin' });
+  else if (s.k === 'estocada') { p.dx = Math.cos(a); p.dy = Math.sin(a); p.slip = 0; p.dashT = 0.3; p.ifr = Math.max(p.ifr, 0.45); addZone(r, { k: 'l', x: p.x, y: p.y, a, len: 185, w: 58, tel: 0.12, dmg: dm, own: p.id, col: '#62f0c4', st: 'thrust' }); ev(r, 'dash', p.id, r1(a * 100) / 100, 0.3); }
+  else if (s.k === 'laminas') { const T = Aim.marks(r, p, 6, hit, 360, 1.5), A = T.map(z => atan(z.y - p.y, z.x - p.x)); a = A[0]; const O = T.map((z, q) => [z, angd(A[q], a)]).sort((u, v) => u[1] - v[1]); for (let q = 0; q < 6; q++) shoot(r, p.x, p.y - 10, a + O[q][1] * 0.5 + (q - 2.5) * 0.3, 260, { r: 8, life: 2.2, dmg: dm, own: p.id, col: '#7fd8ff', st: 'blade', home: 8, tg: O[q][0].id }); }
+  else if (s.k === 'nova') addZone(r, { k: 'c', x: gx, y: gy, r: 150 * rg, tel: late + 0.1, dmg: dm, own: p.id, col: '#b7ecff', st: 'nova', fz: 1.6 });
+  else if (s.k === 'solar') { // o chão sagrado fica, então quem está ferido no grupo também pesa na escolha
+    const R = 92 * rg, z = Aim.spot(r, p, R, hit * 1.4, { reach: 300, tel: 0.38, extra: (x, y) => r.players.reduce((q, m) => q + (!m.down && !m.gone && hyp(m.x - x, m.y - y) < R ? 1 - m.hp / m.max : 0), 0) }) || e;
     addZone(r, { k: 'c', x: z.x, y: z.y, r: R, tel: 0.38, dmg: dm, own: p.id, col: '#ffc83d', st: 'solar' });
     addZone(r, { k: 'pool', x: z.x, y: z.y, r: R, tel: 0.45, dur: 4, dps: dm * 0.13, heal: 0.03 * D.skillMul(s.lv), own: p.id, col: '#ffc83d', st: 'holy' });
   }
-  else if (s.k === 'chuva') addZone(r, { k: 'swords', x: p.x, y: p.y, n: 9, dur: 1.6, dmg: dm, own: p.id });
-  else if (s.k === 'passo') { const L = r.en.filter(z => !z.dead && z.born <= 0).sort((u, v) => hyp(u.x - p.x, u.y - p.y) - hyp(v.x - p.x, v.y - p.y)).slice(0, 4); p.ifr = Math.max(p.ifr, 0.7); const reps = L.length < 4 && L[0]?.boss ? [L[0], L[0], L[0], ...L.slice(1)] : L; for (const z of reps) { ev(r, 'cut', r1(z.x), r1(z.y), r1(rnd(0, TAU))); hitEnemy(r, z, dm, { p, crit: 100 }); } const z = L[0]; if (z) { p.x = clamp(z.x - Math.cos(a) * -(z.r + 24), 40, W - 40); p.y = clamp(z.y - Math.sin(a) * -(z.r + 24), 50, H - 40); bound(r, p, PR); ev(r, 'tp', p.id, r1(p.x), r1(p.y)); } }
-  else if (s.k === 'buraco') addZone(r, { k: 'hole', x: e.x, y: e.y, r: 74 * rg, dur: 3, dmg: dm, own: p.id, col: '#8a6bff' });
-  else if (s.k === 'tempestade') { p.storm = 5; p.stormT = 0.1; p.stormD = dm; }
+  else if (s.k === 'chuva') addZone(r, { k: 'swords', x: p.x, y: p.y, n: 9, dur: 1.6, dmg: dm, est: hit, own: p.id });
+  else if (s.k === 'passo') { // até 4 inimigos, os que mais valem; se faltar gente, o boss leva os cortes que sobram
+    const M = [...new Set(Aim.marks(r, p, 12, dm * (1 + p.st.critd / 100), 340))].slice(0, 4), B = M.find(z => z.boss), z = B || M[0], A = atan(z.y - p.y, z.x - p.x); p.ifr = Math.max(p.ifr, 0.7);
+    for (const q of B && M.length < 4 ? [B, B, ...M] : M) { ev(r, 'cut', r1(q.x), r1(q.y), r1(rnd(0, TAU))); hitEnemy(r, q, dm, { p, crit: 100 }); }
+    const t = Aim.beside(r, z, A, 24); p.x = t.x; p.y = t.y; bound(r, p, PR); ev(r, 'tp', p.id, r1(p.x), r1(p.y));
+  }
+  else if (s.k === 'buraco') { const z = Aim.spot(r, p, 74 * rg, hit * 12, { reach: 320, tel: 0.3, wide: 74 * rg * 1.6 }) || e; addZone(r, { k: 'hole', x: z.x, y: z.y, r: 74 * rg, dur: 3, dmg: dm, own: p.id, col: '#8a6bff' }); }
+  else if (s.k === 'tempestade') { p.storm = 5; p.stormT = 0.1; p.stormD = dm; p.stormE = hit; }
   else if (s.k === 'contra') { p.guard = 1.1; p.guardD = dm; }
-  else if (s.k === 'ecos') { r.sh = r.sh.filter(z => !(z.own === p.id && z.life)); for (const q of [-1, 1]) { const z = addShadow(r, p, { b: 'eco1', atk: dm / p.st.shadow, hp: p.max * 1.2, role: 'melee' }, 8 + q, { x: p.x + q * 34, y: p.y + 6, mob: 1, life: 9, cd: 0.2 }); ev(r, 'fx', 'rise', r1(z.x), r1(z.y)); } }
+  else if (s.k === 'ecos') { r.sh = r.sh.filter(z => !(z.own === p.id && z.life)); const T = Aim.marks(r, p, 2, hit * 6, 300, 1); for (const q of [-1, 1]) { const g = T[q < 0 ? 0 : 1] || e, n = g && hyp(g.x - p.x, g.y - p.y) < 300 ? Aim.beside(r, g, q < 0 ? Math.PI : 0, 20) : { x: p.x + q * 34, y: p.y + 6 }, z = addShadow(r, p, { b: 'eco1', atk: dm / p.st.shadow, hp: p.max * 1.2, role: 'melee' }, 8 + q, { x: n.x, y: n.y, mob: 1, life: 9, cd: 0.2 }); ev(r, 'fx', 'rise', r1(z.x), r1(z.y)); } }
   else if (s.k === 'dragao') {
     const L = 1000, x = p.x - Math.cos(a) * 240, y = p.y - Math.sin(a) * 240; addZone(r, { k: 'l', x, y, a, len: L, w: 132 * rg, tel: 0.42, dmg: dm, own: p.id, col: '#5affc8', st: 'dragon' });
     for (let q = 1; q < 8; q++) { const X = x + Math.cos(a) * q * 105, Y = y + Math.sin(a) * q * 105; if (X > 20 && X < W - 20 && Y > 30 && Y < H - 15) addZone(r, { k: 'pool', x: X, y: Y, r: 58 * rg, tel: 0.42 + q * 0.03, dur: 3.2, dps: dm * 0.05, own: p.id, col: '#5affc8', st: 'fire' }); }
   }
   else if (s.k === 'almas') {
-    const x = p.x, y = p.y, z = strong(r, x, y, 330) || e, A = atan(z.y - y, z.x - x), d = z.r + 30; p.x = clamp(z.x + Math.cos(A) * d, 40, W - 40); p.y = clamp(z.y + Math.sin(A) * d, 50, H - 40); bound(r, p, PR); p.ifr = Math.max(p.ifr, 0.9); p.face = A + Math.PI; p.fl = Math.cos(A) < 0 ? 1 : -1; ev(r, 'tp', p.id, r1(p.x), r1(p.y));
+    const x = p.x, y = p.y, C = Aim.live(r), In = C.filter(q => hyp(q.x - x, q.y - y) < 330), V = C.map(q => [q, Aim.worth(q, hit, p)]), z = (In.length ? In : [e]).map(q => { // o alvo que mais rende somando o corte, o caminho e a explosão de onde você saiu
+      const g = atan(q.y - y, q.x - x), l = { k: 'l', x, y, a: g, len: hyp(q.x - x, q.y - y) + q.r + 30, w: 74 * rg }, X = x + Math.cos(g) * l.len, Y = y + Math.sin(g) * l.len; let v = Aim.danger(r, X, Y) ? -1 : 0; for (const [m, k] of V) v += k * ((inZone(l, m.x, m.y, m.r) ? 1 : 0) + (hyp(m.x - q.x, m.y - q.y) < 92 * rg + m.r * 0.6 ? 1 : 0) + (hyp(m.x - x, m.y - y) < 125 * rg + m.r * 0.6 ? 1.15 : 0)); return [q, v];
+    }).sort((u, v) => v[1] - u[1])[0][0], A = atan(z.y - y, z.x - x), d = z.r + 30; p.x = clamp(z.x + Math.cos(A) * d, 40, W - 40); p.y = clamp(z.y + Math.sin(A) * d, 50, H - 40); bound(r, p, PR); p.ifr = Math.max(p.ifr, 0.9); p.face = A + Math.PI; p.fl = Math.cos(A) < 0 ? 1 : -1; ev(r, 'tp', p.id, r1(p.x), r1(p.y));
     const len = hyp(p.x - x, p.y - y); addZone(r, { k: 'l', x, y, a: atan(p.y - y, p.x - x), len, w: 74 * rg, tel: 0.16, dmg: dm, own: p.id, col: K.col, st: 'tether' });
     addZone(r, { k: 'c', x, y, r: 125 * rg, tel: 0.62, dmg: dm * 1.15, own: p.id, col: K.col, st: 'soul', src: null }); addZone(r, { k: 'c', x: z.x, y: z.y, r: 92 * rg, tel: 0.36, dmg: dm, own: p.id, col: K.col, st: 'soulcut' });
   }
-  else if (s.k === 'pacto') { const z = strong(r, p.x, p.y, 280) || e; addZone(r, { k: 'c', x: z.x, y: z.y, r: 128 * rg, tel: 0.6, dmg: dm, own: p.id, col: K.col, st: 'reap', exe: 1 }); }
+  else if (s.k === 'pacto') { const z = Aim.spot(r, p, 128 * rg, hit, { reach: 320, tel: 0.6, val: q => Aim.worth(q, hit * (2 - q.hp / q.max) * (q.boss ? 1.3 : 1), p) }) || e; addZone(r, { k: 'c', x: z.x, y: z.y, r: 128 * rg, tel: 0.6, dmg: dm, own: p.id, col: K.col, st: 'reap', exe: 1 }); }
   else if (s.k === 'mare') addZone(r, { k: 'tide', x: p.x, y: p.y, a, w: TIDE.w, tel: 0.25, dmg: dm, own: p.id, col: K.col, st: 'tide' });
   else if (s.k === 'tempo') { r.still = 2.6; r.stillBy = p.id; r.stillD = dm; for (const q of r.en) q.clk = 0; ev(r, 'still', 2.6, r1(p.x), r1(p.y)); }
-  else if (s.k === 'decreto') { const z = strong(r, p.x, p.y, 420) || e; for (const q of r.sh) if (q.own === p.id && !q.mob) { q.down = 0; q.hp = q.max; q.cd = Math.max(q.cd, 0.9); } addZone(r, { k: 'decree', x: z.x, y: z.y, r: 185 * rg, tel: 0.8, dur: 1.4, dmg: dm, own: p.id, col: K.col, st: 'decree', n: 0, tg: z.id }); }
+  else if (s.k === 'decreto') { const z = throned(r, p.x, p.y, 420, hit) || e; for (const q of r.sh) if (q.own === p.id && !q.mob) { q.down = 0; q.hp = q.max; q.cd = Math.max(q.cd, 0.9); } addZone(r, { k: 'decree', x: z.x, y: z.y, r: 185 * rg, tel: 0.8, dur: 1.4, dmg: dm, own: p.id, col: K.col, st: 'decree', n: 0, tg: z.id }); }
   else if (s.k === 'frenesi') { p.fren = 8; p.frenD = (1 + K.g * D.skillMul(s.lv)) / FREN; }
   return true;
 }
@@ -685,7 +704,7 @@ export function step(r, dt) {
   for (const s of r.sh) stepShadow(r, s, dt); if (r.sh.some(s => s.dead)) r.sh = r.sh.filter(s => !s.dead);
   if (r.state === 'fight' || r.state === 'bossin') {
     if (r.still > 0 && (r.still -= dt) <= 0) shatter(r);
-    for (const e of r.en) if (r.still > 0 && e.born <= 0) { if (e.hit > 0) e.hit -= dt; } else stepEnemy(r, e, dt);
+    for (const e of r.en) if (r.still > 0 && e.born <= 0) { if (e.hit > 0) e.hit -= dt; } else { const x = e.x, y = e.y; stepEnemy(r, e, dt); const k = Math.min(1, dt * 9); e.vx = (e.vx || 0) * (1 - k) + (e.x - x) / dt * k; e.vy = (e.vy || 0) * (1 - k) + (e.y - y) / dt * k; } // velocidade média, para a mira antecipar
     for (let i = 0; i < r.en.length; i++) for (let j = i + 1; j < r.en.length; j++) { const a = r.en[i], b = r.en[j]; if (a.boss || b.boss) continue; const dx = a.x - b.x, dy = a.y - b.y, d = hyp(dx, dy) || 1, m = (a.r + b.r) * 0.9; if (d < m) { const k = (m - d) * 0.5 * Math.min(1, dt * 10); a.x += dx / d * k; a.y += dy / d * k; b.x -= dx / d * k; b.y -= dy / d * k; } }
     if (r.night && r.state === 'fight' && !(r.still > 0)) stepNight(r, dt);
     stepShots(r, dt); stepZones(r, dt);

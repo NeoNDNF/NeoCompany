@@ -112,7 +112,7 @@ export async function onMessage(c, d, store) {
   switch (d.t) {
     case 'i': { if (!p || p.down || p.lock > 0) return; const [x, y, mx, my, fl] = d.v || []; if (![x, y, mx, my].every(Number.isFinite)) return; p.mx = clamp(mx, -1, 1); p.my = clamp(my, -1, 1); p.fl = fl < 0 ? -1 : 1; if (Math.hypot(mx, my) > 0.15) p.face = Math.atan2(my, mx); const dx = x - p.x, dy = y - p.y, l = Math.hypot(dx, dy), k = l > p.bud ? p.bud / l : 1; p.x = clamp(p.x + dx * k, 22, W - 22); p.y = clamp(p.y + dy * k, 34, H - 20); p.bud -= l * k; return; }
     case 'dodge': if (p) { p.mx = clamp(+d.x || 0, -1, 1); p.my = clamp(+d.y || 0, -1, 1); if (startDodge(r.run, p)) p.bud += MOVE.dashV * MOVE.dashT + 20; } return;
-    case 'sk': if (p && castSkill(r.run, p, clamp(d.i | 0, 0, 2)) && p.dashT > 0.2) p.bud += 190; return;
+    case 'sk': if (p && castSkill(r.run, p, clamp(d.i | 0, 0, 2)) && p.dashT > 0.05) p.bud += 190; return;
     case 'ult': if (p) castUlt(r.run, p); return;
     case 'boon': if (p) chooseBoon(r.run, c.id, clamp(d.i | 0, 0, 2)); return;
     case 'rooms': send(c, { t: 'rooms', l: list(c.realm), pop: population() }); return;
