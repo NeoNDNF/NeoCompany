@@ -3,6 +3,17 @@
 // Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
 export const NEWS = [
   {
+    v: '5.7.5', d: '26/12/2026', t: 'Cada golpe tem sua voz',
+    l: [
+      ['Novo', 'Todos os efeitos sonoros foram refeitos. Cada tipo de arma tem o seu, muda a cada golpe do combo e soa diferente em pedra, osso, vidro, metal ou carne. O que se repete muito nunca toca igual duas vezes seguidas.'],
+      ['Novo', 'Cada boss tem voz própria ao chegar, ao ficar furioso e ao cair. Os monstros também: goblins riem, sapos coaxam, morcegos guincham.'],
+      ['Novo', 'Toda habilidade sua e cada uma das 47 das sombras tem som próprio. O impacto soa como o material: gelo estala, fogo queima, ouro tilinta.'],
+      ['Novo', 'Cada lugar tem som de fundo e eco: pingos na caverna, vento no cemitério, relógio na Cidade Invertida.'],
+      ['Melhor', 'O som vem do lado certo da tela e fica mais baixo quando é longe. Com pouca vida, você ouve o coração bater.'],
+      ['Melhor', 'Equipar, vender, comprar poção, absorver sombra, item raro e cada tipo de vitória agora têm sons diferentes.']
+    ]
+  },
+  {
     v: '3.7.0', d: '26/12/2026', t: 'As sombras atacam',
     l: [
       ['Novo', 'Cada sombra agora tem uma habilidade só dela, que usa sozinha de tempo em tempo. São 47, uma para cada boss. Quanto melhor a sombra, mais forte e mais vezes ela ataca.'],
@@ -127,4 +138,4 @@ export const NEWS = [
   }
 ];
 // Sem nota: suba só o último número aqui. Com nota: a entrada nova no topo e VERSION iguais.
-export const VERSION = '3.7.1', NET = 4;
+export const VERSION = '5.7.5', NET = 4;

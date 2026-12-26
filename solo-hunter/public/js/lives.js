@@ -80,7 +80,7 @@ export function lordBox(b, won) {
 // ---------- travessia ----------
 const flip = (to, then) => { App.A.set.side = to; App.applySet(); then?.(); };
 actions.crossInfo = () => sheet(`<div class="hero-land">${cv('land:8:primeiro')}<h2>O último portal</h2></div><p class="lead">Você venceu o Nada, e o portal não fechou. Do lado de lá há uma luz acesa.</p><div class="box gold" style="margin:.8rem 0"><b>O Outro Lado</b><p>Cinco regiões, inimigos, armas e armaduras novos, e nível até ${D.OUT_LVL}. Dá para voltar ao mundo antigo quando quiser.</p></div>${btn('Atravessar', 'crossGo', { c: 'red big', k: 'w100', i: 'portal' })}`);
-actions.crossGo = () => { const me = card(); if (!R.cross(A.S)) return; flip(1); commit(); shut(true); music(null); film((c, w, h, t) => T.crossArt(c, w, h, t, me), T.CROSS_T, () => tell('o9', () => go('hub', null, true)), [[0.1, () => sfx('bell')], [1.5, () => { sfx('tear'); buzz([40, 60, 40]); }], [2.8, () => sfx('tear')], [3.9, () => { sfx('boombig'); buzz(120); }]]); };
+actions.crossGo = () => { const me = card(); if (!R.cross(A.S)) return; flip(1); commit(); shut(true); music(null); film((c, w, h, t) => T.crossArt(c, w, h, t, me), T.CROSS_T, () => tell('o9', () => go('hub', null, true)), [[0.1, () => sfx('bell')], [1.5, () => { sfx('tear'); buzz([40, 60, 40]); }], [2.8, () => sfx('tear')], [3.9, () => { sfx('ki:implode'); buzz(120); }]]); };
 // Ida e volta entre os dois mundos: o rasgo se abre até cobrir a tela.
 actions.side = () => { const to = App.beyond() ? 0 : 1, col = to ? '#ff3a58' : '#62f0c4'; sfx('tear'); buzz(25); film((c, w, h, t) => { c.clearRect(0, 0, w, h); const k = Math.min(1, t / 0.8), e = k * k * k; c.fillStyle = `rgba(6,8,12,${0.55 * k})`; c.fillRect(0, 0, w, h); T.tear(c, w / 2, h / 2, h * (0.35 + 1.5 * e), t * 3, col, 0.25 + 9 * e); }, 0.8, () => { flip(to); go('hub', null, true); fade(); }); };
 
@@ -103,7 +103,7 @@ scr.reborn = () => {
 actions.reInfo = () => go('reborn');
 actions.reAsk = () => ask(A.S.re ? 'Renascer pela segunda vez?' : 'Renascer?', 'Nível, rank, equipamentos, cash, essência e castelos voltam ao começo. Não dá para desfazer.', 'Renascer agora', () => {
   const a = card(); if (!R.reborn(A.S)) return; const n = A.S.re, g = R.claimAch(A.S, 'x' + n); A.S.prof.title = n > 1 ? 'Senhor do Limiar' : 'Renascido'; commit(); const b = card(); music(null);
-  film((c, w, h, t) => T.bornArt(c, w, h, t, a, b, n), T.BORN_T, () => tell(n > 1 ? 're2' : 're1', () => { go('hub', null, true); if (g) toast(`+${g} gems pela conquista`, 'gold'); }), [[0.2, () => sfx('chant')], [1, () => sfx('rise')], [2.2, () => { sfx('boombig'); buzz([40, 60, 160]); }], [3.6, () => sfx('rank')]]);
+  film((c, w, h, t) => T.bornArt(c, w, h, t, a, b, n), T.BORN_T, () => tell(n > 1 ? 're2' : 're1', () => { go('hub', null, true); if (g) toast(`+${g} gems pela conquista`, 'gold'); }), [[0.2, () => sfx('chant')], [1, () => sfx('soulup')], [2.2, () => { sfx('awake'); buzz([40, 60, 160]); }], [3.6, () => sfx('rank')]]);
 }, { c: 'gold' });
 
 // ---------- mapa ----------

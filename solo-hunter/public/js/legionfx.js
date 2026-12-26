@@ -42,7 +42,7 @@ const art = (V, f, x, y, l, o) => V.p({ k: 'art', f, x, y, l, ...o });
 const BIT = { fire: { k: 'dot', g: -160 }, soul: { k: 'dot', g: -140 }, slime: { k: 'dot', g: 420 }, water: { k: 'dot', g: 420 }, sand: { k: 'shard', g: 300 }, rock: { k: 'shard', g: 460 }, bone: { k: 'shard', g: 460 }, ice: { k: 'shard', g: 320 }, glass: { k: 'shard', g: 320 }, gold: { k: 'coin', g: 520, s: 4.5 }, clock: { k: 'spark' }, bolt: { k: 'spark' }, blade: { k: 'spark' }, feather: { k: 'petal', g: 60 }, rose: { k: 'petal', g: 60 }, thorn: { k: 'petal', g: 200 } };
 const SMOKE = { fire: '#3a1a10', rock: '#4a4640', sand: '#7a6238', bone: '#4a4436', void: '#150a24', soul: '#141a34', thorn: '#1c2a14' };
 const bits = (V, z, x, y, n, v = 170) => { const b = BIT[z.f] || { k: 'star', s: 4 }; for (let i = 0; i < n; i++) { const a = rnd(0, TAU), q = rnd(0.4, 1) * v; V.p({ x, y: y - 6, vx: cos(a) * q, vy: sin(a) * q * 0.7 - (b.g > 0 ? 110 : 20), c: i % 3 ? z.col : S.lite(z.col, 0.6), l: rnd(0.35, 0.7), s: rnd(2.2, 4.4), ...b }); } if (SMOKE[z.f]) V.smoke(x, y, SMOKE[z.f], min(4, n), { s: 9 }); };
-const NOISE = { ice: 'crash', glass: 'crash', bolt: 'zap', blade: 'sword', gold: 'coin', clock: 'clock', water: 'tide', feather: 'volley' }, noise = (z, big) => sfx(NOISE[z.f] || (big ? 'boombig' : 'boom'));
+const noise = (z, big, x, y) => sfx(`si:${z.f}${big ? ':1' : ''}`, x, y);
 
 Object.assign(ART, {
   // cai do alto, com rastro, e cresce ao chegar perto
@@ -68,8 +68,8 @@ Object.assign(ART, {
 // ---------- quando a sombra usa ----------
 export function cast(V, r, e) {
   const [, id, b, x, y, a] = e, z = POWER[b]; if (!z) return; const s = r.sh.find(q => q.id === id), p = s && r.players.find(q => q.id === s.own), mine = p && p.id === V.me;
-  V.sa[id] = 0.3; V.p({ k: 'sigil', x, y, s: 42, c: z.col, l: 0.75 }); V.ring(x, y - 12, 34, z.col, 0.3, 4); if (mine) V.word(x, y - 80, z.n, S.lite(z.col, 0.25), 15, 1.05);
-  if (z.k === 'dash') { art(V, 'lgrush', x, y - 14, 0.5, { z, a, s: 210, w: 62 }); sfx('swing3'); }
+  V.sa[id] = 0.3; sfx('sh:' + b, x, y, mine ? 1 : 0.6); V.p({ k: 'sigil', x, y, s: 42, c: z.col, l: 0.75 }); V.ring(x, y - 12, 34, z.col, 0.3, 4); if (mine) V.word(x, y - 80, z.n, S.lite(z.col, 0.25), 15, 1.05);
+  if (z.k === 'dash') { art(V, 'lgrush', x, y - 14, 0.5, { z, a, s: 210, w: 62 }); }
   else if (z.k === 'guard') { art(V, 'lgward', x, y, 1.5, { z, who: p }); }
   else if (z.k === 'mend' && p) for (let i = 0; i < 9; i++) V.p({ k: 'petal', x: x + rnd(-40, 40), y: y - rnd(0, 40), vx: (p.x - x) * 2.4 + rnd(-30, 30), vy: (p.y - y) * 2.4 + rnd(-60, 10), c: i % 2 ? z.col : '#ffd0da', l: rnd(0.6, 1), s: rnd(3, 5) });
 }
@@ -83,16 +83,16 @@ export function zone(c, V, z) {
     if (post < 0) { if (m !== 'cuts') { c.translate(x, y); c.scale(1, 0.72); c.globalAlpha = 0.2 * k; disc(c, 0, 0, z.r * k, w.col); c.globalAlpha = 0.35 + 0.5 * k; c.strokeStyle = w.col; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, z.r, 0, TAU); c.stroke(); } }
     else if (!z.bm) {
       z.bm = 1;
-      if (big) { V.ring(x, y, z.r * 1.08, w.col, 0.45, 13); V.ring(x, y, z.r * 0.72, '#ffffff', 0.3, 6); V.crack(x, y, z.r * 0.85, w.col); art(V, 'lgstuck', x, y, 0.7, { z: w, s: min(2.1, z.r / 40), a: rnd(-0.14, 0.14) }); bits(V, w, x, y, 12, 240); V.shake(4.5); noise(w, 1); }
-      else if (m === 'rain') { art(V, 'lgstuck', x, y, 0.75, { z: w, s: 0.95, a: rnd(-0.2, 0.2) }); V.ring(x, y, z.r, w.col, 0.3, 6); bits(V, w, x, y, 5, 150); V.shake(1.6); noise(w); }
-      else if (m === 'spikes') { art(V, 'lgspike', x, y, 0.8, { z: w, s: 1.02 }); V.crack(x, y, z.r * 0.8, w.col); bits(V, w, x, y, 4, 130); V.shake(1.6); noise(w); }
-      else if (m === 'cuts') { art(V, 'lgsnap', x, y - 16, 0.32, { z: w, s: 46, a: rnd(-0.9, 0.9) + (Math.random() < 0.5 ? PI : 0) }); V.ring(x, y - 14, z.r * 1.1, w.col, 0.22, 4); bits(V, w, x, y - 8, 4, 150); V.shake(1.6); sfx('swing3'); }
-      else if (m === 'pool') { V.ring(x, y, z.r * 1.1, w.col, 0.35, 8); bits(V, w, x, y, 8, 170); V.shake(2); noise(w); }
-      else { art(V, 'lgring', x, y, 0.55, { z: w, s: z.r }); V.ring(x, y, z.r * 1.12, '#ffffff', 0.32, 7); V.ring(x, y, z.r, w.col, 0.5, 13); V.crack(x, y, z.r * 0.8, w.col); bits(V, w, x, y, 11, 240); V.shake(4); noise(w, 1); }
+      if (big) { V.ring(x, y, z.r * 1.08, w.col, 0.45, 13); V.ring(x, y, z.r * 0.72, '#ffffff', 0.3, 6); V.crack(x, y, z.r * 0.85, w.col); art(V, 'lgstuck', x, y, 0.7, { z: w, s: min(2.1, z.r / 40), a: rnd(-0.14, 0.14) }); bits(V, w, x, y, 12, 240); V.shake(4.5); noise(w, 1, x, y); }
+      else if (m === 'rain') { art(V, 'lgstuck', x, y, 0.75, { z: w, s: 0.95, a: rnd(-0.2, 0.2) }); V.ring(x, y, z.r, w.col, 0.3, 6); bits(V, w, x, y, 5, 150); V.shake(1.6); noise(w, 0, x, y); }
+      else if (m === 'spikes') { art(V, 'lgspike', x, y, 0.8, { z: w, s: 1.02 }); V.crack(x, y, z.r * 0.8, w.col); bits(V, w, x, y, 4, 130); V.shake(1.6); noise(w, 0, x, y); }
+      else if (m === 'cuts') { art(V, 'lgsnap', x, y - 16, 0.32, { z: w, s: 46, a: rnd(-0.9, 0.9) + (Math.random() < 0.5 ? PI : 0) }); V.ring(x, y - 14, z.r * 1.1, w.col, 0.22, 4); bits(V, w, x, y - 8, 4, 150); V.shake(1.6); noise(w, 0, x, y); }
+      else if (m === 'pool') { V.ring(x, y, z.r * 1.1, w.col, 0.35, 8); bits(V, w, x, y, 8, 170); V.shake(2); noise(w, 0, x, y); }
+      else { art(V, 'lgring', x, y, 0.55, { z: w, s: z.r }); V.ring(x, y, z.r * 1.12, '#ffffff', 0.32, 7); V.ring(x, y, z.r, w.col, 0.5, 13); V.crack(x, y, z.r * 0.8, w.col); bits(V, w, x, y, 11, 240); V.shake(4); noise(w, 1, x, y); }
     }
   } else if (z.k === 'l') {
     if (m === 'dash') { c.restore(); return; } const cross = m === 'cross'; if (post < 0) { c.translate(z.x, z.y); c.rotate(z.a); c.globalAlpha = 0.3 + 0.5 * k; c.strokeStyle = w.col; c.lineWidth = 1.5 + 2.5 * k; c.setLineDash([12, 9]); c.lineDashOffset = -V.t * 90; c.beginPath(); c.moveTo(0, 0); c.lineTo(z.len * (cross ? 1 : k), 0); c.stroke(); if (!cross) glow(c, w.col, 0, -4, 16 + 34 * k, k); }
-    else if (!z.bm) { z.bm = 1; if (cross) { const x = z.x + cos(z.a) * z.len / 2, y = z.y + sin(z.a) * z.len / 2; art(V, 'lgcut', x, y - 8, 0.45, { z: w, a: z.a, s: z.len * 0.6 }); V.ring(x, y - 8, 60, w.col, 0.3, 6); bits(V, w, x, y, 7, 230); V.shake(3.5); sfx('slashbig'); } else { art(V, 'lgbeam', z.x, z.y, 0.6, { z: w, a: z.a, s: z.len, w: z.w }); for (let i = 1; i < 5; i++) bits(V, w, z.x + cos(z.a) * z.len * i / 5, z.y + sin(z.a) * z.len * i / 5, 3, 130); V.shake(4); sfx('laser'); } }
+    else if (!z.bm) { z.bm = 1; if (cross) { const x = z.x + cos(z.a) * z.len / 2, y = z.y + sin(z.a) * z.len / 2; art(V, 'lgcut', x, y - 8, 0.45, { z: w, a: z.a, s: z.len * 0.6 }); V.ring(x, y - 8, 60, w.col, 0.3, 6); bits(V, w, x, y, 7, 230); V.shake(3.5); noise(w, 1, x, y); } else { art(V, 'lgbeam', z.x, z.y, 0.6, { z: w, a: z.a, s: z.len, w: z.w }); for (let i = 1; i < 5; i++) bits(V, w, z.x + cos(z.a) * z.len * i / 5, z.y + sin(z.a) * z.len * i / 5, 3, 130); V.shake(4); noise(w, 1, z.x, z.y); } }
   } else if (z.k === 'pool') {
     const u = min(1, max(0, post) * 6) * min(1, max(0, (z.dur + 0.3 - post) * 3)); if (post < 0) { c.globalAlpha = 0.4 + 0.5 * k; c.strokeStyle = w.col; c.lineWidth = 2; c.beginPath(); c.ellipse(z.x, z.y, z.r, z.r * 0.74, 0, 0, TAU); c.stroke(); }
     else if (u > 0) {

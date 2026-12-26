@@ -11,7 +11,7 @@ import { setLang, missing } from './i18n.js';
 import { throneCamp } from './throne.js';
 import { purge } from './sprites.js';
 import { telling } from './lives.js';
-import { pauseAudio, unlock, music } from './audio.js';
+import { pauseAudio, unlock, music, warmSfx } from './audio.js';
 
 const { $, painters } = K, st = $('#stage'), scene = $('#scene'), c = scene.getContext('2d', { alpha: false });
 scene.addEventListener('contextrestored', () => { const d = scene.width / w; c.setTransform(d, 0, 0, d, 0, 0); purge(); }); // o aparelho apagou os desenhos: refaz
@@ -75,7 +75,7 @@ setGo(go); play.conf = confBody;
 
 addEventListener('resize', size); visualViewport?.addEventListener('resize', size);
 document.addEventListener('input', e => { const k = e.target.dataset?.set; if (k) { A.set[k] = +e.target.value; applySet(); } });
-document.addEventListener('pointerdown', () => unlock(), { passive: true });
+document.addEventListener('pointerdown', () => unlock(), { passive: true }); warmSfx(['tap', 'back', 'deny', 'equip', 'claim', 'buy', 'look', 'skill', 'eqw', 'eqa', 'team', 'level', 'forge']); // sons do menu, assim que o som puder ligar
 document.addEventListener('contextmenu', e => { if (!e.target.matches?.('input,.code')) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { pauseAudio(document.hidden); if (!document.hidden) check(); if (document.hidden) { play.hide(); if (A.acc) push(); } away(document.hidden); });
 input.back = () => { if ($('#hued')) K.actions.hudNo(); else if ($('[data-a=shut],[data-a=resume],[data-a=keysOk]', $('#sheet')) || !$('#sheet').className && !$('#full').className) { if ($('[data-a=keysOk]', $('#sheet'))) K.actions.keysOk(); else back(); } };

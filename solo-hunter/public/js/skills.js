@@ -39,13 +39,13 @@ actions.skill = k => {
   ${on ? '' : `<div class="sec">Usar no lugar de</div><div class="arm sm">${s.slots.map((q, i) => { const d = q && p - R.skillPow(q); return `<button data-a="useS" data-v="${i}:${k}">${medal(q)}<b>${q ? D.SKILLS[q].n : 'Espaço livre'}</b>${q ? `<span class="dl ${d > 0 ? 'up' : 'dw'}">${d > 0 ? '+' : ''}${d} de força</span>` : ''}</button>`; }).join('')}</div>`}<div class="row">${on ? btn('Tirar', 'offS', { v: k }) : ''}${btn(mx ? 'Nível máximo' : s.sp ? 'Subir de nível' : 'Sem pontos', 'upS2', { v: k, c: 'mint', off: mx || !s.sp })}</div>` : `<p class="need">${ic('lock')}${when(k)}</p>`}`, { c: 'skc2' });
   demo(document.querySelector('#sheet .dojo canvas'), k);
 };
-actions.skNew = k => { const s = A.S; if (s.slots.includes(k) || !s.skills[k]) return; R.setSlot(s, R.weakSlot(s), k); save('equip'); toast(`${D.SKILLS[k].n} pronta para a luta`); document.querySelector('[data-a=skNew]')?.remove(); };
+actions.skNew = k => { const s = A.S; if (s.slots.includes(k) || !s.skills[k]) return; R.setSlot(s, R.weakSlot(s), k); save('skill'); toast(`${D.SKILLS[k].n} pronta para a luta`); document.querySelector('[data-a=skNew]')?.remove(); };
 actions.skFree = () => toast('Toque numa habilidade da lista para pôr aqui');
-actions.bestSk = () => { R.equipBestSkills(A.S); save('equip'); toast('As três mais fortes estão com você'); };
-actions.autoSk = () => { if (R.spendSkill(A.S)) { save('claim'); toast('Pontos gastos nas que você usa'); } };
-actions.useS = v => { const [i, k] = v.split(':'); R.setSlot(A.S, +i, k); shut(true); save('equip'); toast(`${D.SKILLS[k].n} pronta para a luta`); };
-actions.offS = k => { A.S.slots = A.S.slots.map(q => q === k ? null : q); shut(true); save('equip'); };
-actions.upS2 = k => { if (R.upSkill(A.S, k)) { save('claim'); const y = document.querySelector('#sheet .card')?.scrollTop; actions.skill(k); const c = document.querySelector('#sheet .card'); if (c) c.scrollTop = y; } };
+actions.bestSk = () => { R.equipBestSkills(A.S); save('skill'); toast('As três mais fortes estão com você'); };
+actions.autoSk = () => { if (R.spendSkill(A.S)) { save('skill'); toast('Pontos gastos nas que você usa'); } };
+actions.useS = v => { const [i, k] = v.split(':'); R.setSlot(A.S, +i, k); shut(true); save('skill'); toast(`${D.SKILLS[k].n} pronta para a luta`); };
+actions.offS = k => { A.S.slots = A.S.slots.map(q => q === k ? null : q); shut(true); save('skill'); };
+actions.upS2 = k => { if (R.upSkill(A.S, k)) { save('skill'); const y = document.querySelector('#sheet .card')?.scrollTop; actions.skill(k); const c = document.querySelector('#sheet .card'); if (c) c.scrollTop = y; } };
 
 // No resultado da luta: a habilidade que acabou de liberar, já com o botão para levar.
 export function newSkill(L) {

@@ -2072,4 +2072,11 @@ Nível {} e {} vitórias aqui liberam a prova do rank {}|Level {} and {} wins he
 Faltam {} vitórias aqui para a prova do rank {}|{} more wins here for the rank {} trial
 Falta 1 vitória aqui para a prova do rank {}|1 more win here for the rank {} trial
 Começar do andar 1|Start from floor 1
+Cada golpe tem sua voz|Every hit has a voice
+Todos os efeitos sonoros foram refeitos. Cada tipo de arma tem o seu, muda a cada golpe do combo e soa diferente em pedra, osso, vidro, metal ou carne. O que se repete muito nunca toca igual duas vezes seguidas.|Every sound effect was remade. Each weapon type has its own, changes with every combo hit and sounds different on stone, bone, glass, metal or flesh. Sounds that repeat a lot never play the same way twice in a row.
+Cada boss tem voz própria ao chegar, ao ficar furioso e ao cair. Os monstros também: goblins riem, sapos coaxam, morcegos guincham.|Every boss has its own voice when it arrives, gets enraged and falls. Monsters too: goblins cackle, frogs croak, bats screech.
+Toda habilidade sua e cada uma das 47 das sombras tem som próprio. O impacto soa como o material: gelo estala, fogo queima, ouro tilinta.|Every skill of yours and each of the 47 shadow skills has its own sound. The impact sounds like the material: ice cracks, fire burns, gold jingles.
+Cada lugar tem som de fundo e eco: pingos na caverna, vento no cemitério, relógio na Cidade Invertida.|Every place has background sound and echo: drips in the cave, wind in the graveyard, a clock in the Upturned City.
+O som vem do lado certo da tela e fica mais baixo quando é longe. Com pouca vida, você ouve o coração bater.|Sound comes from the right side of the screen and gets quieter with distance. At low health, you hear your heart beat.
+Equipar, vender, comprar poção, absorver sombra, item raro e cada tipo de vitória agora têm sons diferentes.|Equipping, selling, buying potions, absorbing shadows, rare items and each kind of victory now have different sounds.
 `;

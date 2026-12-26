@@ -31,7 +31,7 @@ function titles(s) {
   const shop = D.TITLES.map((t, i) => { const l = R.lookLock(s, 'title', i), on = now === t; return `<button class="tr ${on ? 'on' : ''}" data-a="${l ? 'buyP' : 'ttUse'}" data-v="${l ? `title:${i}` : esc(t)}"><span class="grow"><b>${titleTag(t)}</b><small>${l ? 'À venda' : 'Comprado'}</small></span>${l ? `<em class="gm">${ic('gems')}${l.g}</em>` : on ? `<em>${ic('check')}Em uso</em>` : '<em class="use">Usar</em>'}</button>`; }).join('');
   return `<div class="tcount"><b>${own.length}</b><span>de ${all} títulos</span>${bar(own.length, all, 't gold')}${now ? btn('Tirar título', 'ttUse', { v: '', k: 'sm' }) : ''}</div>${mine.length ? `<section class="tsec" style="--g:#ffd98a"><h3><i></i>Seus títulos<i></i></h3>${mine.map(row).join('')}</section>` : ''}${LADDER.map(([n, g, L]) => { const M = L.filter(a => !mine.includes(a)); return M.length ? `<section class="tsec" style="--g:${g}"><h3><i></i>${n}<small>${M.length > 1 ? `faltam ${M.length}` : 'falta 1'}</small><i></i></h3>${M.map(row).join('')}</section>` : ''; }).join('')}<section class="tsec" style="--g:#62f0c4"><h3><i></i>Da vitrine<i></i></h3>${shop}</section>`;
 }
-actions.ttUse = t => { A.S.prof.title = t; save('equip'); net.card(); toast(t ? 'Título em uso' : 'Título retirado'); };
+actions.ttUse = t => { A.S.prof.title = t; save('look'); net.card(); toast(t ? 'Título em uso' : 'Título retirado'); };
 actions.ttHow = k => { const a = D.ACHS.find(q => q[0] === k), v = R.achVal(A.S, a); toast(a[4] > 1 && !['rank', 're', 'time'].includes(a[3]) ? `${a[2]}: ${fmt(v)} de ${fmt(a[4])}` : a[2]); };
 
 // ---------- montar o cartão: uma escolha por vez ----------

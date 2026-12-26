@@ -8,7 +8,7 @@ import { createRun, makePlayer, step, startDodge, castSkill, castUlt, chooseBoon
 import { drive, autoCast } from './bot.js';
 import { ready } from './aim.js';
 import { View, opts } from './view.js';
-import { sfx, buzz, music } from './audio.js';
+import { sfx, buzz, music, place as ambient } from './audio.js';
 import { net } from './coop.js';
 import * as Lv from './lives.js';
 import { newSkill } from './skills.js';
@@ -39,10 +39,10 @@ net.on.say = (id, i) => { if (play.run && view) { const v = view.vis[id] ||= {};
 
 function begin(run, id, co, again) {
   shut(true); play.run = run; play.co = co; play.me = run.players.find(p => p.id === id); play.paused = false; play.auto = !co && !!A.set.auto && canAuto(); over = 0; t0 = performance.now(); offered = false; keys.clear(); joy = null; cache = {};
-  const cvs = $('#game'); view ||= new View(cvs); view.reset(); S.trimCache(24); stage().classList.add('play'); build(); play.layout(true); hold = again ? 0 : performance.now() + (co ? 700 : 1500); if (hold) opening(run); else iris(); view.warm(run, roster(run)); tut = !co && !A.S.flags.tut && run.mode === 'portal' ? { i: -1, walk: 0, x: play.me.x, y: play.me.y } : null; if (tut) nextTip();
+  const cvs = $('#game'); view ||= new View(cvs); view.reset(); S.trimCache(24); stage().classList.add('play'); build(); play.layout(true); hold = again ? 0 : performance.now() + (co ? 700 : 1500); if (hold) opening(run); else iris(); view.warm(run, roster(run), id); tut = !co && !A.S.flags.tut && run.mode === 'portal' ? { i: -1, walk: 0, x: play.me.x, y: play.me.y } : null; if (tut) nextTip();
   song(run, run.mode === 'lord'); try { navigator.wakeLock?.request('screen').then(w => { wake = w; }, () => {}); } catch { /* sem suporte */ }
 }
-const song = (r, boss) => music(r.mode === 'lord' ? 'final' : boss ? 'boss' : r.night ? 'night' : r.biome >= D.OUT && r.biome <= D.LAST ? 'beyond' : 'battle', Math.round((r.biome || 0) % 5) - 2);
+const song = (r, boss) => { ambient(r.biome); music(r.mode === 'lord' ? 'final' : boss ? 'boss' : r.night ? 'night' : r.biome >= D.OUT && r.biome <= D.LAST ? 'beyond' : 'battle', Math.round((r.biome || 0) % 5) - 2); };
 // Enquanto o portal abre, os desenhos da partida são preparados. Assim a luta começa sem engasgar.
 const roster = r => r.mode === 'castle' ? D.CASTLES[r.castle].mobs : r.mode === 'portal' ? D.PORTAL_MOBS[r.tier] : [];
 function opening(r) { const e = document.createElement('div'), nm = r.night; e.className = 'opening' + (nm ? ' nmo' : ''); e.style.setProperty('--k', r.mode === 'castle' ? D.CASTLES[r.castle].tint : D.BIOMES[r.biome].glow); e.innerHTML = `${nm ? cv(`nmeye:${r.biome}:1`, 'ey', 1) : '<i></i>'}${nm ? '<small>Pesadelo</small>' : ''}<b>${r.mode === 'castle' ? D.CASTLES[r.castle].n : r.mode === 'abyss' ? 'O Abismo' : r.mode === 'week' || r.mode === 'lord' ? D.BOSSES[r.foe].n : D.BIOMES[r.biome].n}</b>`; stage().append(e); if (nm) { K.paint(e); sfx('lid'); } }
@@ -147,7 +147,7 @@ function hear(r, e) {
   else if (e[0] === 'boss') { const b = D.BOSSES[e[1]]; song(r, 1); ban(b.n, b.ttl, 'boss'); }
   else if (e[0] === 'say') says(r, e[1], e[2]);
   else if (e[0] === 'wave') { if (r.mode === 'portal' && r.tier >= D.OUT) ban(e[1] > r.waves ? '' : D.MARKS[r.tier - D.OUT].n, `Objetivo ${e[1]} de ${r.waves}`); else if (r.mode === 'portal') ban(e[1] === r.waves ? 'Última onda' : `Onda ${e[1]}`, e[1] === 1 ? D.BIOMES[r.biome].n : ''); else ban(r.mode === 'abyss' ? `Profundidade ${e[2]}` : `Andar ${e[2]}`, ''); song(r); }
-  else if (e[0] === 'won') { music(null); ban(r.mode === 'exam' ? 'Aprovado' : r.mode === 'lord' ? 'Vitória' : r.mode === 'week' ? 'Boss da semana vencido' : r.mode === 'castle' ? 'Castelo conquistado' : r.tier >= D.OUT ? 'Território tomado' : 'Portal fechado', ''); sfx('rank'); } else if (e[0] === 'lost') { music(null); sfx('fail'); ban('Você caiu', ''); }
+  else if (e[0] === 'won') { music(null); ambient(null); ban(r.mode === 'exam' ? 'Aprovado' : r.mode === 'lord' ? 'Vitória' : r.mode === 'week' ? 'Boss da semana vencido' : r.mode === 'castle' ? 'Castelo conquistado' : r.tier >= D.OUT ? 'Território tomado' : 'Portal fechado', ''); sfx(r.mode === 'lord' ? 'wlord' : r.mode === 'castle' ? 'wcastle' : r.mode === 'exam' ? 'rank' : 'wportal'); } else if (e[0] === 'lost') { music(null); ambient(null); sfx('fail'); ban('Você caiu', ''); }
 }
 // Fala do chefe: entra embaixo da barra de vida dele, sem parar a luta.
 let sayT = 0;
@@ -167,7 +167,7 @@ function tick(r, me) {
   if (M) { put('mp', Math.round(M.p * 200) / 2, v => { hud.mark.querySelector('i').style.width = v + '%'; }); const inn = Math.hypot(me.x - M.x, me.y - M.y) < M.r; put('ms', `${M.k}|${inn ? M.hot ? 1 : 2 : M.p > 0 ? 3 : 0}`, v => { hud.mark.querySelector('small').textContent = [D.MARKS[M.k].d, 'Disputado: tire os inimigos do círculo', 'Dominando', 'Volte para o círculo'][v.slice(-1)]; hud.mark.classList.toggle('hot', v.slice(-1) === '1'); }); }
   if (B) put('bh', Math.round(clamp(B.hp / B.max, 0, 1) * 1000) / 10, v => { for (const i of hud.boss.querySelectorAll('i')) i.style.width = v + '%'; });
   for (let i = 0; i < 3; i++) { const s = hud.sk[i]; if (!s) continue; const cd = me.cds[i] || 0, m = me.cdm?.[i] || 1; put('c' + i, Math.ceil(cd * 20), v => { s.style.setProperty('--cd', clamp(cd / m, 0, 1).toFixed(3)); s.classList.toggle('cool', v > 0); s.lastChild.textContent = v ? Math.ceil(cd) : ''; if (!v && cache['r' + i]) { s.classList.remove('rdy'); void s.offsetWidth; s.classList.add('rdy'); } cache['r' + i] = v > 0; }); }
-  put('ul', Math.floor(me.ult), v => { hud.ul.style.setProperty('--u', v / 100); if (v >= 100 && !hud.ul.classList.contains('go')) sfx('claim'); hud.ul.classList.toggle('go', v >= 100); });
+  put('ul', Math.floor(me.ult), v => { hud.ul.style.setProperty('--u', v / 100); if (v >= 100 && !hud.ul.classList.contains('go')) sfx('ultup'); hud.ul.classList.toggle('go', v >= 100); });
   const md = me.st.dodge + (me.bl.passo || 0), dg = Math.floor(me.dodge + 0.02); put('dg', md * 10 + dg, () => { hud.pips.innerHTML = Array.from({ length: md }, (_, i) => `<i class="${i < dg ? 'on' : ''}"></i>`).join(''); hud.dg.classList.toggle('off', !dg); });
   if (play.co) put('mt', r.players.filter(p => p !== me).map(p => `${Math.round(p.hp / p.max * 50)}${p.down}${p.gone}`).join() + !!net.back(), () => { hud.mates.innerHTML = (net.back() ? '<span class="bad">Reconectando…</span>' : '') + r.players.filter(p => p !== me && !p.gone).map(p => `<div><span class="${p.down ? 'bad' : ''}">${K.who(p.name)}${p.down ? ' caiu' : ''}</span>${bar(p.hp, p.max, p.down ? 'red' : '')}</div>`).join(''); });
 }
@@ -180,11 +180,11 @@ function tutStep(r, me) { if (tut.i === 0) { tut.walk += Math.hypot(me.x - tut.x
 
 // ---------- bênçãos ----------
 function boonSheet(r, me) {
-  const o = r.offers[me.id]; sfx('claim');
+  const o = r.offers[me.id]; sfx('boon');
   sheet(`<h2 style="text-align:center">Escolha uma bênção</h2><p class="dim" style="text-align:center;margin:.2rem 0 .8rem;font-weight:600">${play.co ? 'A próxima onda começa em <b id="bt">16</b> s' : 'Vale até o fim da partida'}</p><div class="boons">${o.map((k, i) => { const b = D.BOONS[k], n = me.bl[k] || 0; return `<button class="boon b${b.r}" data-a="boon" data-v="${i}">${desk() ? `<kbd>${i + 1}</kbd>` : ''}<span class="skl" style="--k:${D.BOON_COL[b.r]}">${K.boonIc(k)}</span><span class="grow"><em style="color:${D.BOON_COL[b.r]}">${D.BOON_RAR[b.r]}${n ? ` · nível ${n + 1}` : ''}</em><b>${b.n}</b><small>${b.d}</small></span></button>`; }).join('')}</div>`, { lock: 1, w: 'mid' });
   if (play.auto) setTimeout(() => { if (play.auto && play.run === r && r.offers[me.id] === o) actions.boon(o.reduce((m, k, i) => D.BOONS[k].r > D.BOONS[o[m]].r ? i : m, 0)); }, 900);
 }
-actions.boon = i => { const r = play.run, me = play.me; if (!r?.offers[me.id]) return; shut(true); offered = false; if (play.co) { net.send({ t: 'boon', i: +i }); delete r.offers[me.id]; } else chooseBoon(r, me.id, +i); sfx('equip'); buzz(15); };
+actions.boon = i => { const r = play.run, me = play.me; if (!r?.offers[me.id]) return; shut(true); offered = false; if (play.co) { net.send({ t: 'boon', i: +i }); delete r.offers[me.id]; } else chooseBoon(r, me.id, +i); sfx('boonok'); buzz(15); };
 
 // ---------- pausa ----------
 play.pause = () => { if (!play.run || over || $('#sheet').className) return; play.paused = true; joy = null; joyFixed(); const L = play.me.loot, B = Object.entries(play.me.bl).filter(([, n]) => n > 0); sheet(`<h2>${play.co ? 'Menu' : 'Pausado'}</h2>${play.co ? '<p class="lead">A luta continua enquanto este menu está aberto.</p>' : ''}<div class="loot" style="margin:.8rem 0">${lootBox(L)}</div>${B.length ? `<div class="row" style="flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem">${B.map(([k, n]) => `<span class="tag" style="color:${D.BOON_COL[D.BOONS[k].r]}">${D.BOONS[k].n}${n > 1 ? ' ×' + n : ''}</span>`).join('')}</div>` : ''}${btn('Continuar', 'resume', { c: 'red big', k: 'w100' })}<div class="row" style="margin-top:.6rem">${btn('Ajustes', 'runConf', { i: 'gear' })}${btn('Sair\u200b', 'quit', { i: 'logout' })}</div>`, { shut: () => { play.paused = false; } }); };
@@ -239,7 +239,7 @@ function finish(won, x) {
     for (const b of rest) rez.got.push({ b, abs: R.absorb(s, b) }); s.souls = L.reverse().map(b => ({ b, n: 3 })); commit(); return extStart();
   } results();
 }
-const close = () => { $('#full').innerHTML = ''; $('#full').className = ''; ext = null; stage().classList.remove('play'); music(App.beyond() ? 'throne' : 'menu'); const f = play.after; play.after = null; f?.(); };
+const close = () => { $('#full').innerHTML = ''; $('#full').className = ''; ext = null; ambient(null); stage().classList.remove('play'); music(App.beyond() ? 'throne' : 'menu'); const f = play.after; play.after = null; f?.(); };
 
 // ---------- "Desperte!" ----------
 function extStart() {
@@ -252,12 +252,12 @@ function extStart() {
 const tries = () => { const e = $('#xt'); if (e) e.textContent = ext.first ? 'A primeira sombra sempre atende' : `${ext.tries} ${ext.tries > 1 ? 'tentativas' : 'tentativa'} · chance ${Math.round(ext.chance * 100)}% + precisão`; };
 const ringR = t => 1.9 - 1.5 * ((t * 0.62) % 1); // encolhe de 1,9 até 0,4; o alvo é 1
 actions.rise = () => {
-  const e = ext; if (!e || e.st !== 'wait') return; const d = Math.abs(ringR(e.t) - 1), q = d < 0.09 ? 2 : d < 0.24 ? 1 : 0, ok = e.first || Math.random() < e.chance + [0, 0.15, 0.35][q]; e.q = q; e.stT = 0; e.tries--; if (A.S.souls[0]) { A.S.souls[0].n = Math.max(1, e.tries); commit(); } e.hold = ringR(e.t); buzz(q ? 30 : 10); sfx('rise'); e.st = ok ? 'up' : 'no'; e.tx = ['Fora do tempo', 'Bom', 'Perfeito'][q]; for (const b of document.querySelectorAll('.ext .btn')) b.disabled = true;
+  const e = ext; if (!e || e.st !== 'wait') return; const d = Math.abs(ringR(e.t) - 1), q = d < 0.09 ? 2 : d < 0.24 ? 1 : 0, ok = e.first || Math.random() < e.chance + [0, 0.15, 0.35][q]; e.q = q; e.stT = 0; e.tries--; if (A.S.souls[0]) { A.S.souls[0].n = Math.max(1, e.tries); commit(); } e.hold = ringR(e.t); buzz(q ? 30 : 10); sfx('soulup'); e.st = ok ? 'up' : 'no'; e.tx = ['Fora do tempo', 'Bom', 'Perfeito'][q]; for (const b of document.querySelectorAll('.ext .btn')) b.disabled = true;
 };
-actions.absorb = () => { const e = ext; if (!e || e.st !== 'wait') return; const g = R.absorb(A.S, e.b); rez.got.push({ b: e.b, abs: g }); A.S.souls.shift(); commit(); sfx('claim'); extStart0(); };
+actions.absorb = () => { const e = ext; if (!e || e.st !== 'wait') return; const g = R.absorb(A.S, e.b); rez.got.push({ b: e.b, abs: g }); A.S.souls.shift(); commit(); sfx('absorb'); extStart0(); };
 const extStart0 = () => { if (A.S.souls.length) extStart(); else results(); };
 actions.extOk = () => extStart0();
-actions.absorbAll = () => { const e = ext; if (!e || e.st !== 'wait') return; for (const z of A.S.souls) rez.got.push({ b: z.b, abs: R.absorb(A.S, z.b) }); A.S.souls = []; commit(); sfx('claim'); results(); };
+actions.absorbAll = () => { const e = ext; if (!e || e.st !== 'wait') return; for (const z of A.S.souls) rez.got.push({ b: z.b, abs: R.absorb(A.S, z.b) }); A.S.souls = []; commit(); sfx('absorb'); results(); };
 function extFrame(dt) {
   const e = ext, X = $('#xc'); if (X && (X.clientWidth !== e.w || X.clientHeight !== e.h)) { e.w = X.clientWidth; e.h = X.clientHeight; X.width = e.w * e.d; X.height = e.h * e.d; }
   const { c, w, h } = e; e.t += e.st === 'wait' ? dt : 0; e.ph += dt; e.stT += dt; c.setTransform(e.d, 0, 0, e.d, 0, 0); const cx = w / 2, cy = h * 0.5, B = D.BOSSES[e.b], up = e.st === 'up' || e.st === 'done', k = up ? Math.min(1, e.stT / 1.2) : 0, R0 = Math.min(w * 0.27, h * 0.15);
