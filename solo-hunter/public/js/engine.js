@@ -705,7 +705,7 @@ export function step(r, dt) {
   if (r.state === 'fight' || r.state === 'bossin') {
     if (r.still > 0 && (r.still -= dt) <= 0) shatter(r);
     for (const e of r.en) if (r.still > 0 && e.born <= 0) { if (e.hit > 0) e.hit -= dt; } else { const x = e.x, y = e.y; stepEnemy(r, e, dt); const k = Math.min(1, dt * 9); e.vx = (e.vx || 0) * (1 - k) + (e.x - x) / dt * k; e.vy = (e.vy || 0) * (1 - k) + (e.y - y) / dt * k; } // velocidade média, para a mira antecipar
-    for (let i = 0; i < r.en.length; i++) for (let j = i + 1; j < r.en.length; j++) { const a = r.en[i], b = r.en[j]; if (a.boss || b.boss) continue; const dx = a.x - b.x, dy = a.y - b.y, d = hyp(dx, dy) || 1, m = (a.r + b.r) * 0.9; if (d < m) { const k = (m - d) * 0.5 * Math.min(1, dt * 10); a.x += dx / d * k; a.y += dy / d * k; b.x -= dx / d * k; b.y -= dy / d * k; } }
+    if (!(r.still > 0)) for (let i = 0; i < r.en.length; i++) for (let j = i + 1; j < r.en.length; j++) { const a = r.en[i], b = r.en[j]; if (a.boss || b.boss) continue; const dx = a.x - b.x, dy = a.y - b.y, d = hyp(dx, dy) || 1, m = (a.r + b.r) * 0.9; if (d < m) { const k = (m - d) * 0.5 * Math.min(1, dt * 10); a.x += dx / d * k; a.y += dy / d * k; b.x -= dx / d * k; b.y -= dy / d * k; } }
     if (r.night && r.state === 'fight' && !(r.still > 0)) stepNight(r, dt);
     stepShots(r, dt); stepZones(r, dt);
     if (r.en.some(e => e.dead)) r.en = r.en.filter(e => !e.dead);
