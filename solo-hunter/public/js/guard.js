@@ -51,7 +51,7 @@ function bonus(S, k) {
     + top(S.shadows.filter(z => BOSSES[z.b].aura?.[0] === k).map(R.auraVal), 6) + Math.max(0, ...D.SETS.map(z => (z.b2[k] || 0) + (z.b3[k] || 0)))) / 100;
 }
 const many = L => { const o = {}; for (const z of L || []) o[z.b] = (o[z.b] || 0) + 1; return o; };
-const three = n => Math.pow(3, n), units = (L, k) => { const o = {}; for (const i of L) o[i[k]] = (o[i[k]] || 0) + three(i.star); return o; };
+const three = n => Math.pow(3, n), units = (L, k) => { const o = {}; for (const i of L) o[i[k]] = (o[i[k]] || 0) + three(i.star) + (i.tw || 0); return o; };
 const QMAX = Object.values(D.QUESTS).map(q => q[2] + 5 * (q[1].length - 1)).sort((a, b) => b - a);
 const WEEK = D.WEEK_PAY.quest * 3 + D.WEEK_PAY.bonus + D.WEEK_PAY.boss, SOON = 72e5; // o dia seguinte já vale 2 h antes: relógio de celular adianta um pouco
 
@@ -137,7 +137,7 @@ function limits(P, S, t, x, cut) {
   for (const i in S.portals) { const a = B.portals[i]; if (+i > RM && !a) { cut('conta'); delete S.portals[i]; } else if (wins(S.portals[i]) > wins(a) + Math.floor(LIM.portals * m) + co.n) { cut('conta'); if (a) S.portals[i] = { ...a }; else delete S.portals[i]; } }
   const tierOf = ab => Math.floor(Math.max(clamp(Math.max(RM + 1, ...Object.keys(CASTLES).filter(k => CASTLES[k].rank <= RM).map(k => { const c = CASTLES[k], f = Math.min(c.floors, (S.castles[k] || 0) + 2); return c.t0 + (c.t1 - c.t0) * (f - 1) / (c.floors - 1) + 0.05; }), RM > 0 ? 0.2 * (ab + 2) + 0.05 : 0, 0.2 * co.depth + 0.05), 0, D.TOP), RM > D.TOP ? RM : 0));
   if (S.abyss > P.abyss) {
-    const T = tierOf(P.abyss), Q = capped || S.inv.some(i => ITEMS[i.k].r > T) ? R.cleanSave({ ...S, inv: S.inv.filter(i => ITEMS[i.k].r <= T || B.inv.some(z => z.id === i.id && z.k === i.k)) }, S.name) : S, pow = Math.max(born ? 3e5 : 0, x.pow ||= R.derive(P).power, R.derive(Q).power); // no Renascer a força que ele tinha some do save
+    const T = tierOf(P.abyss), Q = capped || S.inv.some(i => R.itemRank(i) > T) ? R.cleanSave({ ...S, inv: S.inv.filter(i => R.itemRank(i) <= T || B.inv.some(z => z.id === i.id && z.k === i.k && R.itemRank(z) >= R.itemRank(i))) }, S.name) : S, pow = Math.max(born ? 3e5 : 0, x.pow ||= R.derive(P).power, R.derive(Q).power); // no Renascer a força que ele tinha some do save
     let deep = 0; while (deep < 999 && curve(D.MOB_HP, 0.2 * (deep + 1)) <= LIM.deep * pow) deep++; // onde a vida do inimigo passa do que este poder derruba
     over(S, 'abyss', RA < 1 ? P.abyss : Math.max(P.abyss, co.depth, Math.min(deep, P.abyss + Math.floor(LIM.floors * hm))), 'abismo');
   }
@@ -146,7 +146,12 @@ function limits(P, S, t, x, cut) {
 
   // itens: cada peça veio de saque (tempo) ou da loja (cash). Estrela conta como as cópias fundidas.
   const old = new Map(B.inv.map(i => [i.id, i])), own = i => { const z = old.get(i.id); return z?.k === i.k ? z : null; }, here = new Set(S.inv.map(i => i.id)), gone = B.inv.filter(i => !here.has(i.id)), U0 = born ? {} : x.u0 ||= units(P.inv, 'k'), free = k => ITEMS[k].src === 'Início' || k === 'luva' && !!S.flags.queda || k === 'coroacaida' && !!S.flags.ruina || k === 'primeiraluz' && !!S.flags.origem, shop = k => !ITEMS[k].src && ITEMS[k].r <= RM;
-  const back = i => { const z = own(i); if (z) { i.star = z.star; i.plus = z.plus; i.aff = z.aff.map(a => [...a]); } else S.inv.splice(S.inv.indexOf(i), 1); };
+  // O que a arma viva comeu desde o último save entra na conta como se ainda estivesse na mochila (V): precisa ter saído de lá, do saque ou da loja.
+  const V = [], feed = i => i.f ? i.f.join() : '', meal = i => V.find(v => v.of === i), unfeed = i => { const z = own(i), v = meal(i); if (v) V.splice(V.indexOf(v), 1); i.plus = z?.plus || 0; for (const k of ['f', 'n', 'tw']) if (z?.[k]) i[k] = k === 'f' ? [...z.f] : z[k]; else delete i[k]; };
+  for (const i of S.inv) if (i.f && feed(i) !== feed(own(i) || {})) V.push({ id: 'f:' + i.id, k: i.f[0], star: i.f[1], plus: i.plus, aff: [], of: i });
+  for (const v of [...V]) if (ITEMS[v.k].r > TI && !free(v.k) && !gone.some(g => g.k === v.k)) { cut('itens'); unfeed(v.of); }
+  const all = () => [...S.inv, ...V];
+  const back = i => { if (i.of) return unfeed(i.of); const z = own(i); if (z && ITEMS[i.k].live) { unfeed(i); i.star = z.star; i.aff = z.aff.map(a => [...a]); return; } const v = meal(i); if (v) V.splice(V.indexOf(v), 1); if (z) { i.star = z.star; i.plus = z.plus; i.aff = z.aff.map(a => [...a]); } else S.inv.splice(S.inv.indexOf(i), 1); };
   for (const i of [...S.inv]) {
     const z = own(i); if (!z && ITEMS[i.k].r > TI && !free(i.k)) { cut('itens'); back(i); continue; }
     if (z?.aff.length ? JSON.stringify(z.aff) !== JSON.stringify(i.aff) : i.aff.length && z && z.star >= i.star) { cut('itens'); i.aff = z.aff.map(a => [...a]); }
@@ -154,15 +159,15 @@ function limits(P, S, t, x, cut) {
     if (new Set(i.aff.map(a => a[0])).size < i.aff.length && !z) { cut('itens'); i.aff = i.aff.slice(0, 1); }
   }
   const base = i => { const z = own(i), g = !z || i.star > z.star ? gone.filter(q => q.k === i.k).map(q => q.plus) : []; return Math.min(i.plus, Math.max(z?.plus || 0, ...g)); };
-  const forge = i => { let cash = 0, ess = 0; const star = own(i)?.star || 0; for (let p = base(i); p < i.plus; p++) { const c = R.enhanceCost({ k: i.k, star, plus: p }); cash += c.cash; ess += c.ess; } return { cash, ess }; };
+  const forge = i => { let cash = 0, ess = 0; if (meal(i)) return { cash, ess }; const star = own(i)?.star || 0; for (let p = base(i); p < i.plus; p++) { const c = R.enhanceCost({ k: i.k, star, plus: p, f: i.f }); cash += c.cash; ess += c.ess; } return { cash, ess }; };
   const hi = Math.min(t, x.loose ? t : Math.max(0, st.time - p0.time) * 1.25 + 60, dK * 20 + dB * 60) / MIN, drops = Math.floor(LIM.items * hi) + co.items; // um abate só já pode soltar um item
   // quanto custou, no mínimo, o que apareceu na mochila (Infinity: não há de onde ter vindo)
-  const bag = () => { const U = units(S.inv, 'k'), L = []; for (const k in U) if (!free(k)) { const n = U[k] - (U0[k] || 0); if (n > 0) L.push([shop(k) ? ITEMS[k].price : Infinity, n]); } L.sort((a, b) => b[0] - a[0]); let d = drops, c = 0; for (const [v, n] of L) { const u = Math.min(d, n); d -= u; if (n > u) c += v * (n - u); } return c; };
+  const bag = () => { const U = units(all(), 'k'), L = []; for (const k in U) if (!free(k)) { const n = U[k] - (U0[k] || 0); if (n > 0) L.push([shop(k) ? ITEMS[k].price : Infinity, n]); } L.sort((a, b) => b[0] - a[0]); let d = drops, c = 0; for (const [v, n] of L) { const u = Math.min(d, n); d -= u; if (n > u) c += v * (n - u); } return c; };
   const wealth = LIM.cash * curve(D.RUN_CASH, RM + 1.3), abCash = RM > 0 ? LIM.abCash * curve(D.RUN_CASH, 0.2 * Math.max(P.abyss, S.abyss)) : 0, best = x.best?.[TI] ?? ((x.best ||= [])[TI] = Math.max(...Object.values(ITEMS).filter(i => i.r <= TI && i.t !== 'r').map(i => i.price)));
   const cash = B.cash + Math.max(wealth, abCash) * hm * Math.max(bonus(B, 'cash'), bonus(S, 'cash')) * gain.cash + LIM.items * hm * best * 0.25 + co.cash * 1.02 + co.items * best * 0.75 + gone.reduce((s, i) => s + R.sellPrice(i), 0) + 5;
-  const costs = () => bag() + S.inv.reduce((s, i) => s + forge(i).cash, 0); let spent = costs();
+  const costs = () => bag() + all().reduce((s, i) => s + forge(i).cash, 0); let spent = costs();
   if (S.cash + spent > cash) {
-    const news = S.inv.filter(i => { const z = own(i); return !free(i.k) && (!z || z.star < i.star || z.plus < i.plus); }).sort((a, b) => shop(a.k) - shop(b.k) || R.itemPrice(b) * (1 + b.plus) - R.itemPrice(a) * (1 + a.plus));
+    const news = all().filter(i => { const z = own(i); return !meal(i) && (!free(i.k) || i.of) && (!z || z.star < i.star || z.plus < i.plus || (z.tw || 0) < (i.tw || 0)); }).sort((a, b) => shop(a.k) - shop(b.k) || R.itemPrice(b) * (1 + b.plus) - R.itemPrice(a) * (1 + a.plus));
     while (S.cash + spent > cash) { if (spent < Infinity && S.cash > 0) { cut('cash'); S.cash = Math.max(0, Math.floor(cash - spent)); continue; } if (!news.length) break; cut('itens'); back(news.shift()); spent = costs(); }
   }
 
@@ -179,8 +184,8 @@ function limits(P, S, t, x, cut) {
   const absorb = R.absorbGain([...reach].find(b => Math.floor(BOSSES[b].t) === TB) || 'golem'), kept = new Set(S.shadows.map(z => z.id)), lost = B.shadows.filter(z => !kept.has(z.id) && !BOSSES[z.b].own), TE = Math.max(RM + 1.3, 0.2 * Math.max(P.abyss, S.abyss));
   const ess = B.ess + LIM.ess * hm * 14 * Math.pow(Math.min(TE, RM + 6) + 1, 1.4) + co.ess * 1.02 + bossF * absorb.ess + soulPay('ess') + lost.reduce((s, z) => s + R.absorbGain(z.b).ess, 0) + dt.ess * (RM + 1) + (S.flags.queda && !P.flags.queda ? (v => { let c = 0; for (let l = 1; l < (v?.lv || 1); l++) c += R.shadowCost({ b: 'voce', lv: l }); return c; })(S.re === P.re && P.shadows.find(z => z.b === 'voce')) : 0) + 5;
   const lv0 = z => { const q = was(z); return Math.min(z.lv, Math.max(q?.lv || 1, ...(!q || q.star < z.star ? lost.filter(w => w.b === z.b).map(w => w.lv) : []))); }, train = z => { let s = 0; for (let l = lv0(z); l < z.lv; l++) s += R.shadowCost({ b: z.b, lv: l }); return s; };
-  const used = () => S.shadows.reduce((s, z) => s + train(z), 0) + S.inv.reduce((s, i) => s + forge(i).ess, 0); let ue = used();
-  if (S.ess + ue > ess) { cut('ess'); S.ess = Math.max(0, Math.min(S.ess, Math.floor(ess - ue))); if (S.ess + ue > ess) for (const z of [...S.shadows].sort((a, b) => train(b) - train(a))) { if (S.ess + ue <= ess) break; z.lv = lv0(z); ue = used(); } if (S.ess + ue > ess) for (const i of S.inv) { if (forge(i).ess) i.plus = base(i); } }
+  const used = () => S.shadows.reduce((s, z) => s + train(z), 0) + all().reduce((s, i) => s + forge(i).ess, 0); let ue = used();
+  if (S.ess + ue > ess) { cut('ess'); S.ess = Math.max(0, Math.min(S.ess, Math.floor(ess - ue))); if (S.ess + ue > ess) for (const z of [...S.shadows].sort((a, b) => train(b) - train(a))) { if (S.ess + ue <= ess) break; z.lv = lv0(z); ue = used(); } if (S.ess + ue > ess) for (const i of all()) { if (forge(i).ess) { i.plus = base(i); if (i.of) i.of.plus = i.plus; } } }
 
   for (const k in S.col) if (!P.col[k] && ITEMS[k].r > (born ? Math.max(S.re > 2 ? D.RUI_LAST : D.TOP, TI) : TI) && !free(k) && !S.inv.some(i => i.k === k)) { cut('itens'); delete S.col[k]; }
   // conquistas: só com o contador batido

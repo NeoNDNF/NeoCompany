@@ -2,7 +2,7 @@
 // metal polido, gravação, gemas, runas acesas e, do rank A em diante, aura animada.
 import { ITEMS } from './data.js';
 import { ARTS, ARMS, RELS, CHEST, SHOULDER, backFx, bodyFx } from './forge.js';
-import { NARTS } from './night.js';
+import { NARTS, overgrow } from './night.js';
 import { RUIN_ARTS, RUIN_ARMS, RUIN_RELS, RUIN_UP } from './ruinforge.js';
 const TAU = Math.PI * 2, { sin, cos, abs, max, min, PI } = Math, INK = '#0c1216';
 const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -100,7 +100,8 @@ Object.assign(ART, ARTS, NARTS, RUIN_ARTS);
 export const WSCALE = 0.92;
 // O fio fica sempre para +y e a ponta curva sobe. Estas foram desenhadas ao contrário das irmãs de classe.
 const UPRIGHT = new Set(['rosa', 'reflexo', 'primeiram', 'insone', 'enguia', ...RUIN_UP]), DROOP = new Set(['punhais', 'cambista', 'sussurro']);
-export function drawWeapon(c, key, star = 0, t = 0) { const i = ITEMS[key] || ITEMS.ferro; if (star) halo(c, 28, 0, 40, star === 1 ? '#ffc83d' : '#ff8ae0', 0.6); const m = i.cls === 'katana' ? !UPRIGHT.has(key) : DROOP.has(key); if (m) { c.save(); c.scale(1, -1); MIR = true; } (ART[key] || ART.ferro)(c, i.c1, i.c2, t); if (m) { c.restore(); MIR = false; } if (star) aura(c, 'estrela', t + 3, 0, 48, star === 1 ? '#ffd35a' : '#ff9ae8', 12); }
+// star pode trazer junto o quanto a arma viva cresceu: 10 por fase.
+export function drawWeapon(c, key, star = 0, t = 0) { const i = ITEMS[key] || ITEMS.ferro, g = i.live ? Math.floor(star / 10) : 0; star %= 10; if (g) halo(c, 30, 0, 38 + g * 7, '#ff1f4c', 0.26 + 0.14 * g); if (star) halo(c, 28, 0, 40, star === 1 ? '#ffc83d' : '#ff8ae0', 0.6); const m = i.cls === 'katana' ? !UPRIGHT.has(key) : DROOP.has(key); if (m) { c.save(); c.scale(1, -1); MIR = true; } (ART[key] || ART.ferro)(c, i.c1, i.c2, t); if (g) overgrow(c, key, g, t); if (m) { c.restore(); MIR = false; } if (star) aura(c, 'estrela', t + 3, 0, 48, star === 1 ? '#ffd35a' : '#ff9ae8', 12); }
 export const animated = k => ITEMS[k] && ITEMS[k].r >= 3 && ITEMS[k].t === 'w';
 
 // ================= ARMADURAS =================
@@ -196,14 +197,14 @@ Object.assign(REL, RELS, RUIN_RELS);
 // ícone para inventário, loja e fichas
 // Arma viva tem forma livre: mede o desenho uma vez e enquadra pelo que ele ocupa de verdade.
 const FIT = {};
-function fit(key, turn) {
-  if (FIT[key]) return FIT[key]; const n = 300, v = document.createElement('canvas'); v.width = v.height = n; const d = v.getContext('2d', { willReadFrequently: true }); d.translate(n / 2, n / 2); d.rotate(turn); drawWeapon(d, key, 0, 0); const p = d.getImageData(0, 0, n, n).data; let a = n, b = n, x1 = 0, y1 = 0;
+function fit(key, turn, g = 0) {
+  const id = key + g; if (FIT[id]) return FIT[id]; const n = 300, v = document.createElement('canvas'); v.width = v.height = n; const d = v.getContext('2d', { willReadFrequently: true }); d.translate(n / 2, n / 2); d.rotate(turn); drawWeapon(d, key, g * 10, 0); const p = d.getImageData(0, 0, n, n).data; let a = n, b = n, x1 = 0, y1 = 0;
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (p[(y * n + x) * 4 + 3] > 215) { if (x < a) a = x; if (x > x1) x1 = x; if (y < b) b = y; if (y > y1) y1 = y; }
-  return FIT[key] = [(a + x1) / 2 - n / 2, (b + y1) / 2 - n / 2, Math.max(x1 - a, y1 - b) || 90];
+  return FIT[id] = [(a + x1) / 2 - n / 2, (b + y1) / 2 - n / 2, Math.max(x1 - a, y1 - b) || 90];
 }
 export function drawItem(c, key, s, star = 0, t = 0) {
   const i = ITEMS[key]; c.save(); c.translate(s / 2, s / 2);
-  if (i.live) { const a = i.cls === 'foice' ? -PI / 2 + 0.35 : -PI / 4, [x, y, m] = fit(key, a), k = s * 0.88 / m; c.scale(k, k); c.translate(-x, -y); c.rotate(a); drawWeapon(c, key, star, t); }
+  if (i.live) { const a = i.cls === 'foice' ? -PI / 2 + 0.35 : -PI / 4, [x, y, m] = fit(key, a, Math.floor(star / 10)), k = s * 0.88 / m; c.scale(k, k); c.translate(-x, -y); c.rotate(a); drawWeapon(c, key, star, t); }
   else if (i.t === 'w') { const L = { adaga: [9, 48], espada: [18, 62], katana: [20, 66], foice: [10, 88], lanca: [20, 104], marreta: [16, 78] }[i.cls], k = s / (L[1] + (i.r >= 9 ? (i.cls === 'lanca' ? 16 : i.r > 12 ? 34 : 24) : i.r >= 8 && i.cls !== 'foice' ? 28 : i.r >= 6 ? 14 : 4)); c.rotate(i.cls === 'foice' ? -PI / 2 + 0.35 : -PI / 4); c.scale(k, k); c.translate(-L[0], i.cls === 'foice' ? -12 : 0); drawWeapon(c, key, star, t); }
   else if (i.t === 'a') { const wide = ARM[key]?.crown ? 62 : /vidro|esquadro|concha|brasa/.test(ARM[key]?.o) ? 58 : 46, k = s / wide; c.scale(k, k); c.translate(-1, wide > 50 ? 26 : 21); if (star) halo(c, 0, -20, 26, star === 1 ? '#ffc83d' : '#ff8ae0', 0.7); armorBack(c, key, i.c1, i.c2, t); pauldron(c, key, i.c1, i.c2, -1, t); armorBody(c, key, i.c1, i.c2, 0); pauldron(c, key, i.c1, i.c2, 1, t); }
   else { const k = s / 74; c.scale(k, k); if (star) halo(c, 0, 0, 36, '#ffc83d', 0.7); REL[key](c, t); }

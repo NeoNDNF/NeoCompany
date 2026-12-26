@@ -2,7 +2,7 @@
 import * as D from './data.js';
 import * as S from './sprites.js';
 import { sfx, unlock } from './audio.js';
-import { itemPow, itemName } from './rules.js';
+import { itemPow, itemName, itemRank, itemLook } from './rules.js';
 import { frames, paintDream } from './dream.js';
 
 export const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
@@ -109,7 +109,7 @@ function draw(c, w, h, [k, a, b, e], t) {
   else painters[k]?.(c, w, h, a, t, b, e);
 }
 export const cv = (spec, cls = '', live) => `<canvas class="${cls}" data-cv="${spec}" ${live ? 'data-live="1"' : ''}></canvas>`;
-export function tile(i, o = {}) { const it = D.ITEMS[i.k]; return `<button class="tile r${it.r} ${it.live ? 'live' : ''} ${i.star ? 'st' + i.star : ''} ${o.on ? 'on' : ''} ${o.c || ''}" data-a="${o.a || 'item'}" data-v="${esc(o.v ?? i.id ?? i.k)}" aria-label="${esc(itemName({ star: 0, plus: 0, ...i }))}">${cv(`item:${i.k}:${i.star || 0}`)}<em>${D.RANKS[it.r]}</em>${i.plus ? `<b>+${i.plus}</b>` : ''}${i.star ? `<u>${ic('fuse')}</u>` : ''}${o.on ? `<s>${ic('check')}</s>` : ''}${o.up ? `<q>${ic('up')}</q>` : ''}${i.fv ? `<i class="fv">${ic('heart')}</i>` : ''}</button>`; }
+export function tile(i, o = {}) { const it = D.ITEMS[i.k], q = itemRank(i); return `<button class="tile r${q} ${o.hun ? 'hun' : ''} ${it.live ? 'live' : ''} ${i.star ? 'st' + i.star : ''} ${o.on ? 'on' : ''} ${o.c || ''}" data-a="${o.a || 'item'}" data-v="${esc(o.v ?? i.id ?? i.k)}" aria-label="${esc(itemName({ star: 0, plus: 0, ...i }))}">${cv(`item:${i.k}:${itemLook({ star: 0, ...i })}`)}<em>${D.RANKS[q]}</em>${i.plus ? `<b>+${i.plus}</b>` : ''}${i.star ? `<u>${ic('fuse')}</u>` : ''}${o.on ? `<s>${ic('check')}</s>` : ''}${o.up ? `<q>${ic('up')}</q>` : ''}${i.fv ? `<i class="fv">${ic('heart')}</i>` : ''}</button>`; }
 
 // ---------- avisos e folhas ----------
 let tq;

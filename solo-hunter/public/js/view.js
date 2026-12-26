@@ -11,6 +11,7 @@ import { nightFloor, centerEye, eyeZone } from './dream.js';
 import { W, H } from './engine.js';
 import { SKINS, AURAS, WS, AU } from './style.js';
 import { FLOORS, WALLS, TILED, MARK_COL, markGround, markProp } from './lands.js';
+import * as LV from './livingfx.js';
 import * as RV from './ruinview.js';
 import { sfx, buzz, ear, warmSfx } from './audio.js';
 import { LAND, HOTM, body } from './foley.js';
@@ -83,7 +84,7 @@ export class View {
   skip(evs) { for (const e of evs) if (e[0] === 'die') { this.pos.delete(e[1]); this.last.delete(e[1]); } else if (e[0] === 'still' && !e[1]) this.still = null; }
   consume(r, evs, me) {
     const pl = id => r.players.find(p => p.id === id), mine = id => id === me;
-    for (const e of evs) if (!RV.event(this, r, e, me)) switch (e[0]) {
+    for (const e of evs) if (!LV.event(this, r, e) && !RV.event(this, r, e, me)) switch (e[0]) {
       case 'sw': {
         const p = pl(e[1]); if (!p) break; const [, , a, cls, n, range, arc] = e, W0 = this.wpn(p), L = n > 4 && W0.off, hot = L ? L.hot : W0.hot, col = (L ? L.col : W0.col) || e[7], v = this.vis[p.id] ||= {}, fin = n === 3 || n === 6, d = n === 2 || L && cls !== 'marreta' ? -1 : 1, wd = d * (p.fl || 1), rk = L ? L.rk : W0.rk, two = L && n === 6 ? 2 : e[8];
         if (p.fren > 0 && n !== 4) this.p({ k: 'art', f: 'claw', x: p.x + cos(a) * range * 0.62, y: p.y - 14 + sin(a) * range * 0.62, a: a + 1.2 * d, s: 34 + range * 0.3, l: 0.26 });
@@ -299,7 +300,7 @@ export class View {
     if (a1 - a0 > 0.1 && k < 0.5) { c.globalAlpha = 1 - k * 2; c.drawImage(S.glow('#ffffff', 1), cos(a1) * R * 0.95 - 13, sin(a1) * R * 0.95 - 13, 26, 26); } c.restore();
   }
   zone(c, r, z) {
-    if (z.st === 'lg') return LF.zone(c, this, z); if (RV.zone(c, this, z, r)) return;
+    if (z.st === 'lg') return LF.zone(c, this, z); if (LV.zone(c, this, z, r)) return; if (RV.zone(c, this, z, r)) return;
     if (z.st === 'eye') { if (eyeZone(c, z, this, r.players.find(p => p.id === this.me) || r.players[0])) sfx('eyeboom', z.x, z.y); if (!z.up) { z.up = 1; sfx('eyes', z.x, z.y); } return; }
     if (z.k === 'tide') return Z.tideFloor(c, z, this); if (z.k === 'decree') return Z.decreeFloor(c, z, this); if (z.x < this.vb[0] - z.r - 900 || z.k === 'swords') return; const k = z.tel ? min(1, z.t / z.tel) : 1, post = z.t - z.tel, foe = z.foe || z.k === 'warn', col = z.col || '#ff5238'; c.save();
     if (z.k === 'c') {
@@ -345,13 +346,14 @@ export class View {
   // de que matéria é cada área que explode
   matter(z, r) { return { cast: 'void', fire: 'fire', nova: 'ice', holy: 'holy', soul: 'soul', quake: 'rock', wave: 'water' }[z.st] || (z.foe ? LAND[r.biome] : HOTM[this.wpn(r.players.find(p => p.id === z.own) || r.players[0]).hot] || 'fire'); }
   flew(s, r) {
+    if (s.st === 'lv:tear') return sfx('ki:tear', s.x, s.y, 0.5); if (s.st === 'lv:imp') return sfx('ki:imp', s.x, s.y, 0.5);
     if (s.st.startsWith('lg:')) return sfx('el:' + s.st.slice(3), s.x, s.y, 0.7); if (s.st === 'arrow') return sfx('foe:arrow', s.x, s.y); if (s.st === 'blade') return s.foe && sfx('foe:blade', s.x, s.y); if (s.st === 'soul') return sfx('el:soul', s.x, s.y, 0.6);
     sfx('el:' + (s.st === 'fire' ? 'fire' : s.foe ? LAND[r.biome] : HOTM[this.wpn(r.players[0]).hot] || 'holy'), s.x, s.y, s.foe ? 0.8 : 1);
   }
   boom(z, r) { const c = z.st === 'cast' ? '#c79bff' : z.foe ? '#ff8a4a' : z.col; this.ring(z.x, z.y, z.r * 1.05, c, 0.3, 8); this.burst(z.x, z.y, c, z.r > 60 ? 16 : 9, z.r * 3.4); this.smoke(z.x, z.y, '#2a2422', z.r > 60 ? 6 : 3); this.shake(z.r > 90 ? 7 : 3); sfx(`si:${this.matter(z, r)}${z.r > 80 ? ':1' : ''}`, z.x, z.y); }
   shot(c, s, r) {
     if (!s.hd) { s.hd = 1; this.flew(s, r); }
-    if (s.st.startsWith('lg:')) return LF.shot(c, this, s); if (RV.shot(c, this, s)) return;
+    if (s.st.startsWith('lg:')) return LF.shot(c, this, s); if (LV.shot(c, this, s)) return; if (RV.shot(c, this, s)) return;
     const a = Math.atan2(s.vy, s.vx); if (s.st === 'orb' || s.st === 'home') { const R = s.r * (1 + 0.1 * sin(this.t * 22 + s.id)); c.drawImage(S.glow(s.col, 0.9), s.x - R * 2.6, s.y - R * 2.6, R * 5.2, R * 5.2); c.fillStyle = S.INK; c.beginPath(); c.arc(s.x, s.y, R + 1.6, 0, TAU); c.fill(); c.fillStyle = s.foe ? '#ff5238' : s.col; c.beginPath(); c.arc(s.x, s.y, R, 0, TAU); c.fill(); c.fillStyle = '#fff3dc'; c.beginPath(); c.arc(s.x - R * 0.15, s.y - R * 0.15, R * 0.5, 0, TAU); c.fill(); if (s.st === 'home' && Math.random() < 0.4) this.p({ x: s.x, y: s.y, c: s.col, l: 0.35, s: 3 }); return; }
     c.save(); c.translate(s.x, s.y); c.rotate(a);
     if (s.st === 'arrow') { c.strokeStyle = S.INK; c.lineWidth = 5; c.beginPath(); c.moveTo(-12, 0); c.lineTo(8, 0); c.stroke(); c.strokeStyle = '#ff7a5a'; c.lineWidth = 2.4; c.stroke(); c.fillStyle = '#ffe9d0'; c.beginPath(); c.moveTo(14, 0); c.lineTo(5, -5); c.lineTo(5, 5); c.fill(); }
@@ -364,6 +366,7 @@ export class View {
   parts(c, dt, P) {
     for (let i = this.fx.length - 1; i >= 0; i--) {
       const p = this.fx[i]; p.t += dt; if (p.t >= p.l) { this.fx.splice(i, 1); continue; } const k = p.t / p.l, a = 1 - k; p.vy += p.g * dt; if (p.to && k > 0.45) { const dx = P.x - p.x, dy = P.y - 16 - p.y; p.vx = dx * 7; p.vy = dy * 7; p.g = 0; } p.x += p.vx * dt; p.y += p.vy * dt; if (!p.to) { p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; }
+      if (LV.part(c, this, p, k)) continue;
       if (p.k === 'dot') { c.globalAlpha = a; c.fillStyle = p.c; c.beginPath(); c.arc(p.x, p.y, p.s * a + 0.4, 0, TAU); c.fill(); }
       else if (p.k === 'spark') { c.globalAlpha = a; c.strokeStyle = p.c; c.lineWidth = 2.2 * a; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * 0.07, p.y - p.vy * 0.07); c.stroke(); }
       else if (p.k === 'shard') { c.globalAlpha = a; c.save(); c.translate(p.x, p.y); c.rotate(p.t * 9 + p.s); c.fillStyle = p.c; c.fillRect(-p.s, -p.s * 0.6, p.s * 2, p.s * 1.2); c.restore(); }
@@ -444,7 +447,7 @@ export class View {
     if (opts.fix || dt > 0.25) return; if (dt > 0.026) { this.slow += dt; this.fast = 0; } else { this.slow = max(0, this.slow - dt * 1.5); this.fast += dt; }
     const i = CUTS.indexOf(opts.cut); if (this.slow > 1.6 && i < CUTS.length - 1) { opts.cut = CUTS[i + 1]; this.slow = 0; this.resize(this.w, this.h); } else if (this.fast > 45 && i > 0 && !opts.low) { opts.cut = CUTS[i - 1]; opts.low = 1; this.fast = 0; this.resize(this.w, this.h); }
   }
-  overlay(c, r, dt) { for (const z of r.zones) if (z.k === 'tide') Z.tideWall(c, z, this, dt); }
+  overlay(c, r, dt) { LV.gaze(c, this, r, dt); for (const z of r.zones) if (z.k === 'tide') Z.tideWall(c, z, this, dt); }
   glyphs(k) { this.gl ||= {}; if (this.gl[k]) return this.gl[k]; const col = ['#ffffff', '#ffd35a', '#ff5238', '#7ee08a', '#7df5d0', '#ffa04a', '#9fe4ff'][k], v = S.mk(15 * 34, 52), c = v.getContext('2d'); c.font = '700 38px Barlow,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; GLY.split('').forEach((d, i) => { c.lineWidth = 9; c.strokeStyle = S.INK; c.strokeText(d, i * 34 + 17, 27); c.fillStyle = col; c.fillText(d, i * 34 + 17, 27); }); return this.gl[k] = v; }
   numbers(c, dt) {
     for (let i = this.nums.length - 1; i >= 0; i--) {

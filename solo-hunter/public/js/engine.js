@@ -5,6 +5,7 @@ import { clamp, rnd, pick, makeItem } from './rules.js';
 import * as Aim from './aim.js';
 import { unleash, cdOf, GAP } from './legion.js';
 import * as Z from './ruin.js';
+import * as LV from './living.js';
 
 export const W = 720, H = 960, PR = 12;
 const TAU = Math.PI * 2, { MOBS, BOSSES, CLASSES, SKILLS, curve } = D;
@@ -201,7 +202,7 @@ export function hitEnemy(r, e, base, o = {}) {
     if (p.bl.gigante && (e.boss || e.elite)) d *= 1 + 0.25 * p.bl.gigante;
     if (o.melee && p.bl.chamas) { e.burn = 3; e.burnD = Math.max(e.burnD, pAtk(r, p) * 0.22 * p.bl.chamas); e.burnP = p.id; }
     if (o.melee && p.bl.gelo && !e.boss && Math.random() < 0.14 * p.bl.gelo) freeze(r, e, 1.2);
-    p.dmg += d; if (r.still > 0 && r.stillBy === p.id) e.clk = (e.clk || 0) + d;
+    if (p.st.live) d *= LV.gaze(p, e); p.dmg += d; if (r.still > 0 && r.stillBy === p.id) e.clk = (e.clk || 0) + d;
     if (!p.ultT) p.ult = Math.min(100, p.ult + (o.melee ? 0.9 : 0.35) * (e.boss ? 1.3 : 1));
   }
   if (e.m.armor && !e.fz) d *= 1 - e.m.armor;
@@ -210,6 +211,7 @@ export function hitEnemy(r, e, base, o = {}) {
   if (!e.boss && !e.thing && o.kn) { const k = o.kn * (e.elite === 'blindado' ? 0.1 : 1) / Math.sqrt(e.m.hp); e.kx += Math.cos(o.a) * k; e.ky += Math.sin(o.a) * k; }
   ev(r, 'dn', r1(e.x), r1(e.y - e.r * 1.6), d, o.kind || (crit ? 1 : 0), e.id);
   if (r.mode === 'queda' && e.boss) e.hp = e.max; // desta vez não tem como vencer
+  if (p?.st.live && !o.quiet) LV.onHit(r, e, p, crit, F);
   if (e.hp <= 0) kill(r, e, p); return d;
 }
 // Golpe anunciado some junto com quem o preparava.
@@ -231,7 +233,7 @@ function kill(r, e, p) {
     if (!duel(r) && !e.add) drop(r, q, e);
     if (!q.down) { const ls = q.st.ls + 0.025 * (q.bl.sangue || 0); if (ls && (!p || p === q || r.co)) heal(r, q, q.max * ls * (p === q ? 1 : 0.4), true); if (!q.ultT) q.ult = Math.min(100, q.ult + (e.boss ? 30 : p === q ? 4 : 2)); }
   }
-  if (e.boss) return; if (p?.st.crown) Z.crownKill(r, e, p, F);
+  if (p?.st.live) LV.onKill(r, e, p, F); if (e.boss) return; if (p?.st.crown) Z.crownKill(r, e, p, F);
   if (e.elite === 'explosivo') addZone(r, { k: 'c', x: e.x, y: e.y, r: 72, tel: 0.9, dmg: e.atk * 1.4, foe: 1, col: '#ff5238', st: 'boom' });
   if (p?.bl.explosao) addZone(r, { k: 'c', x: e.x, y: e.y, r: 54, tel: 0.08, dmg: pAtk(r, p) * 0.8 * p.bl.explosao, own: p.id, col: '#ffb04a', st: 'boom' });
   if (p?.bl.eco && (p.eco || 0) < p.bl.eco && Math.random() < 0.35) {
@@ -270,7 +272,7 @@ function hitPlayer(r, p, dmg, src) {
   if (p.bl.espinhos && src && !src.dead) hitEnemy(r, src, pAtk(r, p) * 1.5 * p.bl.espinhos, { p, kind: 0, nocrit: 1 });
   d = Math.max(1, Math.round(d));
   if (p.shield > 0) { const a = Math.min(p.shield, d); p.shield -= a; d -= a; if (d <= 0) { ev(r, 'fx', 'block', r1(p.x), r1(p.y)); p.ifr = 0.2; return true; } }
-  p.hp -= d; p.hurts++; p.ifr = 0.45; ev(r, 'hurt', p.id, d, r1(p.x), r1(p.y));
+  if (p.st.live) LV.onHurt(r, p); p.hp -= d; p.hurts++; p.ifr = 0.45; ev(r, 'hurt', p.id, d, r1(p.x), r1(p.y));
   if (p.hp <= 0) {
     if (p.bl.fenix && !p.fenixed) { p.fenixed = 1; p.hp = Math.round(p.max * 0.5); p.ifr = 2; ev(r, 'fx', 'fenix', r1(p.x), r1(p.y)); addZone(r, { k: 'c', x: p.x, y: p.y, r: 130, tel: 0.05, dmg: pAtk(r, p) * 3, own: p.id, col: '#ffc24d', st: 'boom' }); }
     else if (r.mode !== 'week' && !p.sold && p.st.skills.some(s => s?.k === 'pacto')) { const s = p.st.skills.find(q => q?.k === 'pacto'); p.sold = 1; p.hp = Math.round(p.max * 0.5); p.ifr = 2.6; ev(r, 'fx', 'pacto', r1(p.x), r1(p.y)); addZone(r, { k: 'c', x: p.x, y: p.y, r: 200, tel: 0.6, dmg: pAtk(r, p) * SKILLS.pacto.m * 1.2 * D.skillMul(s.lv), own: p.id, col: '#ffb84a', st: 'reap', exe: 1 }); }
@@ -301,7 +303,7 @@ export function moveShot(s, dt, tx, ty) {
 function addZone(r, z) {
   z = { id: r.id++, t: 0, tel: 0, dur: 0, a: 0, len: 0, w: 0, r: 0, va: 0, ...z, x: r1(z.x), y: r1(z.y) };
   r.zones.push(z);
-  ev(r, 'z', { id: z.id, k: z.k, x: z.x, y: z.y, r: z.r, a: r1(z.a * 100) / 100, len: z.len, w: z.w, tel: z.tel, dur: z.dur, va: z.va, foe: z.foe || 0, col: z.col, st: z.st, f: z.f, v: z.v, gap: z.gap, src: z.srcId });
+  ev(r, 'z', { id: z.id, k: z.k, x: z.x, y: z.y, r: z.r, a: r1(z.a * 100) / 100, len: z.len, w: z.w, tel: z.tel, dur: z.dur, va: z.va, foe: z.foe || 0, col: z.col, st: z.st, f: z.f, v: z.v, gap: z.gap, src: z.srcId, ...(z.k === 'lv' ? { own: z.own, tg: z.tg } : z.st === 'lv:burp' || z.st === 'lv:ray' ? { own: z.own } : null) });
   return z;
 }
 const inLine = (px, py, z, rad) => { const c = Math.cos(z.a), s = Math.sin(z.a), dx = px - z.x, dy = py - z.y, u = dx * c + dy * s, v = -dx * s + dy * c; return u > -rad && u < z.len + rad && Math.abs(v) < z.w / 2 + rad * 0.7; };
@@ -321,7 +323,7 @@ function stepZones(r, dt) {
     if (r.still > 0 && halts(z)) continue; const was = z.t; z.t += dt;
     if (z.k === 'beam' && z.t > z.tel) { z.a += z.va * dt; }
     if (z.srcId && z.k === 'beam') { const b = r.en.find(e => e.id === z.srcId); if (!b || b.dead) { z.t = 1e3; continue; } z.x = b.x; z.y = b.y; }
-    const act = z.tel + (z.foe ? r.lag : 0); if (Z.stepNew(r, z, dt, F)) continue;
+    const act = z.tel + (z.foe ? r.lag : 0); if (LV.step(r, z, dt, F) || Z.stepNew(r, z, dt, F)) continue;
     if (z.k === 'c' || z.k === 'l' || z.k === 'cone' || z.k === 'ring') {
       if (was < act && z.t >= act) {
         if (z.foe) { for (const p of r.players) if (inZone(z, p.x, p.y, PR) && hitPlayer(r, p, z.dmg, z.src) && z.drag && !p.down && z.src) { const d = hyp(z.src.x - p.x, z.src.y - p.y), g = clamp(d - z.src.r - 40, 0, 230); p.x += (z.src.x - p.x) / (d || 1) * g; p.y += (z.src.y - p.y) / (d || 1) * g; bound(r, p, PR); ev(r, 'tp', p.id, r1(p.x), r1(p.y)); } for (const s of r.sh) if (!s.down && inZone(z, s.x, s.y, 12)) hitShadow(r, s, z.dmg); }
@@ -398,7 +400,7 @@ function stepPlayer(r, p, dt) {
     return;
   }
   if (!p.remote) movePlayer(r, p, dt); else if (p.dashT > 0) p.dashT -= dt;
-  if (p.reign) Z.reign(r, p, dt, F);
+  if (p.reign) Z.reign(r, p, dt, F); if (p.st.live) LV.tick(r, p, dt, F);
   for (const k of ['ifr', 'perf', 'focus', 'fren', 'ultT', 'atkCd', 'dbl']) if (p[k] > 0) p[k] = Math.max(0, p[k] - dt);
   if (p.guard > 0 && (p.guard -= dt) <= 0) counter(r, p, 0);
   if (p.storm > 0 && r.state === 'fight') {
@@ -443,16 +445,16 @@ function autoAttack(r, p) {
 function swing(r, p, a, c, range, m, combo, col, two = 0) { // combo 5 e 6 são da mão esquerda; two avisa que as duas armas fecham a sequência
   const arc = combo % 3 === 0 && !c.line && !c.knock ? Math.min(6.28, c.arc * 1.75) : c.arc; // o 3º golpe é um giro
   ev(r, 'sw', p.id, r1(a * 100) / 100, combo > 4 ? p.st.w2.cls : p.st.cls, combo, Math.round(range), r1(arc * 10) / 10, col, two);
-  let hit = 0;
+  let hit = 0, top = null, td = 1e9;
   for (const e of r.en) {
     if (e.dead || e.born > 0) continue;
     const dx = e.x - p.x, dy = e.y - p.y, d = hyp(dx, dy);
     const ok = c.line ? inLine(e.x, e.y, { x: p.x, y: p.y, a, len: range, w: 26 }, e.r) : d < range + e.r && (d < e.r + 16 || Math.abs(angd(atan(dy, dx), a)) < arc / 2 + 0.25);
     if (!ok) continue;
-    hit++; hitEnemy(r, e, pAtk(r, p) * c.mult * m * (p.fren > 0 ? p.frenD : 1), { p, melee: 1, kn: 70 * (c.knock || 1) * (combo === 3 ? 2 : 1), a: atan(dy, dx) });
+    hit++; if (d - e.r < td) { td = d - e.r; top = e; } hitEnemy(r, e, pAtk(r, p) * c.mult * m * (p.fren > 0 ? p.frenD : 1), { p, melee: 1, kn: 70 * (c.knock || 1) * (combo === 3 ? 2 : 1), a: atan(dy, dx) });
     if (p.fren > 0) heal(r, p, p.max * 0.006, true);
   }
-  if (!hit) return;
+  if (!hit) return; if (p.st.live && combo !== 4) LV.onSwing(r, p, a, top, combo, F);
   if (combo === 3) ev(r, 'shake', 2);
   if (p.bl.raio && (p.hits = (p.hits || 0) + 1) % 5 === 0) {
     let x = p.x, y = p.y; const seen = new Set(), pts = [r1(x), r1(y)];

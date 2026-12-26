@@ -731,7 +731,24 @@ export const FUSE_BOSS = FUSE.map(f => f.of.map(q => PORTAL_BOSS[q]));
 // arma, arma, armadura, relíquia
 export const PORTAL_DROPS = [...SETS.slice(0, 9), ...SETS.slice(11, 16), ...SETS.slice(16, 24)].map(z => z.p);
 // Pesadelo: a arma viva de cada região, a chance por boss e em quantas vitórias ela é garantida para quem não a tem
-export const NIGHT = Object.values(ITEMS).filter(i => i.live).map(i => i.k), NIGHT_DROP = 0.12, NIGHT_SURE = 10, NIGHT_GOLD = 0.08;
+// O poder de cada arma viva na luta (living.js): nome e o que faz.
+export const LIVE_POW = {
+  mordida: ['Veneno da Rainha', 'A cada 4 críticos no mesmo inimigo, o veneno estoura e pega quem está em volta.'],
+  lingua: ['Linguada', 'De tempos em tempos, a língua puxa quem está longe até você e cura 2% da sua vida.'],
+  mandibula: ['Fechar a boca', 'O terceiro golpe fecha duas arcadas de dentes em cima do alvo.'],
+  insone: ['Vigília', 'A cada 5 golpes, um olho se abre no ar e atira sozinho por 6 segundos. Até 3 olhos.'],
+  guelra: ['Afogar', 'A cada 4 golpes, prende o alvo numa bolha, que depois estoura em quem está perto.'],
+  serafim: ['Olhar do céu', 'Seu crítico chama um feixe de luz em cima do alvo.'],
+  fornalha: ['Engolir', 'Engole na hora quem está com menos de 20% da vida. Com 8 na barriga, arrota fogo em volta. Boss não cabe.'],
+  maeraiz: ['Jardim faminto', 'Quem morre pode virar uma flor que morde os outros. No boss, ela nasce dos seus golpes.'],
+  pupila: ['Encarar', 'Cada golpe seguido no mesmo alvo dói 3% a mais, até 30%.'],
+  remorso: ['Mãos que seguram', 'Mãos saem do chão, prendem quem está perto e machucam. Se você apanhar, elas vêm na hora.'],
+  espinha: ['Cobrança', 'A cada 6 golpes, lança 4 moedas que perseguem os inimigos.'],
+  enguia: ['Descarga', 'A cada 4 golpes, um raio pula por até 4 inimigos.'],
+  decorda: ['Adiantar o relógio', 'Cada crítico adianta em quase 1 segundo a recarga das suas habilidades.'],
+  pesadelo: ['Sonho ruim', 'Quem morre explode em três sombras que caçam os outros. O boss também solta sombras quando apanha.']
+};
+export const NIGHT = Object.values(ITEMS).filter(i => i.live).map(i => i.k), NIGHT_DROP = 0.2, NIGHT_SURE = 5, NIGHT_GOLD = 0.08;
 export const EXAM_WINS = 3; // vitórias no portal do próprio rank (Normal ou Pesadelo) para a prova abrir: ninguém sobe só de castelo
 export const CASTLE_AGAIN = 0.4; // cash e EXP de andar de castelo que o caçador já venceu; saque, essência e sombras não mudam
 export const CONQ_N = q => q < RUI ? 8 : q < ORI ? 5 : 7; // na Ruína e na Origem as incursões são mais longas
