@@ -1,6 +1,6 @@
 # Solo Hunter
 
-RPG de ação para celular e computador, em português e inglês. Você começa como caçador rank E, atravessa portais de cinco ondas e um boss, desperta os chefes derrotados como sombras e sobe até o rank N. Depois pode renascer duas vezes e chegar ao Outro Lado, um segundo mundo com cinco regiões. Dá para jogar sozinho ou em grupo de até quatro, com conta e senha.
+RPG de ação para celular e computador, em português e inglês. Você começa como caçador rank E, atravessa portais de cinco ondas e um boss, desperta os chefes derrotados como sombras e sobe até o rank N. Depois pode renascer duas vezes e chegar ao Outro Lado, um segundo mundo com cinco regiões. Dá para jogar sozinho ou em grupo de até quatro, com conta e senha. Na 6.0 a história segue com a Coroação e a Queda, cinco regiões em ruínas, o terceiro Renascer com três Coroas, os portais fundidos e a Origem, até o nível 300.
 
 O jogo roda no navegador do celular e pode ser instalado como aplicativo. Não usa imagens nem sons prontos: desenhos, animações, efeitos sonoros e música são gerados pelo próprio código.
 
@@ -59,6 +59,7 @@ Abra <http://localhost:8080>. Sem `DATABASE_URL`, as contas ficam no arquivo `da
 | `public/js/profile.js` | Perfil: cartão, títulos por raridade e carreira |
 | `public/js/night.js`, `dream.js` | Pesadelo: as armas vivas e tudo o que muda na tela e na luta |
 | `public/js/lives.js`, `throne.js`, `lands.js`, `beyond.js` | Renascer, história e desenhos do Outro Lado |
+| `public/js/ruin*.js`, `foley-ruin.js` | O Tempo da Ruína: regras das regiões, desenhos, cenas, telas e sons da 6.0 |
 | `public/js/i18n.js`, `en.js` | Idiomas. O jogo é escrito em português e `en.js` tem uma linha por texto: `português\|inglês`. Texto sem tradução aparece em português |
 | `public/js/guard.js` | Confere se os ganhos combinam com o tempo de jogo. Toda fonte nova de gems ou itens precisa entrar aqui |
 | `public/js/audio.js` | Efeitos sonoros e música |
