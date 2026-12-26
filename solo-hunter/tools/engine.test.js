@@ -220,3 +220,11 @@ test('castelo: andar já vencido paga menos cash e EXP; andar novo, essência e 
   const go = cas => { const p = hero(R.newSave('t')); p.cas = cas; p.st.atk *= 1e5; p.hp = p.max = p.st.hp = 1e9; const r = createRun({ mode: 'castle', castle: 'sombrio', floor: 1, players: [p] }), at = {}; for (let i = 0; i < 9000 && r.floor < 5; i++) { drive(r, p, 1 / 30, 1); step(r, 1 / 30); r.ev.length = 0; p.bl = {}; if (r.offers[p.id]) chooseBoon(r, p.id, 0); p.bl = {}; at[r.floor] = { exp: p.loot.exp, cash: p.loot.cash, ess: p.loot.ess }; } return at; };
   const a = go(0), b = go(3), near = (x, y, k, m) => assert.ok(Math.abs(x / y - k) < 0.12, `${m} ${x / y}`); near(b[3].exp, a[3].exp, D.CASTLE_AGAIN, 'exp'); near(b[3].cash, a[3].cash, D.CASTLE_AGAIN, 'cash'); near(b[3].ess, a[3].ess, 1, 'essência'); near(b[4].exp - b[3].exp, a[4].exp - a[3].exp, 1, 'andar novo');
 });
+test('cada arma viva solta o seu poder na luta', async () => {
+  const D = await import('../public/js/data.js'), R = await import('../public/js/rules.js'), { play } = await import('./balance.js');
+  const mark = { mordida: 'z:lv:venom', lingua: 'z:tongue', mandibula: 'z:lv:jaw', insone: 'z:watch', guelra: 'z:bubble', serafim: 'z:lv:ray', fornalha: 'e:gulp', maeraiz: 'z:flower', pupila: 'e:gaze', remorso: 'z:hands', espinha: 'e:pay', enguia: 'e:zap', decorda: 'e:tick', pesadelo: 's:lv:imp' };
+  for (const k of D.NIGHT) {
+    const S = R.newSave('v'); S.lvl = 110; S.rank = 6; const food = R.makeItem(Object.values(D.ITEMS).filter(z => z.t === 'w' && z.r === 6 && !z.live)[0].k, 2), live = R.makeItem(k, 2); S.attr.str = 130; S.attr.agi = 90; S.attr.vit = 110; S.inv.push(live, food); if (R.canEat(S, live, food)) R.devour(S, live.id, food.id); S.eq.w = live.id;
+    const seen = new Set(); for (let n = 0; n < 6 && !seen.has(mark[k]); n++) play(S, { mode: 'portal', tier: 6 }, 0.9, 240, r => { for (const z of r.zones) z.st && seen.add('z:' + z.st); for (const s of r.shots) s.st && seen.add('s:' + s.st); for (const e of r.ev) e[0] === 'lv' && seen.add('e:' + e[1]); }); assert.ok(seen.has(mark[k]), `${k}: ${[...seen]}`);
+  }
+});

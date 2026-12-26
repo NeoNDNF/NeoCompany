@@ -503,7 +503,7 @@ export const nightWins = S => Object.values(S.portals).reduce((a, p) => a + (p.n
 export const canAuto = (S, o) => (!o.night || S.re > 0) && !o.mod && (o.mode === 'abyss' || (o.mode === 'fuse' ? S.re > 2 && (S.rank > o.tier || S.fw > 0) : o.mode === 'portal' ? (S.portals[o.tier]?.c || 0) > 0 : o.mode === 'castle' && (S.castles[o.castle] || 0) >= D.CASTLES[o.castle].floors));
 export const canNight = (S, i) => i < D.RUI && (S.portals[i]?.c || 0) > 0; // só depois de vencer a região acordado
 export const hasLive = (S, i) => S.inv.some(z => z.k === D.NIGHT[i]);
-export const nightLeft = (S, i) => D.NIGHT_SURE - (S.portals[i]?.n || 0) % D.NIGHT_SURE; // vitórias até a arma garantida
+export const nightLeft = (S, i) => { const n = S.portals[i]?.n || 0; return n >= D.NIGHT_SURE && !S.col[D.NIGHT[i]] && !hasLive(S, i) ? 1 : D.NIGHT_SURE - n % D.NIGHT_SURE; }; // vitórias até a arma garantida
 export const nightOwe = (S, i) => nightLeft(S, i) === 1 && !hasLive(S, i);
 export const nights = S => Object.keys(S.portals).filter(i => canNight(S, i)).map(Number);
 export const achVal = (S, a) => a[3] === 'rank' ? S.re > 2 ? Math.max(D.LAST, S.rank) : S.re ? Math.max(D.TOP, S.rank) : S.rank : STORY_FLAGS.has(a[3]) ? S.flags[a[3]] ? 1 : 0 : a[3] === 'pieces' ? S.flags.queda ? pieces(S) : 0 : a[3] === 'ori' ? Math.max(0, S.rank - D.ORI + 1) : a[3] === 'abyss' ? S.abyss : a[3] === 're' ? S.re : a[3] === 'live' ? D.NIGHT.filter(k => S.col[k]).length : a[3] === 'col' ? Object.keys(S.col).length : S.stats[a[3]];

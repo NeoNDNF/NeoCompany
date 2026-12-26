@@ -151,7 +151,7 @@ semanal|boss
 mais uma sombra na equipe|one more shadow on your team
 sombras até o nível|shadows up to level
 equipamentos novos na forja|new gear at the forge
-Encarar|Face it
+Encarar|Stare Down
 Prova de Rank|Rank Trial
 Vença o Examinador da Associação sozinho para virar|Defeat the Association Examiner on your own to become
 rank {}|rank {}
@@ -2558,4 +2558,60 @@ Tudo Fiado|All on Credit
 {} na Forma de Imperador · a Ruína vai aparecer|{} in Emperor Form · the Ruin will appear
 moedas pagas · cobrança em {}|coins paid · collection in {}
 Golpe final|Ultimate
+Armas vivas com fome|Hungry living weapons
+As armas vivas do Pesadelo agora comem outras armas. Ela fica com a força da arma que comeu, aprimoramento e fusão junto, e mais 15%. A arma comida some para sempre.|Nightmare living weapons now eat other weapons. It takes the strength of the weapon it ate, upgrades and fusion included, plus 15%. The eaten weapon is gone forever.
+Cada uma das 14 armas vivas tem um poder só dela, que aparece na luta: olhos que atiram, uma língua que puxa, mãos que seguram, sombras que caçam.|Each of the 14 living weapons has a power of its own that shows in the fight: eyes that shoot, a tongue that pulls, hands that hold, shadows that hunt.
+Quanto mais ela come, mais assustadora fica: nascem olhos, dentes e espinhos.|The more it eats, the scarier it gets: it grows eyes, teeth and spikes.
+A arma viva vem mais cedo: 20% de chance por vitória no Pesadelo, e garantida na quinta. Suas vitórias de antes contam.|Living weapons come sooner: 20% chance per Nightmare win, and guaranteed on the fifth. Your earlier wins count.
+Veio repetida? Dê para a sua comer: ela bate mais forte e o poder cresce.|Got a duplicate? Feed it to yours: it hits harder and its power grows.
+Quem já tem uma arma viva ganha tudo isso. Abra a ficha dela em Caçador e toque em Dar de comer.|If you already own a living weapon, you get all of this. Open its card in Hunter and tap Feed.
+gêmeas engolidas|twins swallowed
+gêmea engolida|twin swallowed
+Tem a força de {}, com 15% a mais.|Has the strength of {}, plus 15%.
+Tem outra igual a ela na mochila|There is another one like it in your bag
+Com {}, vai a {} de dano|With {}, goes to {} damage
+Nada na mochila deixa ela mais forte|Nothing in your bag makes it stronger
+Dar de comer|Feed
+Alimentar|Feeding
+Igual a ela: +4% de dano e poder mais forte|Same as it: +4% damage and a stronger power
+Em uso agora|In use now
+Dar|Give
+Ela fica com a força da arma que comer, aprimoramento e fusão junto, e mais 15%. A arma comida some para sempre.|It takes the strength of the weapon it eats, upgrades and fusion included, plus 15%. The eaten weapon is gone forever.
+Dar para ela comer?|Feed it to the living weapon?
+{} vai para a sua mão no lugar.|{} takes its place in your hand.
+{} some para sempre.{}|{} is gone forever.{}
+O corpo dela mudou. Ela gostou.|Its body changed. It liked it.
+Ela lambe os dentes e espera a próxima.|It licks its teeth and waits for the next one.
+Outra igual à sua|Another one like yours
+Já é sua. Se vier outra, ela engole e fica mais forte.|Already yours. If another one drops, it can swallow it and get stronger.
+Toque na sua e dê esta para ela comer.|Tap yours and feed this one to it.
+Está com fome. Toque nela e dê uma arma sua: ela fica com a força, e mais 15%.|It is hungry. Tap it and give it one of your weapons: it takes its strength, plus 15%.
+Nhac|Chomp
+Arroto|Burp
+Veneno da Rainha|Queen's Venom
+A cada 4 críticos no mesmo inimigo, o veneno estoura e pega quem está em volta.|Every 4 crits on the same enemy, the venom bursts and hits everyone around.
+Linguada|Tongue Lash
+De tempos em tempos, a língua puxa quem está longe até você e cura 2% da sua vida.|Every so often, the tongue pulls a distant enemy to you and heals 2% of your health.
+Fechar a boca|Snap Shut
+O terceiro golpe fecha duas arcadas de dentes em cima do alvo.|The third hit closes two rows of teeth on the target.
+Vigília|Vigil
+A cada 5 golpes, um olho se abre no ar e atira sozinho por 6 segundos. Até 3 olhos.|Every 5 hits, an eye opens in the air and shoots on its own for 6 seconds. Up to 3 eyes.
+Afogar|Drown
+A cada 4 golpes, prende o alvo numa bolha, que depois estoura em quem está perto.|Every 4 hits, traps the target in a bubble that then bursts on anyone nearby.
+Olhar do céu|Gaze from Above
+Seu crítico chama um feixe de luz em cima do alvo.|Your crits call down a beam of light on the target.
+Engole na hora quem está com menos de 20% da vida. Com 8 na barriga, arrota fogo em volta. Boss não cabe.|Instantly swallows anyone below 20% health. With 8 in its belly, it burps fire all around. Bosses don't fit.
+Jardim faminto|Hungry Garden
+Quem morre pode virar uma flor que morde os outros. No boss, ela nasce dos seus golpes.|Whoever dies may become a flower that bites the others. Against a boss, it grows from your hits.
+Cada golpe seguido no mesmo alvo dói 3% a mais, até 30%.|Each hit in a row on the same target hurts 3% more, up to 30%.
+Mãos que seguram|Holding Hands
+Mãos saem do chão, prendem quem está perto e machucam. Se você apanhar, elas vêm mais cedo.|Hands rise from the ground, hold nearby enemies and hurt them. If you get hit, they come faster.
+Cobrança|Collection
+A cada 6 golpes, lança 4 moedas que perseguem os inimigos.|Every 6 hits, throws 4 coins that chase enemies.
+Descarga|Discharge
+A cada 4 golpes, um raio pula por até 4 inimigos.|Every 4 hits, lightning jumps through up to 4 enemies.
+Adiantar o relógio|Wind the Clock
+Cada crítico adianta em quase 1 segundo a recarga das suas habilidades.|Each crit takes almost 1 second off your skill cooldowns.
+Sonho ruim|Bad Dream
+Quem morre explode em três sombras que caçam os outros. O boss também solta sombras quando apanha.|Whoever dies explodes into three shadows that hunt the others. Bosses also shed shadows when hit.
 `;

@@ -470,3 +470,5 @@ kbd{font:700 .82rem/1 Barlow,sans-serif;color:#f3ecdb;background:#0b1418;border:
 @media(prefers-reduced-motion:reduce){.bigu,.fr7{animation:none!important}}
 #stage:not(.land) .mates{grid-auto-flow:column;gap:.7rem;justify-content:start}#stage:not(.land) .mates:not(:empty)~.bossb{top:calc(7.3rem + var(--st))}.sh .dmg small{white-space:nowrap}
 #hud.lit::before{content:"";position:absolute;inset:0 0 auto;height:calc(12rem + var(--st));background:linear-gradient(#1a1030c4 35%,#1a103080 65%,#1a103000);pointer-events:none}#stage.land #hud.lit::before{height:calc(8rem + var(--st))}
+#sheet .card.small>.lead:has(+.row){margin-bottom:1.5rem}
+.livew .lvb{display:flex;margin-bottom:0}

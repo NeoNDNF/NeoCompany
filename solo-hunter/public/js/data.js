@@ -742,7 +742,7 @@ export const LIVE_POW = {
   fornalha: ['Engolir', 'Engole na hora quem está com menos de 20% da vida. Com 8 na barriga, arrota fogo em volta. Boss não cabe.'],
   maeraiz: ['Jardim faminto', 'Quem morre pode virar uma flor que morde os outros. No boss, ela nasce dos seus golpes.'],
   pupila: ['Encarar', 'Cada golpe seguido no mesmo alvo dói 3% a mais, até 30%.'],
-  remorso: ['Mãos que seguram', 'Mãos saem do chão, prendem quem está perto e machucam. Se você apanhar, elas vêm na hora.'],
+  remorso: ['Mãos que seguram', 'Mãos saem do chão, prendem quem está perto e machucam. Se você apanhar, elas vêm mais cedo.'],
   espinha: ['Cobrança', 'A cada 6 golpes, lança 4 moedas que perseguem os inimigos.'],
   enguia: ['Descarga', 'A cada 4 golpes, um raio pula por até 4 inimigos.'],
   decorda: ['Adiantar o relógio', 'Cada crítico adianta em quase 1 segundo a recarga das suas habilidades.'],

@@ -3,6 +3,17 @@
 // Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
 export const NEWS = [
   {
+    v: '6.1.0', d: '26/12/2026', t: 'Armas vivas com fome',
+    l: [
+      ['Mudou', 'As armas vivas do Pesadelo agora comem outras armas. Ela fica com a força da arma que comeu, aprimoramento e fusão junto, e mais 15%. A arma comida some para sempre.'],
+      ['Novo', 'Cada uma das 14 armas vivas tem um poder só dela, que aparece na luta: olhos que atiram, uma língua que puxa, mãos que seguram, sombras que caçam.'],
+      ['Novo', 'Quanto mais ela come, mais assustadora fica: nascem olhos, dentes e espinhos.'],
+      ['Melhor', 'A arma viva vem mais cedo: 20% de chance por vitória no Pesadelo, e garantida na quinta. Suas vitórias de antes contam.'],
+      ['Melhor', 'Veio repetida? Dê para a sua comer: ela bate mais forte e o poder cresce.'],
+      ['Melhor', 'Quem já tem uma arma viva ganha tudo isso. Abra a ficha dela em Caçador e toque em Dar de comer.']
+    ]
+  },
+  {
     v: '6.0.0', d: '26/12/2026', t: 'O Tempo da Ruína', big: 1,
     hi: [['crown', 'A Coroação', 'E o que vem depois'], ['flame', 'A Reconquista', 'Cinco regiões em ruínas'], ['phoenix', 'Terceiro Renascer', 'Escolha a sua Coroa'], ['portal', 'A Origem', 'O final verdadeiro']],
     l: [
@@ -154,4 +165,4 @@ export const NEWS = [
   }
 ];
 // Sem nota: suba só o último número aqui. Com nota: a entrada nova no topo e VERSION iguais.
-export const VERSION = '6.0.0', NET = 5;
+export const VERSION = '6.1.0', NET = 6;

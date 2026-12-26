@@ -36,19 +36,19 @@ export function onHit(r, e, p, crit, f) {
   if (w.k === 'fornalha' && e.boss && (q.c2 = (q.c2 || 0) + 1) % 7 === 0 && ++q.n >= FULL / 2) { q.n = 0; blast(f, r, p, 'burp', p.x, p.y, 165, 0.3, 2.6); }
   if (!crit) return false;
   if (w.k === 'mordida' && e.hp > 0) { e.vn = (e.vn || 0) + 1; if (e.vn > 3) { e.vn = 0; blast(f, r, p, 'venom', e.x, e.y, 72, 0.12, 1.6); } else say(f, r, 'bite', e, e.vn); }
-  else if (w.k === 'serafim' && !(q.cd > 0)) { q.cd = 0.85; blast(f, r, p, 'ray', e.x, e.y, 58, 0.18, 0.8); }
+  else if (w.k === 'serafim' && !(q.cd > 0)) { q.cd = 0.85; blast(f, r, p, 'ray', e.x, e.y, 64, 0.18, 1.15); }
   else if (w.k === 'decorda' && !(q.cd > 0) && p.cds.some(c => c > 0)) { q.cd = 0.25; for (let i = 0; i < 3; i++) if (p.cds[i] > 0) p.cds[i] = max(0, p.cds[i] - 0.9 * w.m); say(f, r, 'tick', p, p.id); }
   return false;
 }
 export function onKill(r, e, p, f) { if (is(p, 'maeraiz') && !e.boss && !e.thing && Math.random() < 0.5) seed(r, p, e, f); else if (is(p, 'pesadelo') && !e.thing) imps(r, p, e, 3, f); }
 // Apanhou: as mãos do Remorso saem na mesma hora.
-export function onHurt(r, p) { if (is(p, 'remorso')) st(p).cd = min(st(p).cd, 0); }
+export function onHurt(r, p) { if (is(p, 'remorso')) { const q = st(p); if (q.cd < 2.4) q.cd = min(q.cd, 0); } }
 
 // Cada quadro do dono.
 export function tick(r, p, dt, f) {
   const w = p.st.live; if (!w) return; const q = st(p); if (q.cd > 0) q.cd -= dt; if (r.state !== 'fight' || p.down || q.cd > 0) return;
   if (w.k === 'lingua') { const L = foes(r).filter(e => !e.thing && hyp(e.x - p.x, e.y - p.y) < 310), e = L.filter(z => !z.boss && hyp(z.x - p.x, z.y - p.y) > 90).sort((a, b) => hyp(b.x - p.x, b.y - p.y) - hyp(a.x - p.x, a.y - p.y))[0] || L.find(z => z.boss); if (!e) return; q.cd = 2.8; grow(f, r, p, 'tongue', { x: e.x, y: e.y, dur: 0.42, tg: e.id }); f.hitEnemy(r, e, f.pAtk(r, p) * 1.1 * w.m, { p }); f.heal(r, p, p.max * 0.02); }
-  else if (w.k === 'remorso') { const L = foes(r).filter(e => !e.thing && hyp(e.x - p.x, e.y - p.y) < 250).sort((a, b) => (b.boss ? 1 : 0) - (a.boss ? 1 : 0) || hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y)).slice(0, 4); if (!L.length) return; q.cd = 4; for (const e of L) grow(f, r, p, 'hands', { x: e.x, y: e.y, r: e.r + 12, tel: 0.22, dur: 1.1, tg: e.id }); }
+  else if (w.k === 'remorso') { const L = foes(r).filter(e => !e.thing && hyp(e.x - p.x, e.y - p.y) < 250).sort((a, b) => (b.boss ? 1 : 0) - (a.boss ? 1 : 0) || hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y)).slice(0, 3); if (!L.length) return; q.cd = 5; for (const e of L) grow(f, r, p, 'hands', { x: e.x, y: e.y, r: e.r + 12, tel: 0.22, dur: 1.1, tg: e.id }); }
 }
 // As coisas que ficam no chão. Devolve true quando a zona é daqui.
 export function step(r, z, dt, f) {
@@ -57,7 +57,7 @@ export function step(r, z, dt, f) {
   else if (z.st === 'flower') { if (post > 0 && post < z.dur && (z.tick = (z.tick ?? 0) - dt) <= 0) { z.tick = 0.75; const b = foes(r).filter(q => hyp(q.x - z.x, q.y - z.y) < 74 + q.r).sort((a, b) => hyp(a.x - z.x, a.y - z.y) - hyp(b.x - z.x, b.y - z.y))[0]; if (b) { say(f, r, 'snap', b, z.id); f.hitEnemy(r, b, A * 0.38, { p }); } } }
   else if (z.st === 'tongue') { if (e && common(e) && post < z.dur) { const dx = p.x - e.x, dy = p.y - e.y, d = hyp(dx, dy); if (e.st === 1) { f.hush(r, e); f.rest(e, 0.6); } e.pin = 0.1; e.z = 0; if (d > 48) { const v = min(d - 44, 900 * dt); e.x += dx / d * v; e.y += dy / d * v; } } }
   else if (z.st === 'bubble') { if (e) { z.x = e.x; z.y = e.y; if (common(e)) { if (e.st === 1) { f.hush(r, e); f.rest(e, 0.6); } e.pin = 0.15; e.z = 0; } } if ((!e || post > z.dur) && !z.pop) { z.pop = 1; z.t = 1e3; f.ev(r, 'zx', z.id); blast(f, r, p, 'pop', z.x, z.y, 78, 0.03, 0.95); } }
-  else if (z.st === 'hands') { if (e) { z.x = e.x; z.y = e.y; if (post > 0 && post < z.dur && common(e)) { if (e.st === 1) { f.hush(r, e); f.rest(e, 0.6); } e.pin = 0.15; e.z = 0; } if (post > 0 && !z.hit) { z.hit = 1; f.hitEnemy(r, e, A * 0.72, { p }); } } }
+  else if (z.st === 'hands') { if (e) { z.x = e.x; z.y = e.y; if (post > 0 && post < z.dur && common(e)) { if (e.st === 1) { f.hush(r, e); f.rest(e, 0.6); } e.pin = 0.15; e.z = 0; } if (post > 0 && !z.hit) { z.hit = 1; f.hitEnemy(r, e, A * 0.62, { p }); } } }
   return true;
 }
 // Onde cada olho d'A Insone flutua em volta do dono.

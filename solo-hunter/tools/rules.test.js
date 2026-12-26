@@ -167,3 +167,23 @@ test('fundir não deixa vaga aberta, e evoluir a equipe gasta só o que tem', ()
 test('absorver as repetidas nunca leva quem luta, a melhor nem as únicas', () => {
   const S = horde(9, 5, 0); S.shadows = [1, 2, 3, 4].map(i => ({ id: 'g' + i, b: 'golem', lv: i, star: 0 })); S.team = ['g1', 'g2']; assert.deepEqual(R.spares(S, 'golem', 0).map(z => z.id), ['g4', 'g3']); S.team = []; assert.deepEqual(R.spares(S, 'golem', 0).map(z => z.id), ['g3', 'g2', 'g1']); S.shadows = [{ id: 'q', b: 'guardiao', lv: 1, star: 0 }]; assert.deepEqual(R.spares(S, 'guardiao', 0), []);
 });
+test('arma viva devora: força da comida com 15%, aprimoramento e fusão junto, e o corpo cresce', () => {
+  const S = R.newSave('v'), live = R.makeItem('insone', 1), food = { ...R.makeItem('odisseia' in D.ITEMS ? 'odisseia' : D.SHOP_W.at(-1), 2, 1), plus: 7 }, twin = R.makeItem('insone', 2); S.inv.push(live, food, twin); S.eq.w = food.id;
+  const p = R.itemPow(food), seen = R.ate(live, food); assert.equal(R.item(S, live.id), live); assert.equal(live.f, undefined, 'a prévia não mexe em nada');
+  assert.ok(R.canEat(S, live, food)); const z = R.devour(S, live.id, food.id); assert.ok(z); assert.ok(!R.item(S, food.id), 'a comida some'); assert.equal(S.eq.w, live.id, 'vai para a mão no lugar da comida');
+  assert.ok(Math.abs(R.itemPow(z) / p - R.LIVE_UP) < 0.02, `${R.itemPow(z)} de ${p}`); assert.equal(R.itemPow(z), R.itemPow(seen)); assert.equal(z.plus, 7); assert.equal(R.itemRank(z), D.ITEMS[food.k].r); assert.equal(R.growth(z), 1);
+  const b = R.itemPow(z); assert.ok(R.canEat(S, z, twin)); R.devour(S, live.id, twin.id); assert.equal(R.item(S, live.id).tw, 1); assert.ok(R.itemPow(R.item(S, live.id)) > b); assert.ok(R.derive(S).live.m > 1);
+  const c = R.cleanSave(JSON.parse(JSON.stringify(S))); assert.deepEqual(R.item(c, live.id), R.item(S, live.id), 'o save guarda tudo'); assert.equal(c.eq.w, live.id);
+});
+test('arma viva recusa favorita, arma fraca, armadura e outra arma viva', () => {
+  const S = R.newSave('v'), live = R.makeItem('insone', 1), bad = [{ ...R.makeItem(D.SHOP_W.at(-1), 2), fv: 1 }, R.makeItem(D.SHOP_W[0], 2), R.makeItem(D.SHOP_A.at(-1), 2), R.makeItem('pesadelo', 2)]; S.inv.push(live, ...bad);
+  for (const o of bad) { assert.ok(!R.canEat(S, live, o), o.k); assert.equal(R.devour(S, live.id, o.id), null); assert.ok(R.item(S, o.id)); }
+  assert.equal(R.devour(S, live.id, live.id), null); assert.ok(!R.weakGear(S).includes(live)); assert.equal(Object.keys(D.LIVE_POW).length, D.NIGHT.length); for (const k of D.NIGHT) assert.ok(D.LIVE_POW[k]);
+});
+test('save com arma viva adulterada volta ao possível', () => {
+  const S = R.newSave('v'); S.inv.push({ ...R.makeItem('insone', 1), f: ['nada', 9], n: 1e9, tw: 99 }, { ...R.makeItem(D.SHOP_W[0], 1), f: [D.SHOP_W.at(-1), 2], tw: 5, n: 3 });
+  const [a, b] = R.cleanSave(S).inv.slice(-2); assert.ok(!a.f); assert.ok((a.tw || 0) <= R.TWIN_MAX); assert.ok(Number.isFinite(R.itemPow(a))); assert.ok(!b.f && !b.tw && !b.n, 'arma comum não come');
+});
+test('quem já tinha 5 vitórias ou mais no Pesadelo sem a arma leva na próxima', () => {
+  const S = R.newSave('v'), k = D.NIGHT[2]; for (const [n, l] of [[0, 5], [4, 1], [5, 1], [8, 1]]) { S.portals[2] = { c: 9, n, best: 50 }; assert.equal(R.nightLeft(S, 2), l); } S.col[k] = 1; assert.equal(R.nightLeft(S, 2), 2);
+});
