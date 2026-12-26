@@ -40,6 +40,7 @@ export class View {
 
   // ---------- chão ----------
   buildFloor(r) {
+    if (r.mode === 'fuse' && !r.part) return this.fuseFloor(r);
     const b = D.BIOMES[r.biome], q = opts.q === 1 ? 1 : 1.5, M = 90, cv = S.mk((W + M * 2) * q, (H + M * 2) * q), c = cv.getContext('2d'), R = S.rng(r.biome * 31 + r.ob.length * 7 + Math.round(r.ob[0]?.x || 5)), tint = r.castle ? D.CASTLES[r.castle].tint : null;
     c.scale(q, q); c.fillStyle = b.edge; c.fillRect(0, 0, W + M * 2, H + M * 2); c.translate(M, M);
     const light = RV.bright(r.biome), br = light ? 0 : 0.07, f1 = S.lite(tint ? S.mix(b.f1, tint, 0.16) : b.f1, br), f2 = S.lite(tint ? S.mix(b.f2, tint, 0.08) : b.f2, br * 0.7);
@@ -59,6 +60,15 @@ export class View {
     for (let y = 40; y < H + M; y += 40) for (const s of [0, 1]) { const x = s ? W - 10 : 10, d = s ? 1 : -1, w = 26 + R() * 14; S.S(c, `M${x} ${y - 8}L${x + d * w} ${y - 16}L${x + d * (w + 40)} ${y + 20}L${x + d * w * 0.7} ${y + 40}L${x - d * 2} ${y + 36}z`, S.mix(wall, b.edge, 0.4 + R() * 0.3), { ox: -3, oy: -5, ol: S.dark(b.edge, 0.5) }); }
     for (let x = -M; x < W + M; x += 40) { const h = 12 + R() * 12; S.S(c, `M${x} ${H + M}L${x - 2} ${H - 6}L${x + 14} ${H - 6 - h}L${x + 32} ${H - 8 - h * 0.6}L${x + 42} ${H - 2}L${x + 42} ${H + M}z`, S.mix(wall, b.edge, 0.55), { ox: -3, oy: -4, ol: S.dark(b.edge, 0.5) }); }
     if (r.night) nightFloor(c, W, H, r); this.floor = cv; this.fM = M; this.props = r.ob.map(o => { const v = S.mk(120 * 2, 120 * 2), d = v.getContext('2d'); d.scale(2, 2); d.translate(60, 96); S.prop(d, b.prop, o.r, o.v, b); return { ...o, cv: v }; });
+  }
+
+  // Portal fundido: três chãos numa arena só, com a costura acesa entre eles.
+  fuseFloor(r) {
+    const z = D.FUSE[D.fuseOf(r.tier)], L = z.of.map(q => { this.buildFloor({ ...r, biome: q, part: 1 }); return [this.floor, this.props]; }), cv = L[0][0], c = cv.getContext('2d'), M = this.fM, q = cv.width / (W + M * 2), R = S.rng(r.tier * 13 + 5), X = W + M, seam = k => Array.from({ length: 15 }, (_, i) => { const x = -M + i * (W + 2 * M) / 14; return [x, H * (k ? 0.68 : 0.33) + (x - W / 2) * (k ? -0.34 : 0.34) * (r.tier % 2 ? 1 : -1) + (R() - 0.5) * 46]; }), A = [seam(0), seam(1)];
+    c.setTransform(q, 0, 0, q, M * q, M * q); for (const k of [0, 1]) { c.save(); c.beginPath(); A[k].forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.lineTo(X, H + M); c.lineTo(-M, H + M); c.clip(); c.drawImage(L[k + 1][0], -M, -M, W + 2 * M, H + 2 * M); c.restore(); }
+    for (const k of [0, 1]) { const path = () => { c.beginPath(); A[k].forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); }; c.lineJoin = 'round'; for (const [w, col, a] of [[34, z.c[k], 0.22], [17, z.c[k + 1], 0.4], [8, S.INK, 1], [4, S.lite(z.c[k + 1], 0.45), 1], [1.6, '#fff', 0.9]]) { path(); c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = w; c.stroke(); } c.globalAlpha = 1; for (let i = 1; i < 14; i++) { const [x, y] = A[k][i], s = 7 + R() * 12; if (x < 10 || x > W - 10 || y < 40 || y > H - 20) continue; c.save(); c.translate(x + (R() - 0.5) * 30, y + (R() - 0.5) * 34); c.rotate(R() * 6); S.S(c, `M${-s} ${s * 0.4}L${-s * 0.5} ${-s * 0.7}L${s * 0.7} ${-s * 0.5}L${s} ${s * 0.5}L0 ${s * 0.8}z`, S.mix(D.BIOMES[z.of[k + i % 2]].f1, '#fff', 0.12), { lw: 1.6 }); c.restore(); } }
+    const in_ = (x, y, k) => { const u = (x + M) / (W + 2 * M) * 14, i = Math.max(0, Math.min(13, Math.floor(u))), a = A[k][i][1], b = A[k][i + 1][1]; return y > a + (b - a) * (u - i); };
+    this.props = r.ob.map((o, i) => L[in_(o.x, o.y, 1) ? 2 : in_(o.x, o.y, 0) ? 1 : 0][1][i]); this.floor = cv;
   }
 
   // ---------- partículas ----------

@@ -65,7 +65,9 @@ function other() { if (A.stale) return; A.stale = true; clearTimeout(tm); A.onOt
 export function takeOver() { const a = ls.get('acc'); if ((a?.id || null) !== (A.acc?.id || null)) A.acc = a; else if (A.acc) Object.assign(A.acc, a); return load(); }
 globalThis.addEventListener?.('storage', e => { if (e.key === 'sh.' + key()) { if (A.S && e.newValue) behind(); } else if (e.key === 'sh.acc') { let a = null; try { a = JSON.parse(e.newValue); } catch { /* ilegível */ } if (A.S && (a?.id || null) !== (A.acc?.id || null)) other(); } });
 // Quem já atravessou escolhe de que lado fica a Base: 1 = Outro Lado, 0 = mundo antigo.
-export const beyond = () => !!A.S?.flags.lado && A.set.side !== 0;
+// Na quarta vida o outro lado é a Origem, e só abre depois dos portais fundidos.
+export const farOpen = s => !!s?.flags.lado && (s.re < 3 || s.rank > 18);
+export const beyond = () => farOpen(A.S) && A.set.side !== 0;
 export const card = () => publicCard(A.S), power = () => derive(A.S).power;
 
 let tm = null, busy = false, again = false;

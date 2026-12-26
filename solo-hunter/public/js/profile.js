@@ -53,7 +53,7 @@ function career(s) {
   const li = (v, i, n, d, on) => `<button class="li ${on ? 'on' : ''}" data-a="go" data-v="${v}">${ic(i)}<span class="grow"><b class="t">${n}</b><small>${d}</small></span>${ic('next')}</button>`;
   return `<div class="row pfgo">${btn('Vestiário', 'go', { v: 'look', i: 'edit' })}${btn('Ranking', 'go', { v: 'rank', i: 'trophy' })}</div>
   <div class="sec">Carreira</div><div class="recs">${tl('skull', t.kills, 'inimigos abatidos')}${tl('crown', t.bosses, 'bosses derrotados')}${tl('shadow', t.awake, 'sombras despertadas')}${tl('dodge', t.perfect, 'esquivas perfeitas')}${tl('castle', t.floors, 'andares de castelo')}${tl('gear', Object.keys(s.col).length, 'equipamentos achados')}${tl('people', t.coop, 'partidas em grupo')}${tl('heart', t.revives, 'aliados levantados')}${tl('clock', `${h ? h + ' h ' : ''}${m} min`, 'tempo de caça')}</div>
-  <div class="sec">Vidas</div>${li('reborn', 'phoenix', s.re ? `Renascido ${s.re} ${s.re > 1 ? 'vezes' : 'vez'}` : 'Volte ao começo, mais forte', s.re ? `Cash ${String(D.RE[s.re].cash).replace('.', ',')}× e EXP ${D.RE[s.re].exp}×` : `Libera no nível ${D.MAX_LVL}, com o rank N`, R.canRe(s))}${s.re ? li('tales', 'book', 'Memórias', 'Reveja a sua história') : ''}`;
+  <div class="sec">Vidas</div>${li('reborn', 'phoenix', s.re ? `Renascido ${s.re} ${s.re > 1 ? 'vezes' : 'vez'}` : 'Volte ao começo, mais forte', s.re ? `${s.crown ? D.CROWNS[s.crown].n + ' · ' : ''}Cash ${String(D.RE[s.re].cash).replace('.', ',')}× e EXP ${D.RE[s.re].exp}×` : `Libera no nível ${D.MAX_LVL}, com o rank N`, R.canRe(s))}${s.re ? li('tales', 'book', 'Memórias', 'Reveja a sua história') : ''}`;
 }
 export function profile(tab) {
   const s = A.S, small = tab !== 'me' && !land();

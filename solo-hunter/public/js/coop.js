@@ -3,6 +3,7 @@ import * as D from './data.js';
 import { makePlayer, movePlayer, moveShot, homeOn, startDodge, zoneLife, halts, MOVE, W, H } from './engine.js';
 import { A, flush } from './app.js';
 import { NET } from './version.js';
+import { ruled, world, unpack } from './ruin.js';
 
 const def = k => D.MOBS[k] || D.BOSSES[k], hyp = Math.hypot;
 export const net = { ws: null, ready: false, room: null, rooms: [], pop: {}, id: null, err: '', run: null, lost: 0, tries: 0, on: {} };
@@ -54,27 +55,28 @@ const H_ = {
 
 function mirror(m) {
   const bio = m.mode === 'castle' ? D.CASTLES[m.castle].biome : m.mode === 'abyss' ? 8 : m.tier;
+  const wx = ruled({ mode: m.mode, biome: bio }) ? { wx: world(), fld: [] } : {};
   return {
-    rid: m.rid, mode: m.mode, tier: m.tier, castle: m.castle, mod: null, night: m.night || 0, co: true, n: m.players.length, biome: bio, ob: m.ob, waves: m.waves, floor: m.floor, wave: 0, state: 'ready', stT: 1, t: 0, me: m.me, n0: 0,
+    ...wx, rid: m.rid, mode: m.mode, tier: m.tier, castle: m.castle, mod: null, night: m.night || 0, co: true, n: m.players.length, biome: bio, ob: m.ob, waves: m.waves, floor: m.floor, wave: 0, state: 'ready', stT: 1, t: 0, me: m.me, n0: 0,
     players: m.players.map(p => Object.assign(makePlayer(p.id, p.name, p.look, p.st, p.slot), { x: p.x, y: p.y, tx: p.x, ty: p.y, bl: p.bl, gone: p.gone, remote: p.id !== m.me })),
     en: [], sh: [], shots: [], zones: [], orbs: [], ev: [], obj: null, offers: {}, boss: null, bossKey: null, off: 0
   };
 }
 
 function snap(r, m) {
-  if (m.n < r.n0) return; r.n0 = m.n; r.state = m.st; r.stT = m.sT; r.wave = m.w; r.floor = m.f; r.bossKey = m.bk; const o = m.o; r.obj = o ? { k: o[0], x: o[1], y: o[2], r: o[3], p: o[4], hot: o[5] } : null;
+  if (m.n < r.n0) return; r.n0 = m.n; r.state = m.st; r.stT = m.sT; r.wave = m.w; r.floor = m.f; r.bossKey = m.bk; const o = m.o; r.obj = o ? { k: o[0], x: o[1], y: o[2], r: o[3], p: o[4], hot: o[5], n: o[6] || 0, of: o[7] || 0, at: o[8] || 0 } : null; unpack(r, m.q);
   const E = new Map(r.en.map(e => [e.id, e])); r.en = m.e.map(a => {
     const [id, key, x, y, hp, max, fl, st, born, elite, z, fz, burn, ph, sc] = a; let e = E.get(id); if (!e) { const d = def(key); e = { id, key, m: d, x, y, r: d.r * sc, sc, boss: !!D.BOSSES[key], z }; }
     return Object.assign(e, { tx: x, ty: y, hp, max, fl, st, born, elite: elite || null, tz: z, fz, burn, ph });
-  }); r.boss = m.b ? r.en.find(e => e.id === m.b) || null : null;
-  for (const a of m.p) { const p = r.players.find(q => q.id === a[0]); if (!p) continue; const mine = p.id === r.me, [, x, y, fl, hp, max, shield, down, rev, gone, ultT, fren, focus, ifr, dmg] = a; p.tx = x; p.ty = y; Object.assign(p, { hp, max, shield, down: !!down, rev, gone: !!gone, ultT, fren, focus, ifr: Math.max(ifr, mine ? p.ifr : 0), dmg }); if (!mine) p.fl = fl; else if (down) { p.x = x; p.y = y; } }
+  }); r.boss = m.b ? r.en.find(e => e.id === m.b) || null : null; r.boss2 = m.b2 ? r.en.find(e => e.id === m.b2) || null : null; for (const e of r.en) e.thing = e.m.ai === 'still' ? 1 : 0;
+  for (const a of m.p) { const p = r.players.find(q => q.id === a[0]); if (!p) continue; const mine = p.id === r.me, [, x, y, fl, hp, max, shield, down, rev, gone, ultT, fren, focus, ifr, dmg, reign] = a; p.reign = reign || 0; p.tx = x; p.ty = y; Object.assign(p, { hp, max, shield, down: !!down, rev, gone: !!gone, ultT, fren, focus, ifr: Math.max(ifr, mine ? p.ifr : 0), dmg }); if (!mine) p.fl = fl; else if (down) { p.x = x; p.y = y; } }
   const Z = new Map(r.sh.map(s => [s.id, s])); r.sh = m.h.map(a => { const [id, own, b, x, y, hp, fl, down, star, mob] = a, s = Z.get(id) || { id, own, b, x, y, star, mob }; return Object.assign(s, { tx: x, ty: y, hp, max: 1, fl, down }); });
   const me = r.players.find(p => p.id === r.me); if (m.me && me) { me.dodge = m.me.d; me.ult = m.me.u; me.cds = m.me.c; me.cdm = m.me.m; } if (m.l && me) me.loot = m.l;
   for (const e of m.v) event(r, e, me);
 }
 function event(r, e, me) {
   switch (e[0]) {
-    case 'sh': r.shots.push({ id: e[1], x: e[2], y: e[3], vx: e[4], vy: e[5], r: e[6], life: e[7], foe: e[8], col: e[9], st: e[10], home: e[11], tg: e[12] || 0 }); return;
+    case 'sh': r.shots.push({ id: e[1], x: e[2], y: e[3], vx: e[4], vy: e[5], r: e[6], life: e[7], foe: e[8], col: e[9], st: e[10], home: e[11], tg: e[12] || 0, spin: e[13] || 0 }); return;
     case 'sx': r.shots = r.shots.filter(s => s.id !== e[1]); return;
     case 'z': r.zones.push({ ...e[1], t: 0, srcId: e[1].src }); return;
     case 'zx': r.zones = r.zones.filter(z => z.id !== e[1]); return;
@@ -98,6 +100,7 @@ net.step = (r, dt) => {
     for (const q of ['ifr', 'ultT', 'fren', 'focus']) if (p[q] > 0) p[q] = Math.max(0, p[q] - dt); if (p.bl.orbita) p.orb += dt * 3.4;
     if (p !== me) { p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k; if (p.dashT > 0) p.dashT -= dt; }
   }
+  const cold = r.wx?.fz > 0; // o relógio parou: nada anda até o servidor soltar
   if (me && !me.gone) {
     movePlayer(r, me, dt); const md = me.st.dodge + (me.bl.passo || 0); if (me.dodge < md) me.dodge = Math.min(md, me.dodge + dt / MOVE.dodgeCd); for (let i = 0; i < 3; i++) if (me.cds[i] > 0) me.cds[i] = Math.max(0, me.cds[i] - dt);
     // se servidor e celular discordarem por muito tempo, o servidor vence
@@ -107,9 +110,9 @@ net.step = (r, dt) => {
   for (const e of r.en) { e.x += (e.tx - e.x) * k; e.y += (e.ty - e.y) * k; e.z += ((e.tz || 0) - (e.z || 0)) * k; if (e.born > 0) e.born = Math.max(0, e.born - dt); }
   for (const s of r.sh) { s.x += (s.tx - s.x) * k; s.y += (s.ty - s.y) * k; }
   if (r.still > 0) r.still = Math.max(0, r.still - dt);
-  for (const s of r.shots) { if (r.still > 0 && s.foe) continue; let tx = null, ty; if (s.home) { const e = homeOn(s, s.foe ? r.players.filter(p => !p.down && !p.gone) : r.en); if (e) { tx = e.x; ty = e.y; } } moveShot(s, dt, tx, ty); }
+  for (const s of cold ? [] : r.shots) { if (r.still > 0 && s.foe) continue; let tx = null, ty; if (s.home) { const e = homeOn(s, s.foe ? r.players.filter(p => !p.down && !p.gone) : r.en); if (e) { tx = e.x; ty = e.y; } } moveShot(s, dt, tx, ty); }
   r.shots = r.shots.filter(s => s.life > 0 && s.x > 0 && s.x < W && s.y > 0 && s.y < H + 20);
-  for (const z of r.zones) { if (r.still > 0 && halts(z)) continue; z.t += dt; if (z.k === 'beam') { if (z.t > z.tel) z.a += z.va * dt; const b = z.srcId && r.en.find(e => e.id === z.srcId); if (b) { z.x = b.x; z.y = b.y; } } if (z.k === 'swords' && z.n > 0) z.n -= dt * 7; }
+  for (const z of cold ? [] : r.zones) { if (r.still > 0 && halts(z)) continue; z.t += dt; if (z.k === 'beam') { if (z.t > z.tel) z.a += z.va * dt; const b = z.srcId && r.en.find(e => e.id === z.srcId); if (b) { z.x = b.x; z.y = b.y; } } if (z.k === 'swords' && z.n > 0) z.n -= dt * 7; }
   r.zones = r.zones.filter(z => z.t < zoneLife(z) + 0.13);
 };
 net.dodge = r => { const me = r.players.find(p => p.id === r.me); if (!me) return false; const b = me.bl; me.bl = { ...b, rastro: 0 }; const ok = startDodge(r, me); me.bl = b; if (!ok) return false; net.send({ t: 'dodge', x: Math.round(me.dx * 100) / 100, y: Math.round(me.dy * 100) / 100 }); return true; };

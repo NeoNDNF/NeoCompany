@@ -10,8 +10,8 @@ const el = (x, y, rx, ry) => `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx
 const GOLD = '#f2b84b', RED = '#ff2f4a';
 
 // ---------- sol morto: um disco negro com a coroa acesa ----------
-export function deadSun(c, x, y, r, t, k = 0) {
-  const hot = mix('#ff4a4a', '#ffc24d', k); lum(c, x, y, r * 3.6, hot, 0.75); c.save(); c.translate(x, y); c.rotate(t * 0.04);
+export function deadSun(c, x, y, r, t, k = 0, bare) {
+  const hot = mix('#ff4a4a', '#ffc24d', k); if (!bare) lum(c, x, y, r * 3.6, hot, 0.75); c.save(); c.translate(x, y); c.rotate(t * 0.04);
   for (let i = 0; i < 28; i++) { const a = i * TAU / 28, l = r * (1.16 + 0.34 * abs(sin(i * 2.7)) + 0.05 * sin(t * 2 + i)); c.fillStyle = alpha(i % 3 ? hot : '#ffe0b0', 0.75); c.beginPath(); c.moveTo(cos(a - 0.07) * r, sin(a - 0.07) * r); c.lineTo(cos(a) * l, sin(a) * l); c.lineTo(cos(a + 0.07) * r, sin(a + 0.07) * r); c.fill(); }
   c.fillStyle = '#ffe6c8'; c.beginPath(); c.arc(0, 0, r * 1.06, 0, TAU); c.fill(); c.fillStyle = hot; c.beginPath(); c.arc(0, 0, r * 1.03, 0, TAU); c.fill(); c.restore(); const g = c.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r); g.addColorStop(0, '#2a0f1c'); g.addColorStop(1, '#0a0409'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
 }
@@ -22,7 +22,7 @@ export function tear(c, x, y, h, t, col = '#62f0c4', open = 1) {
   lum(c, x, y, h * 0.72, col, 0.8, 0.9 * open); path(1.35); c.fillStyle = alpha(col, 0.3); c.fill(); path(1.12); c.fillStyle = '#05080a'; c.fill(); path(1); const g = c.createLinearGradient(0, y - h / 2, 0, y + h / 2); g.addColorStop(0, lite(col, 0.75)); g.addColorStop(0.5, col); g.addColorStop(1, dark(col, 0.35)); c.fillStyle = g; c.fill(); c.save(); c.clip(); c.lineCap = 'round'; for (let i = 0; i < 6; i++) { const q = (t * 0.22 + i / 6) % 1; c.globalAlpha = sin(q * PI) * 0.75; c.strokeStyle = '#ffffff'; c.lineWidth = h * 0.012; c.beginPath(); c.moveTo(x - w, y + h * (0.5 - q)); c.bezierCurveTo(x - w * 0.2, y + h * (0.42 - q), x + w * 0.2, y + h * (0.58 - q), x + w, y + h * (0.47 - q)); c.stroke(); } c.restore(); c.globalAlpha = 1; path(1); c.strokeStyle = '#ffffff'; c.lineWidth = max(1.4, h * 0.012); c.lineJoin = 'round'; c.stroke();
   for (let i = 0; i < 9; i++) { const q = (t * 0.35 + i * 0.37) % 1, a = i * 2.4; c.globalAlpha = (1 - q) * open; at(c, x + cos(a) * (w + h * 0.42 * q), y + sin(a) * h * 0.42 - h * 0.1 * q, a + t, h / 210, () => F(c, 'M-5 -3L4 -5L6 3L-3 5z', i % 3 ? '#1a1014' : lite(col, 0.5))); } c.globalAlpha = 1;
 }
-const crackLine = (c, x, y, a, l, seed, col, w, k = 1) => { const R = S.rng(seed); let X = x, Y = y; const pts = [[X, Y]]; const n = 9; for (let i = 0; i < n; i++) { a += (R() - 0.5) * 1.05; X += cos(a) * l / n; Y += sin(a) * l / n; pts.push([X, Y]); } const m = Math.ceil(n * k); for (const [q, cc, al] of [[w * 4, col, 0.35], [w * 1.7, col, 0.9], [w * 0.7, '#fff', 1]]) { c.globalAlpha = al; c.strokeStyle = cc; c.lineWidth = q; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); for (let i = 0; i <= m; i++) c[i ? 'lineTo' : 'moveTo'](pts[i][0], pts[i][1]); c.stroke(); } c.globalAlpha = 1; };
+export const crackLine = (c, x, y, a, l, seed, col, w, k = 1) => { const R = S.rng(seed); let X = x, Y = y; const pts = [[X, Y]]; const n = 9; for (let i = 0; i < n; i++) { a += (R() - 0.5) * 1.05; X += cos(a) * l / n; Y += sin(a) * l / n; pts.push([X, Y]); } const m = Math.ceil(n * k); for (const [q, cc, al] of [[w * 4, col, 0.35], [w * 1.7, col, 0.9], [w * 0.7, '#fff', 1]]) { c.globalAlpha = al; c.strokeStyle = cc; c.lineWidth = q; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); for (let i = 0; i <= m; i++) c[i ? 'lineTo' : 'moveTo'](pts[i][0], pts[i][1]); c.stroke(); } c.globalAlpha = 1; };
 
 // O trono, na escala de um caçador de 46 de altura. n = regiões dominadas (0 a 4), 5 = coroado.
 export function throneArt(c, n, t) {

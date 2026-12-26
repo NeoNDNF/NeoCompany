@@ -234,7 +234,7 @@ export function fall(S) {
 export function lordWin(S, b) {
   if (b === 'guardiao') { if (S.flags.limiar) return false; S.flags.limiar = 1; return true; } if (b === 'voce') { const k = crown(S); learn(S); return k; }
   const q = S.rank; if (D.lordOf(q, S) !== b || q < D.OUT) return false;
-  if (b === 'ruina') { if (S.flags.ruina) return false; S.flags.ruina = 1; ownShadow(S, b); gain(S, makeItem('coroacaida', 2)); } else if (b === 'origem') { if (S.flags.origem) return false; S.flags.origem = 1; ownShadow(S, b); gain(S, makeItem('primeiraluz', 2)); }
+  if (b === 'ruina') { if (S.flags.ruina) return false; S.flags.ruina = 1; if (S.look.fit === 10) Object.assign(S.look, { fit: 11, hood: 7, cape: 12 }); ownShadow(S, b); gain(S, makeItem('coroacaida', 2)); } else if (b === 'origem') { if (S.flags.origem) return false; S.flags.origem = 1; ownShadow(S, b); gain(S, makeItem('primeiraluz', 2)); }
   else if (b === 'regente') { if (S.flags.regente) return false; S.flags.regente = 1; } else S.rank++;
   learn(S); return true;
 }
@@ -470,8 +470,8 @@ export function claimQuest(S, i) {
 // ---------- Pesadelo ----------
 export const nightWins = S => Object.values(S.portals).reduce((a, p) => a + (p.n || 0), 0);
 // Luta automática: só sozinho, em portal vencido no Normal, castelo completo ou no Abismo. Pesadelo e portal instável são na mão.
-export const canAuto = (S, o) => (!o.night || S.re > 0) && !o.mod && (o.mode === 'abyss' || (o.mode === 'portal' ? (S.portals[o.tier]?.c || 0) > 0 : o.mode === 'castle' && (S.castles[o.castle] || 0) >= D.CASTLES[o.castle].floors));
-export const canNight = (S, i) => (S.portals[i]?.c || 0) > 0; // só depois de vencer a região acordado
+export const canAuto = (S, o) => (!o.night || S.re > 0) && !o.mod && (o.mode === 'abyss' || (o.mode === 'fuse' ? S.re > 2 && (S.rank > o.tier || S.fw > 0) : o.mode === 'portal' ? (S.portals[o.tier]?.c || 0) > 0 : o.mode === 'castle' && (S.castles[o.castle] || 0) >= D.CASTLES[o.castle].floors));
+export const canNight = (S, i) => i < D.RUI && (S.portals[i]?.c || 0) > 0; // só depois de vencer a região acordado
 export const hasLive = (S, i) => S.inv.some(z => z.k === D.NIGHT[i]);
 export const nightLeft = (S, i) => D.NIGHT_SURE - (S.portals[i]?.n || 0) % D.NIGHT_SURE; // vitórias até a arma garantida
 export const nightOwe = (S, i) => nightLeft(S, i) === 1 && !hasLive(S, i);

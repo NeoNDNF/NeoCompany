@@ -2,6 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import * as D from '../public/js/data.js';
 import { cleanSave, derive, publicCard, clamp, drink, nights, nightOwe } from '../public/js/rules.js';
+import { pack } from '../public/js/ruin.js';
 import { createRun, makePlayer, step, castSkill, castUlt, startDodge, chooseBoon, W, H, MOVE } from '../public/js/engine.js';
 import { drive } from '../public/js/bot.js';
 
@@ -27,20 +28,22 @@ function push(r) { all(r, { t: 'room', ...info(r), pub: r.pub, hostId: r.host, m
 // rank E a N do nosso lado; domínio I a V nas regiões do Outro Lado
 const asks = q => q < D.OUT ? 'Você precisa ser ' + D.rankName(q) : 'Exige ' + D.rankName(q), lacks = q => (q < D.OUT ? 'ainda não é ' : 'ainda não chegou ao ') + D.rankName(q);
 function goal(o) {
-  const mode = ['portal', 'castle', 'abyss'].includes(o?.mode) ? o.mode : 'portal';
-  return { mode, night: mode === 'portal' && o.night ? 1 : 0, tier: clamp(Math.floor(+o?.tier || 0), 0, D.LAST), castle: mode === 'castle' ? (Object.hasOwn(D.CASTLES, o.castle) ? o.castle : 'sombrio') : null, pub: o?.pub !== false };
+  const mode = ['portal', 'fuse', 'castle', 'abyss'].includes(o?.mode) ? o.mode : 'portal', tier = clamp(Math.floor(+o?.tier || 0), 0, mode === 'fuse' ? D.TOP : D.END);
+  return { mode, night: mode === 'portal' && o.night && tier < D.RUI ? 1 : 0, tier, castle: mode === 'castle' ? (Object.hasOwn(D.CASTLES, o.castle) ? o.castle : 'sombrio') : null, pub: o?.pub !== false };
 }
 // Pesadelo em grupo: cada um precisa ter vencido a região acordado
 const awake = (g, L) => !g.night || L.includes(g.tier), dream = g => `Pesadelo: vença ${D.BIOMES[g.tier].n} no Normal primeiro`;
+// Portal fundido: só quem já renasceu três vezes
+const thrice = (g, card) => g.mode !== 'fuse' || card.re > 2, FUSED = 'Portais fundidos só abrem para quem renasceu três vezes';
 function create(c, o) {
-  const g = goal(o); if (c.card.rank < need(g)) return send(c, { t: 'err', m: asks(need(g)) }); if (!awake(g, c.nights)) return send(c, { t: 'err', m: dream(g) });
+  const g = goal(o); if (c.card.rank < need(g)) return send(c, { t: 'err', m: asks(need(g)) }); if (!thrice(g, c.card)) return send(c, { t: 'err', m: FUSED }); if (!awake(g, c.nights)) return send(c, { t: 'err', m: dream(g) });
   leave(c); let code; do code = Array.from({ length: 4 }, () => A[Math.floor(Math.random() * A.length)]).join(''); while (rooms.has(code));
   const r = { code, realm: c.realm, host: c.id, ...g, m: new Map(), run: null, tick: 0 }; rooms.set(code, r); join(c, code);
 }
 function join(c, code) {
   const r = rooms.get(String(code || '').toUpperCase().trim()); if (!r) return send(c, { t: 'err', m: 'Sala não encontrada' });
   if (r.m.has(c.id)) return push(r); if (r.run) return send(c, { t: 'err', m: 'A partida dessa sala já começou' }); if (r.m.size >= MAX) return send(c, { t: 'err', m: 'Sala cheia' });
-  if (c.card.rank < need(r)) return send(c, { t: 'err', m: 'Essa sala exige ' + D.rankName(need(r)) }); if (!awake(r, c.nights)) return send(c, { t: 'err', m: dream(r) });
+  if (c.card.rank < need(r)) return send(c, { t: 'err', m: 'Essa sala exige ' + D.rankName(need(r)) }); if (!thrice(r, c.card)) return send(c, { t: 'err', m: FUSED }); if (!awake(r, c.nights)) return send(c, { t: 'err', m: dream(r) });
   leave(c); c.room = r; c.ready = false; r.m.set(c.id, c); push(r);
 }
 export function leave(c) {
@@ -54,7 +57,7 @@ async function start(c, store) {
   r.busy = true;
   try {
     const ps = [];
-    for (const [i, m] of ms.entries()) { const u = await store.byId(m.id); if (!u) continue; const S = cleanSave(JSON.parse(u.save), u.name); m.card = publicCard(S); m.nights = nights(S); if (S.rank < need(r)) { send(c, { t: 'err', m: `${S.name} ${lacks(need(r))}` }); return; } if (!awake(r, m.nights)) { send(c, { t: 'err', m: `${S.name} ainda não venceu esta região no Normal` }); return; } const p = drink(S, makePlayer(m.id, S.name, S.look, derive(S), i)); p.remote = true; p.bud = 170; if (r.night) p.owe = nightOwe(S, r.tier); if (r.mode === 'castle') p.cas = S.castles[r.castle] || 0; ps.push(p); }
+    for (const [i, m] of ms.entries()) { const u = await store.byId(m.id); if (!u) continue; const S = cleanSave(JSON.parse(u.save), u.name); m.card = publicCard(S); m.nights = nights(S); if (S.rank < need(r)) { send(c, { t: 'err', m: `${S.name} ${lacks(need(r))}` }); return; } if (!thrice(r, m.card)) { send(c, { t: 'err', m: FUSED }); return; } if (!awake(r, m.nights)) { send(c, { t: 'err', m: `${S.name} ainda não venceu esta região no Normal` }); return; } const p = drink(S, makePlayer(m.id, S.name, S.look, derive(S), i)); p.remote = true; p.bud = 170; if (r.night) p.owe = nightOwe(S, r.tier); if (r.mode === 'castle') p.cas = S.castles[r.castle] || 0; ps.push(p); }
     if (!rooms.has(r.code) || !ps.length) return;
     r.run = createRun({ mode: r.mode, tier: r.tier, castle: r.castle, night: r.night, floor: 1, players: ps, co: true }); r.rid = 'co-' + randomBytes(9).toString('base64url'); r.store = store; r.tick = 0; r.t0 = Date.now(); r.end = 0;
     for (const m of ms) { m.ready = false; sendInit(r, m); }
@@ -64,10 +67,10 @@ function sendInit(r, c) { const R = r.run; send(c, { t: 'run', rid: r.rid, me: c
 const lootOf = p => ({ ...p.loot, cash: Math.round(p.loot.cash), exp: Math.round(p.loot.exp), ess: Math.round(p.loot.ess) });
 
 function snapshot(r) {
-  const R = r.run, base = { t: 's', n: r.tick, st: R.state, sT: r1(R.stT), w: R.wave, f: R.floor, bk: R.bossKey, b: R.boss?.id || 0,
-    o: R.obj ? [R.obj.k, r1(R.obj.x), r1(R.obj.y), R.obj.r, Math.round(R.obj.p * 1000) / 1000, R.obj.hot | 0] : 0, // marco da região
+  const R = r.run, base = { t: 's', n: r.tick, st: R.state, sT: r1(R.stT), w: R.wave, f: R.floor, bk: R.bossKey, b: R.boss?.id || 0, b2: R.boss2?.id || 0, q: pack(R),
+    o: R.obj ? [R.obj.k, r1(R.obj.x), r1(R.obj.y), R.obj.r, Math.round(R.obj.p * 1000) / 1000, R.obj.hot | 0, R.obj.n || 0, R.obj.of || 0, R.obj.at || 0] : 0, // marco da região
     e: R.en.map(e => [e.id, e.key, r1(e.x), r1(e.y), Math.round(e.hp), Math.round(e.max), e.fl, e.st, r1(Math.max(0, e.born)), e.elite || 0, r1(e.z || 0), e.fz > 0 ? 1 : 0, e.burn > 0 ? 1 : 0, e.ph || 0, e.sc]),
-    p: R.players.map(p => [p.id, r1(p.x), r1(p.y), p.fl, Math.round(p.hp), p.max, Math.round(p.shield), p.down ? 1 : 0, r1(p.rev), p.gone ? 1 : 0, r1(p.ultT), r1(p.fren), r1(p.focus), r1(p.ifr), Math.round(p.dmg)]),
+    p: R.players.map(p => [p.id, r1(p.x), r1(p.y), p.fl, Math.round(p.hp), p.max, Math.round(p.shield), p.down ? 1 : 0, r1(p.rev), p.gone ? 1 : 0, r1(p.ultT), r1(p.fren), r1(p.focus), r1(p.ifr), Math.round(p.dmg), p.reign ? 1 : 0]),
     h: R.sh.map(s => [s.id, s.own, s.b, r1(s.x), r1(s.y), r1(s.hp / s.max), s.fl, s.down > 0 ? 1 : 0, s.star, s.mob ? 1 : 0]) };
   const v = R.ev; R.ev = []; const body = JSON.stringify(base).slice(0, -1) + ',"v":' + JSON.stringify(v);
   for (const c of r.m.values()) { const p = R.players.find(q => q.id === c.id); if (!p) continue; const me = { d: r1(p.dodge), u: Math.round(p.ult), c: p.cds.map(r1), m: (p.cdm || []).map(r1) }; send(c, body + ',"me":' + JSON.stringify(me) + (r.tick % 30 === 0 ? ',"l":' + JSON.stringify(lootOf(p)) : '') + '}'); }
@@ -118,10 +121,10 @@ export async function onMessage(c, d, store) {
     case 'rooms': send(c, { t: 'rooms', l: list(c.realm), pop: population() }); return;
     case 'create': create(c, d); return;
     case 'join': join(c, d.code); return;
-    case 'quick': { const o = list(c.realm).filter(q => q.need <= c.card.rank && awake(q, c.nights)).sort((a, b) => b.need - a.need || b.n - a.n)[0]; if (o) join(c, o.code); else create(c, { mode: 'portal', tier: c.card.rank, pub: true }); return; }
+    case 'quick': { const o = list(c.realm).filter(q => q.need <= c.card.rank && awake(q, c.nights) && thrice(q, c.card)).sort((a, b) => b.need - a.need || b.n - a.n)[0]; if (o) join(c, o.code); else create(c, { mode: c.card.re > 2 && c.card.rank <= D.TOP ? 'fuse' : 'portal', tier: c.card.rank, pub: true }); return; }
     case 'leave': leave(c); send(c, { t: 'left' }); return;
     case 'ready': if (r && !r.run) { c.ready = !!d.v; push(r); } return;
-    case 'set': if (r && !r.run && r.host === c.id) { const g = goal({ ...r, ...d }); if ([...r.m.values()].some(m => m.card.rank < need(g))) return send(c, { t: 'err', m: `Alguém do grupo ${lacks(need(g))}` }); if ([...r.m.values()].some(m => !awake(g, m.nights))) return send(c, { t: 'err', m: 'Alguém do grupo ainda não venceu esta região no Normal' }); Object.assign(r, g); for (const m of r.m.values()) m.ready = false; push(r); } return;
+    case 'set': if (r && !r.run && r.host === c.id) { const g = goal({ ...r, ...d }); if ([...r.m.values()].some(m => m.card.rank < need(g))) return send(c, { t: 'err', m: `Alguém do grupo ${lacks(need(g))}` }); if ([...r.m.values()].some(m => !thrice(g, m.card))) return send(c, { t: 'err', m: FUSED }); if ([...r.m.values()].some(m => !awake(g, m.nights))) return send(c, { t: 'err', m: 'Alguém do grupo ainda não venceu esta região no Normal' }); Object.assign(r, g); for (const m of r.m.values()) m.ready = false; push(r); } return;
     case 'kick': if (r && !r.run && r.host === c.id && d.id !== c.id) { const m = r.m.get(d.id); if (m) { leave(m); send(m, { t: 'left', m: 'Você foi removido da sala' }); } } return;
     case 'start': await start(c, store); return;
     case 'say': { const t = Date.now(); if (r && t - (c.sayT || 0) > 1200 && D.PHRASES[d.i]) { c.sayT = t; all(r, { t: 'say', id: c.id, i: d.i }); } return; }

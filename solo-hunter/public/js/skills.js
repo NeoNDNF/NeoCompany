@@ -9,6 +9,7 @@ import { lang } from './i18n.js';
 import { View } from './view.js';
 import { createRun, makePlayer, step, castSkill } from './engine.js';
 import { save } from './screens.js';
+import { PIECE } from './ruinstyle.js';
 
 const { ic, btn, sheet, shut, toast, actions } = K, { fmt } = R;
 const ORDER = Object.keys(D.SKILLS), TOP = R.skillPow(ORDER.at(-1)), seen = s => ORDER.filter(k => s.skills[k] || !D.SKILLS[k].rg || s.flags.lado);
@@ -22,13 +23,15 @@ export function skillsTab(s) {
     const q = D.SKILLS[k], own = s.skills[k], on = s.slots.includes(k), p = R.skillPow(k), g = D.school(k);
     return `<button class="rung ${own ? '' : 'off'} ${on ? 'on' : ''} ${k === next ? 'nxt' : ''}" data-a="skill" data-v="${k}" style="--k:${q.col};--g:${D.SCHOOLS[g][1]};--w:${Math.round(p / TOP * 100)}%"><span class="pw"><b>${p}</b><small>força</small></span>${medal(k, own ? '' : 'shd')}<span class="grow"><b class="t">${q.n}</b><small>${own ? q.tag : when(k)}</small>${own ? pips(own) : ''}</span>${on ? `<em>${ic('check')}Na luta</em>` : own ? ic('next', 'go') : ic('lock', 'go')}</button>`;
   };
+  const fm = R.formOf(s), F = D.FORM, emp = fm ? `<button class="frmb" data-a="formInfo"><span class="skl big arc" style="--k:#ffc24d">${ic('crown')}</span><span class="grow"><small>Golpe final</small><b>Forma de Imperador</b>${s.flags.queda || fm < 6 ? `<span class="cgems">${Array.from({ length: 5 }, (_, i) => `<i class="${i < fm - 1 ? 'on' : ''}" style="--k:${PIECE[i]}"></i>`).join('')}</span>` : ''}<small>${fm > 5 ? 'Coroa inteira' : `${fm - 1} de 5 pedaços da coroa`}</small></span>${ic('next', 'go')}</button>` : '';
   return `<div class="skt"><div class="skl2"><div class="arm">${s.slots.map((k, i) => `<button data-a="${k ? 'skill' : 'skFree'}" data-v="${k || i}">${medal(k, 'xl')}<b>${k ? D.SKILLS[k].n : 'Espaço livre'}</b>${k ? `${pips(s.skills[k])}<span class="fz">força <b>${R.skillPow(k)}</b></span>` : ''}</button>`).join('')}</div>
-  <div class="row skb">${ok ? `<p class="best">${ic('check')}Você já leva as mais fortes</p>` : btn('Usar as mais fortes', 'bestSk', { c: 'gold', i: 'up' })}${pts ? btn(`Gastar ${s.sp} ${s.sp > 1 ? 'pontos' : 'ponto'}`, 'autoSk', { c: 'mint' }) : ''}</div>
-  ${next ? `<button class="nextsk" data-a="skill" data-v="${next}" style="--k:${z.col}">${medal(next, 'shd')}<span class="grow"><small>Próxima habilidade</small><b>${z.n}</b><i class="bar t"><i style="width:${z.rg ? Math.min(100, (s.rank - D.OUT) / 5 * 100) : Math.round(s.lvl / z.lvl * 100)}%"></i></i><small>${z.rg ? when(next) : `nível ${s.lvl} de ${z.lvl}`}</small></span></button>` : ''}</div>
+  ${emp}<div class="row skb">${ok ? `<p class="best">${ic('check')}Você já leva as mais fortes</p>` : btn('Usar as mais fortes', 'bestSk', { c: 'gold', i: 'up' })}${pts ? btn(`Gastar ${s.sp} ${s.sp > 1 ? 'pontos' : 'ponto'}`, 'autoSk', { c: 'mint' }) : ''}</div>
+  ${next ? `<button class="nextsk" data-a="skill" data-v="${next}" style="--k:${z.col}">${medal(next, 'shd')}<span class="grow"><small>Próxima habilidade</small><b>${z.n}</b><i class="bar t"><i style="width:${z.rg ? Math.min(100, s.rank / z.rg * 100) : Math.round(s.lvl / z.lvl * 100)}%"></i></i><small>${z.rg ? when(next) : `nível ${s.lvl} de ${z.lvl}`}</small></span></button>` : ''}</div>
   <div><div class="sec">Da mais forte à mais fraca</div><p class="lead skl1">Cada habilidade nova é mais forte que todas as anteriores. Ao trocar, o nível vai junto.</p>
   <div class="ladder">${D.SCHOOLS.map((q, g) => [q, L.filter(k => D.school(k) === g).reverse()]).reverse().filter(q => q[1].length).map(([q, N]) => `<section style="--g:${q[1]}"><h3><i></i>${q[0]}<i></i></h3>${N.map(rung).join('')}</section>`).join('')}</div></div></div>`;
 }
 
+actions.formInfo = () => { const n = R.formOf(A.S); sheet(`<h2>Forma de Imperador</h2><p class="lead" style="margin:.3rem 0 .7rem">Encha a barra do golpe final e toque na coroa. A Legião vem junto.</p><div class="fml6">${D.FORM.map(([a, b], i) => `<div class="${i < n ? 'on' : ''}" style="--k:${i ? PIECE[i - 1] : '#ffc24d'}"><i></i><span><b>${a}</b><small>${b}</small></span>${i < n ? ic('check', 'mint') : ic('lock')}</div>`).join('')}</div>`); };
 // ---------- ficha ----------
 actions.skill = k => {
   const s = A.S, z = D.SKILLS[k], own = s.skills[k], lv = own || 1, mx = lv >= D.SKILL_MAX, st = R.derive(s), on = s.slots.includes(k), p = R.skillPow(k), L = seen(s), d0 = R.skillDmg(st, k, lv), d1 = mx ? d0 : R.skillDmg(st, k, lv + 1), g = D.school(k), pl = L.length - L.indexOf(k), [mob, boss] = z.rt, cd = String(Math.round(z.cd * (1 - st.cdr) * 10) / 10).replace('.', ',');
