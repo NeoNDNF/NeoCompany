@@ -10,7 +10,7 @@ const strip = S => { const c = JSON.parse(JSON.stringify(S)); delete c.saved; re
 test('save válido atravessa a limpeza sem perder nada', () => {
   const S = rich(); for (const k of [...D.SHOP_W, ...D.SHOP_A]) if (D.ITEMS[k].r <= S.rank) R.buy(S, k);
   for (const b of Object.keys(D.BOSSES).filter(b => D.BOSSES[b].aura).slice(0, 8)) R.awaken(S, b);
-  while (S.pts > 0) { S.attr.str++; S.pts--; } R.upSkill(S, 'giro'); R.upSkill(S, 'giro'); R.buyPotion(S, 'exp', 0); R.rollDaily(S); R.buyLook(S, 'hood', 3); S.portals[2] = { c: 4, n: 1, best: 93 }; S.castles.sombrio = 12; S.flags.tut = 1; S.codex.goblin = 40;
+  while (S.pts > 0) { S.attr.str++; S.pts--; } R.upSkill(S, 'giro'); R.upSkill(S, 'giro'); R.buyPotion(S, 'exp', 0); R.rollDaily(S); R.buyLook(S, 'hood', 3); S.portals[2] = { c: 4, n: 1, best: 93 }; S.stats.night = 1; S.castles.sombrio = 12; S.flags.tut = 1; S.codex.goblin = 40;
   const once = R.cleanSave(JSON.parse(JSON.stringify(S)), 'Teste');
   assert.deepEqual(strip(once), strip(S)); assert.deepEqual(strip(R.cleanSave(once, 'Teste')), strip(once));
 });
@@ -114,4 +114,9 @@ test('favorito não é vendido, e o boss da semana paga uma vez só', () => {
 test('vitrine é igual para todos, dá desconto e visual não muda a força', () => {
   const S = rich(); S.gems = 5000; const L = R.shopWeek(100); assert.deepEqual(L, R.shopWeek(100)); assert.equal(new Set(L.map(String)).size, 4); for (const [k, i] of L) assert.ok(R.lookPrice(k, i, 100) < D.LOOK_REQ[k][i].g);
   const pw = R.derive(S).power; assert.ok(R.buyLook(S, 'fit', 5)); S.look.fit = 5; S.look.ws = 3; S.look.au = 2; assert.equal(R.derive(S).power, pw); assert.equal(R.buyLook(S, 'fit', 7), false);
+});
+test('Pesadelo: abre depois do Normal, a décima vitória deve a arma e o efeito dela conta', () => {
+  const S = rich(); assert.equal(R.canNight(S, 0), false); assert.deepEqual(R.nights(S), []); S.portals[0] = { c: 1, n: 0, best: 60 }; S.portals[2] = { c: 0, n: 0, best: 0 }; assert.deepEqual(R.nights(S), [0]); assert.equal(R.nightLeft(S, 0), 10); assert.equal(R.nightOwe(S, 0), false);
+  S.portals[0].n = 9; assert.equal(R.nightLeft(S, 0), 1); assert.equal(R.nightOwe(S, 0), true); const i = R.makeItem('insone'), m = R.makeItem('mordida'); S.inv.push(i, m); assert.equal(R.nightOwe(S, 0), false, 'já tem'); S.portals[0].n = 10; assert.equal(R.nightLeft(S, 0), 10);
+  i.aff = []; S.eq.w = i.id; const a = R.derive(S).crit; S.inv.push({ id: 'zz', k: D.SHOP_W[0], star: 0, plus: 0, aff: [] }); S.eq.w = 'zz'; assert.ok(a > R.derive(S).crit); assert.ok(R.cleanSave(JSON.parse(JSON.stringify(S))).inv.some(q => q.k === 'insone'));
 });

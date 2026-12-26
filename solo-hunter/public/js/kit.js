@@ -3,6 +3,7 @@ import * as D from './data.js';
 import * as S from './sprites.js';
 import { sfx, unlock } from './audio.js';
 import { itemPow, itemName } from './rules.js';
+import { frames, paintDream } from './dream.js';
 
 export const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
 // Nome escolhido por alguém: aparece como foi escrito, em qualquer idioma.
@@ -19,6 +20,7 @@ const slab = (bg, line, ink = '#060b0e') => uri(svg(64, 64, `<path d="M9 1.200H5
 const button = (face, deep, hi) => uri(svg(80, 64, `<path d="M11 1.500H69L78.5 11V52L69 62.500H11L1.5 52V11z" fill="${deep}" stroke="#060b0e" stroke-width="3"/><path d="M11.5 3H68.500L77 11.500V45L68.5 54H11.500L3 45V11.500z" fill="${face}"/><path d="M11.5 3H68.500L77 11.500V27H3V11.500z" fill="${hi}" opacity=".32"/><path d="M12.5 5.400H67.5" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><path d="M8 40L13 45L8 50M72 40L67 45L72 50" fill="none" stroke="${deep}" stroke-opacity=".55" stroke-width="1.5"/>`));
 // O Outro Lado troca o aço esverdeado por vinho e ouro: mesma forma, outro mundo.
 export function installFrames(far = false) {
+  if (far) frames({ panel, slab, button });
   const css = [], root = document.documentElement.style, set = (k, v) => far ? css.push(`--${k}:${v}`) : root.setProperty('--' + k, v);
   if (far) { set('f-panel', panel('#331722', '#1b0c14', '#6a2f42', '#d9a55a')); set('f-deep', panel('#200f18', '#12080e', '#4a2232', '#8a5a4a')); set('f-slab', slab('#26111b', '#6a3044')); set('f-slab2', slab('#43192a', '#96455c')); set('f-on', slab('#4a3010', '#ffc24d')); set('b-dark', button('#5e2438', '#250d17', '#b06a80')); set('b-mint', button('#f0dcc0', '#8a6248', '#ffffff')); const e = document.createElement('style'); e.textContent = `.beyond{${css.join(';')}}`; document.head.append(e); return; }
   set('f-panel', panel('#17303a', '#0e2028', '#2c4d58', '#c9b98a')); set('f-deep', panel('#0f1f27', '#0a161c', '#223a44', '#5d7f84')); set('f-gold', panel('#3a2c14', '#1a140b', '#8a6a2c', '#ffc24d')); set('f-red', panel('#3a1613', '#1a0b0b', '#8a352a', '#ff5238')); set('f-bone', panel('#f3ecdb', '#d9ceb2', '#b7a67c', '#8a6a2c', '#1a140b'));
@@ -91,15 +93,15 @@ export function paint(root) {
 }
 const live = new Set(); let lt = 0;
 export function tickLive(t) { if (t - lt < 0.055) return; lt = t; for (const cv of live) { if (!cv.isConnected) { live.delete(cv); continue; } const d = cv.width / cv.clientWidth, c = cv.getContext('2d'); if (!cv.clientWidth) continue; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, cv.clientWidth, cv.clientHeight); draw(c, cv.clientWidth, cv.clientHeight, cv.dataset.cv.split(':'), t); } }
-export const painters = {};
+export const painters = { ...paintDream };
 function draw(c, w, h, [k, a, b, e], t) {
   if (k === 'item') S.drawItem(c, a, Math.min(w, h), +b || 0, t);
-  else if (k === 'boss') { const m = S.def(a), hum = !m.spr || m.spr.f === 'hum' || m.spr.f === 'hero', s = Math.min(w / 74, h / 66) * (hum ? (D.BOSSES[a] ? 0.94 : 1.12) : 0.86); S.blit(c, S.sprite(a, Math.floor(t * 4) % 8, b === '-' ? '' : ['s', 's1', 's2'][+b || 0], 2), w / 2, h * 0.93, 1, s / 2 * 2 * 0.5, s * 0.5); }
+  else if (k === 'boss') { const m = S.def(a), hum = !m.spr || m.spr.f === 'hum' || m.spr.f === 'hero', s = Math.min(w / 74, h / 66) * (hum ? (D.BOSSES[a] ? 0.94 : 1.12) : 0.86); S.blit(c, S.sprite(a, Math.floor(t * 4) % 8, b === '-' ? '' : b === 'n' ? 'n' : ['s', 's1', 's2'][+b || 0], 2), w / 2, h * 0.93, 1, s / 2 * 2 * 0.5, s * 0.5); }
   else if (k === 'land') S.landscape(c, w, h, +a, t, b || null);
   else painters[k]?.(c, w, h, a, t, b, e);
 }
 export const cv = (spec, cls = '', live) => `<canvas class="${cls}" data-cv="${spec}" ${live ? 'data-live="1"' : ''}></canvas>`;
-export function tile(i, o = {}) { const it = D.ITEMS[i.k]; return `<button class="tile r${it.r} ${i.star ? 'st' + i.star : ''} ${o.on ? 'on' : ''} ${o.c || ''}" data-a="${o.a || 'item'}" data-v="${esc(o.v ?? i.id ?? i.k)}" aria-label="${esc(itemName({ star: 0, plus: 0, ...i }))}">${cv(`item:${i.k}:${i.star || 0}`)}<em>${D.RANKS[it.r]}</em>${i.plus ? `<b>+${i.plus}</b>` : ''}${i.star ? `<u>${ic('fuse')}</u>` : ''}${o.on ? `<s>${ic('check')}</s>` : ''}${o.up ? `<q>${ic('up')}</q>` : ''}${i.fv ? `<i class="fv">${ic('heart')}</i>` : ''}</button>`; }
+export function tile(i, o = {}) { const it = D.ITEMS[i.k]; return `<button class="tile r${it.r} ${it.live ? 'live' : ''} ${i.star ? 'st' + i.star : ''} ${o.on ? 'on' : ''} ${o.c || ''}" data-a="${o.a || 'item'}" data-v="${esc(o.v ?? i.id ?? i.k)}" aria-label="${esc(itemName({ star: 0, plus: 0, ...i }))}">${cv(`item:${i.k}:${i.star || 0}`)}<em>${D.RANKS[it.r]}</em>${i.plus ? `<b>+${i.plus}</b>` : ''}${i.star ? `<u>${ic('fuse')}</u>` : ''}${o.on ? `<s>${ic('check')}</s>` : ''}${o.up ? `<q>${ic('up')}</q>` : ''}${i.fv ? `<i class="fv">${ic('heart')}</i>` : ''}</button>`; }
 
 // ---------- avisos e folhas ----------
 let tq;

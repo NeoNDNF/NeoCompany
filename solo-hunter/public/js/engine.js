@@ -60,7 +60,7 @@ function addShadow(r, p, s, i, extra = {}) {
 function tierNow(r) {
   if (r.mode === 'castle') { const c = D.CASTLES[r.castle]; return c.t0 + (c.t1 - c.t0) * (r.floor - 1) / (c.floors - 1); }
   if (r.mode === 'abyss') return r.floor * 0.2;
-  return r.tier + (r.mode === 'portal' ? (r.wave - 1) * (land(r) ? 0.12 : 0.07) : 0) + (r.night ? 0.95 : 0);
+  return r.tier + (r.mode === 'portal' ? (r.wave - 1) * (land(r) ? 0.12 : 0.07) : 0) + (r.night ? 0.85 : 0);
 }
 export const tierAt = tierNow;
 
@@ -93,7 +93,7 @@ function planWave(r) {
   }
   const pulses = list.length > 7 ? 3 : 2, per = Math.ceil(list.length / pulses);
   for (let i = 0; i < list.length; i += per) r.queue.push(list.slice(i, i + per));
-  if (r.mod === 'elite' || (land(r) ? w > 1 : r.mode === 'portal' ? w === 3 || w === 5 : r.floor % 3 === 0)) r.queue[r.queue.length - 1][0] = '*' + r.queue[r.queue.length - 1][0];
+  if (r.mod === 'elite' || (r.night ? w > 1 || land(r) : land(r) ? w > 1 : r.mode === 'portal' ? w === 3 || w === 5 : r.floor % 3 === 0)) r.queue[r.queue.length - 1][0] = '*' + r.queue[r.queue.length - 1][0];
   r.total = list.reduce((s, k) => s + MOBS[k].hp, 0);
 }
 
@@ -115,6 +115,13 @@ function stepMark(r, dt) {
   if (o.k === 0) for (const p of ps) if (!p.down) for (const q of [-1, 1]) { const z = addShadow(r, p, { b: q < 0 ? 'escudeiro' : 'perdido', atk: p.st.atk * 0.5 / p.st.shadow, hp: p.max * 1.4, role: 'melee' }, 7 + q, { x: o.x + q * 30, y: o.y, mob: 1, life: 45 }); ev(r, 'fx', 'rise', r1(z.x), r1(z.y)); }
   if (o.k === 2) for (const p of ps) if (!p.down) { p.shield = Math.max(p.shield, p.max * 0.25); p.shT = 40; }
   endWave(r);
+}
+
+// Pesadelo: de tempos em tempos o chão abre os olhos. Um embaixo de alguém, os outros em volta, com folga para sair.
+function stepNight(r, dt) {
+  if ((r.eyeT = (r.eyeT ?? 4.5) - dt) > 0) return; const ps = alive(r); if (!ps.length) return; r.eyeT = r.boss ? 8.5 : 7;
+  const t = pick(ps), o = rnd(0, TAU), n = 3 + (r.wave > 2) + (r.n > 2), dmg = curve(D.MOB_ATK, r.T) * r.ease * (1 + 0.08 * (r.n - 1));
+  for (let i = 0; i < n; i++) { const a = o + i * TAU / (n - 1), d = i ? rnd(128, 185) : 0, x = t.x + Math.cos(a) * d, y = t.y + Math.sin(a) * d; if (i && (x < 40 || x > W - 40 || y < 60 || y > H - 40)) continue; addZone(r, { k: 'c', x: clamp(x, 10, W - 10), y: clamp(y, 20, H - 10), r: i ? 50 : 58, tel: 1.45 + i * 0.12, dmg, foe: 1, col: '#ff2f5a', st: 'eye' }); }
 }
 
 function spot(r, far = 150) {
@@ -230,7 +237,8 @@ function drop(r, q, e) {
   } else if (e.boss) { if (Math.random() < 0.5) k = tierItem(t); aff = 2; }
   else if (e.elite) { if (Math.random() < 0.22 * luck) k = tierItem(t); aff = Math.random() < 0.4 ? 2 : 1; }
   else if (Math.random() < 0.012 * luck) { k = tierItem(t); aff = 1; }
-  if (r.night && k && Math.random() < 0.08) star = 1;
+  if (r.night && e.boss && r.mode === 'portal' && (q.owe || Math.random() < D.NIGHT_DROP * (1 + 0.1 * (r.n - 1)))) { const n = D.NIGHT[r.tier], s = Math.random() < D.NIGHT_GOLD ? 1 : 0; q.owe = 0; q.loot.items.push(makeItem(n, Math.random() < 0.3 ? 3 : 2, s)); ev(r, 'drop', q.id, n, r1(e.x), r1(e.y), s); }
+  if (r.night && k && Math.random() < D.NIGHT_GOLD) star = 1;
   if (k) { if (D.ITEMS[k].t === 'r') aff = Math.min(aff, 1); const it = makeItem(k, aff, star); q.loot.items.push(it); ev(r, 'drop', q.id, k, r1(e.x), r1(e.y), star); }
 }
 function tierItem(t) { const l = [...D.SHOP_W, ...D.SHOP_A].filter(k => D.ITEMS[k].r === t); return l.length ? pick(l) : pick(D.PORTAL_DROPS[t].slice(0, 3)); }
@@ -677,6 +685,7 @@ export function step(r, dt) {
     if (r.still > 0 && (r.still -= dt) <= 0) shatter(r);
     for (const e of r.en) if (r.still > 0 && e.born <= 0) { if (e.hit > 0) e.hit -= dt; } else stepEnemy(r, e, dt);
     for (let i = 0; i < r.en.length; i++) for (let j = i + 1; j < r.en.length; j++) { const a = r.en[i], b = r.en[j]; if (a.boss || b.boss) continue; const dx = a.x - b.x, dy = a.y - b.y, d = hyp(dx, dy) || 1, m = (a.r + b.r) * 0.9; if (d < m) { const k = (m - d) * 0.5 * Math.min(1, dt * 10); a.x += dx / d * k; a.y += dy / d * k; b.x -= dx / d * k; b.y -= dy / d * k; } }
+    if (r.night && r.state === 'fight' && !(r.still > 0)) stepNight(r, dt);
     stepShots(r, dt); stepZones(r, dt);
     if (r.en.some(e => e.dead)) r.en = r.en.filter(e => !e.dead);
   } else if (r.still > 0) { r.still = 0; ev(r, 'still', 0, 0, 0, 1); } else if (r.shots.length || r.zones.length) { if (r.state !== 'bossout') { r.shots = []; r.zones = []; ev(r, 'clr'); } }

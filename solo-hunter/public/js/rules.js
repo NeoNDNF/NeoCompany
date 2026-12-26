@@ -26,7 +26,7 @@ export function newSave(name = 'Caçador') {
     eq: { w: 'w0', a: 'a0', s: null, r: null },
     shadows: [], team: [], skills: { giro: 1 }, slots: ['giro', null, null],
     pots: {}, portals: {}, castles: {}, abyss: 0, codex: {},
-    stats: { kills: 0, bosses: 0, awake: 0, perfect: 0, floors: 0, fuses: 0, coop: 0, revives: 0, runs: 0, time: 0, weeks: 0 },
+    stats: { kills: 0, bosses: 0, awake: 0, perfect: 0, floors: 0, fuses: 0, coop: 0, revives: 0, runs: 0, time: 0, weeks: 0, night: 0 },
     daily: null, wk: null, ach: {}, looks: {}, flags: {},
     re: 0, past: null, col: { faca: 1, trapos: 1 }, sets: [null, null, null], ran: [], souls: [], // Renascer (e o retrato da primeira vida), coleção, conjuntos salvos, partidas já pagas e almas esperando o "Desperte!"
     look: { skin: 2, hair: 1, hairc: 0, hood: 1, cape: 1, capec: 0, mark: 0, eye: 0, fit: 0, ws: 0, au: 0, gate: 0, shc: 0, tw: '', ta: '' },
@@ -79,7 +79,7 @@ export function cleanSave(raw, name) {
   for (const k in D.CASTLES) if (raw.castles?.[k]) S.castles[k] = int(raw.castles[k], 0, D.CASTLES[k].floors, 0);
   S.abyss = int(raw.abyss, 0, 999, 0);
   for (const k in raw.codex || {}) if (Object.hasOwn(D.MOBS, k) || Object.hasOwn(BOSSES, k)) S.codex[k] = int(raw.codex[k], 0, 1e7, 0);
-  for (const k in S.stats) S.stats[k] = int(raw.stats?.[k], 0, 1e9, 0);
+  for (const k in S.stats) S.stats[k] = int(raw.stats?.[k], 0, 1e9, 0); S.stats.night = Math.max(S.stats.night, nightWins(S));
   for (const a of D.ACHS) if (raw.ach?.[a[0]]) S.ach[a[0]] = 1;
   if (raw.daily && typeof raw.daily.d === 'string' && Array.isArray(raw.daily.q)) S.daily = { d: raw.daily.d.slice(0, 12), q: raw.daily.q.filter(q => q && Object.hasOwn(D.QUESTS, q.k)).slice(0, 3).map(q => ({ k: q.k, i: int(q.i, 0, 2, 0), n: int(q.n, 0, 1e5, 0), done: q.done ? 1 : 0 })), bonus: raw.daily.bonus ? 1 : 0 };
   const W = raw.wk; if (W && Number.isInteger(W.w) && Array.isArray(W.q)) S.wk = { w: W.w, q: W.q.filter(q => q && Object.hasOwn(D.WEEKLY, q.k)).slice(0, 3).map(q => ({ k: q.k, n: int(q.n, 0, 1e6, 0), done: q.done ? 1 : 0 })), bonus: W.bonus ? 1 : 0, ms: int(W.ms, 0, 36e5, 0), pay: W.pay ? 1 : 0 };
@@ -136,6 +136,7 @@ export function derive(S) {
   const x = { atk: 0, crit: 0, critd: 0, aspd: 0, hp: 0, cdr: 0, shadow: 0, spd: 0, cash: 0, exp: 0, ls: 0, def: 0, taken: 0, regen: 0, dodge: 0, boon: 0 };
   for (const i of [w, a, s2, r]) if (i) for (const [k, v] of i.aff) x[k] += v;
   if (r) for (const k in ITEMS[r.k].fx) x[k] += ITEMS[r.k].fx[k] * (k === 'dodge' || k === 'boon' || k === 'taken' ? 1 : 1 + 0.06 * r.plus);
+  if (w) for (const k in ITEMS[w.k].fx || {}) x[k] += ITEMS[w.k].fx[k];
   const set = setBonus(S); for (const q of set) for (const b of q.on) for (const k in b) x[k] += b[k];
   const re = D.RE[S.re || 0];
   const team = S.team.map(id => S.shadows.find(z => z.id === id)).filter(Boolean);
@@ -385,7 +386,14 @@ export function claimQuest(S, i) {
   if (!S.daily.bonus && S.daily.q.every(z => z.done)) { S.daily.bonus = 1; S.gems += 30; }
   return g;
 }
-export const achVal = (S, a) => a[3] === 'rank' ? S.re ? Math.max(D.TOP, S.rank) : S.rank : a[3] === 'trono' ? S.flags.trono ? 1 : 0 : a[3] === 'abyss' ? S.abyss : a[3] === 're' ? S.re : a[3] === 'col' ? Object.keys(S.col).length : S.stats[a[3]];
+// ---------- Pesadelo ----------
+export const nightWins = S => Object.values(S.portals).reduce((a, p) => a + (p.n || 0), 0);
+export const canNight = (S, i) => (S.portals[i]?.c || 0) > 0; // só depois de vencer a região acordado
+export const hasLive = (S, i) => S.inv.some(z => z.k === D.NIGHT[i]);
+export const nightLeft = (S, i) => D.NIGHT_SURE - (S.portals[i]?.n || 0) % D.NIGHT_SURE; // vitórias até a arma garantida
+export const nightOwe = (S, i) => nightLeft(S, i) === 1 && !hasLive(S, i);
+export const nights = S => Object.keys(S.portals).filter(i => canNight(S, i)).map(Number);
+export const achVal = (S, a) => a[3] === 'rank' ? S.re ? Math.max(D.TOP, S.rank) : S.rank : a[3] === 'trono' ? S.flags.trono ? 1 : 0 : a[3] === 'abyss' ? S.abyss : a[3] === 're' ? S.re : a[3] === 'live' ? D.NIGHT.filter(k => S.col[k]).length : a[3] === 'col' ? Object.keys(S.col).length : S.stats[a[3]];
 export function claimAch(S, k) { const a = D.ACHS.find(z => z[0] === k); if (!a || S.ach[k] || achVal(S, a) < a[4]) return 0; S.ach[k] = 1; S.gems += a[5]; return a[5]; }
 export const pending = S => (S.daily?.q.filter(q => !q.done && q.n >= questGoal(q)).length || 0) + (S.wk?.q.filter(q => !q.done && q.n >= D.WEEKLY[q.k][1]).length || 0) + D.ACHS.filter(a => !S.ach[a[0]] && achVal(S, a) >= a[4]).length;
 

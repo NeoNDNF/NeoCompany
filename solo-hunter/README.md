@@ -53,6 +53,7 @@ Abra <http://localhost:8080>. Sem `DATABASE_URL`, as contas ficam no arquivo `da
 | `public/js/rules.js` | Níveis, loja, fusão, missões e validação do progresso |
 | `public/js/engine.js` | A luta. O mesmo código roda no celular e no servidor |
 | `public/js/sprites.js`, `gear.js` | Desenho de personagens, criaturas e equipamentos |
+| `public/js/night.js`, `dream.js` | Pesadelo: as armas vivas e tudo o que muda na tela e na luta |
 | `public/js/lives.js`, `throne.js`, `lands.js`, `beyond.js` | Renascer, história e desenhos do Outro Lado |
 | `public/js/i18n.js`, `en.js` | Idiomas. O jogo é escrito em português e `en.js` tem uma linha por texto: `português\|inglês`. Texto sem tradução aparece em português |
 | `public/js/guard.js` | Confere se os ganhos combinam com o tempo de jogo. Toda fonte nova de gems ou itens precisa entrar aqui |

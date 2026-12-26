@@ -306,6 +306,11 @@ function post(src, variant, w, h, q, ey) {
   if (!variant) return src;
   const v = mk(w, h), c = v.getContext('2d');
   if (variant === 'w' || variant === 'i') { c.drawImage(src, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = variant === 'w' ? 'rgba(255,255,255,.88)' : 'rgba(140,215,255,.62)'; c.fillRect(0, 0, w, h); return v; }
+  if (variant === 'n') { // Pesadelo: cores afundadas em carmim, contorno aceso e olhos vermelhos
+    const sil = mk(w, h), s = sil.getContext('2d'); s.drawImage(src, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#ff1f4c'; s.fillRect(0, 0, w, h); c.globalAlpha = 0.13; for (let i = 0; i < 8; i++) c.drawImage(sil, cos(i * TAU / 8) * 3.6 * q, sin(i * TAU / 8) * 3.6 * q); c.globalAlpha = 0.9; for (let i = 0; i < 8; i++) c.drawImage(sil, cos(i * TAU / 8) * 0.9 * q, sin(i * TAU / 8) * 0.9 * q); c.globalAlpha = 1;
+    const b = mk(w, h), d = b.getContext('2d'); d.drawImage(src, 0, 0); d.globalCompositeOperation = 'source-atop'; const g = d.createLinearGradient(0, h * 0.2, 0, h); g.addColorStop(0, 'rgba(40,4,28,.34)'); g.addColorStop(1, 'rgba(110,6,36,.66)'); d.fillStyle = g; d.fillRect(0, 0, w, h); c.drawImage(b, 0, 0);
+    for (const [x, y, z] of ey || []) { c.drawImage(glow('#ff1f4c', 1), x - z * 4.4, y - z * 4.4, z * 8.8, z * 8.8); c.fillStyle = '#ffe4e0'; c.beginPath(); c.ellipse(x, y, z * 1.5, z, 0.2, 0, TAU); c.fill(); } return v;
+  }
   const col = variant === 's' ? '#62f0c4' : variant === 's1' ? '#ffd35a' : variant === 's2' ? '#ff9ae8' : SHC[+variant[1]] || '#62f0c4', sil = mk(w, h), s = sil.getContext('2d'); s.drawImage(src, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = col; s.fillRect(0, 0, w, h);
   c.globalAlpha = 0.16; for (let i = 0; i < 8; i++) c.drawImage(sil, cos(i * TAU / 8) * 4 * q, sin(i * TAU / 8) * 4 * q); c.globalAlpha = 1; for (let i = 0; i < 8; i++) c.drawImage(sil, cos(i * TAU / 8) * 1.1 * q, sin(i * TAU / 8) * 1.1 * q);
   const b = mk(w, h), d = b.getContext('2d'); d.drawImage(src, 0, 0); d.globalCompositeOperation = 'source-atop'; const g = d.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(8,16,20,.8)'); g.addColorStop(0.75, 'rgba(8,20,22,.88)'); g.addColorStop(1, alpha(col, 0.55)); d.fillStyle = g; d.fillRect(0, 0, w, h);

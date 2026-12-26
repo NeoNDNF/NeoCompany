@@ -18,6 +18,10 @@ function tone(f, l, v, type = 'sine', f2 = f, t0 = 0, out = sg, at = 0.004) { co
 function hiss(l, v, f, q = 1, f2 = f, type = 'bandpass', t0 = 0, out = sg, at = 0.003) { const t = A.currentTime + t0, s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(); s.buffer = noise; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (f2 !== f) b.frequency.exponentialRampToValueAtTime(f2, t + l); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + l); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * 0.4); s.stop(t + l + 0.02); }
 const r = (a, b) => a + Math.random() * (b - a);
 const FX = {
+  // Pesadelo: pálpebra que fecha, olhos que abrem no chão e a arma viva que acorda
+  lid: () => { tone(74, 0.7, 0.5, 'sine', 38); tone(311, 0.9, 0.05, 'sawtooth', 220, 0.12); tone(329, 0.9, 0.05, 'sawtooth', 233, 0.12); hiss(0.45, 0.26, 420, 0.8, 1500); },
+  eyes: () => { tone(r(200, 240), 0.55, 0.09, 'sawtooth', 420); hiss(0.22, 0.16, 900, 3, 2400); tone(58, 0.4, 0.3, 'sine', 44); },
+  rise: () => { [110, 155.6, 220, 311, 440].forEach((f, i) => { tone(f, 1.7, 0.1, 'sawtooth', f, i * 0.09); tone(f * 2, 1.4, 0.07, 'triangle', f * 2.01, i * 0.09); }); tone(52, 1.5, 0.55, 'sine', 30); hiss(1.1, 0.24, 700, 0.8, 5200); },
   tap: () => { tone(620, 0.05, 0.16, 'triangle', 880); }, back: () => tone(520, 0.07, 0.14, 'triangle', 330), deny: () => { tone(190, 0.12, 0.2, 'square', 140); tone(150, 0.16, 0.16, 'square', 110, 0.09); },
   buy: () => { tone(880, 0.09, 0.2, 'triangle'); tone(1320, 0.16, 0.2, 'triangle', 1320, 0.07); hiss(0.05, 0.12, 6000); }, equip: () => { hiss(0.09, 0.3, 2600, 3, 5200); tone(310, 0.12, 0.2, 'triangle', 480); },
   forge: () => { for (const t of [0, 0.16]) { hiss(0.12, 0.42, 3600, 6, 2400, 'bandpass', t); tone(1180, 0.3, 0.16, 'triangle', 1140, t); tone(1777, 0.22, 0.08, 'sine', 1700, t); } }, fuse: () => { tone(200, 0.7, 0.24, 'sawtooth', 900); hiss(0.7, 0.2, 700, 2, 6000); [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.5, 0.17, 'triangle', f, 0.55 + i * 0.07)); },
@@ -43,6 +47,8 @@ export function sfx(n) { if (!A || A.state !== 'running' || vol.sfx <= 0 || !FX[
 // ---------- música: sequenciador de 16 passos com harmonia menor ----------
 const N = s => 440 * Math.pow(2, (s - 69) / 12);
 const SONGS = {
+  // Pesadelo: coração batendo, trítono e sino
+  night: { bpm: 116, root: 38, prog: [[0, 3, 6, 12], [0, 3, 6, 13], [1, 4, 7, 13], [-1, 2, 6, 11], [0, 3, 6, 12], [3, 6, 9, 15], [1, 5, 8, 11], [-1, 2, 5, 11]], pad: 0.04, arp: [0, 2, 3, 2, 1, 3, 2, 3], arpV: 0.034, bass: [1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], bv: 0.19, k: [1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0], s: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], h: [0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 1], lead: 1, bell: 1 },
   menu: { bpm: 72, root: 50, prog: [[0, 3, 7, 10], [-4, 0, 3, 8], [-2, 2, 5, 10], [-5, -1, 2, 7]], pad: 0.05, arp: [0, 2, 1, 3, 2, 1, 3, 2], arpV: 0.055, bass: [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0], bv: 0.14 },
   battle: { bpm: 126, root: 45, prog: [[0, 3, 7, 12], [0, 3, 7, 12], [-4, 0, 3, 8], [-2, 2, 5, 10]], pad: 0.026, arp: [0, 1, 2, 3, 2, 1, 2, 0], arpV: 0.034, bass: [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0], bv: 0.15, k: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0], s: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1], h: [1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0] },
   boss: { bpm: 148, root: 43, prog: [[0, 3, 7, 12], [1, 5, 8, 13], [0, 3, 7, 12], [-2, 1, 5, 10], [-4, 0, 3, 8], [-4, 0, 3, 8], [-5, -1, 2, 7], [-5, -1, 2, 7]], pad: 0.034, arp: [3, 0, 2, 0, 3, 1, 2, 0], arpV: 0.04, bass: [1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1], bv: 0.18, k: [1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1], s: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1], h: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], lead: 1 },

@@ -2,6 +2,7 @@
 import * as S from './sprites.js';
 import { tear } from './throne.js';
 import * as D from './data.js';
+import { nightLand } from './dream.js';
 import { AURAS, AU, WS, skinWeapon } from './style.js';
 const TAU = Math.PI * 2, { sin, cos, min, max } = Math;
 
@@ -101,8 +102,8 @@ export function camp(c, w, h, t, card, team, tier) {
 }
 
 // palco do grupo no lobby
-export function stage(c, w, h, t, cards, tier) {
-  S.landscape(c, w, h, tier, t); c.fillStyle = 'rgba(8,14,18,.35)'; c.fillRect(0, 0, w, h); const n = 4, gy = h * 0.86;
+export function stage(c, w, h, t, cards, tier, night) {
+  (night ? nightLand : S.landscape)(c, w, h, tier, t); c.fillStyle = 'rgba(8,14,18,.35)'; c.fillRect(0, 0, w, h); const n = 4, gy = h * 0.86;
   for (let i = 0; i < n; i++) { const x = w * (0.14 + i * 0.24), y = gy + (i % 2 ? 0 : 7); c.fillStyle = 'rgba(8,14,18,.72)'; c.beginPath(); c.ellipse(x, y + 3, w * 0.105, h * 0.052, 0, 0, TAU); c.fill(); c.strokeStyle = cards[i] ? (cards[i].ready ? '#62f0c4' : '#ffc24d') : 'rgba(243,236,219,.3)'; c.lineWidth = 2; if (!cards[i]) c.setLineDash([5, 5]); c.stroke(); c.setLineDash([]); if (cards[i]) hunterBig(c, x - 5, y, min(w / 215, h / 98), cards[i], t + i, 1); }
 }
 export function portrait(c, w, h, card, t = 0) {

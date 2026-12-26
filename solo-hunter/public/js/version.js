@@ -3,6 +3,18 @@
 // Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
 export const NEWS = [
   {
+    v: '3.1.0', d: '26/12/2026', t: 'Olhos abertos',
+    l: [
+      ['Novo', 'O Pesadelo virou outro mundo: ao tocar na aba, a tela inteira muda, e a luta ganhou chão, inimigos, bosses e música próprios.'],
+      ['Novo', 'Catorze armas vivas, uma por região, que só existem no Pesadelo. São 12% de chance por vitória, e a décima vitória na região garante a arma para quem ainda não tem.'],
+      ['Novo', 'Pesadelo em grupo: escolha ao criar a sala ou toque em Grupo dentro do portal. Todos precisam ter vencido a região no Normal.'],
+      ['Novo', 'Três conquistas novas, cada uma com um título.'],
+      ['Mudou', 'No Pesadelo o chão abre os olhos. Saia de cima antes que pisquem.'],
+      ['Melhor', 'O portal agora mostra tudo o que o Pesadelo rende a mais, e o poder recomendado ficou honesto.'],
+      ['Corrigido', 'O código de recuperação da conta é aceito com ou sem traços, espaços e letras maiúsculas.']
+    ]
+  },
+  {
     v: '3.0.0', d: '25/12/2026', t: 'Três vidas', big: 1,
     hi: [['phoenix', 'Dois Renascer', 'Bônus para sempre'], ['crown', 'O Outro Lado', 'Cinco regiões'], ['skull', 'Boss da semana', 'Corra pelo melhor tempo'], ['star', 'Vestiário', 'Trajes, asas e efeitos']], // só em atualização grande: destaque no painel
     l: [
@@ -76,4 +88,4 @@ export const NEWS = [
     ]
   }
 ];
-export const VERSION = NEWS[0].v, NET = 3;
+export const VERSION = NEWS[0].v, NET = 4;

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { openStore } from './store.js';
 import { hashPass, checkPass, sha, newToken, newRecovery, readCode, limiter, certify, certTime } from './auth.js';
-import { newSave, cleanSave, publicCard, week, weekEnd } from '../public/js/rules.js';
+import { newSave, cleanSave, publicCard, week, weekEnd, nights } from '../public/js/rules.js';
 import { guard, rewind, coSum, WEEK_MIN, CREDIT_MAX, BURST, LOOSE_MAX } from '../public/js/guard.js';
 import { SERVERS } from '../public/js/data.js';
 import { pack } from './zip.js';
@@ -107,7 +107,7 @@ wss.on('connection', (ws, q) => {
   ws.on('message', async m => {
     if (++n > 90) return ws.close(4008); let d; try { d = JSON.parse(m); } catch { return; } if (!d || typeof d !== 'object') return;
     try {
-      if (!c) { if (d.t !== 'hi' || busy) return; busy = true; if (d.n !== NET) { clearTimeout(kill); ws.send(JSON.stringify({ t: 'bye', m: 'O jogo foi atualizado. Feche e abra de novo para jogar em grupo' })); return ws.close(4001); } const u = await auth(String(d.token || '')); clearTimeout(kill); if (ws.readyState !== 1) return; c = { id: u.id, ws, realm: SERVERS.some(s => s.id === d.realm) ? d.realm : SERVERS[0].id, card: publicCard(cleanSave(JSON.parse(u.save), u.name)), room: null, ready: false, zip: d.z && process.env.ZIP !== '0' ? pack(ws) : null }; ws.send(JSON.stringify({ t: 'hi', id: c.id, realm: c.realm, rooms: list(c.realm), pop: population() })); attach(c); return; }
+      if (!c) { if (d.t !== 'hi' || busy) return; busy = true; if (d.n !== NET) { clearTimeout(kill); ws.send(JSON.stringify({ t: 'bye', m: 'O jogo foi atualizado. Feche e abra de novo para jogar em grupo' })); return ws.close(4001); } const u = await auth(String(d.token || '')); clearTimeout(kill); if (ws.readyState !== 1) return; const S = cleanSave(JSON.parse(u.save), u.name); c = { id: u.id, ws, realm: SERVERS.some(s => s.id === d.realm) ? d.realm : SERVERS[0].id, card: publicCard(S), nights: nights(S), room: null, ready: false, zip: d.z && process.env.ZIP !== '0' ? pack(ws) : null }; ws.send(JSON.stringify({ t: 'hi', id: c.id, realm: c.realm, rooms: list(c.realm), pop: population() })); attach(c); return; }
       await onMessage(c, d, store);
     } catch (e) { if (e.code === 401) ws.close(4004); else console.error('ws', e); }
   });

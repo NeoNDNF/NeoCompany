@@ -1821,4 +1821,68 @@ Cinco habilidades do Outro Lado, uma por senhor vencido, cada uma mais forte que
 Do Mercado dos Ossos em diante os inimigos têm um pouco mais de vida, para acompanhar as habilidades novas.|From the Bone Market onward enemies have a little more health, to keep up with the new skills.
 Use o código que apareceu quando você criou a conta. Se já trocou a senha antes, vale o código mais novo.|Use the code you got when you created the account. If you already changed your password before, use the newest code.
 O código de recuperação tem 16 letras e números|The recovery code has 16 letters and numbers
+Mordida da Rainha|Queen's Bite
+Um dente dela. Ainda morde.|One of her teeth. It still bites.
+Língua do Brejo|Bog Tongue
+Lambe os lábios quando sente medo. O seu, inclusive.|It licks its lips when it smells fear. Yours included.
+Mandíbula do Cânion|Canyon Jaw
+Os orcs contavam que o cânion era uma boca. Era.|The orcs said the canyon was a mouth. It was.
+A Insone|The Sleepless
+Não fecha os olhos desde o próprio enterro.|It hasn't closed its eyes since its own funeral.
+Guelra Abissal|Abyssal Gill
+Recarga 4% mais rápida|4% faster cooldowns
+Fora da água ela respira você.|Out of the water, it breathes you.
+Serafim Cego|Blind Seraph
+Arrancaram os olhos dele. Ele fez outros, nas asas.|They took his eyes. He grew new ones, on his wings.
+Estômago de Cinzas|Belly of Ash
+Comeu um império e continua com fome.|It ate an empire and is still hungry.
+Cura 1% da vida a cada abate|Heals 1% of health per kill
+Cada semente é um olho. Todas olham para você.|Every seed is an eye. All of them are looking at you.
+A Pupila|The Pupil
+O Nada tinha um olho só. Agora é seu.|The Naught had a single eye. Now it's yours.
+Remorso|Remorse
+As mãos de quem você não salvou. Elas ajudam a segurar.|The hands of those you didn't save. They help you hold on.
+Espinha do Devedor|Debtor's Spine
+O Mercador cobrou até o último osso.|The Merchant collected down to the last bone.
+Enguia de Vidro|Glass Eel
+Dá para ver o que ela comeu por último.|You can see what it ate last.
+Coração de Corda|Clockwork Heart
+Recarga 8% mais rápida|8% faster cooldowns
+Bate uma vez por hora. Nunca atrasa.|It beats once an hour. It is never late.
+O Último Pesadelo|The Last Nightmare
+O sonho que todos os outros sonham.|The dream every other dream is having.
+Durma com um olho aberto|Sleep with one eye open
+Vença {} Pesadelos|Beat {} Nightmares
+Insone|Sleepless
+Devorador de pesadelos|Nightmare eater
+Devorador de Pesadelos|Nightmare Eater
+Arsenal que respira|A breathing arsenal
+Tenha 5 armas vivas diferentes|Own 5 different living weapons
+Domador de Horrores|Horror Tamer
+Arma viva|Living weapon
+Uma arma viva acordou|A living weapon awoke
+Já é sua|Already yours
+por vitória|per win
+Garantida em {} vitórias|Guaranteed in {} wins
+Garantida na próxima vitória|Guaranteed on your next win
+cash, EXP e essência|cash, XP and essence
+chance de equipamento|gear drop chance
+dele já vem dourado|of it comes golden
+O que espera lá dentro|What waits inside
+Inimigos quase um rank acima, com elites em quase toda onda. De tempos em tempos o chão abre os olhos: saia de cima antes que pisquem.|Enemies almost a rank higher, with elites in nearly every wave. Now and then the floor opens its eyes: step off before they blink.
+Vença {} uma vez no Normal para o Pesadelo abrir.|Beat {} once on Normal to open the Nightmare.
+Só entra quem já venceu {} no Normal. Cada um tem a própria chance de levar a arma viva.|Only hunters who have beaten {} on Normal can join. Each one has their own chance at the living weapon.
+Vença esta região uma vez no Normal para abrir o Pesadelo.|Beat this region once on Normal to open the Nightmare.
+Pesadelo: vença {} no Normal primeiro|Nightmare: beat {} on Normal first
+{} ainda não venceu esta região no Normal|{} hasn't beaten this region on Normal yet
+Alguém do grupo ainda não venceu esta região no Normal|Someone in the group hasn't beaten this region on Normal yet
+Olhos abertos|Eyes wide open
+O Pesadelo virou outro mundo: ao tocar na aba, a tela inteira muda, e a luta ganhou chão, inimigos, bosses e música próprios.|The Nightmare is now another world: tap the tab and the whole screen changes, and fights have their own floor, enemies, bosses and music.
+Catorze armas vivas, uma por região, que só existem no Pesadelo. São 12% de chance por vitória, e a décima vitória na região garante a arma para quem ainda não tem.|Fourteen living weapons, one per region, found only in the Nightmare. There's a 12% chance per win, and your tenth win in a region guarantees the weapon if you don't have it yet.
+Pesadelo em grupo: escolha ao criar a sala ou toque em Grupo dentro do portal. Todos precisam ter vencido a região no Normal.|Group Nightmares: pick it when creating a room or tap Group inside the portal. Everyone must have beaten the region on Normal.
+No Pesadelo o chão abre os olhos. Saia de cima antes que pisquem.|In the Nightmare the floor opens its eyes. Step off before they blink.
+Três conquistas novas, cada uma com um título.|Three new achievements, each with a title.
+O portal agora mostra tudo o que o Pesadelo rende a mais, e o poder recomendado ficou honesto.|The portal now shows everything extra the Nightmare pays, and the recommended power is honest.
+O código de recuperação da conta é aceito com ou sem traços, espaços e letras maiúsculas.|The account recovery code is accepted with or without dashes, spaces and capital letters.
+tentativas|tries
 `;

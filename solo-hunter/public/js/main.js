@@ -45,7 +45,7 @@ function logo(t) {
   c.restore();
 }
 let logoT = 0;
-painters.stage = (g, W, H, tier, t) => { const r = net.room; lobbyStage(g, W, H, t, r ? r.m.map(m => ({ ...m.card, ready: m.ready })) : [{ ...card(), ready: 1 }], +tier || 0); };
+painters.stage = (g, W, H, tier, t, code, nm) => { const r = net.room; lobbyStage(g, W, H, t, r ? r.m.map(m => ({ ...m.card, ready: m.ready })) : [{ ...card(), ready: 1 }], +tier || 0, nm); };
 
 function frame(n) {
   requestAnimationFrame(frame); const dt = Math.min(0.05, (n - last) / 1000 || 0); last = n; T += dt; poll();

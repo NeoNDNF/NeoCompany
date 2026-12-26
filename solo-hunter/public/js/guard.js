@@ -42,7 +42,7 @@ export const noteText = n => n?.length ? 'Ajustamos um valor que não bateu com 
 // Teto do bônus de EXP ou cash que este caçador consegue vestir, fora o do Renascer.
 function bonus(S, k) {
   const top = (a, n) => a.sort((x, y) => y - x).slice(0, n).reduce((x, y) => x + y, 0), aff = t => S.inv.filter(i => ITEMS[i.k].t === t).map(i => i.aff.reduce((s, a) => s + (a[0] === k ? a[1] : 0), 0));
-  return 1 + (top(S.inv.filter(i => ITEMS[i.k].t === 'r').map(i => (ITEMS[i.k].fx[k] || 0) * (1 + 0.06 * i.plus)), 1) + top(aff('w'), 2) + top(aff('a'), 1) + top(aff('r'), 1)
+  return 1 + (top(S.inv.filter(i => ITEMS[i.k].t === 'r').map(i => (ITEMS[i.k].fx[k] || 0) * (1 + 0.06 * i.plus)), 1) + top(S.inv.map(i => ITEMS[i.k].live && ITEMS[i.k].fx[k] || 0), 1) + top(aff('w'), 2) + top(aff('a'), 1) + top(aff('r'), 1)
     + top(S.shadows.filter(z => BOSSES[z.b].aura?.[0] === k).map(R.auraVal), 6) + Math.max(0, ...D.SETS.map(z => (z.b2[k] || 0) + (z.b3[k] || 0)))) / 100;
 }
 const many = L => { const o = {}; for (const z of L || []) o[z.b] = (o[z.b] || 0) + 1; return o; };
@@ -82,7 +82,7 @@ function limits(P, S, t, x, cut) {
   const { co, dt } = x, m = t / MIN, st = S.stats, p0 = P.stats, over = (o, k, max, n) => { if (o[k] > max) { cut(n); o[k] = Math.max(0, max); } };
   // contadores: só sobem dentro do tempo
   for (const [k, c] of [['kills', co.kills], ['bosses', co.bosses.length + (co.won || 0)], ['floors', co.floors], ['perfect', co.perfect], ['revives', co.revives], ['time', co.secs], ['runs', co.n], ['coop', co.n], ['fuses', 0]]) if (k !== 'time' || !x.loose) over(st, k, p0[k] + Math.floor(LIM[k] * m) + c, 'conta');
-  over(st, 'weeks', p0.weeks + dt.pays, 'conta');
+  over(st, 'night', p0.night + Math.floor(LIM.portals * m) + co.n, 'conta'); over(st, 'weeks', p0.weeks + dt.pays, 'conta');
   const dK = Math.max(0, st.kills - p0.kills), dB = Math.max(0, st.bosses - p0.bosses), 
     // almas: as que já esperavam no save anterior viram sombra ou recompensa sem tempo novo; as novas dividem com as sombras o teto de bosses
     sN = many(P.souls), sS = many(S.souls), freed = {}; for (const b in sN) freed[b] = Math.max(0, sN[b] - (sS[b] || 0));

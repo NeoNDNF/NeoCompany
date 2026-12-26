@@ -2,6 +2,7 @@
 // metal polido, gravação, gemas, runas acesas e, do rank A em diante, aura animada.
 import { ITEMS } from './data.js';
 import { ARTS, ARMS, RELS, CHEST, SHOULDER, backFx, bodyFx } from './forge.js';
+import { NARTS } from './night.js';
 const TAU = Math.PI * 2, { sin, cos, abs, max, min, PI } = Math, INK = '#0c1216';
 const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const al = (c, a) => `rgba(${hx(c).join(',')},${a})`, dk = (c, t) => mix(c, '#0a0f16', t), lt = (c, t) => mix(c, '#ffffff', t);
@@ -94,7 +95,7 @@ export const ART = {
     for (const [r, k] of [[9.6, dk(a, 0.45)], [7.4, dk(a, 0.18)], [5, a], [2.6, lt(a, 0.35)]]) { c.fillStyle = k; c.strokeStyle = INK; c.lineWidth = 1; for (let i = 0; i < 6; i++) { const q = i * TAU / 6 + r * 0.7; c.beginPath(); c.ellipse(2 + cos(q) * r * 0.55, sin(q) * r * 0.55, r * 0.62, r * 0.46, q + 1.2, 0, TAU); c.fill(); c.stroke(); } } gem(c, 2, 0, 1.9, '#ffe27a'); pommel(c, -20.6, '#6a8a3c', 2.8, a); aura(c, 'petala', t, 6, 62, a, 12); },
   punhais: (c, a, b, t) => { halo(c, 20, 0, 34, a, 0.66); grip(c, -11, 2, '#150e26', a, 3.6); metal(c, 'M4 -7C18 -14 34 -10 52 4C38 0 30 1 24 5C18 9 10 8 4 5z', '#2b1d4a', { y0: -11, y1: 7 }); metal(c, 'M10 -5C20 -9 31 -7 43 0C32 -2 25 -1 20 2C16 4 12 3 9 2z', a, { y0: -8, y1: 3, lw: 0.9 }); line(c, 'M6 -7.6C19 -13 34 -9.6 49 2.4', '#efe2ff', 1.3); line(c, 'M13 -3L20 -5L18 -1L26 -3.4', '#ffffff', 1.1); for (const d of [1, -1]) metal(c, `M2 ${2 * d}C-6 ${7 * d} -7 ${14 * d} 1 ${19 * d}C-1 ${13 * d} 3 ${10 * d} 8 ${8 * d}L6 ${2 * d}z`, '#2b1d4a', { y0: -17, y1: 17, lw: 1.3 }); flat(c, 'M-2 -4.6L0 -9L3 -5.4L6 -9.6L7 -4z', GOLD, 1); gem(c, 3, 0, 3.7, a); metal(c, 'M-11 0L-15 -5L-22 0L-15 5z', GOLD, { y0: -5, y1: 5, lw: 1.2 }); aura(c, 'sombra', t, 6, 50, a, 9); aura(c, 'estrela', t, 4, 50, '#d9c4ff', 10); }
 };
-Object.assign(ART, ARTS);
+Object.assign(ART, ARTS, NARTS);
 export const WSCALE = 0.92;
 export function drawWeapon(c, key, star = 0, t = 0) { const i = ITEMS[key] || ITEMS.ferro; if (star) halo(c, 28, 0, 40, star === 1 ? '#ffc83d' : '#ff8ae0', 0.6); const m = i.cls === 'katana'; if (m) { c.save(); c.scale(1, -1); MIR = true; } (ART[key] || ART.ferro)(c, i.c1, i.c2, t); if (m) { c.restore(); MIR = false; } if (star) aura(c, 'estrela', t + 3, 0, 48, star === 1 ? '#ffd35a' : '#ff9ae8', 12); }
 export const animated = k => ITEMS[k] && ITEMS[k].r >= 3 && ITEMS[k].t === 'w';
@@ -190,9 +191,17 @@ export const REL = {
 };
 Object.assign(REL, RELS);
 // ícone para inventário, loja e fichas
+// Arma viva tem forma livre: mede o desenho uma vez e enquadra pelo que ele ocupa de verdade.
+const FIT = {};
+function fit(key, turn) {
+  if (FIT[key]) return FIT[key]; const n = 300, v = document.createElement('canvas'); v.width = v.height = n; const d = v.getContext('2d', { willReadFrequently: true }); d.translate(n / 2, n / 2); d.rotate(turn); drawWeapon(d, key, 0, 0); const p = d.getImageData(0, 0, n, n).data; let a = n, b = n, x1 = 0, y1 = 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (p[(y * n + x) * 4 + 3] > 215) { if (x < a) a = x; if (x > x1) x1 = x; if (y < b) b = y; if (y > y1) y1 = y; }
+  return FIT[key] = [(a + x1) / 2 - n / 2, (b + y1) / 2 - n / 2, Math.max(x1 - a, y1 - b) || 90];
+}
 export function drawItem(c, key, s, star = 0, t = 0) {
   const i = ITEMS[key]; c.save(); c.translate(s / 2, s / 2);
-  if (i.t === 'w') { const L = { adaga: [9, 48], espada: [18, 62], katana: [20, 66], foice: [10, 88], lanca: [20, 104], marreta: [16, 78] }[i.cls], k = s / (L[1] + (i.r >= 9 ? (i.cls === 'lanca' ? 16 : i.r > 12 ? 34 : 24) : i.r >= 8 && i.cls !== 'foice' ? 28 : i.r >= 6 ? 14 : 4)); c.rotate(i.cls === 'foice' ? -PI / 2 + 0.35 : -PI / 4); c.scale(k, k); c.translate(-L[0], i.cls === 'foice' ? -12 : 0); drawWeapon(c, key, star, t); }
+  if (i.live) { const a = i.cls === 'foice' ? -PI / 2 + 0.35 : -PI / 4, [x, y, m] = fit(key, a), k = s * 0.88 / m; c.scale(k, k); c.translate(-x, -y); c.rotate(a); drawWeapon(c, key, star, t); }
+  else if (i.t === 'w') { const L = { adaga: [9, 48], espada: [18, 62], katana: [20, 66], foice: [10, 88], lanca: [20, 104], marreta: [16, 78] }[i.cls], k = s / (L[1] + (i.r >= 9 ? (i.cls === 'lanca' ? 16 : i.r > 12 ? 34 : 24) : i.r >= 8 && i.cls !== 'foice' ? 28 : i.r >= 6 ? 14 : 4)); c.rotate(i.cls === 'foice' ? -PI / 2 + 0.35 : -PI / 4); c.scale(k, k); c.translate(-L[0], i.cls === 'foice' ? -12 : 0); drawWeapon(c, key, star, t); }
   else if (i.t === 'a') { const wide = ARM[key]?.crown ? 62 : /vidro|esquadro|concha|brasa/.test(ARM[key]?.o) ? 58 : 46, k = s / wide; c.scale(k, k); c.translate(-1, wide > 50 ? 26 : 21); if (star) halo(c, 0, -20, 26, star === 1 ? '#ffc83d' : '#ff8ae0', 0.7); armorBack(c, key, i.c1, i.c2, t); pauldron(c, key, i.c1, i.c2, -1, t); armorBody(c, key, i.c1, i.c2, 0); pauldron(c, key, i.c1, i.c2, 1, t); }
   else { const k = s / 74; c.scale(k, k); if (star) halo(c, 0, 0, 36, '#ffc83d', 0.7); REL[key](c, t); }
   c.restore();

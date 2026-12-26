@@ -50,6 +50,7 @@ export const CLASSES = {
 };
 const W = (k, n, r, cls, atk, price, c1, c2, src) => ({ k, t: 'w', n, r, cls, atk, price, c1, c2, src });
 const A = (k, n, r, def, price, c1, c2, src) => ({ k, t: 'a', n, r, def, price, c1, c2, src });
+const N = (k, n, r, cls, atk, price, c1, c2, desc, fx, say) => ({ ...W(k, n, r, cls, atk, price, c1, c2, 'Pesadelo'), live: 1, desc, fx, say });
 const list = [
   W('faca', 'Faca Enferrujada', 0, 'adaga', 6, 0, '#a08d78', '#6b4a35', 'Início'),
   W('ferro', 'Espada de Ferro', 0, 'espada', 9, 80, '#c6d0d4', '#5d6d75'),
@@ -107,6 +108,22 @@ const list = [
   W('tronop', 'Trono Partido', 13, 'marreta', 14600, 4.8e8, '#e8d0c8', '#2a0f18'),
   W('primeiram', 'Primeira Morte', 13, 'katana', 15600, 5.2e8, '#ff2f4a', '#0c0608', 'Trono Vazio'),
   W('linhagem', 'Fim da Linhagem', 13, 'foice', 15600, 5.2e8, '#ff5a4a', '#14080c', 'Trono Vazio'),
+
+  // ---- Pesadelo: armas vivas, uma por região. fx: o instinto dela, que só vale na mão principal ----
+  N('mordida', 'Mordida da Rainha', 0, 'adaga', 27, 900, '#b4ee62', '#35561c', '+8% de dano crítico', { critd: 8 }, 'Um dente dela. Ainda morde.'),
+  N('lingua', 'Língua do Brejo', 1, 'foice', 49, 3400, '#ff7f9e', '#2c5a44', '+5% de vida', { hp: 5 }, 'Lambe os lábios quando sente medo. O seu, inclusive.'),
+  N('mandibula', 'Mandíbula do Cânion', 2, 'marreta', 91, 11000, '#ffd9a0', '#7a3a1c', '+4% de dano', { atk: 4 }, 'Os orcs contavam que o cânion era uma boca. Era.'),
+  N('insone', 'A Insone', 3, 'katana', 152, 33000, '#b9ccff', '#2a3366', '+4% de chance crítica', { crit: 4 }, 'Não fecha os olhos desde o próprio enterro.'),
+  N('guelra', 'Guelra Abissal', 4, 'lanca', 270, 92000, '#7fe9ff', '#123e6a', 'Recarga 4% mais rápida', { cdr: 4 }, 'Fora da água ela respira você.'),
+  N('serafim', 'Serafim Cego', 5, 'espada', 428, 260000, '#fff0c0', '#7a5a8a', '+5% de chance crítica', { crit: 5 }, 'Arrancaram os olhos dele. Ele fez outros, nas asas.'),
+  N('fornalha', 'Estômago de Cinzas', 6, 'marreta', 756, 760000, '#ff8a3a', '#2c1c1e', '+5% de dano', { atk: 5 }, 'Comeu um império e continua com fome.'),
+  N('maeraiz', 'Mãe das Raízes', 7, 'foice', 1125, 2200000, '#c4e86a', '#4a3020', 'Cura 1% da vida a cada abate', { ls: 1 }, 'Cada semente é um olho. Todas olham para você.'),
+  N('pupila', 'A Pupila', 8, 'adaga', 1730, 6200000, '#f4f0ff', '#0b0b12', '+18% de dano crítico', { critd: 18 }, 'O Nada tinha um olho só. Agora é seu.'),
+  N('remorso', 'Remorso', 9, 'espada', 2650, 17e6, '#ffb09a', '#4a1722', '+6% de dano', { atk: 6 }, 'As mãos de quem você não salvou. Elas ajudam a segurar.'),
+  N('espinha', 'Espinha do Devedor', 10, 'lanca', 4160, 41e6, '#ffe2a0', '#3a1c4a', '+15% de cash', { cash: 15 }, 'O Mercador cobrou até o último osso.'),
+  N('enguia', 'Enguia de Vidro', 11, 'katana', 6600, 100e6, '#b8fbff', '#1d5a78', '+6% de velocidade de ataque', { aspd: 6 }, 'Dá para ver o que ela comeu por último.'),
+  N('decorda', 'Coração de Corda', 12, 'marreta', 10500, 2.5e8, '#ffd884', '#7a1c34', 'Recarga 8% mais rápida', { cdr: 8 }, 'Bate uma vez por hora. Nunca atrasa.'),
+  N('pesadelo', 'O Último Pesadelo', 13, 'foice', 16900, 6.2e8, '#ff2f5a', '#0c0510', '+8% de dano e +6% de chance crítica', { atk: 8, crit: 6 }, 'O sonho que todos os outros sonham.'),
 
   A('trapos', 'Trapos de Viajante', 0, 3, 0, '#6a6258', '#3d3832', 'Início'),
   A('ferrugem', 'Armadura de Ferro Enferrujada', 0, 7, 90, '#9a7a62', '#5a3d2e'),
@@ -510,6 +527,8 @@ export const PORTAL_BOSS = [['rainha', 'goarcano', 'golem'], ['cobra', 'jacare',
   ['colosso', 'estandarteb', 'capita'], ['gulosa', 'leiloeiro', 'mercador'], ['levvidro', 'maemedusa', 'rainhar'], ['relojoeira', 'torre', 'arqverd'], ['legiaoa', 'carrasco']];
 // arma, arma, armadura, relíquia
 export const PORTAL_DROPS = [...SETS.slice(0, 9), ...SETS.slice(11, 16)].map(z => z.p);
+// Pesadelo: a arma viva de cada região, a chance por boss e em quantas vitórias ela é garantida para quem não a tem
+export const NIGHT = Object.values(ITEMS).filter(i => i.live).map(i => i.k), NIGHT_DROP = 0.12, NIGHT_SURE = 10, NIGHT_GOLD = 0.08;
 export const CONQ = 8; // incursões vencidas numa região para o senhor dela aceitar o desafio
 
 export const CASTLES = {
@@ -612,6 +631,8 @@ export const ACHS = [
   ['l1', 'Colecionador', 'Tenha 30 equipamentos diferentes', 'col', 30, 200, 'Colecionador'], ['t1', 'Sem hora para dormir', 'Cace por 10 horas', 'time', 36000, 150, 'Incansável'],
   ['x1', 'De volta ao começo', 'Renasça pela primeira vez', 're', 1, 500, 'Renascido'], ['x2', 'A porta abre para você', 'Vença o Guardião e renasça pela segunda vez', 're', 2, 1000, 'Senhor do Limiar'],
   ['o1', 'A outra margem', 'Atravesse para o Outro Lado', 'rank', 9, 600, 'Invasor'], ['o2', 'Três coroas no chão', 'Vença três senhores do Outro Lado', 'rank', 12, 900, 'Quebra-Coroas'],
+  ['n1', 'Durma com um olho aberto', 'Vença 10 Pesadelos', 'night', 10, 120, 'Insone'], ['n2', 'Devorador de pesadelos', 'Vença 100 Pesadelos', 'night', 100, 500, 'Devorador de Pesadelos'],
+  ['n3', 'Arsenal que respira', 'Tenha 5 armas vivas diferentes', 'live', 5, 400, 'Domador de Horrores'],
   ['o3', 'Só um de nós', 'Vença a sua primeira vida', 'trono', 1, 2000, 'Dono do Trono']
 ];
 
