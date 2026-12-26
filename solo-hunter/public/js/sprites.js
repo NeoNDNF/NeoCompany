@@ -416,7 +416,7 @@ export function prop(c, type, r, v, b) {
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 export function landscape(c, w, h, tier, t = 0, boss = null) {
   const b = BIOMES[tier], R = rng(tier * 97 + 13), light = tier === 8;
-  const shade = sx => { if (!boss) return; const q = h / 92; c.save(); c.translate(sx, h * 0.86); c.scale(-q * 1.05, q * 1.05); const z = q > 2 ? 4 : 1, sp = sprite(boss, 1, '', z), v = silhouette(sp, light ? '#f4f1e8' : dark(b.sky[0], 0.35), boss + tier + z); const [X, U, V] = sp.b || BOX, f = sp.b ? Math.min(1, 118 / (U + V)) : 1; c.drawImage(v, -X * f, -U * f, X * 2 * f, (U + V) * f); c.restore(); };
+  const shade = sx => { if (!boss) return; const q = h / 92; c.save(); c.translate(sx, h * 0.86); c.scale(-q * 1.05, q * 1.05); const z = q > 2 ? 4 : 1, sp = sprite(boss, 1, '', z), v = silhouette(sp, light ? '#f4f1e8' : tier === 21 ? '#43297e' : dark(b.sky[0], 0.35), boss + tier + z); const [X, U, V] = sp.b || BOX, f = sp.b ? Math.min(1, 118 / (U + V)) : 1; c.drawImage(v, -X * f, -U * f, X * 2 * f, (U + V) * f); c.restore(); };
   if (hasPlan(tier)) vista(c, w, h, tier, t, R, shade); else {
   let g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, b.sky[0]); g.addColorStop(0.72, b.sky[1]); g.addColorStop(1, lite(b.sky[1], 0.2)); c.fillStyle = g; c.fillRect(0, 0, w, h);
   const sx = w * 0.68, sy = h * 0.4, sr = h * 0.27; c.drawImage(glow(light ? '#111417' : lite(b.glow, 0.4), 0.55), sx - sr * 2.6, sy - sr * 2.6, sr * 5.2, sr * 5.2);

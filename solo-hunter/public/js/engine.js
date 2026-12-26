@@ -148,7 +148,7 @@ function spawn(r, key, o = {}) {
   if (key[0] === '*') { key = key.slice(1); elite = pick(['veloz', 'blindado', 'explosivo']); }
   const m = MOBS[key], t = r.T, [x, y] = o.x != null ? [o.x, o.y] : spot(r), coHp = 1 + 0.75 * (r.n - 1), coAt = 1 + 0.08 * (r.n - 1);
   let hp = curve(D.MOB_HP, t) * m.hp * coHp * (0.5 + r.ease / 2), atk = curve(D.MOB_ATK, t) * m.atk * coAt * r.ease, spd = m.spd * rnd(0.92, 1.08), fast = 1;
-  if (r.mode === 'fuse') { hp *= D.FUSE_HARD[0]; atk *= D.FUSE_HARD[1]; }
+  if (r.mode === 'fuse') { hp *= D.FUSE_HARD[0]; atk *= D.FUSE_HARD[1]; } else if (r.mode === 'portal' && t >= D.RUI) hp *= D.FAR_HP;
   if (r.mod === 'colossal') hp *= 2; if (r.mod === 'enxame') { hp *= 0.75; atk *= 0.85; } if (r.mod === 'furioso') { spd *= 1.25; fast = 1.25; }
   if (elite) { hp *= 3; atk *= 1.25; if (elite === 'veloz') { spd *= 1.4; fast *= 1.25; } if (elite === 'blindado') hp *= 1.5; }
   const e = { id: r.id++, key, m, x, y, r: m.r * (elite ? 1.3 : 1) * (r.mod === 'colossal' ? 1.2 : 1), sc: (elite ? 1.3 : 1) * (r.mod === 'colossal' ? 1.2 : 1), hp, max: hp, atk, spd, fast, ai: m.ai, elite, st: 0, t: 0, cd: rnd(0.4, 1.4), born: 0.8, fl: 1, kx: 0, ky: 0, fz: 0, burn: 0, burnD: 0, hit: 0, tg: null, tgT: 0, wob: rnd(0, 9), add: !!o.add };
@@ -157,7 +157,7 @@ function spawn(r, key, o = {}) {
 }
 
 function spawnBoss(r, key, two = 0) {
-  const b = BOSSES[key], t = r.T, co = 1 + 0.8 * (r.n - 1), solo = r.mode === 'exam' ? 0.85 : r.duo ? 0.62 * D.FUSE_HARD[0] : r.mode === 'lord' && t >= D.RUI ? 1.7 : r.mode === 'week' ? 1.15 / b.hp : r.mode === 'castle' && key !== D.CASTLES[r.castle].boss ? 0.75 : 1;
+  const b = BOSSES[key], t = r.T, co = 1 + 0.8 * (r.n - 1), solo = r.mode === 'exam' ? 0.85 : r.duo ? 0.62 * D.FUSE_HARD[0] : r.mode === 'lord' && t >= D.RUI ? key === 'origem' ? 1.8 : 2.4 : r.mode === 'portal' && t >= D.RUI ? D.FAR_HP : r.mode === 'week' ? 1.15 / b.hp : r.mode === 'castle' && key !== D.CASTLES[r.castle].boss ? 0.75 : 1;
   const hp = curve(D.MOB_HP, t) * 19 * b.hp * co * solo * (0.5 + r.ease / 2) * (r.mod === 'colossal' ? 1.5 : 1);
   const e = { id: r.id++, key, m: b, boss: true, x: W / 2 + (r.duo ? two ? 120 : -120 : 0), y: H * 0.33, r: b.r, sc: 1, hp, max: hp, atk: curve(D.MOB_ATK, t) * 1.55 * (r.mode === 'fuse' ? D.FUSE_HARD[1] : 1) * r.ease * (1 + 0.08 * (r.n - 1)), spd: b.spd, fast: r.mod === 'furioso' ? 1.25 : 1, ai: 'boss', st: 0, t: 0, cd: 0, born: 1.6, fl: 1, kx: 0, ky: 0, fz: 0, burn: 0, burnD: 0, hit: 0, wob: 0, wait: 0.6, mv: null, ph: 1, tg: null };
   e.co = brain(r, e); r.en.push(e); if (r.mode === 'queda') { e.hp = e.max = 1e15; e.atk *= 0.55; r.fallT = 46; } if (two) { r.boss2 = e; e.wait = 1.8; return e; } r.boss = e; r.boss2 = null; ev(r, 'boss', key); if (b.say?.[0]) ev(r, 'say', key, 0); if (r.duo) spawnBoss(r, r.duo, 1); return e;

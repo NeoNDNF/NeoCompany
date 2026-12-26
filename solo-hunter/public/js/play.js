@@ -65,6 +65,7 @@ function hudHTML(sk, ul, demo, kg = A.S && R.formOf(A.S) && play.o?.mode !== 'we
 actions.hudEdit = () => { const s = A.S; if (!s) return; editHud(hudHTML([0, 1, 2].map(i => ({ k: s.slots[i] || ['giro', 'nova', 'chuva'][i] })), true, true), () => play.layout()); };
 function build() {
   const me = play.me, e = root();
+  e.classList.toggle('lit', play.run.biome === D.ORI_LAST); // chão branco: sombra atrás dos textos do alto
   e.innerHTML = `<div class="pad"></div>${hudHTML(me.st.skills, me.st.team.length)}<div class="wv"></div><div class="mates"></div><div class="bossb" hidden></div><div class="bossb markb" hidden></div>`;
   K.paint(e); hud = { hp: $('.hp .bar.red', e), x: $('.hp .x i', e), wv: $('.wv', e), mates: $('.mates', e), boss: $('.bossb', e), mark: $('.markb', e), joy: $('.joy', e), act: $('.act', e), sk: [0, 1, 2].map(i => $('.s' + i, e)), ul: $('.ul', e), dg: $('.dg', e), pips: $('.pips', e) }; bindPad($('.pad', e));
   for (const b of e.querySelectorAll('.act button')) {
@@ -146,7 +147,7 @@ function flow(r, me, dt) {
 function hear(r, e) {
   if (e[0] === 'clear' || e[0] === 'won' || e[0] === 'fell') stash();
   if (e[0] === 'pot') { if (e[1] === play.me.id) K.toast(`Sua poção de ${D.POTIONS[e[2]].n} acabou`, 'gold'); }
-  else if (e[0] === 'boss') { const b = D.BOSSES[e[1]]; song(r, 1); if (r.duo && r.boss2) ban(`${b.n} e ${D.BOSSES[r.boss2.key].n}`, 'Dois ao mesmo tempo', 'boss'); else ban(b.n, b.ttl, 'boss'); }
+  else if (e[0] === 'boss') { const b = D.BOSSES[e[1]]; song(r, 1); if (r.boss2) ban(`${b.n} e ${D.BOSSES[r.boss2.key].n}`, 'Dois ao mesmo tempo', 'boss'); else ban(b.n, b.ttl, 'boss'); }
   else if (e[0] === 'say') says(r, e[1], e[2]);
   else if (e[0] === 'mourn') { const b = D.BOSSES[e[1]]; ban('Ele ficou sozinho', `${b.n} luta mais rápido agora`, 'small'); }
   else if (e[0] === 'fell') { music(null); ambient(null); }

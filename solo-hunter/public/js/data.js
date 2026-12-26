@@ -47,7 +47,8 @@ export const FUSE = [{ n: 'Portal Verde-Podre', of: [0, 1, 2], c: ['#5a8a3a', '#
 export const fuseOf = q => Math.min(2, Math.floor(q / 3));
 export const fuseK = q => RUNS_PER_RANK[q] * (q === TOP ? 2.05 : 1.15) / RE[3].exp / FUSE_WINS(q);
 export const FUSE_WINS = q => q === TOP ? 3 : 2;
-export const FUSE_HARD = [2.6, 1.9]; // quem já é Imperador bate mais: a vida e a força dos inimigos de lá acompanham
+export const FAR_HP = 1.4; // Ruína e Origem: vida a mais nas incursões, para a regra de cada região ter tempo de aparecer
+export const FUSE_HARD = [5.4, 1.9]; // quem já é Imperador bate mais: a vida e a força dos inimigos de lá acompanham
 
 // ---------- Armas ----------
 export const CLASSES = {
