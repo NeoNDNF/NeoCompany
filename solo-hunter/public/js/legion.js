@@ -20,7 +20,15 @@ export const POWER = {
   gulosa: K('Engolir', 'hole', 'gold', '#ffc24d'), leiloeiro: K('Dou-lhe Três', 'slam', 'gold', '#ffcf5a'), mercador: K('Oferta Final', 'rain', 'gold', '#ffb347'),
   levvidro: K('Maré de Cacos', 'fan', 'glass', '#9ff5ff'), maemedusa: K('Ninho de Luz', 'seek', 'water', '#ff9ae0'), rainhar: K('Quem Você Acertou', 'cuts', 'glass', '#bff4fb'),
   relojoeira: K('Meia-Noite', 'ring', 'clock', '#ffe08a'), torre: K('Desabar', 'slam', 'rock', '#9aa8e8'), arqverd: K('Folha em Branco', 'beam', 'holy', '#fff2c8'),
-  legiaoa: K('Todos de Uma Vez', 'seek', 'blade', '#ff5a6a'), carrasco: K('Sentença', 'slam', 'blade', '#ff2f4a'), voce: K('Tudo o Que Você Faz', 'cuts', 'rose', '#ff4a62')
+  legiaoa: K('Todos de Uma Vez', 'seek', 'blade', '#ff5a6a'), carrasco: K('Sentença', 'slam', 'blade', '#ff2f4a'), voce: K('Tudo o Que Você Faz', 'cuts', 'rose', '#ff4a62'),
+  colossor: K('Desenterrado', 'slam', 'soul', '#8af0b8'), capitar: K('A Promessa Quebrada', 'cuts', 'soul', '#c8ffe0'), coveira: K('Cova Aberta', 'hole', 'bone', '#8af0b8'),
+  gulosar: K('Tudo Fiado', 'mend', 'gold', '#d9a0ff'), leiloeiror: K('Arrematado', 'cross', 'gold', '#ff9ae0'), cobrador: K('Juros de Alma', 'seek', 'gold', '#ffd05a'),
+  levvidror: K('Cauda Remendada', 'dash', 'glass', '#8ff0ff'), rainhar2: K('Rosto Emprestado', 'beam', 'glass', '#bfe8ff'), afogado: K('O Fundo do Mar', 'pool', 'water', '#6fdcff'),
+  relojoeirar: K('Hora Morta', 'rain', 'clock', '#ffb0a0'), arqverdr: K('Rasura', 'fan', 'holy', '#ff9a7a'), sineiro: K('Última Badalada', 'ring', 'holy', '#fff0b8'),
+  legiaor: K('Os Que Queimaram', 'rain', 'fire', '#ff7a3a'), carrascor: K('Machado sem Dono', 'cross', 'fire', '#ff9a5a'), regente: K('Mesmo Sem Coroa', 'beam', 'fire', '#ffb347'), ruina: K('O Que Sobra', 'slam', 'void', '#ff5a3a'),
+  cervoz: K('Galhada', 'dash', 'thorn', '#8dffb0'), micelio: K('Nuvem de Esporos', 'pool', 'thorn', '#d8ffb0'), maeraiz: K('Primeira Colheita', 'mend', 'thorn', '#8dffb0'),
+  baleia: K('Canto da Noite', 'ring', 'star', '#c8d8ff'), gemeos: K('Um Aponta, Outro Acerta', 'cuts', 'star', '#ffd8f0'), naonascido: K('Sonho Pesado', 'hole', 'star', '#ffffff'),
+  porteiro: K('Porta na Cara', 'guard', 'holy', '#c9b6ff'), rascunho: K('Rabisco', 'fan', 'void', '#a98aff'), origem: K('Antes de Tudo', 'cross', 'star', '#fff0b0')
 };
 // O que o jogador lê na ficha.
 export const HOW = {
@@ -28,8 +36,8 @@ export const HOW = {
   beam: 'Um raio longo na direção com mais inimigos', cross: 'Dois cortes gigantes que se cruzam no alvo', spikes: 'Rompe o chão em linha até o alvo', pool: 'Cobre o chão e queima quem ficar em cima', hole: 'Puxa os inimigos e explode', cuts: 'Corta vários inimigos num piscar de olhos', guard: 'Chama a atenção dos inimigos e protege você com um escudo', mend: 'Rouba vida dos inimigos e cura você'
 };
 // Quanto melhor a sombra, mais vezes ela usa e mais forte bate. q: a força (tier) dela agora; estrela aumenta a área e os golpes.
-export const cdOf = q => 13.5 - 0.27 * min(13, max(0, q));
-export const mulOf = q => 1 + 0.04 * min(13, max(0, q));
+export const cdOf = q => 13.5 - 0.27 * min(13, max(0, q)) - 0.1 * max(0, min(21, q) - 13);
+export const mulOf = q => 1 + 0.04 * min(21, max(0, q));
 // Dano de um uso inteiro, em golpes comuns: [cada acerto, quantos]
 export const HIT = { slam: [3.1, 1], ring: [2.5, 1], rain: [0.95, 5], fan: [1.35, 5], seek: [0.7, 6], dash: [3.2, 1], beam: [2.9, 1], cross: [1.6, 2], spikes: [1.45, 5], pool: [0.38, 8], hole: [0.24, 6], cuts: [0.95, 4], guard: [1.9, 1], mend: [2.4, 1] };
 export const GAP = 1.4; // sombras do mesmo dono nunca soltam tudo junto

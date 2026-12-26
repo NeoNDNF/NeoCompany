@@ -47,7 +47,7 @@ export function marks(r, p, n, dm, reach, far = 0) {
 export function beside(r, e, a, gap) { let best = null; for (let i = 0; i < 8; i++) { const q = a + i * PI / 4, x = e.x + cos(q) * (e.r + gap), y = e.y + sin(q) * (e.r + gap), out = x < 40 || x > W - 40 || y < 50 || y > H - 40, s = (danger(r, x, y) ? 4 : 0) + (out ? 2 : 0) + (1 - cos(i * PI / 4)) * 0.5; if (!best || s < best.s) best = { x: min(W - 40, max(40, x)), y: min(H - 40, max(50, y)), s }; } return best; }
 
 // ---------- a hora certa: usado por tudo o que solta habilidade sozinho ----------
-const REACH = { giro: 80, nova: 140, estocada: 180, laminas: 280, solar: 300, tempestade: 190, chuva: 340, passo: 300, buraco: 300, ecos: 220, frenesi: 100, dragao: 420, almas: 330, pacto: 300, mare: 420, tempo: 260, decreto: 400 };
+const REACH = { giro: 80, nova: 140, estocada: 180, laminas: 280, solar: 300, tempestade: 190, chuva: 340, passo: 300, buraco: 300, ecos: 220, frenesi: 100, dragao: 420, almas: 330, pacto: 300, mare: 420, tempo: 260, decreto: 400, covas: 300, correntes: 300, ruinas: 420, floresta: 170, primluz: 420 };
 export const hot = (r, p) => r.zones.some(z => z.foe && z.tel - z.t > 0 && z.tel - z.t < 0.7 && inZone(z, p.x, p.y, PR)) || r.shots.some(s => s.foe && hyp(s.x - p.x, s.y - p.y) < 90);
 export function ready(r, p, i) {
   const s = p.st.skills[i]; if (!s || p.cds[i] > 0 || p.down || r.state !== 'fight') return false; if (s.k === 'contra') return hot(r, p); // guarda a postura para quando vier golpe

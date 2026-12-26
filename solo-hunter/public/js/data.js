@@ -14,11 +14,11 @@ export const world = q => q < OUT ? 0 : q < RUI ? 1 : q < ORI ? 2 : 3; // mundo 
 export const WORLDS = ['Mundo antigo', 'O Outro Lado', 'O Império em Ruína', 'A Origem'];
 
 // Curvas por tier (E..N, I..V). O motor interpola entre elas para castelos e abismo.
-export const MOB_HP = [62, 320, 900, 2150, 4600, 9600, 20000, 40000, 76000, 150000, 305000, 590000, 1120000, 2060000, 2.9e6, 4.05e6, 5.7e6, 7.9e6, 10.9e6, 14.5e6, 21.5e6, 31.5e6];
-export const MOB_ATK = [17, 52, 104, 178, 300, 500, 860, 1450, 2350, 4600, 8100, 13600, 23000, 38500, 5.3e4, 7.3e4, 1e5, 1.36e5, 1.84e5, 2.4e5, 3.4e5, 4.8e5];
+export const MOB_HP = [62, 320, 900, 2150, 4600, 9600, 20000, 40000, 76000, 150000, 305000, 590000, 1120000, 2060000, 3.2e6, 4.9e6, 7.6e6, 1.25e7, 2.2e7, 2.8e7, 4.8e7, 8.6e7];
+export const MOB_ATK = [17, 52, 104, 178, 300, 500, 860, 1450, 2350, 4600, 8100, 13600, 23000, 38500, 5.6e4, 8e4, 1.12e5, 1.52e5, 2.15e5, 3.2e5, 5.2e5, 8.2e5];
 export const DEF_K = [22, 42, 74, 120, 195, 315, 510, 830, 1350, 2250, 3900, 6700, 11300, 19000, 2.64e4, 3.68e4, 5.1e4, 7e4, 9.6e4, 1.28e5, 1.8e5, 2.54e5];
 export const RUN_CASH = [90, 420, 1400, 4200, 12500, 36000, 100000, 280000, 780000, 2e6, 5e6, 12.5e6, 31e6, 78e6, 1.6e8, 3.2e8, 6.2e8, 1.2e9, 2.3e9, 3.6e9, 6e9, 1e10];
-export const RUNS_PER_RANK = [5, 8, 10, 11, 12, 13, 14, 15, 15, 9, 9, 9, 9, 5.5, 1.75, 1.7, 1.65, 1.6, 1.55, 3.6, 2.7, 2.1];
+export const RUNS_PER_RANK = [5, 8, 10, 11, 12, 13, 14, 15, 15, 9, 9, 9, 9, 5.5, 1.75, 1.7, 1.65, 1.6, 1.55, 4.5, 3.4, 2.6];
 export const SHADOW_ATK = [7, 19, 34, 60, 104, 180, 310, 540, 900, 1450, 2300, 3650, 5800, 9200, 1.32e4, 1.85e4, 2.6e4, 3.6e4, 5e4, 6.6e4, 9.4e4, 1.34e5];
 
 export const curve = (arr, t) => {
@@ -45,8 +45,9 @@ export const RE_MAX = 3;
 // Portais fundidos (quarta vida): os nove portais viram três, e cada vitória vale quase um rank inteiro.
 export const FUSE = [{ n: 'Portal Verde-Podre', of: [0, 1, 2], c: ['#5a8a3a', '#2a6a5a', '#b8622a'], d: 'A caverna, o pântano e o cânion caíram um dentro do outro.' }, { n: 'Portal da Noite Gelada', of: [3, 4, 5], c: ['#5a70c0', '#7fc8e8', '#e8b86a'], d: 'As covas congelaram e os sinos da catedral tocam embaixo do gelo.' }, { n: 'Portal do Fim dos Deuses', of: [6, 7, 8], c: ['#d8482a', '#d8b04a', '#ece7da'], d: 'Cinza, jardim e nada. O que sobrou dos deuses briga pelo mesmo chão.' }];
 export const fuseOf = q => Math.min(2, Math.floor(q / 3));
-export const fuseK = q => RUNS_PER_RANK[q] * (q === TOP ? 2.05 : 1.2) / RE[3].exp / (q === TOP ? 2 : 1);
-export const FUSE_WINS = q => q === TOP ? 2 : 1;
+export const fuseK = q => RUNS_PER_RANK[q] * (q === TOP ? 2.05 : 1.15) / RE[3].exp / FUSE_WINS(q);
+export const FUSE_WINS = q => q === TOP ? 3 : 2;
+export const FUSE_HARD = [2.6, 1.9]; // quem já é Imperador bate mais: a vida e a força dos inimigos de lá acompanham
 
 // ---------- Armas ----------
 export const CLASSES = {
@@ -396,6 +397,8 @@ export const LIMIAR = 22; // bioma da ponte entre as vidas
 const M = (n, ai, spr, o = {}) => ({ n, ai, spr, hp: 1, atk: 1, spd: 62, r: 13, s: 1, ...o });
 const hum = o => ({ f: 'hum', ...o });
 export const MOBS = {
+  relogio1: { n: 'Relógio Mestre', ai: 'still', spr: { f: 'bigclock', c: '#c08a34', c2: '#ffe9a8' }, hp: 2.6, atk: 0, spd: 0, r: 24, s: 1.5 },
+  coracao1: { n: 'Coração de Raiz', ai: 'still', spr: { f: 'heartroot', c: '#7a3a4a', c2: '#8dffb0' }, hp: 3.2, atk: 0, spd: 0, r: 24, s: 1.5 },
   goblin: M('Goblin', 'chase', hum({ skin: '#8fbf4a', cloth: '#7a4a2a', ears: 1, wpn: 'faca' }), { spd: 74, hp: .85 }),
   goblinsup: M('Goblin Superior', 'slam', hum({ skin: '#6fa03c', cloth: '#4a3a5a', ears: 1, wpn: 'clava', fat: 1 }), { hp: 2.1, atk: 1.35, spd: 48, r: 17, s: 1.35 }),
   goblinarq: M('Goblin Atirador', 'shoot', hum({ skin: '#a8c95a', cloth: '#8a5a22', ears: 1, wpn: 'arco', hood: 1 }), { hp: .7, spd: 58 }),
@@ -730,7 +733,7 @@ export const PORTAL_DROPS = [...SETS.slice(0, 9), ...SETS.slice(11, 16), ...SETS
 export const NIGHT = Object.values(ITEMS).filter(i => i.live).map(i => i.k), NIGHT_DROP = 0.12, NIGHT_SURE = 10, NIGHT_GOLD = 0.08;
 export const EXAM_WINS = 3; // vitórias no portal do próprio rank (Normal ou Pesadelo) para a prova abrir: ninguém sobe só de castelo
 export const CASTLE_AGAIN = 0.4; // cash e EXP de andar de castelo que o caçador já venceu; saque, essência e sombras não mudam
-export const CONQ_N = q => q < RUI ? 8 : q < ORI ? 5 : 5; // na Ruína e na Origem as incursões são mais longas
+export const CONQ_N = q => q < RUI ? 8 : q < ORI ? 5 : 7; // na Ruína e na Origem as incursões são mais longas
 export const CONQ = 8; // incursões vencidas numa região para o senhor dela aceitar o desafio
 
 export const CASTLES = {

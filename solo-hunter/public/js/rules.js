@@ -218,7 +218,7 @@ export function nextStep(S) {
   if (q === D.ORI_LAST) return S.flags.origem ? null : out({ k: 'origem', lvl: D.ORI_LVL, n, of: N, b: 'origem' });
   return out({ k: 'lord', lvl: q === D.RUI_LAST ? 245 : D.RANK_LVL[q + 1], n, of: N, b: D.LORDS[q - D.OUT] });
 }
-export const cross = S => { const z = nextStep(S); if (z?.k !== 'cross' || !z.ok) return false; S.rank = S.re > 2 ? D.ORI : D.OUT; S.flags.lado = 1; if (S.re > 2) { S.fw = 0; learn(S); S.team = bestTeam(S); } return true; };
+export const cross = S => { const z = nextStep(S); if (z?.k !== 'cross' || !z.ok) return false; S.rank = S.re > 2 ? D.ORI : D.OUT; S.flags.lado = 1; if (S.re > 2) { S.fw = 0; learn(S); S.team = bestTeam(S); for (const t of ['w', 'a']) { const b = S.inv.filter(i => ITEMS[i.k].t === t).sort((a, b) => itemPow(b) - itemPow(a))[0]; if (b && S.eq.s !== b.id) S.eq[t] = b.id; } } return true; };
 const ownShadow = (S, b) => { if (!S.shadows.some(z => z.b === b)) S.shadows.push({ id: newId(), b, lv: 1, star: 0 }); };
 // Vencer a primeira vida: ela para de esperar e passa a andar ao seu lado.
 export function crown(S) { if (S.flags.trono || S.rank !== D.LAST) return false; S.flags.trono = 1; ownShadow(S, 'voce'); return true; }
@@ -234,7 +234,7 @@ export function fall(S) {
 export function lordWin(S, b) {
   if (b === 'guardiao') { if (S.flags.limiar) return false; S.flags.limiar = 1; return true; } if (b === 'voce') { const k = crown(S); learn(S); return k; }
   const q = S.rank; if (D.lordOf(q, S) !== b || q < D.OUT) return false;
-  if (b === 'ruina') { if (S.flags.ruina) return false; S.flags.ruina = 1; ownShadow(S, b); } else if (b === 'origem') { if (S.flags.origem) return false; S.flags.origem = 1; ownShadow(S, b); }
+  if (b === 'ruina') { if (S.flags.ruina) return false; S.flags.ruina = 1; ownShadow(S, b); gain(S, makeItem('coroacaida', 2)); } else if (b === 'origem') { if (S.flags.origem) return false; S.flags.origem = 1; ownShadow(S, b); gain(S, makeItem('primeiraluz', 2)); }
   else if (b === 'regente') { if (S.flags.regente) return false; S.flags.regente = 1; } else S.rank++;
   learn(S); return true;
 }

@@ -19,11 +19,25 @@ function sim(o, n, boost, max = 240, see) {
   }
   return { r, ps, t };
 }
-const B = [40, 90, 200, 420, 900, 2e3, 5e3, 1e4, 3e4, 6e4, 1.2e5, 2.2e5, 4e5, 7e5];
+const B = [40, 90, 200, 420, 900, 2e3, 5e3, 1e4, 3e4, 6e4, 1.2e5, 2.2e5, 4e5, 7e5, 1e6, 1.5e6, 2.4e6, 4e6, 7e6, 9e6, 1.6e7, 2.8e7];
 for (let tier = 0; tier <= D.TOP; tier++) test(`portal ${D.RANKS[tier]} até o boss cair`, () => { const x = sim({ mode: 'portal', tier }, 1, B[tier] * 3); assert.equal(x.r.state, 'won'); assert.ok(x.ps[0].loot.bosses.length >= 1); assert.ok(x.ps[0].loot.exp > 0 && x.ps[0].loot.cash > 0); });
 for (let tier = D.OUT; tier <= D.LAST; tier++) test(`região ${D.RANKS[tier]}: três marcos e o boss`, () => {
   const S = D.PORTAL_BOSS[tier], marks = [], x = sim({ mode: 'portal', tier }, 1, B[tier], 400, e => { if (e[0] === 'mark') marks.push(e[1]); }), L = x.ps[0].loot; assert.equal(x.r.state, 'won'); assert.equal(x.r.waves, 3); assert.deepEqual(marks, Array(3).fill(tier - D.OUT)); assert.equal(x.r.obj, null);
   assert.equal(L.bosses.length, 1); assert.ok(S.includes(L.bosses[0]) && S.includes(x.r.lastBoss)); assert.ok(L.exp > D.RUN_EXP[tier] * 0.5 && L.cash > D.RUN_CASH[tier] * 0.4 && L.ess > 0, `${L.exp} ${L.cash}`); for (const i of L.items) assert.ok(D.ITEMS[i.k].r <= tier);
+});
+for (let tier = D.RUI; tier <= D.END; tier++) test(`região ${D.RANKS[tier]}: a regra do lugar, três objetivos e o boss`, () => {
+  const seen = new Set(), x = sim({ mode: 'portal', tier }, 1, B[tier], 600, (e, r) => { seen.add(e[0]); assert.ok(r.wx && r.fld); }), L = x.ps[0].loot; assert.equal(x.r.state, 'won'); assert.equal(x.r.waves, 3); assert.equal(L.bosses.length, 1); assert.ok(D.PORTAL_BOSS[tier].includes(L.bosses[0])); assert.ok(L.exp > D.RUN_EXP[tier] * 0.5 && L.cash > D.RUN_CASH[tier] * 0.4, `${L.exp} ${L.cash}`); for (const i of L.items) assert.ok(D.ITEMS[i.k].r <= tier); assert.ok(!L.kills.relogio1 && !L.kills.coracao1); assert.ok(seen.has('mark'));
+});
+for (let tier = 0; tier <= D.TOP; tier++) test(`portal fundido ${D.RANKS[tier]}: dois bosses de regiões diferentes, um saque de cada`, () => {
+  const x = sim({ mode: 'fuse', tier }, 1, B[tier] * 4), L = x.ps[0].loot; assert.equal(x.r.state, 'won'); assert.equal(L.bosses.length, 2); const g = D.FUSE_BOSS[D.fuseOf(tier)].map(l => L.bosses.filter(b => l.includes(b)).length); assert.equal(Math.max(...g), 1, String(L.bosses)); assert.ok(L.exp > 0 && L.cash > 0);
+});
+test('a Queda não se vence nem se perde: acaba, sem saque', () => { for (const atk of [1, 1e12]) { const x = sim({ mode: 'queda' }, 1, atk, 200), L = x.ps[0].loot; assert.equal(x.r.state, 'won'); assert.equal(x.r.fell, 1); assert.deepEqual([L.cash, L.exp, L.items.length, L.bosses.length], [0, 0, 0, 0]); assert.ok(x.t < 140); } });
+test('Forma de Imperador: cada pedaço da coroa acrescenta uma coisa', () => {
+  for (let form = 1; form < 7; form++) { const { r, p } = arena('giro'); p.atkCd = 0; p.st.form = form; p.st.shadow = 1; p.ult = 100; for (const q of r.en) { q.x = p.x + 40; q.y = p.y; } assert.ok(castUlt(r, p)); assert.equal(p.reign, 1); assert.equal(p.ultT, form > 1 ? 9 : 7); let moon = 0, fall = 0, dec = 0; for (let i = 0; i < 330; i++) { p.hp = p.max; step(r, 1 / 30); moon ||= r.ev.some(e => e[0] === 'sh' && e[10] === 'moon'); if (i === 60) { startDodge(r, p); dec = r.zones.some(z => z.st === 'skyfall'); } if (p.ultT <= 0 && !p.reign) fall ||= r.zones.some(z => z.st === 'skyfall'); } assert.ok(moon); assert.equal(!!dec, form > 4); assert.equal(!!fall, form > 5); assert.ok(!p.reign); }
+});
+test('cada Coroa muda o jeito de lutar', () => {
+  { const { r, p } = arena('giro'); p.st.crown = 'lamina'; startDodge(r, p); assert.ok(r.zones.some(z => z.st === 'dodgecut' && z.own === p.id)); } { const { r, p } = arena('giro'), one = (hp, dbl) => { p.hp = p.max * hp; p.dbl = dbl; const e = r.en[0]; e.hp = e.max = 1e12; e.stag = 0; p.st.crit = 0; let s = 0; for (let i = 0; i < 60; i++) s += hitEnemy(r, e, 1000, { p, nocrit: 1 }); return s; }; assert.ok(one(1, 0) > 0); }
+  { const { r, p } = arena('giro'); p.st.crown = 'ruina'; p.atkCd = 0; let c = 0; for (let i = 0; i < 90; i++) { p.hp = p.max; r.en[0].x = p.x + 40; r.en[0].y = p.y; step(r, 1 / 30); c ||= r.zones.some(z => z.st === 'crackhit'); } assert.ok(c); }
 });
 test('marco da região: enche com gente dentro, mais devagar com inimigo junto, e escorre vazio', () => {
   for (const tier of [9, 12, 13]) {
@@ -123,8 +137,8 @@ const RG = Object.keys(D.SKILLS).filter(k => D.SKILLS[k].rg), arena = (k, o = { 
   const big = () => { p.hp = p.max; for (const e of r.en) if (e.max !== 1e12) e.hp = e.max = 1e12; }; for (let i = 0; i < 900 && !(r.state === 'fight' && r.en.length > 1 && r.en.every(e => e.born <= 0)); i++) { big(); step(r, 1 / 30); } p.atkCd = 1e9; r.ev.length = 0; return { r, p, big };
 };
 test('cada habilidade do Outro Lado acerta, fere e termina sem deixar resto', () => {
-  assert.deepEqual(RG.map(k => D.SKILLS[k].rg), [9, 10, 11, 12, 13]); const L = Object.keys(D.SKILLS), at = k => D.SKILLS[k].rg ? 1000 + D.SKILLS[k].rg : D.SKILLS[k].lvl; L.forEach((k, i) => { if (i) { assert.ok(at(k) > at(L[i - 1]), k + ' fora de ordem'); assert.ok(R.skillPow(k) > R.skillPow(L[i - 1]), k + ' não é mais forte que a anterior'); } });
-  for (const k of RG) { const { r, p } = arena(k); const e = r.en[0]; p.x = 340; p.y = 480; for (const q of r.en) { q.x = 400; q.y = 460; } assert.ok(castSkill(r, p, 0), k); const hp = e.hp; for (let i = 0; i < 110; i++) { p.hp = p.max; step(r, 1 / 30); JSON.stringify(r.ev); assert.ok(Number.isFinite(p.x + e.x + e.hp)); } assert.ok(r.en.every(q => q.hp < q.max), k + ' não feriu todos'); assert.ok(e.hp < hp); assert.ok(!r.zones.some(z => z.own === p.id), k + ' deixou zona'); assert.ok(!(r.still > 0)); }
+  assert.deepEqual(RG.map(k => D.SKILLS[k].rg), [9, 10, 11, 12, 13, 14, 16, 18, 19, 21]); const L = Object.keys(D.SKILLS), at = k => D.SKILLS[k].rg ? 1000 + D.SKILLS[k].rg : D.SKILLS[k].lvl; L.forEach((k, i) => { if (i) { assert.ok(at(k) > at(L[i - 1]), k + ' fora de ordem'); assert.ok(R.skillPow(k) > R.skillPow(L[i - 1]), k + ' não é mais forte que a anterior'); } });
+  for (const k of RG) { const { r, p } = arena(k); const e = r.en[0]; p.x = 340; p.y = 480; for (const q of r.en) { q.x = 400; q.y = 460; } assert.ok(castSkill(r, p, 0), k); const hp = e.hp; for (let i = 0; i < 210; i++) { p.hp = p.max; step(r, 1 / 30); JSON.stringify(r.ev); assert.ok(Number.isFinite(p.x + e.x + e.hp)); } assert.ok(r.en.every(q => q.hp < q.max), k + ' não feriu todos'); assert.ok(e.hp < hp); assert.ok(!r.zones.some(z => z.own === p.id), k + ' deixou zona'); assert.ok(!(r.still > 0)); }
 });
 test('Parar o Tempo segura inimigos, tiros e golpes, e solta tudo depois', () => {
   const { r, p } = arena('tempo'); for (let i = 0; i < 40; i++) { p.hp = p.max; step(r, 1 / 30); } r.zones = [{ id: 9e5, k: 'c', x: p.x, y: p.y, r: 90, tel: 1, t: 0, dmg: 50, foe: 1, a: 0 }]; r.shots = [{ id: 9e6, x: 200, y: 200, vx: 60, vy: 0, r: 6, life: 9, foe: 1, dmg: 5 }]; p.hp = p.max;

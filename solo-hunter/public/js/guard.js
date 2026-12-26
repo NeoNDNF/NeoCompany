@@ -145,7 +145,7 @@ function limits(P, S, t, x, cut) {
   const TB = Math.max(0, ...[...reach].map(b => Math.floor(BOSSES[b].t)));
 
   // itens: cada peça veio de saque (tempo) ou da loja (cash). Estrela conta como as cópias fundidas.
-  const old = new Map(B.inv.map(i => [i.id, i])), own = i => { const z = old.get(i.id); return z?.k === i.k ? z : null; }, here = new Set(S.inv.map(i => i.id)), gone = B.inv.filter(i => !here.has(i.id)), U0 = born ? {} : x.u0 ||= units(P.inv, 'k'), free = k => ITEMS[k].src === 'Início' || k === 'luva' && !!S.flags.queda, shop = k => !ITEMS[k].src && ITEMS[k].r <= RM;
+  const old = new Map(B.inv.map(i => [i.id, i])), own = i => { const z = old.get(i.id); return z?.k === i.k ? z : null; }, here = new Set(S.inv.map(i => i.id)), gone = B.inv.filter(i => !here.has(i.id)), U0 = born ? {} : x.u0 ||= units(P.inv, 'k'), free = k => ITEMS[k].src === 'Início' || k === 'luva' && !!S.flags.queda || k === 'coroacaida' && !!S.flags.ruina || k === 'primeiraluz' && !!S.flags.origem, shop = k => !ITEMS[k].src && ITEMS[k].r <= RM;
   const back = i => { const z = own(i); if (z) { i.star = z.star; i.plus = z.plus; i.aff = z.aff.map(a => [...a]); } else S.inv.splice(S.inv.indexOf(i), 1); };
   for (const i of [...S.inv]) {
     const z = own(i); if (!z && ITEMS[i.k].r > TI && !free(i.k)) { cut('itens'); back(i); continue; }
