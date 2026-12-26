@@ -13,6 +13,7 @@ import { sfx, buzz, music } from './audio.js';
 import { play, wclock } from './play.js';
 import { lids } from './dream.js';
 import * as Lv from './lives.js';
+import { skillsTab } from './skills.js';
 import { t, lang, LANGS, loc, setLang, flag, globe } from './i18n.js';
 import { net } from './coop.js';
 import { NEWS, VERSION } from './version.js';
@@ -55,7 +56,7 @@ export function draw(top) {
   if (f?.a) [...e.querySelectorAll(`[data-a="${f.a}"]`)].find(q => q.dataset.v === f.v)?.focus({ preventScroll: true }); // quem navega por teclado não perde o lugar
   if (!play.run && !Lv.telling()) music(App.beyond() && ui.name !== 'title' ? 'throne' : 'menu');
 }
-const save = (snd) => { commit(); if (snd) sfx(snd); draw(); };
+export const save = (snd) => { commit(); if (snd) sfx(snd); draw(); };
 
 // ---------- blocos comuns ----------
 const wallet = (k = ['cash', 'gems', 'ess']) => `<div class="wallet">${k.map(q => chip(q, fmt(A.S[q]))).join('')}</div>`;
@@ -216,28 +217,10 @@ scr.hunter = () => {
   const s = A.S, st = R.derive(s), tab = ui.tab.hunter || 'eq'; let b = '';
   if (tab === 'eq') { const f = ui.f || 'w', all = s.inv.filter(i => D.ITEMS[i.k].t === f).sort(order), F = ui.ff || '', L = all.filter(i => !F || (F === 'fv' ? i.fv : F === 'st' ? i.star : D.ITEMS[i.k].cls === F)), junk = junkList(), cl = Object.keys(D.CLASSES).filter(k => f === 'w' && all.some(i => D.ITEMS[i.k].cls === k)), chips = all.length > 5 ? `<div class="chips">${[['', `Tudo ${all.length}`], ...cl.map(k => [k, D.CLASSES[k].n]), ...(all.some(i => i.star) ? [['st', 'Douradas']] : []), ['fv', 'Favoritas']].map(([k, n]) => `<button class="${F === k ? 'on' : ''}" data-a="ffilt" data-v="${k}">${n}</button>`).join('')}</div>` : ''; b = `<div class="seg" style="margin-top:.7rem">${['w', 'a', 'r'].map(k => `<button class="${k === f ? 'on' : ''}" data-a="filt" data-v="${k}">${k === 'w' ? 'Armas' : k === 'a' ? 'Armaduras' : 'Relíquias'}</button>`).join('')}</div>${chips}${L.length ? `<div class="grid">${L.map(i => tile(i, { on: R.equipped(s, i.id), up: isUp(i) })).join('')}</div>` : `<p class="lead">${all.length ? F === 'fv' ? 'Abra um equipamento e toque no coração para marcar.' : 'Nada com este filtro.' : 'Nenhuma relíquia ainda. Elas ficam com os bosses dos castelos.'}</p>`}${setStrip()}<div class="row" style="margin-top:.9rem">${btn('Conjuntos', 'sets', { i: 'copy' })}</div><div class="row" style="margin-top:.5rem">${btn('Vender fracos', 'junk', { off: !junk.length, i: 'bag' })}${btn('Equipar melhores', 'bestEq', { c: 'mint', off: !['w', 'a'].some(t => isUp(best(t))) })}</div>`; }
   else if (tab === 'at') b = `<div class="sec" style="margin-top:.8rem">Atributos <small>${s.pts} ${s.pts === 1 ? 'ponto livre' : 'pontos livres'}</small></div><div class="box">${Object.entries(D.ATTR).map(([k, a]) => `<div class="attr"><span><b>${a.n}</b><br><small>${a.d}</small></span><span class="v">${s.attr[k]}</span><span class="row" style="gap:.25rem">${btn('+1', 'pt', { v: k + ':1', off: s.pts < 1, k: 'sm' })}${btn('+10', 'pt', { v: k + ':10', off: s.pts < 2, k: 'sm' })}</span></div>`).join('')}<div class="row">${btn(`Refazer ${price(50, 'gems')}`, 'respec', { k: 'sm' })}${btn('Distribuir', 'autoPt', { c: 'mint', k: 'sm', off: !s.pts })}</div></div><div class="sec">Ficha de combate</div><dl class="stats box deep">${[['Dano', fmt(st.atk)], ['Vida', fmt(st.hp)], ['Defesa', fmt(st.def)], ['Chance crítica', Math.round(st.crit) + '%'], ['Dano crítico', '+' + Math.round(st.critd) + '%'], ['Velocidade de ataque', Math.round(st.aspd * 100) + '%'], ['Movimento', Math.round(st.spd / 1.32) + '%'], ['Recarga reduzida', Math.round(st.cdr * 100) + '%'], ['Dano das sombras', Math.round(st.shadow * 100) + '%'], ['Cash ganho', Math.round(st.cash * 100) + '%'], ['EXP ganha', Math.round(st.exp * 100) + '%']].map(([a, v]) => `<dt>${a}</dt><dd>${v}</dd>`).join('')}</dl>`;
-  else b = skillsTab(s, st);
+  else b = skillsTab(s);
   return `<div class="skin" style="position:absolute;inset:0"></div>${head('Caçador', ['cash', 'gems'])}${tabs([['eq', 'Equipamento'], ['at', 'Atributos', s.pts > 0], ['sk', 'Habilidades', s.sp > 0]])}<div class="body ${tab === 'eq' ? 'split' : ''}" style="padding-top:0">${tab === 'eq' ? `<div class="doll" style="margin-top:0">${cv('body:me', '', 1)}<div class="eq l">${eqBtn('w')}${eqBtn('s')}</div><div class="eq r">${eqBtn('a')}${eqBtn('r')}</div><div class="pow"><b>${fmt(st.power)}</b><small>poder</small></div></div>` : ''}${tab === 'eq' ? `<div class="col">${b}</div>` : b}</div>${nav('hunter')}`;
 };
 
-// habilidades: a força vem dos testes do motor (rules.js, skillNote)
-const pwrMax = () => A.S.rank > D.OUT ? 115 : 80, skl = (k, big) => `<span class="skl ${big ? 'big' : ''} ${D.SKILLS[k]?.rg ? 'arc' : ''}" style="--k:${k ? D.SKILLS[k].col : '#35555f'}">${ic(k || 'plus')}</span>`;
-function skillsTab(s, st) {
-  const L = R.rankSkills(s), B = R.bestSkills(s), ok = B.every(k => s.slots.includes(k)), lock = Object.keys(D.SKILLS).filter(k => !s.skills[k] && (!D.SKILLS[k].rg || s.flags.lado)), pts = s.sp > 0 && s.slots.some(k => k && s.skills[k] < D.SKILL_MAX);
-  return `<div class="sec" style="margin-top:.8rem">Você leva 3 para a luta</div><div class="box"><div class="slots3">${s.slots.map((k, i) => `<button data-a="${k ? 'skill' : 'skFree'}" data-v="${k || i}">${skl(k)}<span>${k ? D.SKILLS[k].n : 'Espaço livre'}</span>${k ? `<small>força <b class="gold">${R.skillNote(k, s.skills[k]).all}</b></small>` : ''}</button>`).join('')}</div><div class="row" style="margin-top:.6rem">${btn(ok ? 'Já são as melhores' : 'Usar as melhores', 'bestSk', { c: 'mint', k: 'sm', off: ok })}${s.sp ? btn(`Gastar ${s.sp} ${s.sp > 1 ? 'pontos' : 'ponto'}`, 'autoSk', { c: 'gold', k: 'sm', off: !pts }) : ''}</div></div>
-  <div class="sec">Da mais forte à mais fraca</div><div class="cols">${L.map(k => { const z = D.SKILLS[k], lv = s.skills[k], n = R.skillNote(k, lv).all, on = s.slots.includes(k); return `<div class="li ${on ? 'on' : ''}"><button class="skc" data-a="skill" data-v="${k}">${skl(k)}<span class="grow"><b class="t">${z.n}</b>${z.rg ? '<i class="lado">Outro Lado</i>' : ''}<small>${z.tag} · nível ${lv}</small><i class="pwr"><i style="width:${Math.min(100, n / pwrMax() * 100)}%"></i></i></span><span class="skn"><b>${n}</b>${on ? '<em class="mint">Em uso</em>' : B.includes(k) ? '<em class="gold">Melhor</em>' : '<em>força</em>'}</span></button>${s.sp && lv < D.SKILL_MAX ? btn('Subir', 'upS', { v: k, c: 'mint', k: 'sm' }) : ''}</div>`; }).join('')}</div>
-  ${lock.length ? `<div class="sec">Ainda por vir</div><div class="cols">${lock.map(k => `<div class="li off"><span class="skl" style="--k:#6b8389">${ic(D.SKILLS[k].rg ? k : 'lock')}</span><span class="grow"><b class="t">${D.SKILLS[k].n}</b><small>${D.SKILLS[k].tag} · ${D.SKILLS[k].rg ? `vença ${D.BOSSES[D.LORDS[D.SKILLS[k].rg - D.OUT]].n}` : `libera no nível ${D.SKILLS[k].lvl}`}</small></span></div>`).join('')}</div>` : ''}`;
-}
-const meter = (n, a, b) => `<div class="mt"><span>${n}</span><i class="pwr"><i style="width:${Math.min(100, a / pwrMax() * 100)}%"></i></i><b>${a}</b>${b > a ? `<em class="mint">+${b - a}</em>` : '<em></em>'}</div>`;
-actions.skill = k => {
-  const s = A.S, z = D.SKILLS[k], lv = s.skills[k], mx = lv >= D.SKILL_MAX, st = R.derive(s), a = R.skillNote(k, lv), b = mx ? a : R.skillNote(k, lv + 1), on = s.slots.includes(k), d0 = R.skillDmg(st, k, lv), d1 = mx ? d0 : R.skillDmg(st, k, lv + 1);
-  sheet(`<div class="row" style="gap:.9rem;margin-bottom:.6rem">${skl(k, 1)}<div class="grow"><h2 style="font-size:1.9rem">${z.n}</h2><span class="dim" style="font-weight:600">${z.tag} · nível ${lv} de ${D.SKILL_MAX}</span></div></div><p class="lead">${z.d}</p><dl class="stats" style="margin:.7rem 0">${d0 ? `<dt>Dano por uso num alvo</dt><dd>${fmt(d0)}${mx ? '' : ` <span class="mint">+${fmt(d1 - d0)}</span>`}</dd>` : ''}<dt>Recarga</dt><dd>${String(Math.round(z.cd * (1 - st.cdr) * 10) / 10).replace('.', ',')} s</dd></dl><div class="box deep">${meter('Contra grupos', a.mob, b.mob)}${meter('Contra boss', a.boss, b.boss)}<p class="dim" style="font-size:.9rem;margin-top:.35rem">Quanto maior, mais rápido você vence. ${mx ? '' : 'Em verde, o ganho do próximo nível.'}</p></div>
-  ${on ? '' : `<div class="sec">Usar no lugar de</div><div class="slots3" style="margin-bottom:.7rem">${s.slots.map((q, i) => `<button data-a="useS" data-v="${i}:${k}">${skl(q)}<span>${q ? D.SKILLS[q].n : 'Espaço livre'}</span>${q ? `<small>força <b class="gold">${R.skillNote(q, s.skills[q]).all}</b></small>` : ''}</button>`).join('')}</div>`}<div class="row">${on ? btn('Tirar', 'offS', { v: k }) : ''}${btn(mx ? 'Nível máximo' : s.sp ? 'Subir de nível' : 'Sem pontos', 'upS2', { v: k, c: 'mint', off: mx || !s.sp })}</div>`);
-};
-actions.skNew = k => { const s = A.S; if (s.slots.includes(k) || !s.skills[k]) return; let i = s.slots.indexOf(null); if (i < 0) { const w = R.rankSkills(s).filter(q => s.slots.includes(q)).pop(); i = s.slots.indexOf(w); } s.slots[i] = k; save('equip'); toast(`${D.SKILLS[k].n} pronta para a luta`); document.querySelector("[data-a=skNew]")?.remove(); };
-actions.skFree = () => toast('Toque numa habilidade da lista para pôr aqui');
-actions.bestSk = () => { R.equipBestSkills(A.S); save('equip'); };
-actions.autoSk = () => { const n = R.spendSkill(A.S); if (n) { save('claim'); toast('Pontos gastos nas que você usa'); } };
 actions.filt = v => { ui.f = v; ui.ff = ''; draw(); }; actions.ffilt = v => { ui.ff = v; draw(); };
 // bônus de conjunto: 2 peças da mesma família dão um bônus, 3 dão outro
 const BON = { ls: v => `cura ${v}% da vida por abate`, regen: v => `cura ${v}% da vida por segundo`, cdr: v => `recarga ${v}% menor` }, bonT = o => Object.entries(o).map(([k, v]) => BON[k] ? BON[k](v) : `+${v}% de ${D.STAT_NAME[k].toLowerCase()}`).join(' e ');
@@ -255,10 +238,6 @@ actions.junk = () => { const L = junkList(); ask('Vender os fracos?', `${L.lengt
 actions.pt = v => { const [k, n] = v.split(':'), s = A.S, q = Math.min(+n, s.pts); s.attr[k] += q; s.pts -= q; save(); };
 actions.autoPt = () => { const s = A.S, W = [['str', 2], ['vit', 2], ['def', 1], ['agi', 1], ['dom', 1]]; while (s.pts > 0) for (const [k, w] of W) for (let i = 0; i < w && s.pts > 0; i++) { s.attr[k]++; s.pts--; } save('claim'); };
 actions.respec = () => ask('Refazer tudo?', 'Devolve todos os pontos de atributo e de habilidade por 50 gems.', 'Refazer', () => { if (!R.respec(A.S)) return toast('Gems insuficientes', 'bad'); save('fuse'); }, { c: 'gold' });
-actions.useS = v => { const [i, k] = v.split(':'); R.setSlot(A.S, +i, k); shut(true); save('equip'); };
-actions.offS = k => { A.S.slots = A.S.slots.map(q => q === k ? null : q); shut(true); save('equip'); };
-actions.upS2 = k => { if (R.upSkill(A.S, k)) { save('claim'); actions.skill(k); } };
-actions.upS = k => { if (R.upSkill(A.S, k)) save('claim'); };
 
 // ficha do equipamento
 const affRow = i => i.aff.map(([k, v]) => `<dt class="mint">${D.AFFIX[k][0]}</dt><dd class="mint">+${v}%</dd>`).join('');

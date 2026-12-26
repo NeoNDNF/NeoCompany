@@ -17,7 +17,7 @@ export function makePlayer(id, name, look, st, slot = 0) {
   return {
     id, name, look, st, slot, x: W / 2 + (slot % 2 ? 34 : -34) * (slot ? 1 : 0), y: H * 0.72 + (slot > 1 ? 30 : 0), mx: 0, my: 0, face: -Math.PI / 2, fl: 1,
     hp: st.hp, max: st.hp, shield: 0, shT: 0, ifr: 0, dashT: 0, dx: 0, dy: 0, dodge: st.dodge, dodgeCd: 0, perf: 0, focus: 0,
-    atkCd: 0, kCash: 1, kExp: 1, combo: 0, comboT: 0, hits: 0, cds: [0, 0, 0], fren: 0, ult: 0, ultT: 0, bl: {}, down: false, rev: 0, gone: false, orb: 0, offQ: null, guard: 0, guardD: 0, storm: 0, stormT: 0, stormD: 0, hurts: 0, pullX: 0, pullY: 0,
+    atkCd: 0, kCash: 1, kExp: 1, combo: 0, comboT: 0, hits: 0, cds: [0, 0, 0], fren: 0, frenD: 1, ult: 0, ultT: 0, bl: {}, down: false, rev: 0, gone: false, orb: 0, offQ: null, guard: 0, guardD: 0, storm: 0, stormT: 0, stormD: 0, hurts: 0, pullX: 0, pullY: 0,
     loot: { cash: 0, exp: 0, ess: 0, gems: 0, items: [], kills: {}, perfect: 0, skills: 0, bosses: [], floors: 0, revives: 0, pots: 1 }, dmg: 0
   };
 }
@@ -267,7 +267,7 @@ function hitPlayer(r, p, dmg, src) {
 // Contra-ataque: com o golpe aparado sai inteiro; se ninguém bateu, sai mais fraco.
 function counter(r, p, ok) {
   p.guard = 0; p.ifr = Math.max(p.ifr, ok ? 0.7 : 0); if (ok) { p.focus = 3; p.ult = Math.min(100, p.ult + 10); if (!r.co) r.slow = 0.25; }
-  addZone(r, { k: 'c', x: p.x, y: p.y, r: ok ? 150 : 96, tel: 0.05, dmg: p.guardD * (ok ? 1 : 0.4), own: p.id, col: '#ff8a5a', st: 'counter' }); ev(r, 'fx', ok ? 'counter' : 'stomp', r1(p.x), r1(p.y));
+  addZone(r, { k: 'c', x: p.x, y: p.y, r: ok ? 165 : 110, tel: 0.05, dmg: p.guardD * (ok ? 1 : 0.5), own: p.id, col: '#ff8a5a', st: 'counter' }); ev(r, 'fx', ok ? 'counter' : 'stomp', r1(p.x), r1(p.y));
 }
 function hitShadow(r, s, dmg) { if (s.down > 0) return; s.hp -= dmg * (s.life ? 0.3 : 0.55); if (s.hp <= 0) { s.down = s.mob ? 999 : 8; ev(r, 'fx', 'shade', r1(s.x), r1(s.y)); } }
 
@@ -338,6 +338,7 @@ function stepZones(r, dt) {
     } else if (z.k === 'hole') {
       const p = byId(r, z.own);
       if (z.t < z.dur) { z.tick = (z.tick || 0) - dt; for (const e of r.en) if (!e.boss && !e.dead) { const dx = z.x - e.x, dy = z.y - e.y, d = hyp(dx, dy); if (d < z.r * 1.7 && d > 8) { e.x += dx / d * 150 * dt; e.y += dy / d * 150 * dt; } } if (z.tick <= 0) { z.tick = 0.3; for (const e of r.en) if (inZone(z, e.x, e.y, e.r)) hitEnemy(r, e, z.dmg, { p }); } }
+      else if (!z.fell) { z.fell = 1; addZone(r, { k: 'c', x: z.x, y: z.y, r: z.r * 1.5, tel: 0.05, dmg: z.dmg * 5, own: z.own, col: '#b58cff', st: 'implode' }); }
     } else if (z.k === 'swords') {
       const p = byId(r, z.own); z.tick = (z.tick || 0) - dt;
       if (z.n > 0 && z.tick <= 0) { z.tick = 0.13; z.n--; const L = r.en.filter(e => !e.dead && e.born <= 0), e = L.length ? pick(L) : null, x = e ? e.x + rnd(-14, 14) : z.x + rnd(-90, 90), y = e ? e.y + rnd(-14, 14) : z.y + rnd(-90, 90); addZone(r, { k: 'c', x, y, r: 40, tel: 0.32, dmg: z.dmg, own: p?.id, col: '#fff0c9', st: 'sword' }); }
@@ -403,7 +404,7 @@ function autoAttack(r, p) {
   if (p.atkCd > 0 || p.dashT > 0) return;
   const c = CLASSES[p.st.cls], range = c.range * (1 + 0.15 * (p.bl.alcance || 0)), e = near(r, p.x, p.y, range * 0.92);
   if (!e) return;
-  const sp = p.st.aspd * (1 + 0.12 * (p.bl.pressa || 0)) * (p.fren > 0 ? 2 : 1);
+  const sp = p.st.aspd * (1 + 0.12 * (p.bl.pressa || 0)) * (p.fren > 0 ? FREN : 1);
   const c2 = p.st.w2 && CLASSES[p.st.w2.cls], r2 = c2 && c2.range * (1 + 0.15 * (p.bl.alcance || 0)), hand = c2 && hyp(e.x - p.x, e.y - p.y) - e.r < r2 * 0.95; // a outra mão só entra quando alcança
   p.offQ = null; p.atkCd = 1 / (c.rate * sp); p.combo = p.combo % 3 + 1; p.comboT = 1.4;
   const a = atan(e.y - p.y, e.x - p.x); p.face = a; if (Math.abs(Math.cos(a)) > 0.15) p.fl = Math.cos(a) < 0 ? -1 : 1;
@@ -422,7 +423,7 @@ function swing(r, p, a, c, range, m, combo, col, two = 0) { // combo 5 e 6 são 
     const dx = e.x - p.x, dy = e.y - p.y, d = hyp(dx, dy);
     const ok = c.line ? inLine(e.x, e.y, { x: p.x, y: p.y, a, len: range, w: 26 }, e.r) : d < range + e.r && (d < e.r + 16 || Math.abs(angd(atan(dy, dx), a)) < arc / 2 + 0.25);
     if (!ok) continue;
-    hit++; hitEnemy(r, e, pAtk(r, p) * c.mult * m, { p, melee: 1, kn: 70 * (c.knock || 1) * (combo === 3 ? 2 : 1), a: atan(dy, dx) });
+    hit++; hitEnemy(r, e, pAtk(r, p) * c.mult * m * (p.fren > 0 ? p.frenD : 1), { p, melee: 1, kn: 70 * (c.knock || 1) * (combo === 3 ? 2 : 1), a: atan(dy, dx) });
     if (p.fren > 0) heal(r, p, p.max * 0.006, true);
   }
   if (!hit) return;
@@ -442,6 +443,7 @@ function shatter(r) {
   const p = byId(r, r.stillBy), dm = r.stillD; r.still = 0; ev(r, 'still', 0, p ? r1(p.x) : W / 2, p ? r1(p.y) : H / 2); if (!p) return;
   for (const e of [...r.en]) if (!e.dead && e.born <= 0) { const k = e.clk || 0; e.clk = 0; hitEnemy(r, e, dm * (e.boss ? 1.15 : 0.45) + Math.min(k * 0.5, dm), { p, nocrit: 1, kind: 1 }); }
 }
+const FREN = 1.8; // velocidade de ataque no Frenesi; o resto do ganho vem em dano
 export function castSkill(r, p, i) {
   const s = p.st.skills[i];
   if (!s || p.cds[i] > 0 || p.down || r.state !== 'fight') return false;
@@ -452,7 +454,7 @@ export function castSkill(r, p, i) {
   if (s.k === 'giro') for (let q = 0; q < 2; q++) addZone(r, { k: 'c', x: p.x, y: p.y, r: 88 * rg, tel: 0.06 + q * 0.2, dmg: dm / 1.6, own: p.id, col: p.st.c1, st: 'spin' });
   else if (s.k === 'estocada') { p.dx = Math.cos(a); p.dy = Math.sin(a); p.dashT = 0.3; p.ifr = Math.max(p.ifr, 0.45); addZone(r, { k: 'l', x: p.x, y: p.y, a, len: 185, w: 58, tel: 0.12, dmg: dm, own: p.id, col: '#62f0c4', st: 'thrust' }); ev(r, 'dash', p.id, r1(a * 100) / 100, 0.3); }
   else if (s.k === 'laminas') for (let q = 0; q < 6; q++) shoot(r, p.x, p.y - 10, a + (q - 2.5) * 0.42, 260, { r: 8, life: 2.2, dmg: dm, own: p.id, col: '#7fd8ff', st: 'blade', home: 7 });
-  else if (s.k === 'nova') addZone(r, { k: 'c', x: p.x, y: p.y, r: 135 * rg, tel: 0.1, dmg: dm, own: p.id, col: '#b7ecff', st: 'nova', fz: 1.6 });
+  else if (s.k === 'nova') addZone(r, { k: 'c', x: p.x, y: p.y, r: 150 * rg, tel: 0.1, dmg: dm, own: p.id, col: '#b7ecff', st: 'nova', fz: 1.6 });
   else if (s.k === 'solar') { // cai no mais resistente por perto; o chão sagrado fica
     const z = r.en.filter(q => !q.dead && q.born <= 0 && hyp(q.x - p.x, q.y - p.y) < 300).sort((u, v) => v.hp - u.hp)[0] || e, R = 92 * rg;
     addZone(r, { k: 'c', x: z.x, y: z.y, r: R, tel: 0.38, dmg: dm, own: p.id, col: '#ffc83d', st: 'solar' });
@@ -477,7 +479,7 @@ export function castSkill(r, p, i) {
   else if (s.k === 'mare') addZone(r, { k: 'tide', x: p.x, y: p.y, a, w: TIDE.w, tel: 0.25, dmg: dm, own: p.id, col: K.col, st: 'tide' });
   else if (s.k === 'tempo') { r.still = 2.6; r.stillBy = p.id; r.stillD = dm; for (const q of r.en) q.clk = 0; ev(r, 'still', 2.6, r1(p.x), r1(p.y)); }
   else if (s.k === 'decreto') { const z = strong(r, p.x, p.y, 420) || e; for (const q of r.sh) if (q.own === p.id && !q.mob) { q.down = 0; q.hp = q.max; q.cd = Math.max(q.cd, 0.9); } addZone(r, { k: 'decree', x: z.x, y: z.y, r: 185 * rg, tel: 0.8, dur: 1.4, dmg: dm, own: p.id, col: K.col, st: 'decree', n: 0, tg: z.id }); }
-  else if (s.k === 'frenesi') p.fren = 8 + 0.3 * s.lv;
+  else if (s.k === 'frenesi') { p.fren = 8; p.frenD = (1 + K.g * D.skillMul(s.lv)) / FREN; }
   return true;
 }
 export function castUlt(r, p) {

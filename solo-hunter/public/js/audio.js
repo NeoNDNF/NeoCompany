@@ -1,5 +1,6 @@
 // Som todo sintetizado: efeitos curtos e trilha gerada em tempo real, sem arquivos.
 let A = null, mg, sg, noise, comp; const last = {};
+export const hush = { on: 0 }; // demonstração de habilidade: sem som nem vibração
 export const vol = { music: 0.6, sfx: 0.8, buzz: true };
 export function unlock() {
   if (A) { if (A.state === 'suspended') A.resume(); return; }
@@ -12,7 +13,7 @@ export function unlock() {
 }
 export function setVol() { if (!A) return; mg.gain.setTargetAtTime(vol.music * 0.42, A.currentTime, 0.1); sg.gain.setTargetAtTime(vol.sfx * 0.6, A.currentTime, 0.05); }
 export const pauseAudio = p => { if (A) p ? A.suspend() : A.resume(); };
-export function buzz(p) { if (vol.buzz) try { navigator.vibrate?.(p); } catch { /* sem vibração */ } }
+export function buzz(p) { if (vol.buzz && !hush.on) try { navigator.vibrate?.(p); } catch { /* sem vibração */ } }
 
 function tone(f, l, v, type = 'sine', f2 = f, t0 = 0, out = sg, at = 0.004) { const t = A.currentTime + t0, o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2 !== f) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + l); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + l); o.connect(g); g.connect(out); o.start(t); o.stop(t + l + 0.02); }
 function hiss(l, v, f, q = 1, f2 = f, type = 'bandpass', t0 = 0, out = sg, at = 0.003) { const t = A.currentTime + t0, s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(); s.buffer = noise; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (f2 !== f) b.frequency.exponentialRampToValueAtTime(f2, t + l); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + l); s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * 0.4); s.stop(t + l + 0.02); }
@@ -42,7 +43,7 @@ const FX = {
   sk_decreto: () => { [98, 147, 196, 233].forEach((f, i) => { tone(f, 1.4, 0.13, 'sawtooth', f, i * 0.04); tone(f * 2, 1.2, 0.05, 'triangle', f * 2, i * 0.04); }); tone(41, 1.2, 0.5, 'sine', 36); }, fall: () => { tone(2200, 0.5, 0.12, 'sine', 160); hiss(0.5, 0.36, 5000, 1, 300); }, verdict: () => { tone(44, 1.6, 0.7, 'sine', 24); hiss(1.3, 0.55, 300, 0.7, 60); hiss(0.4, 0.4, 5000, 1, 900); tone(1175, 1.4, 0.1, 'triangle', 1160); [131, 196, 262, 311].forEach((f, i) => tone(f, 1.6, 0.1, 'sawtooth', f, 0.08 + i * 0.03)); }, sk_dragao: () => { tone(62, 1.1, 0.5, 'sawtooth', 190); tone(93, 1.1, 0.3, 'square', 240); hiss(1, 0.34, 300, 0.8, 3200); }, sk_frenesi: () => { tone(110, 0.6, 0.42, 'sawtooth', 330); hiss(0.4, 0.3, 700, 1, 3000); }
 };
 const GAP = { hit: 45, swing: 40, kill: 50, crit: 60, coin: 60, boom: 60, volley: 70, lance: 50, chant: 300, spawn: 120, sword: 50, laser: 900, heal: 160, tick: 30 };
-export function sfx(n) { if (!A || A.state !== 'running' || vol.sfx <= 0 || !FX[n]) return; const t = performance.now(); if (t - (last[n] || 0) < (GAP[n] || 30)) return; last[n] = t; FX[n](); }
+export function sfx(n) { if (hush.on || !A || A.state !== 'running' || vol.sfx <= 0 || !FX[n]) return; const t = performance.now(); if (t - (last[n] || 0) < (GAP[n] || 30)) return; last[n] = t; FX[n](); }
 
 // ---------- música: sequenciador de 16 passos com harmonia menor ----------
 const N = s => 440 * Math.pow(2, (s - 69) / 12);

@@ -121,7 +121,7 @@ const RG = Object.keys(D.SKILLS).filter(k => D.SKILLS[k].rg), arena = (k, o = { 
   const big = () => { p.hp = p.max; for (const e of r.en) if (e.max !== 1e12) e.hp = e.max = 1e12; }; for (let i = 0; i < 900 && !(r.state === 'fight' && r.en.length > 1 && r.en.every(e => e.born <= 0)); i++) { big(); step(r, 1 / 30); } p.atkCd = 1e9; r.ev.length = 0; return { r, p, big };
 };
 test('cada habilidade do Outro Lado acerta, fere e termina sem deixar resto', () => {
-  assert.deepEqual(RG.map(k => D.SKILLS[k].rg), [9, 10, 11, 12, 13]); for (const [i, k] of RG.entries()) if (i) assert.ok(R.skillNote(k).all > R.skillNote(RG[i - 1]).all, k); const top = Math.max(...Object.keys(D.SKILLS).filter(k => !D.SKILLS[k].rg).map(k => R.skillNote(k).all)); assert.ok(R.skillNote(RG[0]).all > top);
+  assert.deepEqual(RG.map(k => D.SKILLS[k].rg), [9, 10, 11, 12, 13]); const L = Object.keys(D.SKILLS), at = k => D.SKILLS[k].rg ? 1000 + D.SKILLS[k].rg : D.SKILLS[k].lvl; L.forEach((k, i) => { if (i) { assert.ok(at(k) > at(L[i - 1]), k + ' fora de ordem'); assert.ok(R.skillPow(k) > R.skillPow(L[i - 1]), k + ' não é mais forte que a anterior'); } });
   for (const k of RG) { const { r, p } = arena(k); const e = r.en[0]; p.x = 340; p.y = 480; for (const q of r.en) { q.x = 400; q.y = 460; } assert.ok(castSkill(r, p, 0), k); const hp = e.hp; for (let i = 0; i < 110; i++) { p.hp = p.max; step(r, 1 / 30); JSON.stringify(r.ev); assert.ok(Number.isFinite(p.x + e.x + e.hp)); } assert.ok(r.en.every(q => q.hp < q.max), k + ' não feriu todos'); assert.ok(e.hp < hp); assert.ok(!r.zones.some(z => z.own === p.id), k + ' deixou zona'); assert.ok(!(r.still > 0)); }
 });
 test('Parar o Tempo segura inimigos, tiros e golpes, e solta tudo depois', () => {
@@ -136,4 +136,10 @@ test('Pesadelo: olhos no chão com tempo de sair, arma viva garantida e nada dis
   const S = R.newSave('t'), go = (night, owe) => { const p = hero(S), Z = new Set(); p.owe = owe; p.st.atk *= 400; p.hp = p.max = p.st.hp = 1e9; const r = createRun({ mode: 'portal', tier: 0, night, players: [p] }); let t = 0; while (r.state !== 'won' && t < 240) { p.hp = p.max; if (r.state === 'fight' && !r.boss && t < 14) p.st.atk = 0; else p.st.atk = 1e6; drive(r, p, 1 / 30, 0.8); step(r, 1 / 30); t += 1 / 30; r.ev.length = 0; for (const z of r.zones) if (z.st === 'eye') { Z.add(z); assert.ok(z.tel >= 1.4 && z.r <= 60); } if (r.offers[p.id]) chooseBoon(r, p.id, 0); } assert.equal(r.state, 'won'); return [p.loot.items.filter(i => D.ITEMS[i.k].live).map(i => i.k), Z.size]; };
   const [a, n] = go(1, true); assert.ok(a.includes('mordida')); assert.ok(n >= 3, 'olhos ' + n); for (let i = 0; i < 6; i++) { const [b, m] = go(0, true); assert.equal(b.length, 0); assert.equal(m, 0); }
   assert.equal(D.NIGHT.length, D.LAST + 1); D.NIGHT.forEach((k, i) => assert.equal(D.ITEMS[k].r, i)); for (const L of [D.SHOP_W, ...D.PORTAL_DROPS]) for (const k of L) assert.ok(!D.ITEMS[k].live, k + ' só no Pesadelo');
+});
+
+test('Buraco Negro implode no fim e Frenesi bate mais rápido e mais forte', () => {
+  const { r, p } = arena('buraco'); p.x = 340; p.y = 480; for (const q of r.en) { q.x = 400; q.y = 460; } assert.ok(castSkill(r, p, 0)); let boom = 0; for (let i = 0; i < 110; i++) { p.hp = p.max; step(r, 1 / 30); boom ||= r.zones.some(z => z.st === 'implode'); } assert.ok(boom); assert.ok(!r.zones.some(z => z.own === p.id));
+  const dps = k => { const { r, p } = arena(k); let d = 0; p.atkCd = 0; castSkill(r, p, 0); for (let i = 0; i < 210; i++) { p.hp = p.max; for (const e of r.en) { d += e.max - e.hp; e.hp = e.max; if (e === r.en[0]) { e.x = p.x + 40; e.y = p.y; } } step(r, 1 / 30); r.ev.length = 0; } return d; };
+  assert.ok(dps('frenesi') > dps('contra') * 1.3);
 });

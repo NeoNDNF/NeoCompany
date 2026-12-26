@@ -1,6 +1,6 @@
 // Deixa o jogo abrir na hora e sem internet. Online, a versão do servidor sempre vence.
 const C = 'solo-hunter', FILES = ['./', 'css/style.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-mask.png',
-  ...['app', 'arcana', 'audio', 'beyond', 'bot', 'coop', 'data', 'dream', 'en', 'engine', 'forge', 'gear', 'hud', 'i18n', 'input', 'kit', 'lands', 'lives', 'main', 'night', 'play', 'rules', 'scenes', 'screens', 'sprites', 'style', 'throne', 'version', 'guard', 'view'].map(f => `js/${f}.js`),
+  ...['app', 'arcana', 'audio', 'beyond', 'bot', 'coop', 'data', 'dream', 'en', 'engine', 'feats', 'forge', 'gear', 'hud', 'i18n', 'input', 'kit', 'lands', 'lives', 'main', 'night', 'play', 'rules', 'scenes', 'screens', 'skills', 'sprites', 'style', 'throne', 'version', 'guard', 'view'].map(f => `js/${f}.js`),
   'fonts/barlow-semi-condensed-latin-500-normal.woff2', 'fonts/barlow-semi-condensed-latin-600-normal.woff2', 'fonts/barlow-semi-condensed-latin-700-normal.woff2', 'fonts/grenze-gotisch-latin-700-normal.woff2', 'fonts/grenze-gotisch-latin-800-normal.woff2'];
 let offline = 0; // decidido na abertura da página, para não misturar arquivos de versões diferentes
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); });

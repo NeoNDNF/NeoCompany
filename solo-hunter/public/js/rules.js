@@ -203,7 +203,7 @@ export function crown(S) { if (S.flags.trono || S.rank < D.LAST) return false; S
 export function weekStats(S) {
   const st = derive(S), N = newSave(), c = CLASSES[st.cls]; N.lvl = 40; N.rank = D.WEEK_TIER; for (const k in N.attr) N.attr[k] = 23;
   N.inv = [{ id: 'w', k: 'espectral', star: 0, plus: 3, aff: [] }, { id: 'a', k: 'flamejantea', star: 0, plus: 3, aff: [] }]; N.eq = { w: 'w', a: 'a', s: null, r: null };
-  const b = derive(N); return { ...b, crit: b.crit + (c.crit || 0), critd: b.critd + (c.critd || 0), cls: st.cls, wk: st.wk, ak: st.ak, c1: st.c1, c2: st.c2, wstar: st.wstar, ac1: st.ac1, ac2: st.ac2, w2: null, skills: S.slots.map(k => k && { k, lv: 5, ...(SKILLS[k].rg ? { q: 50 / SKILLS[k].rt[1] } : {}) }), team: [], lvl: S.lvl, rank: S.rank };
+  const b = derive(N); return { ...b, crit: b.crit + (c.crit || 0), critd: b.critd + (c.critd || 0), cls: st.cls, wk: st.wk, ak: st.ak, c1: st.c1, c2: st.c2, wstar: st.wstar, ac1: st.ac1, ac2: st.ac2, w2: null, skills: S.slots.map(k => k && { k, lv: 5, ...(SKILLS[k].rg ? { q: SKILLS.dragao.rt[1] / Math.max(SKILLS.dragao.rt[1], SKILLS[k].rt[1]) } : {}) }), team: [], lvl: S.lvl, rank: S.rank };
 }
 
 // Entrega as habilidades que o nível e as regiões vencidas já liberaram.
@@ -317,17 +317,17 @@ export const potion = (S, k) => S.pots[k] ? S.pots[k][0] : 1;
 export function drink(S, p) { p.pot = structuredClone(S.pots); p.kCash = potion(S, 'cash'); p.kExp = potion(S, 'exp'); p.st.atk *= potion(S, 'forca'); return p; }
 export function usePotions(S, n = 1) { for (const k in S.pots) if ((S.pots[k][1] -= n) <= 0) delete S.pots[k]; }
 export const upSkill = (S, k) => { if (!S.skills[k] || S.skills[k] >= D.SKILL_MAX || S.sp < 1) return false; S.sp--; S.skills[k]++; return true; };
-// Força real de cada habilidade: vem dos testes do motor (data.js, rt) e cresce com o nível.
-export function skillNote(k, lv = 1) {
-  const f = n => k === 'frenesi' ? 8 + 0.3 * n : D.skillMul(n), q = f(lv) / f(5), [a, b] = SKILLS[k].rt;
-  return { mob: Math.round(a * q), boss: Math.round(b * q), all: Math.round((a * 0.55 + b * 0.45) * q) };
-}
+// Força de cada habilidade: vem dos testes do motor (data.js, rt) e só sobe, na ordem em que elas liberam.
+export const skillPow = k => Math.round(SKILLS[k].rt[0] * 0.55 + SKILLS[k].rt[1] * 0.45);
 export function skillDmg(st, k, lv) { const z = SKILLS[k]; return Math.round(st.atk * z.m * z.x * D.skillMul(lv) * (k === 'passo' ? 1 + st.critd / 100 : 1)); }
-export const rankSkills = S => Object.keys(S.skills).sort((a, b) => skillNote(b, S.skills[b]).all - skillNote(a, S.skills[a]).all);
+const swapLv = (S, a, b) => { if (S.skills[a] > S.skills[b]) [S.skills[a], S.skills[b]] = [S.skills[b], S.skills[a]]; }; // quem entra na luta herda o nível de quem sai
+export const rankSkills = S => Object.keys(S.skills).sort((a, b) => skillPow(b) - skillPow(a));
 export const bestSkills = S => rankSkills(S).slice(0, 3);
-export function equipBestSkills(S) { const B = bestSkills(S), out = B.filter(k => !S.slots.includes(k)); S.slots = S.slots.map(k => B.includes(k) ? k : out.shift() || null); }
-export function spendSkill(S) { let n = 0; while (S.sp > 0) { const k = S.slots.filter(q => q && S.skills[q] < D.SKILL_MAX).sort((a, b) => skillNote(b, S.skills[b] + 1).all - skillNote(b, S.skills[b]).all - skillNote(a, S.skills[a] + 1).all + skillNote(a, S.skills[a]).all)[0]; if (!k || !upSkill(S, k)) break; n++; } return n; }
-export function setSlot(S, i, k) { const j = S.slots.indexOf(k); if (j >= 0) S.slots[j] = S.slots[i]; S.slots[i] = k; }
+export function equipBestSkills(S) { for (const k of bestSkills(S)) if (!S.slots.includes(k)) setSlot(S, weakSlot(S), k); }
+// Espaço livre, ou o da mais fraca em uso
+export const weakSlot = S => { const f = S.slots.indexOf(null); return f >= 0 ? f : [0, 1, 2].sort((a, b) => skillPow(S.slots[a]) - skillPow(S.slots[b]))[0]; };
+export function spendSkill(S) { let n = 0; for (const k of rankSkills(S).filter(q => S.slots.includes(q))) while (upSkill(S, k)) n++; return n; }
+export function setSlot(S, i, k) { const j = S.slots.indexOf(k), q = S.slots[i]; if (j >= 0) S.slots[j] = q; else if (q) swapLv(S, q, k); S.slots[i] = k; }
 export function respec(S) { if (!spend(S, { gems: 50 })) return false; S.pts = ptsMax(S); for (const k in S.attr) S.attr[k] = 0; S.sp = S.lvl - 1; for (const k in S.skills) S.skills[k] = 1; return true; }
 export const canRank = S => { const z = nextStep(S); return !!z?.ok && (z.k === 'exam' || z.k === 'lord'); };
 

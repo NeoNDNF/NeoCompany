@@ -250,7 +250,7 @@ Ficha de combate|Combat sheet
 Equipamento|Gear
 Habilidades|Skills
 Espaço livre|Free slot
-força|strength
+força|power
 Já são as melhores|Already the best
 Usar as melhores|Use the best
 Gastar {} {}|Spend {} {}
@@ -1812,7 +1812,7 @@ Suas sombras se ajoelham, atacam juntas o inimigo mais forte e a Espada do Trono
 Outro Lado|Other Side
 Ensina ao ser vencido|Teaches you when defeated
 Nova habilidade|New skill
-Levar para a luta|Take into battle
+Levar para a luta|Take it to battle
 {} pronta para a luta|{} ready for battle
 vença {}|defeat {}
 Ainda não!|Not yet!
@@ -1885,4 +1885,39 @@ Três conquistas novas, cada uma com um título.|Three new achievements, each wi
 O portal agora mostra tudo o que o Pesadelo rende a mais, e o poder recomendado ficou honesto.|The portal now shows everything extra the Nightmare pays, and the recommended power is honest.
 O código de recuperação da conta é aceito com ou sem traços, espaços e letras maiúsculas.|The account recovery code is accepted with or without dashes, spaces and capital letters.
 tentativas|tries
+O painel de habilidades foi refeito: uma escada só, da mais forte à mais fraca, com a força de cada uma e o que falta para a próxima.|The skills panel was rebuilt: a single ladder, strongest to weakest, showing each skill's power and what's left until the next one.
+Escada de força|Ladder of power
+Toque numa habilidade para ver ela em ação antes de escolher.|Tap a skill to see it in action before you choose.
+Cada habilidade nova agora é mais forte que todas as anteriores. Quase todas ficaram mais fortes; Lâminas, Tempestade e Chuva de Espadas baixaram um pouco para caber na ordem.|Each new skill is now stronger than all the ones before it. Almost all got stronger; Blades, Storm and Rain of Swords came down a little to fit the order.
+Ao trocar de habilidade, a que entra herda o nível da que sai. Nenhum ponto se perde.|When you swap skills, the new one inherits the level of the one it replaces. No points are lost.
+Visual novo para as habilidades: cristais de gelo, espadas gigantes caindo do céu, um Buraco Negro que implode e um Frenesi em chamas.|New look for the skills: ice crystals, giant swords falling from the sky, a Black Hole that implodes and a Frenzy wrapped in flames.
+O número da recarga às vezes ficava preso no botão mesmo com a habilidade pronta.|The cooldown number sometimes got stuck on the button even when the skill was ready.
+Dispara 6 lâminas de luz que perseguem os inimigos.|Fires 6 blades of light that chase enemies.
+O chão congela e cristais rompem em volta de você. Quem for pego fica preso por 1,6 s.|The ground freezes and crystals burst up around you. Anyone caught is stuck for 1.6 s.
+O céu se abre e 9 espadas gigantes caem sobre os inimigos.|The sky opens and 9 giant swords fall on your enemies.
+Puxa e esmaga inimigos por 3 s, depois implode e solta tudo de uma vez.|Pulls in and crushes enemies for 3 s, then implodes and lets it all out at once.
+Por 8 s você luta como uma fera: ataca quase duas vezes mais rápido, bate mais forte e cada golpe cura você.|For 8 s you fight like a beast: you attack almost twice as fast, hit harder and every hit heals you.
+Aprendiz|Apprentice
+Elite|Elite
+Monarca|Monarch
+Na luta|Equipped
+Usar as mais fortes|Use the strongest
+Você já leva as mais fortes|You already carry the strongest
+As três mais fortes estão com você|You now carry the three strongest
+Próxima habilidade|Next skill
+nível {} de {}|level {} of {}
+Libera no nível {}|Unlocks at level {}
+Vença {}|Beat {}
+Cada habilidade nova é mais forte que todas as anteriores. Ao trocar, o nível vai junto.|Each new skill is stronger than all the ones before it. When you swap, the level moves with it.
+{}ª|#{}
+de {} em força|of {} in power
+Brilha contra boss|Shines against bosses
+Brilha contra grupos|Shines against groups
+Boa contra grupos e boss|Good against groups and bosses
++{}% de ataque|+{}% attack
+{} de força|{} power
+força {} · já está com você|power {} · already equipped
+força {} · {} tem {}|power {} · {} has {}
+força {}|power {}
+tempo de recarga|cooldown
 `;
