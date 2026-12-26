@@ -201,3 +201,8 @@ test('a sombra nunca fica longe do dono, nem o monstro que ela provoca', () => {
   // luta normal: medindo a partida inteira de um caçador que anda para longe
   const w = squad(['golem', 'furia', 'reiesp']); w.r.en.forEach(e => { e.ai = 'chase'; e.spd = 70; }); for (const s of w.r.sh) { s.cd = 0; s.kd = 0; } let far = 0; for (const [x, y] of [[90, 90], [640, 880], [90, 880], [640, 90]]) run(w, 6, () => { const d = Math.hypot(x - w.p.x, y - w.p.y); w.p.mx = d > 20 ? (x - w.p.x) / d : 0; w.p.my = d > 20 ? (y - w.p.y) / d : 0; w.p.atkCd = 1e9; far = Math.max(far, ...w.r.sh.map(s => Math.hypot(s.x - w.p.x, s.y - w.p.y))); }); assert.ok(far < 470, 'mais longe: ' + far);
 });
+
+test('castelo: andar já vencido paga menos cash e EXP; andar novo, essência e saque seguem inteiros', () => {
+  const go = cas => { const p = hero(R.newSave('t')); p.cas = cas; p.st.atk *= 1e5; p.hp = p.max = p.st.hp = 1e9; const r = createRun({ mode: 'castle', castle: 'sombrio', floor: 1, players: [p] }), at = {}; for (let i = 0; i < 9000 && r.floor < 5; i++) { drive(r, p, 1 / 30, 1); step(r, 1 / 30); r.ev.length = 0; p.bl = {}; if (r.offers[p.id]) chooseBoon(r, p.id, 0); p.bl = {}; at[r.floor] = { exp: p.loot.exp, cash: p.loot.cash, ess: p.loot.ess }; } return at; };
+  const a = go(0), b = go(3), near = (x, y, k, m) => assert.ok(Math.abs(x / y - k) < 0.12, `${m} ${x / y}`); near(b[3].exp, a[3].exp, D.CASTLE_AGAIN, 'exp'); near(b[3].cash, a[3].cash, D.CASTLE_AGAIN, 'cash'); near(b[3].ess, a[3].ess, 1, 'essência'); near(b[4].exp - b[3].exp, a[4].exp - a[3].exp, 1, 'andar novo');
+});

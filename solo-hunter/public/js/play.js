@@ -27,7 +27,7 @@ const root = () => $('#hud'), stage = () => $('#stage');
 // ---------- começo ----------
 const pick4 = q => ({ wk: q.wk, ak: q.ak, wstar: q.wstar, w2: q.w2 && { k: q.w2.k, star: q.w2.star } });
 play.start = o => {
-  const s = A.S, wk = o.mode === 'week', p = makePlayer('me', s.name, s.look, wk ? R.weekStats(s) : R.derive(s), 0); if (!wk) R.drink(s, p); if (o.night) p.owe = R.nightOwe(s, o.tier);
+  const s = A.S, wk = o.mode === 'week', p = makePlayer('me', s.name, s.look, wk ? R.weekStats(s) : R.derive(s), 0); if (!wk) R.drink(s, p); if (o.night) p.owe = R.nightOwe(s, o.tier); if (o.mode === 'castle') p.cas = s.castles[o.castle] || 0;
   if (!wk) S.setSelf({ look: s.look, ...pick4(p.st) }, s.past); play.o = o; // as três primeiras vitórias ensinam o jogo com inimigos mais brandos
   const ease = o.mode === 'portal' && o.tier === 0 && !o.night && !o.mod ? [0.45, 0.65, 0.85][s.portals[0]?.c || 0] || 1 : 1;
   const run = createRun({ ...o, ease, bio: wk ? Math.min(8, Math.floor(D.BOSSES[o.boss].t)) : undefined, players: [p] }); run.rid = R.newId(); begin(run, 'me', false);

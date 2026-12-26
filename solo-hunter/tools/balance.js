@@ -6,7 +6,7 @@ import { drive } from '../public/js/bot.js';
 
 export function play(S, o, skill = 0.7, max = 600) {
   const n = o.n || 1, ps = [];
-  for (let i = 0; i < n; i++) { const st = R.derive(S); st.atk *= R.potion(S, 'forca'); const p = makePlayer(i, 'b' + i, S.look, st, i); p.kCash = 1; p.kExp = 1; if (o.night) p.owe = R.nightOwe(S, o.tier); ps.push(p); }
+  for (let i = 0; i < n; i++) { const st = R.derive(S); st.atk *= R.potion(S, 'forca'); const p = makePlayer(i, 'b' + i, S.look, st, i); p.kCash = 1; p.kExp = 1; if (o.night) p.owe = R.nightOwe(S, o.tier); if (o.mode === 'castle') p.cas = S.castles[o.castle] || 0; ps.push(p); }
   const r = createRun({ ...o, players: ps, co: n > 1 }); let t = 0;
   while (r.state !== 'won' && r.state !== 'lost' && t < max) {
     for (const p of ps) if (!p.down) drive(r, p, 1 / 30, skill);

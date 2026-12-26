@@ -188,8 +188,8 @@ export function reborn(S) {
 }
 // O próximo grande passo do caçador. k: exam (prova de rank), re (Renascer), porta (Guardião), cross (Outro Lado), lord (senhor da região), throne (última luta).
 export function nextStep(S) {
-  const q = S.rank, n = Math.min(D.CONQ, S.portals[q]?.c || 0), out = o => ({ ...o, ok: S.lvl >= o.lvl && (o.n == null || o.n >= D.CONQ) });
-  if (q < D.TOP) return out({ k: 'exam', lvl: D.RANK_LVL[q + 1] });
+  const q = S.rank, n = Math.min(D.CONQ, S.portals[q]?.c || 0), out = o => ({ ...o, ok: S.lvl >= o.lvl && (o.n == null || o.n >= (o.of || D.CONQ)) });
+  if (q < D.TOP) return out({ k: 'exam', lvl: D.RANK_LVL[q + 1], n: Math.min(D.EXAM_WINS, (S.portals[q]?.c || 0) + (S.portals[q]?.n || 0)), of: D.EXAM_WINS });
   if (q === D.TOP) return out({ k: S.re >= D.RE_MAX ? 'cross' : S.re && !S.flags.limiar ? 'porta' : 're', lvl: D.RE_LVL[S.re] ?? D.MAX_LVL });
   if (q < D.LAST) return out({ k: 'lord', lvl: D.RANK_LVL[q + 1], n, b: D.LORDS[q - D.OUT] });
   return S.flags.trono ? null : out({ k: 'throne', lvl: D.OUT_LVL, n, b: 'voce' });

@@ -126,4 +126,5 @@ export const NEWS = [
     ]
   }
 ];
-export const VERSION = NEWS[0].v, NET = 4;
+// Sem nota: suba só o último número aqui. Com nota: a entrada nova no topo e VERSION iguais.
+export const VERSION = '3.7.1', NET = 4;

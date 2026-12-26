@@ -534,6 +534,8 @@ export const PORTAL_BOSS = [['rainha', 'goarcano', 'golem'], ['cobra', 'jacare',
 export const PORTAL_DROPS = [...SETS.slice(0, 9), ...SETS.slice(11, 16)].map(z => z.p);
 // Pesadelo: a arma viva de cada região, a chance por boss e em quantas vitórias ela é garantida para quem não a tem
 export const NIGHT = Object.values(ITEMS).filter(i => i.live).map(i => i.k), NIGHT_DROP = 0.12, NIGHT_SURE = 10, NIGHT_GOLD = 0.08;
+export const EXAM_WINS = 3; // vitórias no portal do próprio rank (Normal ou Pesadelo) para a prova abrir: ninguém sobe só de castelo
+export const CASTLE_AGAIN = 0.4; // cash e EXP de andar de castelo que o caçador já venceu; saque, essência e sombras não mudam
 export const CONQ = 8; // incursões vencidas numa região para o senhor dela aceitar o desafio
 
 export const CASTLES = {

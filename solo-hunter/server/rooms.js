@@ -54,7 +54,7 @@ async function start(c, store) {
   r.busy = true;
   try {
     const ps = [];
-    for (const [i, m] of ms.entries()) { const u = await store.byId(m.id); if (!u) continue; const S = cleanSave(JSON.parse(u.save), u.name); m.card = publicCard(S); m.nights = nights(S); if (S.rank < need(r)) { send(c, { t: 'err', m: `${S.name} ${lacks(need(r))}` }); return; } if (!awake(r, m.nights)) { send(c, { t: 'err', m: `${S.name} ainda não venceu esta região no Normal` }); return; } const p = drink(S, makePlayer(m.id, S.name, S.look, derive(S), i)); p.remote = true; p.bud = 170; if (r.night) p.owe = nightOwe(S, r.tier); ps.push(p); }
+    for (const [i, m] of ms.entries()) { const u = await store.byId(m.id); if (!u) continue; const S = cleanSave(JSON.parse(u.save), u.name); m.card = publicCard(S); m.nights = nights(S); if (S.rank < need(r)) { send(c, { t: 'err', m: `${S.name} ${lacks(need(r))}` }); return; } if (!awake(r, m.nights)) { send(c, { t: 'err', m: `${S.name} ainda não venceu esta região no Normal` }); return; } const p = drink(S, makePlayer(m.id, S.name, S.look, derive(S), i)); p.remote = true; p.bud = 170; if (r.night) p.owe = nightOwe(S, r.tier); if (r.mode === 'castle') p.cas = S.castles[r.castle] || 0; ps.push(p); }
     if (!rooms.has(r.code) || !ps.length) return;
     r.run = createRun({ mode: r.mode, tier: r.tier, castle: r.castle, night: r.night, floor: 1, players: ps, co: true }); r.rid = 'co-' + randomBytes(9).toString('base64url'); r.store = store; r.tick = 0; r.t0 = Date.now(); r.end = 0;
     for (const m of ms) { m.ready = false; sendInit(r, m); }

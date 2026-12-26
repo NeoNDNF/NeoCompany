@@ -214,7 +214,7 @@ function kill(r, e, p) {
   if (e.boss) { c = r.mode === 'portal' ? C * 0.45 : C * 0.3; if (duel(r)) c = 0; x = r.mode === 'portal' ? X * 0.4 : duel(r) ? 0 : X * 0.3; s = duel(r) ? 0 : E * (r.mode === 'portal' ? 0.6 : 0.4); }
   else if (!e.add && !duel(r)) { const f = e.m.hp / (r.total || 1) * (e.elite ? 1.6 : 1); const w = land(r) ? 0.2 : r.mode === 'portal' ? 0.2 : share; c = C * 0.55 * f * w; x = X * 0.6 * f * w; s = E * 0.4 * f * w; }
   for (const q of r.players) if (!q.gone) {
-    const L = q.loot; L.cash += c * q.st.cash * (1 + 0.3 * (q.bl.ganancia || 0)) * q.kCash; L.exp += x * q.st.exp * (1 + 0.2 * (q.bl.saber || 0)) * q.kExp; L.ess += s; L.kills[e.key] = (L.kills[e.key] || 0) + 1;
+    const L = q.loot, old = r.mode === 'castle' && r.floor <= (q.cas || 0) ? D.CASTLE_AGAIN : 1; L.cash += c * old * q.st.cash * (1 + 0.3 * (q.bl.ganancia || 0)) * q.kCash; L.exp += x * old * q.st.exp * (1 + 0.2 * (q.bl.saber || 0)) * q.kExp; L.ess += s; L.kills[e.key] = (L.kills[e.key] || 0) + 1;
     if (e.boss && !duel(r)) L.bosses.push(e.key);
     if (!duel(r) && !e.add) drop(r, q, e);
     if (!q.down) { const ls = q.st.ls + 0.025 * (q.bl.sangue || 0); if (ls && (!p || p === q || r.co)) heal(r, q, q.max * ls * (p === q ? 1 : 0.4), true); if (!q.ultT) q.ult = Math.min(100, q.ult + (e.boss ? 30 : p === q ? 4 : 2)); }

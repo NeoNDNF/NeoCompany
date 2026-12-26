@@ -29,7 +29,7 @@ const okLogin = u => typeof u === 'string' && /^[\p{L}\p{N}_]{3,14}$/u.test(u), 
 
 // Versão mais antiga que ainda salva na nuvem. Quem está com o jogo aberto numa anterior recebe "Atualize para continuar" ao fim da luta e só segue depois de recarregar.
 // Suba para a versão do momento quando ninguém puder ficar na antiga: regra que mudou, campo novo que ela apagaria.
-const MIN = [3, 5, 1], fresh = v => { if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false; const a = v.split('.').map(Number), i = a.findIndex((n, k) => n !== MIN[k]); return i < 0 || a[i] > MIN[i]; };
+const MIN = [3, 7, 1], fresh = v => { if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false; const a = v.split('.').map(Number), i = a.findIndex((n, k) => n !== MIN[k]); return i < 0 || a[i] > MIN[i]; };
 const HOUR = 36e5, credit = (cred, at, now) => Math.min(CREDIT_MAX, Math.max(0, cred + (now - at) / 1000)), read = u => cleanSave(JSON.parse(u.save), u.name);
 // Saques de co-op que este save diz ter recebido e que o servidor confirma.
 async function pays(id, P, S) { const rids = S.ran.filter(r => r.startsWith('co-') && !P.ran.includes(r)), L = []; for (const r of rids) { const l = coLoot(id, r) || await store.pay(id, r); if (l) L.push(l); } return { rids, co: coSum(L) }; }

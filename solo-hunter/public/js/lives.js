@@ -12,7 +12,7 @@ import { go, titleTag, head, nav, skin } from './screens.js';
 
 const { ic, btn, bar, seal, cv, tile, sheet, shut, toast, ask, actions, $ } = K, { A, card, commit } = App, { fmt } = R;
 export const scr = {};
-const pend = o => `<span class="dompip">${Array.from({ length: D.CONQ }, (_, i) => `<i class="${i < o ? 'on' : ''}"></i>`).join('')}</span>`;
+const pend = (o, of = D.CONQ) => `<span class="dompip">${Array.from({ length: of }, (_, i) => `<i class="${i < o ? 'on' : ''}"></i>`).join('')}</span>`;
 const lvlT = n => `nível ${n}`;
 
 // ---------- palco das cenas ----------
@@ -52,12 +52,12 @@ actions.retell = k => tell(k, () => go('tales', null, true));
 export const lordName = b => D.BOSSES[b].n;
 export const stepName = z => ({ exam: 'Prova de Rank liberada', re: 'Renascer liberado', porta: 'O Guardião espera você', cross: 'O último portal mudou', lord: 'Desafio de domínio', throne: 'A última luta' })[z.k];
 actions.step = () => { const z = R.nextStep(A.S); if (!z?.ok) return; if (z.k === 'exam') actions.examInfo(); else if (z.k === 're' || z.k === 'porta') go('reborn'); else if (z.k === 'cross') actions.crossInfo(); else actions.lordInfo(z.b); };
-const nextT = z => ({ exam: `Nível ${z.lvl} libera a prova do rank ${D.RANKS[A.S.rank + 1]}`, re: `Nível ${z.lvl} libera o Renascer`, porta: `Nível ${z.lvl} acorda o Guardião do Limiar`, cross: `Nível ${z.lvl}: este portal não vai fechar` })[z.k];
+const nextT = z => ({ exam: z.n >= z.of ? `Nível ${z.lvl} libera a prova do rank ${D.RANKS[A.S.rank + 1]}` : A.S.lvl >= z.lvl ? `${z.of - z.n > 1 ? `Faltam ${z.of - z.n} vitórias` : 'Falta 1 vitória'} aqui para a prova do rank ${D.RANKS[A.S.rank + 1]}` : `Nível ${z.lvl} e ${z.of} vitórias aqui liberam a prova do rank ${D.RANKS[A.S.rank + 1]}`, re: `Nível ${z.lvl} libera o Renascer`, porta: `Nível ${z.lvl} acorda o Guardião do Limiar`, cross: `Nível ${z.lvl}: este portal não vai fechar` })[z.k];
 // O cartão e os botões grandes da Base, dos dois lados.
 export function goal(upd) {
   const s = A.S, far = App.beyond(), z = R.nextStep(s), t = far ? s.rank : Math.min(s.rank, D.TOP), here = z && (far ? ['lord', 'throne'].includes(z.k) : !['lord', 'throne'].includes(z.k)), dom = s.portals[t]?.c || 0;
   const big = { exam: ['Prova de Rank', 'crown', 'gold'], re: ['Renascer', 'phoenix', 'gold'], porta: ['Enfrentar o Guardião', 'phoenix', 'gold'], cross: ['Atravessar o portal', 'portal', 'red'], lord: ['Desafio de domínio', 'crown', 'gold'], throne: ['A última luta', 'crown', 'gold'] }[z?.k];
-  const cardB = `<button class="next" data-a="gate" data-v="${t}">${cv(`land:${t}:${D.PORTAL_BOSS[t][0]}`)}<span class="grow"><small>${far ? `Região ${D.RANKS[t]}` : 'Próximo alvo'}</small><b class="cut">${D.BIOMES[t].n}</b>${far && here ? pend(dom) : ''}<small>${here ? far ? `Nível ${z.lvl} e ${D.CONQ} vitórias abrem o desafio` : nextT(z) : far ? 'O trono é seu. Cace à vontade' : 'O último portal'}</small></span>${ic('next')}</button>`;
+  const cardB = `<button class="next" data-a="gate" data-v="${t}">${cv(`land:${t}:${D.PORTAL_BOSS[t][0]}`)}<span class="grow"><small>${far ? `Região ${D.RANKS[t]}` : 'Próximo alvo'}</small><b class="cut">${D.BIOMES[t].n}</b>${far && here ? pend(dom) : here && z.k === 'exam' ? pend(z.n, z.of) : ''}<small>${here ? far ? `Nível ${z.lvl} e ${D.CONQ} vitórias abrem o desafio` : nextT(z) : far ? 'O trono é seu. Cace à vontade' : 'O último portal'}</small></span>${ic('next')}</button>`;
   return `<div class="goal">${upd}${here && z.ok ? btn(big[0], 'step', { c: big[2] + ' big', k: 'exam', i: big[1] }) : cardB}<div class="row">${btn('Jogar em grupo', 'coop', { c: 'mint', i: 'people' })}${btn('Caçar', 'gate', { c: 'red', v: t, i: 'sword' })}</div></div>`;
 }
 

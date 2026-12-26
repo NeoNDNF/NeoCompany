@@ -2067,4 +2067,9 @@ Fica a melhor {}. As outras {} viram {} de essência. Três iguais também podem
 Luta automática no Pesadelo|Auto battle in Nightmare
 Nos portais que você já venceu, o caçador passa a lutar sozinho também no Pesadelo.|In gates you've already cleared, your hunter also fights alone in Nightmare.
 No Pesadelo, libera no primeiro Renascer.|In Nightmare, it unlocks at your first Rebirth.
+Andares que você já venceu pagam {}% do cash e da EXP. Armas, relíquias, sombras e essência vêm inteiras.|Floors you've already cleared pay {}% of the cash and EXP. Weapons, relics, shadows and essence come in full.
+Nível {} e {} vitórias aqui liberam a prova do rank {}|Level {} and {} wins here unlock the rank {} trial
+Faltam {} vitórias aqui para a prova do rank {}|{} more wins here for the rank {} trial
+Falta 1 vitória aqui para a prova do rank {}|1 more win here for the rank {} trial
+Começar do andar 1|Start from floor 1
 `;
