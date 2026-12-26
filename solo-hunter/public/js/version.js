@@ -3,6 +3,22 @@
 // Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
 export const NEWS = [
   {
+    v: '6.0.0', d: '26/12/2026', t: 'O Tempo da Ruína', big: 1,
+    hi: [['crown', 'A Coroação', 'E o que vem depois'], ['flame', 'A Reconquista', 'Cinco regiões em ruínas'], ['phoenix', 'Terceiro Renascer', 'Escolha a sua Coroa'], ['portal', 'A Origem', 'O final verdadeiro']],
+    l: [
+      ['Novo', 'A história continua: quem venceu o Trono agora é coroado Imperador, com traje, manto, título e um golpe final próprio, a Forma de Imperador. O nível máximo sobe para 250.'],
+      ['Novo', 'O Tempo da Ruína: cinco regiões voltam diferentes, com inimigos novos, um general em cada uma e uma regra só dela. Consagre covas, pague dívidas, fuja da maré, corra contra o relógio e acenda as fogueiras.'],
+      ['Novo', 'Cada general devolve um pedaço da coroa. A sua Base se levanta das cinzas e a Forma de Imperador fica mais forte.'],
+      ['Novo', 'Terceiro Renascer: 3× cash e 4× EXP para sempre. Arma, armadura e relíquia atravessam com você, seladas, e acordam no fim da jornada.'],
+      ['Novo', 'Três Coroas para escolher: Sombras, Lâmina ou Ruína. Cada uma muda o jeito de lutar. Dá para trocar depois por gems.'],
+      ['Novo', 'Na quarta vida os nove portais viram três portais fundidos, com dois bosses ao mesmo tempo. O rank sobe na hora, sem prova.'],
+      ['Novo', 'A Origem: três regiões que ninguém nunca viu, nível até 300 e o final da história.'],
+      ['Novo', 'Quatro cenas animadas nos momentos mais importantes. Dá para pular, e rever nas Memórias.'],
+      ['Novo', 'Armas, armaduras, relíquias, sombras, habilidades, títulos e trajes novos, cada um com desenho e som próprios.'],
+      ['Novo', 'Músicas novas para a festa, as ruínas, o amanhecer e a Origem. Todas partem do mesmo tema: o do Imperador.']
+    ]
+  },
+  {
     v: '5.7.5', d: '26/12/2026', t: 'Cada golpe tem sua voz',
     l: [
       ['Novo', 'Todos os efeitos sonoros foram refeitos. Cada tipo de arma tem o seu, muda a cada golpe do combo e soa diferente em pedra, osso, vidro, metal ou carne. O que se repete muito nunca toca igual duas vezes seguidas.'],
@@ -138,4 +154,4 @@ export const NEWS = [
   }
 ];
 // Sem nota: suba só o último número aqui. Com nota: a entrada nova no topo e VERSION iguais.
-export const VERSION = '5.7.5', NET = 4;
+export const VERSION = '6.0.0', NET = 5;

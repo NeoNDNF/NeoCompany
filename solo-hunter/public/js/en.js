@@ -1295,7 +1295,7 @@ Julgamento do Arcanjo|Archangel's Judgment
 Lâmina do Fim|Blade of the End
 Portal SS|Portal SS
 Martelo do Imperador|Emperor's Hammer
-Raiz do Mundo|World Root
+Raiz do Mundo|Root of the World
 Portal G|Portal G
 Nome Esquecido|Forgotten Name
 Nulidade|Nullity
@@ -1785,7 +1785,7 @@ Bônus para sempre|Bonuses that last forever
 Cinco regiões|Five regions
 Corra pelo melhor tempo|Race for the best time
 Trajes, asas e efeitos|Outfits, wings and effects
-Prêmio recebido|Reward claimed
+Prêmio recebido|Reward received
 {} de prêmio|{} reward
 de prêmio|reward
 Tela inicial mais limpa: Ranking e Memórias ficam no seu perfil, e o Boss da semana fica em Portais. O botão Notas mostra as últimas atualizações.|Cleaner home screen: Ranking and Memories are now in your profile, and the Weekly boss is under Portals. The Updates button shows the latest changes.
@@ -2079,4 +2079,483 @@ Toda habilidade sua e cada uma das 47 das sombras tem som próprio. O impacto so
 Cada lugar tem som de fundo e eco: pingos na caverna, vento no cemitério, relógio na Cidade Invertida.|Every place has background sound and echo: drips in the cave, wind in the graveyard, a clock in the Upturned City.
 O som vem do lado certo da tela e fica mais baixo quando é longe. Com pouca vida, você ouve o coração bater.|Sound comes from the right side of the screen and gets quieter with distance. At low health, you hear your heart beat.
 Equipar, vender, comprar poção, absorver sombra, item raro e cada tipo de vitória agora têm sons diferentes.|Equipping, selling, buying potions, absorbing shadows, rare items and each kind of victory now have different sounds.
+Badalo Fúnebre|Funeral Clapper
+Covas Abertas|Open Graves
+Pá da Coveira|Gravedigger's Spade
+Última Cobrança|Final Notice
+Mercado em Dívida|Market in Debt
+Juros|Interest
+Maré Partida|Broken Tide
+Mar Estilhaçado|Shattered Sea
+Barbatana|Dorsal Fin
+Última Badalada|Last Toll
+Cidade Fora da Hora|City Out of Time
+Pêndulo|Pendulum
+Brasa Régia|Royal Ember
+Trono em Cinzas|Throne in Ashes
+Cetro do Regente|Regent's Scepter
+Coroa Caída|Fallen Crown
+A Ruína|The Ruin
+Primeira Raiz|First Root
+Seiva|Sap
+Cauda de Cometa|Comet Tail
+Céu por Nascer|Unborn Sky
+Constelação|Constellation
+Sem-Nome|Nameless
+Primeira Porta|First Door
+Chave-Mestra|Master Key
+Primeira Luz|First Light
+A Origem|The Origin
+Origem|Origin
+Mortalha de Ferro|Iron Shroud
+Peito-Cofre|Vault Chestplate
+Couraça de Coral Morto|Dead Coral Cuirass
+Fraque Sem Hora|Timeless Tailcoat
+Placas de Cinza Viva|Living Ash Plates
+Casca do Mundo|World Bark
+Pele da Noite|Skin of Night
+Armadura da Porta|Door Armor
+Lápide de Bolso|Pocket Tombstone
++30% de vida, cura 2% por abate e +16% de dano|+30% health, heals 2% per kill and +16% damage
+Contrato Rasgado|Torn Contract
+Bússola Afogada|Drowned Compass
+Minuto Roubado|Stolen Minute
+Recarga 28% mais rápida e +24% de dano|28% faster cooldowns and +24% damage
+Urna do Trono|Throne Urn
+Luva do Primeiro|Glove of the First
++44% de dano, +30% de vida e regenera 1% por segundo|+44% damage, +30% health and regenerates 1% per second
+A Queda|The Fall
+Semente do Mundo|World Seed
++45% de vida, regenera 1,5% por segundo e +25% de dano|+45% health, regenerates 1.5% per second and +25% damage
+Estrela na Gaiola|Caged Star
+Maçaneta|Doorknob
++50% de dano, recarga 20% mais rápida e +1 carga de esquiva|+50% damage, 20% faster cooldowns and +1 dodge charge
+Colosso Desenterrado|Unearthed Colossus
+Enterraram as espadas. Não ele|They buried the swords. Not it
+Capitã Sem Promessa|Captain of No Promise
+Ninguém ficou para trás. Nem os mortos|No one was left behind. Not even the dead
+A Coveira|The Gravedigger
+Já cavou a sua|Already dug yours
+Eu medi você enquanto dormia.|I measured you while you slept.
+Deita. É só terra.|Lie down. It's only dirt.
+A Gulosa Falida|The Bankrupt Glutton
+Comeu tudo e continua devendo|Ate everything and still owes
+Leiloeiro Leiloado|The Auctioned Auctioneer
+Dou-lhe três. Era ele|Going three times. It was them
+O Cobrador|The Collector
+Veio buscar o que você prometeu|Came for what you promised
+Senhor Imperador. Sobre aqueles juros…|Your Majesty. About that interest…
+Eu aceito em sangue, em ouro ou em anos.|I take blood, gold or years.
+Leviatã Remendado|Patched Leviathan
+Colou os cacos na ordem errada|Glued the shards in the wrong order
+Rainha sem Reflexo|Queen Without Reflection
+Procura o próprio rosto nos outros|Looks for their own face in others
+Rei Afogado|Drowned King
+O mar quebrou. Ele continua no fundo|The sea broke. The King is still at the bottom
+Respira fundo. Vai ser a última.|Take a deep breath. It will be your last.
+Eu também tinha um império em cima da água.|I had an empire above the water too.
+Relojoeira Parada|The Stopped Clockmaker
+Esqueceu que horas ela morreu|Forgot what time they died
+Arquiteto Rasurado|The Erased Architect
+Alguém apagou o rosto dele|Someone rubbed out their face
+O Sineiro|The Bell Ringer
+Toca a sua hora. Todo dia|Rings your hour. Every day
+Você caiu às três e sete. Aqui ainda são três e sete.|You fell at seven past three. Here it is still seven past three.
+De novo. Do começo.|Again. From the start.
+A Legião que Ficou|The Legion That Stayed
+Eram seus. Queimaram esperando|They were yours. They burned waiting
+Carrasco sem Rei|Executioner Without a King
+O trono caiu. O machado não|The throne fell. The axe didn't
+O Regente|The Regent
+Usa a sua coroa. Fica grande nele|Wears your crown. It doesn't fit
+Alguém precisava sentar aqui.|Someone had to sit here.
+Eles gritam o meu nome agora. Escuta!|They shout my name now. Listen!
+O que sobra quando tudo já caiu|What's left when everything has fallen
+Eu derrubei você com um dedo.|I brought you down with one finger.
+Cinco pedaços de coroa. Você acha que isso é um imperador?|Five pieces of a crown. You think that makes an emperor?
+Então olha o que existe embaixo de mim.|Then look at what lies beneath me.
+Cervo de Mil Galhos|Stag of a Thousand Branches
+Cada galho foi um mundo|Every branch was a world
+O Coral de Fungos|The Fungus Choir
+Canta para as raízes crescerem|Sings to make the roots grow
+Mãe-Raiz|Mother Root
+Plantou todos os portais|Planted every gate
+Você veio da minha terceira safra.|You came from my third harvest.
+Volta para a terra. Eu te planto melhor.|Back into the soil. I'll plant you better.
+Baleia de Estrelas|Star Whale
+Engoliu a primeira noite|Swallowed the first night
+Os Gêmeos Sem Nome|The Nameless Twins
+Um aponta. O outro acerta|One points. The other hits
+O Não Nascido|The Unborn
+Sonha com você há muito tempo|Has dreamed of you for a long time
+…mamãe?|…mama?
+Não quero acordar. Não quero acordar!|I don't want to wake up. I don't want to wake up!
+O Porteiro|The Doorkeeper
+Nunca deixou ninguém entrar|Never let anyone in
+O Primeiro Rascunho|The First Draft
+Era para ser você|It was meant to be you
+Antes da primeira porta|Before the first door
+Você abriu a porta por dentro. Eu só segurei a maçaneta.|You opened the door from inside. I only held the knob.
+Se eu fechar, acaba. Os portais, os caçadores, você.|If I close it, it all ends. The gates, the hunters, you.
+Fica. Alguém tem que ficar.|Stay. Someone has to stay.
+Relógio Mestre|Master Clock
+Relógio mestre|Master clock
+Coração de Raiz|Root Heart
+Coração de raiz|Root heart
+Caído Desperto|Awakened Fallen
+Mão da Cova|Grave Hand
+Viúva das Velas|Candle Widow
+Túmulo Andante|Walking Tomb
+Cobrador de Rua|Street Collector
+Enxame de Moedas|Coin Swarm
+Cofre com Fome|Hungry Safe
+Balança Torta|Crooked Scales
+Tubarão de Caco|Shard Shark
+Náufrago|Castaway
+Sereia Rachada|Cracked Siren
+Âncora Viva|Living Anchor
+Ponteiro Perdido|Lost Clock Hand
+Cuco Raivoso|Rabid Cuckoo
+O Atrasado|The Late One
+Sino Caminhante|Walking Bell
+Cinza Viva|Living Ash
+Guarda Carbonizado|Charred Guard
+Coroa Faminta|Hungry Crown
+Colosso de Carvão|Coal Colossus
+Broto Faminto|Hungry Sprout
+Cervo de Casca|Bark Stag
+Fungo Cantor|Singing Fungus
+Tronco Antigo|Ancient Stump
+Filhote de Cometa|Comet Cub
+Signo Caçador|Hunting Sign
+Nuvem Sem Céu|Skyless Cloud
+Planeta Órfão|Orphan Planet
+Chaveiro|Key Ring
+Fechadura que Espia|Peeping Lock
+Esboço|Sketch
+Porta que Anda|Walking Door
+Vala Comum|Mass Grave
+Prende no chão|Pins to the ground
+O chão se abre. Mãos enormes agarram todo mundo por 3 s e puxam para baixo, esmagando sem parar.|The ground opens. Huge hands grab everyone for 3 s and pull them down, crushing nonstop.
+Correntes do Fundo|Chains of the Deep
+Puxa e bate|Pulls and slams
+Quatro âncoras voam para os lados, voltam arrastando os inimigos e batem todos no mesmo lugar.|Four anchors fly out, drag enemies back and slam them all into the same spot.
+O Céu Caiu|The Sky Fell
+A arena inteira|The whole arena
+O golpe que derrubou o seu império, agora na sua mão. O céu racha e cai em pedaços em cima de todos.|The blow that toppled your empire, now in your hand. The sky cracks and falls in pieces on everyone.
+Mundo Novo|New World
+Cresce e cura|Grows and heals
+Uma floresta nasce em volta de você por 6 s. As raízes atravessam os inimigos e curam o grupo.|A forest grows around you for 6 s. Its roots pierce enemies and heal the group.
+Antes de tudo|Before everything
+Tudo escurece. Você abre uma porta de luz e um corte só atravessa a arena de ponta a ponta.|Everything goes dark. You open a door of light and a single slash crosses the arena end to end.
+Desenterrado|Unearthed
+A Promessa Quebrada|The Broken Promise
+Cova Aberta|Open Grave
+Come Fiado|Eats on Credit
+Arrematado|Sold
+Juros de Alma|Soul Interest
+Cauda Remendada|Patched Tail
+Rosto Emprestado|Borrowed Face
+O Fundo do Mar|Bottom of the Sea
+Hora Morta|Dead Hour
+Rasura|Erasure
+Os Que Queimaram|Those Who Burned
+Machado sem Dono|Ownerless Axe
+Mesmo Sem Coroa|Even Without a Crown
+O Que Sobra|What Is Left
+Galhada|Antlers
+Nuvem de Esporos|Spore Cloud
+Primeira Colheita|First Harvest
+Canto da Noite|Night Song
+Um Aponta, Outro Acerta|One Points, One Hits
+Sonho Pesado|Heavy Dream
+Porta na Cara|Door in the Face
+Rabisco|Scribble
+Antes de Tudo|Before Everything
+O Tempo da Ruína|The Time of Ruin
+A história continua: quem venceu o Trono agora é coroado Imperador, com traje, manto, título e um golpe final próprio, a Forma de Imperador. O nível máximo sobe para 250.|The story goes on: whoever beat the Throne is now crowned Emperor, with an outfit, a mantle, a title and an ultimate of their own, the Emperor Form. The level cap goes up to 250.
+O Tempo da Ruína: cinco regiões voltam diferentes, com inimigos novos, um general em cada uma e uma regra só dela. Consagre covas, pague dívidas, fuja da maré, corra contra o relógio e acenda as fogueiras.|The Time of Ruin: five regions return changed, with new enemies, a general in each and a rule of their own. Consecrate graves, pay debts, flee the tide, race the clock and light the fires.
+Cada general devolve um pedaço da coroa. A sua Base se levanta das cinzas e a Forma de Imperador fica mais forte.|Each general gives back a piece of the crown. Your Base rises from the ashes and the Emperor Form grows stronger.
+Terceiro Renascer: 3× cash e 4× EXP para sempre. Arma, armadura e relíquia atravessam com você, seladas, e acordam no fim da jornada.|Third Rebirth: 3× cash and 4× EXP forever. Your weapon, armor and relic cross with you, sealed, and awaken at the end of the journey.
+Três Coroas para escolher: Sombras, Lâmina ou Ruína. Cada uma muda o jeito de lutar. Dá para trocar depois por gems.|Three Crowns to choose from: Shadows, Blade or Ruin. Each one changes how you fight. You can swap later for gems.
+Na quarta vida os nove portais viram três portais fundidos, com dois bosses ao mesmo tempo. O rank sobe na hora, sem prova.|In your fourth life the nine gates become three fused gates, with two bosses at once. You rank up on the spot, no exam.
+A Origem: três regiões que ninguém nunca viu, nível até 300 e o final da história.|The Origin: three regions no one has ever seen, levels up to 300 and the end of the story.
+Quatro cenas animadas nos momentos mais importantes. Dá para pular, e rever nas Memórias.|Four animated scenes at the most important moments. You can skip them, and watch them again in Memories.
+Armas, armaduras, relíquias, sombras, habilidades, títulos e trajes novos, cada um com desenho e som próprios.|New weapons, armor, relics, shadows, skills, titles and outfits, each with its own art and sound.
+Músicas novas para a festa, as ruínas, o amanhecer e a Origem. Todas partem do mesmo tema: o do Imperador.|New music for the party, the ruins, the dawn and the Origin. It all grows from one theme: the Emperor's.
+E o que vem depois|And what comes after
+A Reconquista|The Reconquest
+Cinco regiões em ruínas|Five regions in ruins
+Escolha a sua Coroa|Choose your Crown
+O final verdadeiro|The true ending
+{} Abre no rank {}|{} Opens at rank {}
+Abre no rank {}|Opens at rank {}
+{} de {} para subir|{} of {} to rank up
+Vencido|Cleared
+Portais antigos|Old gates
+um lugar só, com Pesadelo|one place each, with Nightmare
+e nível {}|and level {}
+{} de {} vitórias. Sem prova: você sobe na hora|{} of {} wins. No exam: you rank up on the spot
+{} de {} vitórias e nível {}. Sem prova: você sobe na hora|{} of {} wins and level {}. No exam: you rank up on the spot
+Cinco ondas e|Five waves and
+dois bosses ao mesmo tempo|two bosses at the same time
+. Quando um cai, o outro fica mais rápido.|. When one falls, the other gets faster.
+Selada.|Sealed.
+Veio da vida passada. Cresce com o seu rank e acorda na Origem.|Came from your past life. It grows with your rank and awakens in the Origin.
+Fundido|Fused
+Dois bosses juntos no fim. Só entra quem renasceu três vezes.|Two bosses together at the end. Only for those reborn three times.
+O Trono|The Throne
+Três lugares num só. Dois bosses no fim|Three places in one. Two bosses at the end
+Forma de Imperador|Emperor Form
+Forma de Imperador:|Emperor Form:
+Dois ao mesmo tempo|Two at once
+Ele ficou sozinho|Only one is left
+{} luta mais rápido agora|{} fights faster now
+Defenda a festa|Defend the party
+Alguma coisa atravessou o céu|Something came through the sky
+Os três portais se fecharam|The three gates have closed
+com você|with you
+moedas pagas|coins paid
+moedas pagas · cobrança em|coins paid · collection in
+· cobrança em|· collection in
+Tire os inimigos do círculo|Get the enemies out of the circle
+Escolha o que vai dever|Choose what you'll owe
+Aqui toda bênção vale por duas, e cobra na hora|Every blessing counts double here, and charges on the spot
+Fim da Ruína|End of Ruin
+O Começo|The Beginning
+A Ruína acabou|The Ruin is over
+A última porta|The last door
+Um pedaço da coroa|A piece of the crown
+A Origem se abriu|The Origin has opened
+A festa vai começar|The party is about to begin
+A Ruína está de pé|The Ruin is standing
+Falta 1 vitória|1 win to go
+{} aqui para a prova do rank {}|{} here for the rank {} exam
+Nível {} e {} vitórias aqui abrem a Origem|Level {} and {} wins here open the Origin
+Nível {} e {} vitórias aqui: rank {}|Level {} and {} wins here: rank {}
+Nível {} para enfrentar a Ruína|Level {} to face the Ruin
+Nível {} e {} vitórias abrem a última porta|Level {} and {} wins open the last door
+Nível {} e {} vitórias abrem a última luta|Level {} and {} wins open the last fight
+Entrar na Origem|Enter the Origin
+Coroação|Coronation
+Começar a festa|Start the party
+Enfrentar a Ruína|Face the Ruin
+Subir de rank|Rank up
+A Origem está em paz. Cace à vontade|The Origin is at peace. Hunt freely
+Os portais são seus|The gates are yours
+Ela derrubou o seu império numa noite. Desta vez você sabe o nome dela, e ela sabe o seu.|It toppled your empire in one night. This time you know its name, and it knows yours.
+Todo portal nasceu aqui. Ela não ataca: ela defende a única porta que nunca se fechou.|Every gate was born here. It doesn't attack: it defends the only door that never closed.
+Ficou com o trono enquanto você estava no chão. Usa a sua cadeira e a sua luz.|Took the throne while you were down. Uses your seat and your light.
+A vitória termina a espera|Victory ends the wait
+A vitória devolve o império|Victory gives the empire back
+A Ruína vira sua sombra. Você ganha a espada {} e o título|The Ruin becomes your shadow. You get the sword {} and the title
+Atrás dela está a última porta|Behind it is the last door
+A Origem vira sua sombra. Você ganha {} e o título|The Origin becomes your shadow. You get {} and the title
+último|last
+Ele guarda o {} pedaço da coroa|They hold the {} piece of the crown
+· {} se abre|· {} opens
+· a Ruína vai aparecer|· the Ruin will appear
+{} na Forma de Imperador|{} in Emperor Form
+Um general da Ruína. Tomou esta região quando a sua coroa quebrou.|A general of the Ruin. Took this region when your crown broke.
+A regra da região continua valendo aqui dentro.|The region's rule still applies in here.
+A coroa que caiu virou lâmina. O seu nome continua gravado nela.|The crown that fell became a blade. Your name is still carved on it.
+O primeiro corte do mundo foi feito de luz. Este é o segundo.|The world's first cut was made of light. This is the second.
+Arma única|Unique weapon
+O império está de pé|The empire stands
+O império de pé|The Empire Stands
+A Ruína caiu, mas ela era só a raiz. O que a plantou continua vivo, atrás de uma porta que só se abre para quem renasce como Imperador.|The Ruin fell, but it was only the root. What planted it is still alive, behind a door that opens only for one reborn as Emperor.
+Não existe mais portal que você não possa fechar, nem abrir. A Origem agora anda com você.|There is no gate left that you can't close, or open. The Origin walks with you now.
+A coroa está inteira. No salão do trono, alguma coisa acordou.|The crown is whole. In the throne hall, something woke up.
+As peças da vida passada quebram o selo e acordam.|The pieces from your past life break their seal and awaken.
+Os três portais se fecharam. No lugar deles ficou uma raiz, e ela desce até um lugar mais velho que o primeiro portal.|The three gates have closed. A root took their place, and it goes down to somewhere older than the first gate.
+Três regiões que ninguém nunca viu|Three regions no one has ever seen
+Inimigos, armas e armaduras novos, e nível até {}. As peças da vida passada quebram o selo e acordam.|New enemies, weapons and armor, and levels up to {}. The pieces from your past life break their seal and awaken.
+Inimigos, armas e armaduras novos, e nível até {}.|New enemies, weapons and armor, and levels up to {}.
+Uma arma, uma armadura e uma relíquia|One weapon, one armor and one relic
+Sombras e habilidades do Outro Lado, de volta ao nível 1|Shadows and Other Side skills, back to level 1
+A Forma de Imperador completa|The full Emperor Form
+Gems, visuais, títulos e recordes|Gems, looks, titles and records
+Habilidades dos portais|Gate skills
+O resto dos equipamentos|The rest of your gear
+Três Vezes Nascido|Thrice Born
+Terceiro Renascer|Third Rebirth
+O terceiro Renascer|The Third Rebirth
+Sua Coroa|Your Crown
+Escolha uma Coroa|Choose a Crown
+trocar custa {} gems|swapping costs {} gems
+troca depois por gems|swap later for gems
+Escolhida|Chosen
+Trocar para a {}?|Swap to the {}?
+Trocar por {}|Swap for {}
+Vieram da vida passada. Seladas, elas crescem com o seu rank e acordam de vez na Origem.|They came from your past life. Sealed, they grow with your rank and fully awaken in the Origin.
+O que estiver no corpo agora vai junto, selado. Cresce com você e acorda de vez na Origem. Quer levar outra peça? Equipe antes.|What you're wearing now goes with you, sealed. It grows with you and fully awakens in the Origin. Want to bring another piece? Equip it first.
+O que atravessa com você|What crosses with you
+Você vive a quarta vida|You are living your fourth life
+e o fim da Ruína|and the end of the Ruin
+e rank N|and rank N
+Os nove portais viram três|The nine gates become three
+Cada um mistura três regiões na mesma arena, com dois bosses juntos no fim. Sem prova de rank: vença e suba.|Each one mixes three regions in one arena, with two bosses together at the end. No rank exam: win and climb.
+O nível vai até {}. Depois do último portal fundido, a Origem se abre: três regiões novas e o fim de verdade.|Levels go up to {}. After the last fused gate, the Origin opens: three new regions and the real ending.
+Renascer pela terceira vez?|Be reborn for the third time?
+{}. Vão com você: {}. O resto volta ao começo, e não dá para desfazer.|{}. Going with you: {}. The rest starts over, and this can't be undone.
+A Ruína está aqui|The Ruin is here
+Reconquistada|Reconquered
+Agora|Now
+Antes|Before
+Imperador|Emperor
+Subir ao trono|Take the throne
+A Coroação|The Coronation
+O trono está vazio e todo mundo está olhando para você. As sombras já se ajoelharam.|The throne is empty and everyone is looking at you. The shadows have already knelt.
+Quem senta aqui vira|Whoever sits here becomes
+Traje, manto e coroa de Imperador · a Forma de Imperador na luta · nível até {}|Emperor outfit, mantle and crown · the Emperor Form in battle · levels up to {}
+Viva o Imperador|Long live the Emperor
+O povo grita o seu nome|The people shout your name
+Encha a barra do ult e toque na coroa. Você se transforma por alguns segundos: os golpes lançam luas douradas e a Legião vem junto.|Fill the ult bar and tap the crown. You transform for a few seconds: your strikes launch golden moons and the Legion comes along.
+O traje, o manto e a coroa já estão no corpo. O nível agora vai até {}.|You are already wearing the outfit, the mantle and the crown. Levels now go up to {}.
+Ainda não|Not yet
+A festa da coroa|The crown party
+A cidade inteira acendeu as luzes. Só falta você.|The whole city lit its lights. Only you are missing.
+Depois desta noite não tem volta|There's no going back after tonight
+É um momento grande da história e muda o seu império para sempre. Você não perde nível, equipamento nem gems.|It's a big moment in the story and it changes your empire forever. You won't lose levels, gear or gems.
+O Que Restou|What Remains
+A essência gasta nele voltou para você:|The essence spent on them came back to you:
+Levantar|Get up
+“Foi o que sobrou dele.”|“It's all that was left of them.”
+A coroa quebrou em cinco pedaços, e cada general da Ruína levou um. As cinco regiões do Outro Lado mudaram: inimigos, regras e donos novos. Cada pedaço que voltar levanta a sua Base e deixa a Forma de Imperador mais forte.|The crown broke into five pieces, and each general of the Ruin took one. The five regions of the Other Side have changed: new enemies, rules and owners. Every piece you recover raises your Base and makes the Emperor Form stronger.
+Recupere os cinco pedaços da coroa|Recover the five pieces of the crown
+Seja coroado Imperador|Be crowned Emperor
+Sobreviva à Queda|Survive the Fall
+Derrote a Ruína|Defeat the Ruin
+Vença a Origem|Defeat the Origin
+Vença {} portais fundidos|Beat {} fused gates
+Primeiro|First
+Segundo|Second
+Terceiro|Third
+Coroa inteira|Whole crown
+{} de 5 pedaços da coroa|{} of 5 crown pieces
+Encha a barra do golpe final e toque na coroa. A Legião vem junto.|Fill the ultimate bar and tap the crown. The Legion comes along.
+−10% de vida máxima|−10% max health
++12% de dano recebido|+12% damage taken
+A dívida cresce 5 moedas|The debt grows by 5 coins
+Ninguém mandou. Eles se ajoelharam sozinhos.|No one told them to. They knelt on their own.
+A noite mais longa e mais feliz do império.|The longest and happiest night of the empire.
+Então a música parou.|Then the music stopped.
+“Você demorou para subir. Eu contei cada degrau.”|“You took so long to climb. I counted every step.”
+Ninguém nunca tinha visto o Imperador cair.|No one had ever seen the Emperor fall.
+“Um de nós precisa ficar.”|“One of us has to stay.”
+“E o trono sempre foi seu.”|“And the throne was always yours.”
+Desta vez ele não vai voltar.|This time they won't be coming back.
+Cinco generais. Cinco pedaços.|Five generals. Five pieces.
+Nove portais. Um dentro do outro.|Nine gates. One inside another.
+Um imperador não volta de mãos vazias.|An emperor doesn't return empty-handed.
+Do outro lado está tudo o que ainda não aconteceu.|On the other side is everything that hasn't happened yet.
+Sozinho, ele nunca conseguiria.|Alone, the hunter could never do it.
+Naquela noite, nenhum portal se abriu.|That night, no gate opened.
+Nem na outra.|Nor the next.
+Você acorda. Não precisa salvar ninguém hoje.|You wake up. You don't have to save anyone today.
+Obrigado por jogar. Neo Company|Thank you for playing. Neo Company
+O tempo vai voltar|Time is about to rewind
+Cobrado|Collected
+O mundo de joelhos|The World on Its Knees
+Três e sete|Seven Past Three
+Eles achavam que você morreu|They Thought You Were Dead
+Recupere três pedaços da coroa|Recover three pieces of the crown
+Quebra-Generais|General Breaker
+Mais uma vez, inteiro|Once More, Whole
+Renasça pela terceira vez|Be reborn for the third time
+Um para cada mão|One for Each Hand
+Dois de Uma Vez|Two at Once
+Antes das estrelas|Before the Stars
+Chegue ao Céu por Nascer|Reach the Unborn Sky
+Mais Velho que a Noite|Older Than Night
+A primeira porta|The First Door
+Museu do fim do mundo|Museum of the End of the World
+Tenha 70 equipamentos diferentes|Own 70 different pieces of gear
+Curador|Curator
+Cinzas do trono|Throne ashes
+Cinzas do Trono|Ashes of the Throne
+Aurora|Aurora
+Coroa das Sombras|Crown of Shadows
+O exército luta. Você manda.|The army fights. You command.
++2 vagas para sombras em campo|+2 shadow slots in the field
+As sombras atacam 45% mais rápido e batem 60% mais forte|Shadows attack 45% faster and hit 60% harder
+Quem você abate pode levantar na hora, de graça, por alguns segundos|Those you kill may rise at once, for free, for a few seconds
+Coroa da Lâmina|Crown of the Blade
+Ninguém acerta o que não vê.|No one hits what they can't see.
++25% de velocidade de ataque e +2 cargas de esquiva|+25% attack speed and +2 dodge charges
+Toda esquiva corta quem estiver no caminho|Every dodge cuts whoever is in the way
+Esquiva perfeita: 3 segundos batendo em dobro|Perfect dodge: hit double for 3 seconds
+Coroa da Ruína|Crown of Ruin
+Um golpe só. Do jeito certo.|One strike. Done right.
+O terceiro golpe racha o chão|Your third strike cracks the ground
+Quanto menos vida você tem, mais forte bate (até +60%)|The less health you have, the harder you hit (up to +60%)
+Golpes lançam luas douradas|Strikes launch golden moons
+Primeiro pedaço|First piece
+Dura 2 segundos a mais|Lasts 2 seconds longer
+Segundo pedaço|Second piece
+As luas atravessam tudo|Moons pierce everything
+Terceiro pedaço|Third piece
+Cura enquanto dura|Heals while it lasts
+Quarto pedaço|Fourth piece
+Cada esquiva solta um decreto|Every dodge unleashes a decree
+Termina com o céu caindo na arena|Ends with the sky falling on the arena
+Portal Verde-Podre|Rotgreen Gate
+A caverna, o pântano e o cânion caíram um dentro do outro.|The cave, the swamp and the canyon fell into one another.
+Portal da Noite Gelada|Frozen Night Gate
+As covas congelaram e os sinos da catedral tocam embaixo do gelo.|The graves froze over and the cathedral bells toll beneath the ice.
+Portal do Fim dos Deuses|Gate of the Gods' End
+Cinza, jardim e nada. O que sobrou dos deuses briga pelo mesmo chão.|Ash, garden and nothingness. What's left of the gods fights over the same ground.
+Coroa do Imperador|Emperor's Crown
+Manto do Imperador|Emperor's Mantle
+Asas da Aurora|Aurora Wings
+Imperador em Farrapos|Emperor in Tatters
+Imperador em Chamas|Emperor in Flames
+Filho da Origem|Child of the Origin
+Primeira luz|First light
+Chão em brasa|Burning ground
+Amanhecer|Daybreak
+Cova sem nome|Nameless grave
+Consagre as covas ou os mortos continuam levantando|Consecrate the graves or the dead keep rising
+Altar da dívida|Altar of debt
+Junte moedas de alma e pague antes que cobrem de você|Gather soul coins and pay before they collect from you
+Bote salva-vidas|Lifeboat
+O chão afunda. Ele não|The ground sinks. It doesn't
+Quebre os relógios para o tempo voltar a andar|Break the clocks to get time moving again
+Braseiro apagado|Dead brazier
+Só dá para ver o que está perto do fogo|You can only see what's near the fire
+Corte os corações para o chão parar de crescer|Cut the hearts to stop the ground from growing
+Estrela caída|Fallen star
+Acenda na ordem em que elas piscam|Light them in the order they blink
+Par de portas|Pair of doors
+Entre por uma, saia pela outra|In through one, out through the other
+VII|VII
+VIII|VIII
+Os mortos levantam|The dead rise
+Quem cai perto de uma cova volta a lutar. Fique dentro do círculo e consagre as covas.|Whoever falls near a grave fights again. Stay inside the circle and consecrate the graves.
+Toda bênção tem preço|Every blessing has a price
+As bênçãos valem o dobro, mas cada uma cobra. As moedas de alma pagam a dívida.|Blessings count double, but each one charges you. Soul coins pay the debt.
+O chão está afundando|The ground is sinking
+O mar engole a borda da arena aos poucos. Vencer uma onda faz o chão voltar.|The sea slowly swallows the edge of the arena. Beating a wave brings the ground back.
+O tempo trava e volta|Time stops and rewinds
+O relógio para tudo e devolve você para onde estava. Quebre os relógios.|The clock freezes everything and sends you back to where you were. Break the clocks.
+Escuro total|Total darkness
+Só o fogo dos braseiros mostra o caminho, e as regras das outras regiões voltam sem avisar.|Only the braziers' fire shows the way, and the other regions' rules return without warning.
+O chão está vivo|The ground is alive
+Raízes nascem embaixo de quem fica parado. Corte os corações.|Roots grow under anyone who stands still. Cut the hearts.
+A gravidade puxa|Gravity pulls
+Tudo cai para um lado, e o lado muda. Acenda as estrelas na ordem.|Everything falls to one side, and the side changes. Light the stars in order.
+Portas que se ligam|Linked doors
+Entre por uma porta e saia pela outra. Os tiros também passam.|Go in one door and out the other. Shots go through too.
+Fim e começo|End and beginning
+Dívida Eterna|Eternal Debt
+Naufrágio|Shipwreck
+Fora da Hora|Out of Time
+Regalia do Império|Imperial Regalia
+Derrote {} bosses|Defeat {} bosses
+O Império em Ruína|The Empire in Ruin
+Tudo Fiado|All on Credit
+{} na Forma de Imperador · {} se abre|{} in Emperor Form · {} opens
+{} na Forma de Imperador · a Ruína vai aparecer|{} in Emperor Form · the Ruin will appear
+moedas pagas · cobrança em {}|coins paid · collection in {}
+Golpe final|Ultimate
 `;
