@@ -81,7 +81,7 @@ test('trapaça: o save volta corrigido, com aviso e sem dado pessoal no registro
   const m = await call('me', null, a.token); assert.deepEqual(m.save, r.fix); const z = await put(r.fix, 2, a.token); assert.equal(z.rev, 3); assert.equal(z.fix, undefined); const l = log.split('\n').find(l => l.startsWith('ajuste ' + a.id)); assert.ok(l); assert.ok(!log.includes('Esperto') && !log.includes(a.token));
 });
 test('versão antiga do jogo não grava por cima', async () => {
-  const a = await reg('Velho'); for (const v of [undefined, '2.1.0', 2, '']) { const r = await call('save', { save: a.save, rev: 1, v }, a.token); if (v === VERSION) continue; assert.equal(r.s, 426); assert.match(r.err, /atualizado/); } assert.equal((await call('me', null, a.token)).rev, 1); assert.equal((await put(a.save, 1, a.token, '3.0.0')).rev, 2); assert.equal((await put(a.save, 2, a.token, '10.1.0')).rev, 3);
+  const a = await reg('Velho'); for (const v of [undefined, '2.1.0', 2, '', '3.0.0', '3.5.0', '3.5'] ) { const r = await call('save', { save: a.save, rev: 1, v }, a.token); if (v === VERSION) continue; assert.equal(r.s, 426); assert.match(r.err, /atualizado/); } assert.equal((await call('me', null, a.token)).rev, 1); assert.equal((await put(a.save, 1, a.token, '3.5.1')).rev, 2); assert.equal((await put(a.save, 2, a.token, '10.1.0')).rev, 3);
 });
 test('visitante: certificado e progresso levado para a conta', async () => {
   const c = await call('guest', {}); assert.match(c.cert, /^[0-9a-z]+\.[\w-]{43}$/); const S = R.newSave('v'); hunt(S, 2); const a = await reg('Levou', S, c.cert); assert.equal(a.save.lvl, S.lvl); assert.equal(a.save.stats.kills, 44); assert.equal(a.fix, undefined);
