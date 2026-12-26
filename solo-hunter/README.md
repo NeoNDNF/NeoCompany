@@ -77,6 +77,8 @@ Fontes: Grenze Gotisch e Barlow, licença OFL.
 
 1. Em `public/js/version.js`, ponha uma entrada nova no topo de `NEWS` e repita o número em `package.json`. O jogo mostra essa lista uma vez para cada jogador.
 2. Ponha a tradução dos textos novos em `public/js/en.js` e todo arquivo novo na lista de `public/sw.js`.
+
+Desenhos animados dos menus passam por `tickLive` em `kit.js`. Ele aceita relógios diferentes (luta e menus); não suponha que o tempo só anda para a frente.
 3. Se celular antigo e servidor novo não puderem lutar juntos, suba também `NET`.
 4. Envie para o GitHub. O Render publica sozinho em alguns minutos. Para guardar o trabalho sem lançar, ponha `[skip render]` no título do último commit.
 
