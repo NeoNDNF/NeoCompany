@@ -57,7 +57,7 @@ export function draw(top) {
   if (!App.farOpen(A.S) && ui.name === 'map') ui.name = 'gates'; $('#stage').classList.toggle('beyond', App.beyond() && ui.name !== 'title');
   const e = $('#screen'), P = q => q && getComputedStyle($('.col', q) || q).overflowY === 'auto' && $('.col', q) || q, y = top ? 0 : P($('.body', e))?.scrollTop || 0, f = $('#stage').classList.contains('kb') && e.contains(document.activeElement) && document.activeElement.dataset; e.innerHTML = scr[ui.name](ui.arg); e.dataset.s = ui.name; K.paint(e); const b = P($('.body', e)); if (b) b.scrollTop = y;
   if (f?.a) [...e.querySelectorAll(`[data-a="${f.a}"]`)].find(q => q.dataset.v === f.v)?.focus({ preventScroll: true }); // quem navega por teclado não perde o lugar
-  if (!play.run && !Lv.telling()) music(App.beyond() && ui.name !== 'title' ? A.S.re > 2 ? 'dawn' : A.S.flags.ruina ? 'throne' : A.S.flags.queda ? 'ashes' : A.S.flags.coroa ? 'party' : 'throne' : 'menu');
+  if (!play.run && !Lv.telling()) music(ui.name !== 'title' ? App.tune() : 'menu');
 }
 const eqSnd = k => ({ w: 'eqw', a: 'eqa', r: 'eqr' }[D.ITEMS[k]?.t] || 'equip');
 export const save = (snd) => { commit(); if (snd) sfx(snd); draw(); };

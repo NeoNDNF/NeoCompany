@@ -2,6 +2,7 @@
 // make(nome, variação) devolve as amostras prontas. Só matemática: também roda no Node, para os testes.
 import { MOBS, BOSSES } from './data.js';
 import { POWER } from './legion.js';
+import { ruinSounds } from './foley-ruin.js';
 
 export const RATE = 32000;
 const TAU = Math.PI * 2, { sin, cos, exp, min, max, floor, abs, pow, tanh } = Math;
@@ -106,7 +107,8 @@ const MAT = {
   flesh(s, { t = 0, v = 1, big = 0, p = 1 }) { s.air([2400 * p, 600], 0.08, v * 1.7, { t, q: 0.8 }).osc([190 * p, 74 * p], 0.09, v * 0.9, { t, w: 'tri' }).air([700, 1400, 500], 0.09, v * 0.4, { t: t + 0.015, q: 2.5, am: [44, 0.8] }); if (big) { thud(s, 70, 0.3, v * 0.7, t); MAT.slime(s, { t: t + 0.05, v: v * 0.5, p: 0.8 }); } },
   metal(s, { t = 0, v = 1, big = 0, p = 1 }) { s.ring((big ? 260 : 390) * p, big ? 0.7 : 0.26, v * 0.45, STEEL, { t, hit: 1.4 }).ring(610 * p, big ? 0.5 : 0.18, v * 0.3, STONE, { t }); thud(s, 100, big ? 0.3 : 0.1, v * 0.8, t); if (big) s.bits(6, t + 0.08, 0.5, (q, k) => s.ring(s.r(420, 1200) * p, 0.2, v * 0.3 * k, STEEL, { t: q, hit: 0.8 })); },
   shell(s, { t = 0, v = 1, big = 0, p = 1 }) { s.ring(340 * p, 0.07, v * 0.8, BONE, { t, hit: 1.6 }).air([2600, 900], 0.06, v * 0.6, { t, q: 1.4 }).osc([210 * p, 90], 0.08, v * 0.6, { t }); if (big) { s.bits(8, t + 0.04, 0.35, (q, k) => s.ring(s.r(260, 800) * p, 0.05, v * 0.6 * k, BONE, { t: q, hit: 1 })); thud(s, 68, 0.35, v, t); } },
-  wood(s, { t = 0, v = 1, big = 0, p = 1 }) { s.ring(230 * p, 0.14, v * 0.8, WOOD, { t, hit: 1.2 }); if (big) { s.bits(9, t + 0.03, 0.4, (q, k) => s.ring(s.r(240, 760) * p, 0.07, v * 0.6 * k, WOOD, { t: q, hit: 1 })); thud(s, 72, 0.3, v, t); } }
+  wood(s, { t = 0, v = 1, big = 0, p = 1 }) { s.ring(230 * p, 0.14, v * 0.8, WOOD, { t, hit: 1.2 }); if (big) { s.bits(9, t + 0.03, 0.4, (q, k) => s.ring(s.r(240, 760) * p, 0.07, v * 0.6 * k, WOOD, { t: q, hit: 1 })); thud(s, 72, 0.3, v, t); } },
+  paper(s, { t = 0, v = 1, big = 0, p = 1 }) { for (let i = 0; i < (big ? 5 : 2); i++) s.air([2400 * p, 5600 * p, 1700 * p], big ? 0.14 : 0.08, v * 0.9, { t: t + i * 0.07, q: 2.2, am: [57, 0.85], arch: 1, pk: 0.3 }); s.air([4200, 1300], 0.05, v, { t, q: 0.9 }).osc([230 * p, 120], 0.06, v * 0.4, { t }); if (big) thud(s, 78, 0.28, v * 0.8, t); }
 };
 export const MATTERS = Object.keys(MAT);
 
@@ -281,6 +283,8 @@ function build(s, name) {
     default: return UI[a] ? (UI[a](s), 1) : 0;
   }
 }
+const X6 = ruinSounds({ MAT, VOICE, STEEL, BELL, GLASS, WOOD, STONE, BONE, COIN, chord, thud, pluck, brass });
+Object.assign(VOICE, X6.voices); Object.assign(FAM, X6.fam); Object.assign(SK, X6.sk); Object.assign(KI, X6.ki); Object.assign(UI, X6.ui); GATE[7] = X6.gate; AIR.splice(14, 0, ...X6.air); LAND.splice(14, 0, ...X6.land);
 // quantas versões cada família tem: o que toca o tempo todo nunca soa igual duas vezes
 export const takes = n => /^(w|i|m):/.test(n) ? 3 : /^(d|si|el|foe):/.test(n) || n === 'crit' || n === 'hurt' || n === 'dodge' ? 2 : 1;
 export function make(name, take = 0) { const s = new Snd(hash(name) + take * 7919), k = build(s, name); return k ? s.done() : null; }

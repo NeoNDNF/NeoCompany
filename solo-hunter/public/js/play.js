@@ -247,7 +247,7 @@ function finish(won, x) {
     for (const b of rest) rez.got.push({ b, abs: R.absorb(s, b) }); s.souls = L.reverse().map(b => ({ b, n: 3 })); commit(); return extStart();
   } results();
 }
-const close = () => { $('#full').innerHTML = ''; $('#full').className = ''; ext = null; ambient(null); stage().classList.remove('play'); music(App.beyond() ? 'throne' : 'menu'); const f = play.after; play.after = null; f?.(); };
+const close = () => { $('#full').innerHTML = ''; $('#full').className = ''; ext = null; ambient(null); stage().classList.remove('play'); music(App.tune()); const f = play.after; play.after = null; f?.(); };
 
 // ---------- "Desperte!" ----------
 function extStart() {
@@ -287,7 +287,7 @@ function extFrame(dt) {
 // ---------- resultado ----------
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function results() {
-  ext = null; if (rez.solo) { close(); return uiGo('hub'); } const { won, x, g, o, got } = rez, s = A.S, L = x.loot, bio = x.run.biome ?? 0, exam = o.mode === 'exam', wk = o.mode === 'week', lord = o.mode === 'lord', f = $('#full'); music(App.beyond() ? 'throne' : 'menu');
+  ext = null; if (rez.solo) { close(); return uiGo('hub'); } const { won, x, g, o, got } = rez, s = A.S, L = x.loot, bio = x.run.biome ?? 0, exam = o.mode === 'exam', wk = o.mode === 'week', lord = o.mode === 'lord', f = $('#full'); music(App.tune());
   const T = won ? exam ? 'Aprovado' : lord ? o.boss === 'guardiao' ? 'Passagem livre' : o.boss === 'voce' ? 'O trono é seu' : o.boss === 'ruina' ? 'A Ruína acabou' : o.boss === 'origem' ? 'A última porta' : D.BOSSES[o.boss].t >= D.RUI && D.BOSSES[o.boss].t < D.ORI ? 'Um pedaço da coroa' : 'Domínio seu' : wk ? wclock(x.ms) : o.mode === 'castle' ? 'Conquistado' : 'Vitória' : o.mode === 'abyss' ? `Profundidade ${Math.max(0, x.floor - 1)}` : x.note ? 'Retirada' : 'Você caiu';
   const go_ = R.nextStep(s), next = won && (o.mode === 'portal' || o.mode === 'fuse') && !x.note && go_?.ok && go_.k !== 'fuse' ? go_ : null, fz = o.mode === 'fuse';
   const nm = x.run.night && o.mode === 'portal', lw = nm && L.items.find(i => D.ITEMS[i.k].live); f.className = 'full res' + (nm ? ' nmare' : ''); f.innerHTML = `${fz ? cv(`fuse:${D.fuseOf(o.tier)}`, 'rl', 1) : cv(`${nm ? 'nland' : 'land'}:${bio}:${x.run.lastBoss && D.BOSSES[x.run.lastBoss] ? x.run.lastBoss : ''}`, 'rl', nm)}<div class="rs"></div><div class="in"><div style="flex:1;min-height:1rem"></div><h1 class="${won ? 'gold' : ''} ${T.length > 11 ? 'long' : ''}">${T}</h1><p class="sub">${wk || lord && !won ? D.BOSSES[o.boss].n : [x.note, nm ? 'Pesadelo' : '', o.mode === 'castle' && !won ? `Andar ${x.floor}` : '', clock(x.secs), `${fmt(g.kills)} ${g.kills === 1 ? 'abate' : 'abates'}`, x.n > 1 ? `${x.n} caçadores` : ''].filter(Boolean).join(' · ')}${g.rec ? `<br><b class="mint">${g.rec}</b>` : ''}</p>
