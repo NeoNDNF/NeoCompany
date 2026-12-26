@@ -1951,13 +1951,6 @@ aliados levantados|allies revived
 tempo de caça|hunting time
 Títulos|Titles
 Mais fortes, mais vivos|Stronger, livelier
-Uma escada de força|A ladder of strength
-Perfil novo|New profile
-Títulos em ordem|Titles in order
-Sala viva|Lively room
-Todos em movimento|Everyone on the move
-Mochila esperta|Smart bag
-Venda e equipe certo|Sell and equip right
 Vender fracos agora vende tudo o que está dois ranks ou mais abaixo do que você usa. Favoritos, armas vivas e conjuntos salvos ficam.|Sell weak gear now sells everything two or more ranks below what you use. Favorites, living weapons and saved sets stay.
 Equipar melhores também escolhe a melhor arma para a segunda mão.|Equip best also picks the best weapon for your second hand.
 São as peças dois ranks ou mais abaixo do que você usa. Favoritos, armas vivas e conjuntos salvos ficam.|These are two or more ranks below what you use. Favorites, living weapons and saved sets stay.
@@ -1977,5 +1970,4 @@ Sua alma fica no lugar e você surge atrás do melhor alvo. Tudo no caminho é c
 Suas sombras se ajoelham, atacam juntas o alvo mais perigoso e a Espada do Trono cai do céu.|Your shadows kneel, strike the most dangerous target together, and the Sword of the Throne falls from the sky.
 As habilidades agora miram sozinhas no melhor lugar: contam quantos inimigos pegam, quem morre com o golpe e quem é mais perigoso. No automático, também esperam a hora certa.|Skills now aim themselves at the best spot: they weigh how many enemies they hit, who dies from it and who is most dangerous. On auto, they also wait for the right moment.
 Cada habilidade nova agora é mais forte que todas as anteriores.|Each new skill is now stronger than all the ones before it.
-Mira inteligente|Smart aim
 `;
