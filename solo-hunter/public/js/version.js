@@ -3,8 +3,7 @@
 // Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
 export const NEWS = [
   {
-    v: '3.5.0', d: '26/12/2026', t: 'Mais fortes, mais vivos', big: 1,
-    hi: [['bolt', 'Habilidades', 'Mira inteligente'], ['trophy', 'Perfil novo', 'Títulos em ordem'], ['people', 'Sala viva', 'Todos em movimento'], ['bag', 'Mochila esperta', 'Venda e equipe certo']],
+    v: '3.5.0', d: '26/12/2026', t: 'Mais fortes, mais vivos',
     l: [
       ['Novo', 'O painel de habilidades foi refeito: uma escada só, da mais forte à mais fraca, com a força de cada uma e o que falta para a próxima.'],
       ['Novo', 'Toque numa habilidade para ver ela em ação antes de escolher.'],
