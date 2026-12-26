@@ -77,6 +77,6 @@ Fontes: Grenze Gotisch e Barlow, licença OFL.
 1. Em `public/js/version.js`, ponha uma entrada nova no topo de `NEWS` e repita o número em `package.json`. O jogo mostra essa lista uma vez para cada jogador.
 2. Ponha a tradução dos textos novos em `public/js/en.js` e todo arquivo novo na lista de `public/sw.js`.
 3. Se celular antigo e servidor novo não puderem lutar juntos, suba também `NET`.
-4. Envie para o GitHub. O Render publica sozinho em alguns minutos.
+4. Envie para o GitHub. O Render publica sozinho em alguns minutos. Para guardar o trabalho sem lançar, ponha `[skip render]` no título do último commit.
 
 Quem está em grupo recebe um aviso, joga mais 20 segundos (`DRAIN_MS`) e fica com o saque. Quem está sozinho não percebe nada e atualiza pela faixa na Base ou ao abrir o jogo de novo.
