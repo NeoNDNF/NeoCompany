@@ -227,7 +227,7 @@ export const DEFAULT_LOOK = { skin: 2, hair: 1, hairc: 0, hood: 1, cape: 1, cape
 // o: {look, ac1, ac2, f, void}
 export function hero(c, o) {
   const k = { ...DEFAULT_LOOK, ...o.look }, f = o.f || 0, run = o.idle ? 0 : 1, V = o.void;
-  const st = sin(f * TAU) * 5 * run, bob = o.idle ? sin(f * TAU) * 0.7 : -Math.abs(sin(f * TAU)) * 2.2, w = sin(f * TAU + 1) * (o.idle ? 1.4 : 3);
+  const st = sin(f * TAU) * 5 * run, bob = o.idle ? sin(f * TAU) * 0.7 * (o.amp || 1) : -Math.abs(sin(f * TAU)) * 2.2, w = sin(f * TAU + 1) * (o.idle ? 1.4 : 3);
   const sk = V ? '#2a2e34' : LOOK.skin[k.skin], hc = V ? '#0e1013' : LOOK.hairc[k.hairc], cc = V ? '#0e1013' : LOOK.capec[k.capec], ec = V ? '#ff4a3d' : o.ec || LOOK.eye[k.eye], a1 = V ? '#22262c' : o.ac1 || '#6a6258', a2 = V ? '#ff4a3d' : o.ac2 || '#3d3832', fit = !V && FITS[k.fit], pants = V ? '#15181c' : fit ? fit.pants : mix(a2, '#1c242b', 0.62), tunic = V ? '#1a1d22' : fit ? fit.tunic : mix(a2, '#27323a', 0.35);
   const ak = V ? 'trevas' : o.ak || 'trapos', A1 = V ? '#2a2f36' : (ITEMS[ak]?.c1 || a1), A2 = V ? '#0e1013' : (ITEMS[ak]?.c2 || a2), at = f;
   c.save(); c.translate(0, bob); if (!fit) armorBack(c, ak, A1, A2, at); c.restore();
@@ -245,7 +245,7 @@ export function hero(c, o) {
   // tronco: túnica, peitoral e cinto
   S(c, 'M-7.4 -28C-9.4 -21 -9 -14 -9.8 -9L-4 -7.4L1 -9L6 -7.4L10.4 -9.6C9.2 -15 9.4 -21 7.6 -28z', tunic);
   const sh = d => { if (!fit) return pauldron(c, ak, A1, A2, d, at); c.save(); c.translate(d > 0 ? 8.4 : -8.6, -26); c.scale(d, 1); fit.sh(c, d, f); c.restore(); };
-  if (fit) { sh(-1); fit.body(c, w * 0.35, f); } else { armorBody(c, ak, A1, A2, w * 0.35); sh(-1); }
+  if (fit) { if (!o.dual) sh(-1); fit.body(c, w * 0.35, f); } else { armorBody(c, ak, A1, A2, w * 0.35); if (!o.dual) sh(-1); } // com duas armas, quem desenha este ombro é o braço (offArm)
   if (k.cape === 2) { S(c, `M-7 -30C-16 -30 ${n1(-24 - w)} ${n1(-30 + w)} ${n1(-31 - w)} ${n1(-24 + w * 1.6)}L${n1(-27 - w)} ${n1(-20 + w * 1.6)}C${n1(-20 - w)} ${n1(-24 + w)} -14 -24 -6 -25z`, cc); S(c, 'M-8 -31.4C-3 -28 6 -28 9.6 -31.4L9 -25.6C4 -23.4 -4 -23.4 -8 -26z', cc); }
   if (fit?.head) { head(c, { ...k, hood: k.hood === 2 ? 2 : 0, hair: k.fit >= 7 ? k.hair : 0 }, { sk, hc, cc, ec, V, w }); fit.head(c, -38, ec, w * 0.5, f); } else head(c, k, { sk, hc, cc, ec, V, w });
   // braço da frente (a arma é desenhada pelo jogo, girando na mão)
@@ -351,13 +351,13 @@ export const shVar = (star, col) => star ? 's' + star : col ? 'h' + col : 's';
 const armed = (c, key, star, t, skin) => { if (!skin) return drawWeapon(c, key, star, t); c.save(); c.scale(1.22, 1.22); skinWeapon(c, WS[skin], ITEMS[key].cls, t); c.restore(); };
 export function weaponSprite(key, star = 0, t = 0, skin = 0) { const f = skin || ITEMS[key].r >= 3 || star ? Math.floor(t * 10) % 8 : 0, k = skin ? 'WK' + skin + ITEMS[key].cls + f : 'W' + key + star + f; let r = cache.get(k); if (r) return r; r = mk(WW * Q, WH * Q); const c = r.getContext('2d'); c.scale(Q, Q); c.translate(WX, WY); armed(c, key, star, f / 8 * 3.2, skin); cache.set(k, r); return r; }
 export function weaponSil(key, col, skin = 0) { const k = 'WS' + (skin ? skin + ITEMS[key].cls : key) + col; let r = cache.get(k); if (r) return r; r = mk(WW * Q, WH * Q); const c = r.getContext('2d'); c.scale(Q, Q); c.translate(WX, WY); setFx(false); armed(c, key, 0, 0, skin); setFx(true); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, r.width, r.height); cache.set(k, r); return r; }
-export function pauldronSprite(key, fit = 0, d = 1) { const k = 'O' + d + (fit ? 'f' + fit : key); let r = cache.get(k); if (r) return r; const v = mk(60 * Q, 60 * Q), c = v.getContext('2d'); c.scale(Q, Q); c.translate(d > 0 ? 22 : 38, 56); if (FITS[fit]) { c.translate(d > 0 ? 8.4 : -8.6, -26); c.scale(d, 1); FITS[fit].sh(c, d, 0); } else pauldron(c, key, ITEMS[key].c1, ITEMS[key].c2, d, 0); cache.set(k, v); return v; }
+export function pauldronSprite(key, fit = 0, d = 1, fr = 0) { const k = 'O' + d + (fit ? 'f' + fit : key) + '|' + fr; let r = cache.get(k); if (r) return r; const v = mk(60 * Q, 60 * Q), c = v.getContext('2d'); c.scale(Q, Q); c.translate(d > 0 ? 22 : 38, 56); if (FITS[fit]) { c.translate(d > 0 ? 8.4 : -8.6, -26); c.scale(d, 1); FITS[fit].sh(c, d, fr / FRAMES); } else pauldron(c, key, ITEMS[key].c1, ITEMS[key].c2, d, fr / FRAMES); cache.set(k, v); return v; }
 // Segunda arma: como cada tipo descansa na mão esquerda. [ângulo, lado do fio, mão x, mão y]
 export const HOLD = { espada: [2.86, -1, -12, -13.4], katana: [2.94, -1, -12, -14], adaga: [2.3, -1, -11.4, -14.6], foice: [-2.28, -1, -11, -15], lanca: [-2.08, 1, -11.6, -14.4], marreta: [-2.3, 1, -11, -15] };
 // Braço esquerdo com a arma por cima do corpo. draw() desenha a arma com a mão na origem.
-export function offArm(c, look, ak, hx, hy, bob, draw, big) {
+export function offArm(c, look, ak, hx, hy, bob, draw, big, fr = 0) { // fr: quadro do corpo (0 a 7), para o ombro mexer junto
   const [slv, skin] = sleeve(look, ak), x = -6.4, y = -24 + bob, ex = (x + hx) / 2 - (hx < x + 4 ? 2.6 : 0), ey = (y + hy) / 2 + 2; c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(ex, ey, hx, hy); c.stroke(); c.strokeStyle = dark(slv, 0.12); c.lineWidth = 5.8; c.stroke();
-  c.save(); c.translate(hx, hy); draw(); c.restore(); c.fillStyle = INK; c.beginPath(); c.arc(hx, hy, 4.1, 0, TAU); c.fill(); c.fillStyle = skin; c.beginPath(); c.arc(hx, hy, 2.8, 0, TAU); c.fill(); if (big) { const f = FITS[look.fit]; c.save(); c.translate(0, bob); if (f) { c.translate(-8.6, -26); c.scale(-1, 1); f.sh(c, -1, 0); } else pauldron(c, ak, ITEMS[ak].c1, ITEMS[ak].c2, -1, 0); c.restore(); } else c.drawImage(pauldronSprite(ak, look.fit, -1), -38, -56 + bob, 60, 60);
+  c.save(); c.translate(hx, hy); draw(); c.restore(); c.fillStyle = INK; c.beginPath(); c.arc(hx, hy, 4.1, 0, TAU); c.fill(); c.fillStyle = skin; c.beginPath(); c.arc(hx, hy, 2.8, 0, TAU); c.fill(); if (big) { const f = FITS[look.fit]; c.save(); c.translate(0, bob); if (f) { c.translate(-8.6, -26); c.scale(-1, 1); f.sh(c, -1, fr / FRAMES); } else pauldron(c, ak, ITEMS[ak].c1, ITEMS[ak].c2, -1, fr / FRAMES); c.restore(); } else c.drawImage(pauldronSprite(ak, look.fit, -1, fr), -38, -56 + bob, 60, 60);
 }
 // cor da manga e da mão que segura a arma
 export const sleeve = (look, ak) => { const f = FITS[look.fit]; return [f ? dark(f.tunic, 0.12) : dark(ITEMS[ak].c2, 0.25), f?.glove || LOOK.skin[look.skin] || '#c98']; };

@@ -27,7 +27,7 @@ function runes(c, x0, x1, n, col, t, y = 0, s = 1) { const G = ['M0 -2L0 2M0 -2L
 // auras: energia que escapa da lâmina, em ciclo de t
 function aura(c, kind, t, x0, x1, col, w = 7) {
   if (!FX) return;
-  const L = x1 - x0; c.save();
+  const L = x1 - x0; c.save(); if (MIR) c.scale(1, -1); // o fogo sobe mesmo na peça espelhada
   if (kind === 'fogo') { c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 16; i++) { const k = (t * 1.3 + i * 0.37) % 1, u = (i * 0.618) % 1, x = x0 + L * u - k * 5, y = -w * 0.35 - k * w * 1.5, r = (1 - k) * 2.5 + 0.3, b = sin(i * 2 + t * 9) * 1.6; c.globalAlpha = (1 - k) * 0.75; c.fillStyle = k < 0.25 ? '#ffd98a' : k < 0.6 ? '#ff8a2c' : mix(col, '#c81e0a', 0.5); c.beginPath(); c.moveTo(x - r, y); c.bezierCurveTo(x - r * 1.1, y - r * 1.8, x + b - r * 0.4, y - r * 2.4, x + b - 1, y - r * 4.2); c.bezierCurveTo(x + b + r * 0.6, y - r * 2.4, x + r * 1.2, y - r * 1.4, x + r, y); c.arc(x, y, r, 0, PI); c.fill(); } for (let i = 0; i < 6; i++) { const k = (t * 0.8 + i * 0.27) % 1; c.globalAlpha = 1 - k; c.fillStyle = '#ffc46a'; c.beginPath(); c.arc(x0 + L * ((i * 0.41 + 0.1) % 1) + sin(i * 3 + t * 4) * 4, -w * 0.5 - k * w * 3, 0.9, 0, TAU); c.fill(); } }
   if (kind === 'raio') { for (let j = 0; j < 2; j++) { const s = Math.floor(t * 9) + j * 7; c.globalAlpha = 0.9; for (const [q, w2] of [[al(col, 0.45), 3], ['#ffffff', 1]]) { c.strokeStyle = q; c.lineWidth = w2; c.beginPath(); for (let i = 0; i <= 7; i++) { const v = sin(s * 12.9 + i * 78.2) * 43758.5, y = (v - Math.floor(v) - 0.5) * w * 2.3 * (j ? -1 : 1); c[i ? 'lineTo' : 'moveTo'](x0 + L * i / 7, y); } c.stroke(); } } }
   if (kind === 'estrela' || kind === 'luz') for (let i = 0; i < 8; i++) { const k = (t * 0.6 + i * 0.29) % 1, x = x0 + L * ((i * 0.618 + 0.1) % 1), y = sin(i * 2.4) * w * (1 + k * 0.8), s = sin(k * PI) * (kind === 'luz' ? 3.6 : 2.9); c.globalAlpha = sin(k * PI); c.fillStyle = i % 2 ? '#ffffff' : lt(col, 0.4); c.beginPath(); for (let j = 0; j < 8; j++) { const a = j * TAU / 8, d = j % 2 ? s * 0.28 : s; c.lineTo(x + cos(a) * d, y + sin(a) * d); } c.fill(); }
@@ -97,7 +97,9 @@ export const ART = {
 };
 Object.assign(ART, ARTS, NARTS);
 export const WSCALE = 0.92;
-export function drawWeapon(c, key, star = 0, t = 0) { const i = ITEMS[key] || ITEMS.ferro; if (star) halo(c, 28, 0, 40, star === 1 ? '#ffc83d' : '#ff8ae0', 0.6); const m = i.cls === 'katana'; if (m) { c.save(); c.scale(1, -1); MIR = true; } (ART[key] || ART.ferro)(c, i.c1, i.c2, t); if (m) { c.restore(); MIR = false; } if (star) aura(c, 'estrela', t + 3, 0, 48, star === 1 ? '#ffd35a' : '#ff9ae8', 12); }
+// O fio fica sempre para +y e a ponta curva sobe. Estas foram desenhadas ao contrário das irmãs de classe.
+const UPRIGHT = new Set(['rosa', 'reflexo', 'primeiram', 'insone', 'enguia']), DROOP = new Set(['punhais', 'cambista', 'sussurro']);
+export function drawWeapon(c, key, star = 0, t = 0) { const i = ITEMS[key] || ITEMS.ferro; if (star) halo(c, 28, 0, 40, star === 1 ? '#ffc83d' : '#ff8ae0', 0.6); const m = i.cls === 'katana' ? !UPRIGHT.has(key) : DROOP.has(key); if (m) { c.save(); c.scale(1, -1); MIR = true; } (ART[key] || ART.ferro)(c, i.c1, i.c2, t); if (m) { c.restore(); MIR = false; } if (star) aura(c, 'estrela', t + 3, 0, 48, star === 1 ? '#ffd35a' : '#ff9ae8', 12); }
 export const animated = k => ITEMS[k] && ITEMS[k].r >= 3 && ITEMS[k].t === 'w';
 
 // ================= ARMADURAS =================

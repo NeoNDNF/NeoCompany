@@ -236,6 +236,23 @@ export function buy(S, k) {
   if (!spend(S, { cash: it.price })) return 'Cash insuficiente';
   gain(S, makeItem(k)); return null;
 }
+// O melhor para cada mão e para o corpo. No empate fica o que já está em uso.
+export function bestGear(S) {
+  const L = t => S.inv.filter(i => ITEMS[i.k].t === t).sort((a, b) => itemPow(b) - itemPow(a) || (S.eq.w === b.id) - (S.eq.w === a.id) || (S.eq.s === b.id) - (S.eq.s === a.id) || (S.eq.a === b.id) - (S.eq.a === a.id)), w = L('w');
+  return { w: w[0].id, s: S.lvl >= SECOND_LVL && w[1] ? w[1].id : null, a: L('a')[0].id };
+}
+export const canBetter = S => { const b = bestGear(S); return ['w', 's', 'a'].some(k => b[k] !== (S.eq[k] || null)); };
+export const equipBest = S => Object.assign(S.eq, bestGear(S));
+// Fraco: dois ranks ou mais abaixo de tudo o que está equipado daquele tipo. Ficam os favoritos, as armas vivas,
+// o que faz parte de um conjunto salvo e o que, mesmo de rank baixo, ainda é mais forte que o equipado.
+export function weakGear(S) {
+  const keep = new Set(S.sets.flatMap(z => z ? Object.values(z.eq) : []));
+  return S.inv.filter(i => {
+    const it = ITEMS[i.k]; if (it.t === 'r' || i.fv || it.live || equipped(S, i.id) || keep.has(i.id)) return false;
+    const on = (it.t === 'w' ? [S.eq.w, S.eq.s] : [S.eq.a]).map(id => id && item(S, id)).filter(Boolean);
+    return on.every(e => it.r <= ITEMS[e.k].r - 2 && itemPow(i) < itemPow(e));
+  });
+}
 export function sell(S, id) {
   const i = item(S, id);
   if (!i || i.fv || equipped(S, id)) return 0;

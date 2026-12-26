@@ -3,13 +3,20 @@
 // Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
 export const NEWS = [
   {
-    v: '3.2.0', d: '26/12/2026', t: 'Escada de força',
+    v: '3.5.0', d: '26/12/2026', t: 'Mais fortes, mais vivos', big: 1,
+    hi: [['bolt', 'Habilidades', 'Uma escada de força'], ['trophy', 'Perfil novo', 'Títulos em ordem'], ['people', 'Sala viva', 'Todos em movimento'], ['bag', 'Mochila esperta', 'Venda e equipe certo']],
     l: [
       ['Novo', 'O painel de habilidades foi refeito: uma escada só, da mais forte à mais fraca, com a força de cada uma e o que falta para a próxima.'],
       ['Novo', 'Toque numa habilidade para ver ela em ação antes de escolher.'],
       ['Mudou', 'Cada habilidade nova agora é mais forte que todas as anteriores. Quase todas ficaram mais fortes; Lâminas, Tempestade e Chuva de Espadas baixaram um pouco para caber na ordem.'],
       ['Mudou', 'Ao trocar de habilidade, a que entra herda o nível da que sai. Nenhum ponto se perde.'],
       ['Melhor', 'Visual novo para as habilidades: cristais de gelo, espadas gigantes caindo do céu, um Buraco Negro que implode e um Frenesi em chamas.'],
+      ['Novo', 'Perfil refeito em três abas. Os títulos aparecem do mais raro ao mais comum, com o que falta para ganhar cada um.'],
+      ['Novo', 'Na sala em grupo, os caçadores chegam pelo portal, se mexem, comemoram quando ficam prontos e falam em balões.'],
+      ['Mudou', 'Vender fracos agora vende tudo o que está dois ranks ou mais abaixo do que você usa. Favoritos, armas vivas e conjuntos salvos ficam.'],
+      ['Corrigido', 'Equipar melhores também escolhe a melhor arma para a segunda mão.'],
+      ['Corrigido', 'Algumas armaduras apareciam duplicadas: uma parte se mexia e a outra ficava parada.'],
+      ['Corrigido', 'Katanas e adagas que ainda estavam com o fio virado para trás, inclusive nos temas de arma.'],
       ['Corrigido', 'O número da recarga às vezes ficava preso no botão mesmo com a habilidade pronta.']
     ]
   },

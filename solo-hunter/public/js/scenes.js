@@ -74,11 +74,11 @@ export function gateArt(c, kind, p, t, col = '#62f0c4') {
 // O caçador grande dos menus, com tudo o que ele veste: aparência copiada, tema da arma, presença e entrada.
 export function hunterBig(c, x, y, k, card, t, fl = 1, o = {}) {
   const L = card.look, sh = S.shown(L, card), au = o.face ? null : AURAS[AU[L.au]], skin = WS[L.ws]; let g = null;
-  c.save(); c.translate(x, y); c.scale(k * fl, k); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(1, 1, 19, 5.5, 0, 0, TAU); c.fill(); const f = (t * 0.32) % 1; if (au) au.g(c, t);
+  c.save(); c.translate(x, y); c.scale(k * fl, k); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(1, 1, 19, 5.5, 0, 0, TAU); c.fill(); const A = o.amp || 1, f = (t * (o.amp ? 0.5 : 0.32)) % 1, wv = o.wave || 0; if (au) au.g(c, t);
   if (o.gate) { g = gateArt(c, o.gate[0], o.gate[1], t, L.shc ? D.SHC[L.shc] : undefined); c.save(); c.translate(0, g[0]); c.scale(g[2], g[3]); c.globalAlpha = max(o.gate[2] || 0, g[1]); }
-  const two = !o.bare && !o.face && D.ITEMS[card.w2?.k] ? card.w2 : null, bob = sin(f * TAU) * 0.7; S.hero(c, { look: L, ak: sh.ak, f, idle: true, dual: !!two });
-  if (two) { const cl = D.ITEMS[two.k].cls, [a, ey, hx, hy] = S.HOLD[cl]; S.offArm(c, L, sh.ak, hx, hy + bob, bob, () => { c.rotate(a - sin(t * 2) * 0.02); c.scale(0.9, 0.9 * ey); if (skin) { c.scale(1.12, 1.12); skinWeapon(c, skin, cl, t + 0.4); } else S.drawWeapon(c, two.k, two.star || 0, t); }, 1); }
-  const long = ['lanca', 'foice'].includes(card.wcls); if (!o.bare) { c.save(); c.translate(long ? 15 : 12, -13.6 + sin(f * TAU) * 0.7); c.rotate((long ? -1.08 : -0.72) + sin(t * 2) * 0.02); c.scale(0.9, 0.9); if (skin) { c.save(); c.scale(1.12, 1.12); skinWeapon(c, skin, card.wcls, t); c.restore(); } else S.drawWeapon(c, sh.wk, card.wstar || 0, t); S.S(c, 'M-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z', S.dark(S.sleeve(L, sh.ak)[1], 0.1), { lw: 1.4 }); c.restore(); }
+  const two = !o.bare && !o.face && D.ITEMS[card.w2?.k] ? card.w2 : null, bob = sin(f * TAU) * 0.7 * A; if (o.lean) c.rotate(o.lean); S.hero(c, { look: L, ak: sh.ak, f, idle: true, dual: !!two, amp: A });
+  if (two) { const cl = D.ITEMS[two.k].cls, [a, ey, hx, hy] = S.HOLD[cl]; S.offArm(c, L, sh.ak, hx, hy + bob, bob, () => { c.rotate(a - sin(t * 2) * 0.02 * A - wv * 0.5); c.scale(0.9, 0.9 * ey); if (skin) { c.scale(1.12, 1.12); skinWeapon(c, skin, cl, t + 0.4); } else S.drawWeapon(c, two.k, two.star || 0, t); }, 1, f * 8); }
+  const long = ['lanca', 'foice'].includes(card.wcls); if (!o.bare) { c.save(); c.translate(long ? 15 : 12, -13.6 + bob - wv * 7); c.rotate((long ? -1.08 : -0.72) + sin(t * 2) * 0.02 * A - wv * (long ? 0.35 : 0.8)); c.scale(0.9, 0.9); if (skin) { c.save(); c.scale(1.12, 1.12); skinWeapon(c, skin, card.wcls, t); c.restore(); } else S.drawWeapon(c, sh.wk, card.wstar || 0, t); S.S(c, 'M-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z', S.dark(S.sleeve(L, sh.ak)[1], 0.1), { lw: 1.4 }); c.restore(); }
   if (g) { c.restore(); c.globalAlpha = 1; } else if (au) au.v(c, t); c.restore();
 }
 
@@ -101,10 +101,23 @@ export function camp(c, w, h, t, card, team, tier) {
   const f = c.createLinearGradient(0, h * 0.66, 0, h); f.addColorStop(0, 'rgba(11,18,22,0)'); f.addColorStop(1, '#0d161a'); c.fillStyle = f; c.fillRect(0, h * 0.66, w, h * 0.34);
 }
 
-// palco do grupo no lobby
-export function stage(c, w, h, t, cards, tier, night) {
-  (night ? nightLand : S.landscape)(c, w, h, tier, t); c.fillStyle = 'rgba(8,14,18,.35)'; c.fillRect(0, 0, w, h); const n = 4, gy = h * 0.86;
-  for (let i = 0; i < n; i++) { const x = w * (0.14 + i * 0.24), y = gy + (i % 2 ? 0 : 7); c.fillStyle = 'rgba(8,14,18,.72)'; c.beginPath(); c.ellipse(x, y + 3, w * 0.105, h * 0.052, 0, 0, TAU); c.fill(); c.strokeStyle = cards[i] ? (cards[i].ready ? '#62f0c4' : '#ffc24d') : 'rgba(243,236,219,.3)'; c.lineWidth = 2; if (!cards[i]) c.setLineDash([5, 5]); c.stroke(); c.setLineDash([]); if (cards[i]) hunterBig(c, x - 5, y, min(w / 215, h / 98), cards[i], t + i, 1); }
+// palco do grupo no lobby: cada um chega pelo próprio portal, respira no seu ritmo e reage ao que acontece na sala
+const SEAT = new Map(), HOPT = 0.55, WAVET = 1.5;
+export const seatSay = (id, s) => { const q = SEAT.get(id); if (q) { q.say = s; q.sayT = q.hop = performance.now() / 1000; } };
+export function stage(c, w, h, t, cards, tier, night, room) {
+  (night ? nightLand : S.landscape)(c, w, h, tier, t); c.fillStyle = 'rgba(8,14,18,.35)'; c.fillRect(0, 0, w, h); const n = 4, gy = h * 0.86, now = performance.now() / 1000, k = min(w / 215, h / 98), say = [];
+  for (const [id, q] of SEAT) if (q.room !== room || !cards.some(z => z.id === id)) SEAT.delete(id);
+  for (let i = 0; i < n; i++) {
+    const x = w * (0.155 + i * 0.235), y = gy + (i % 2 ? 0 : 7), z = cards[i]; c.fillStyle = 'rgba(8,14,18,.72)'; c.beginPath(); c.ellipse(x, y + 3, w * 0.105, h * 0.052, 0, 0, TAU); c.fill(); c.strokeStyle = z ? (z.ready ? '#62f0c4' : '#ffc24d') : 'rgba(243,236,219,.3)'; c.lineWidth = 2; if (!z) c.setLineDash([5, 5]); c.stroke(); c.setLineDash([]); if (!z) continue;
+    let q = SEAT.get(z.id); if (!q) SEAT.set(z.id, q = { room, in: now, ready: z.ready, ph: i * 1.7 + (String(z.id).charCodeAt(0) % 7) * 0.4, next: now + 3 + i * 1.6, wave: -9, hop: -9, sayT: -9 });
+    if (z.ready !== q.ready) { q.ready = z.ready; if (z.ready) q.hop = q.wave = now; } if (now > q.next) { q.next = now + 6 + (q.ph * 3.1 % 4); q.wave = now; }
+    const p = (now - q.in) / 1.15, u = (now - q.wave) / WAVET, v = (now - q.hop) / HOPT, wave = u > 0 && u < 1 ? sin(min(1, u * 1.15) * Math.PI) ** 0.7 * (1 + 0.25 * sin(u * 26)) : 0, hop = v > 0 && v < 1 ? sin(v * Math.PI) * 9 : 0, br = 1 + 0.014 * sin((t + q.ph) * Math.PI);
+    if (hop) { c.fillStyle = 'rgba(8,14,18,.5)'; c.beginPath(); c.ellipse(x - 5, y + 1, 15 * k, 4 * k, 0, 0, TAU); c.fill(); }
+    c.save(); c.translate(x - 5, y - hop * k); c.scale(1 / br, br); hunterBig(c, 0, 0, k, z, t + q.ph, 1, { amp: 2.4, wave, lean: sin((t + q.ph) * 1.1) * 0.022, gate: p < 1 ? [z.look?.gate || 0, p] : null }); c.restore();
+    if (now - q.sayT < 2.6) say.push([x, y - 66 * k, q.say, min(1, (now - q.sayT) * 8, (2.6 - now + q.sayT) * 4)]);
+  }
+  c.font = '700 15px Barlow,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const [x, y, s, a] of say) { const W = c.measureText(s).width + 20, X = max(W / 2 + 4, min(w - W / 2 - 4, x)), Y = max(18, y); c.globalAlpha = a; c.fillStyle = '#f3ecdb'; c.strokeStyle = '#0b1014'; c.lineWidth = 2; c.beginPath(); c.moveTo(X - W / 2, Y - 13); c.lineTo(X + W / 2 - 6, Y - 13); c.lineTo(X + W / 2, Y - 7); c.lineTo(X + W / 2, Y + 12); c.lineTo(x + 7, Y + 12); c.lineTo(x, Y + 20); c.lineTo(x - 5, Y + 12); c.lineTo(X - W / 2, Y + 12); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#0b1014'; c.fillText(s, X, Y); } c.globalAlpha = 1; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
 }
 export function portrait(c, w, h, card, t = 0) {
   const b = D.BANNERS[card.prof?.banner || 0], g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, b[1]); g.addColorStop(1, b[2]); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = S.alpha(b[3], 0.16); c.lineWidth = h * 0.05; for (let i = -2; i < 9; i++) { c.beginPath(); c.moveTo(i * w * 0.2, h); c.lineTo(i * w * 0.2 + h * 0.8, 0); c.stroke(); }

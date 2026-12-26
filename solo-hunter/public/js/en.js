@@ -1920,4 +1920,52 @@ força {} · já está com você|power {} · already equipped
 força {} · {} tem {}|power {} · {} has {}
 força {}|power {}
 tempo de recarga|cooldown
+Perfil refeito em três abas. Os títulos aparecem do mais raro ao mais comum, com o que falta para ganhar cada um.|Profile rebuilt in three tabs. Titles go from rarest to most common, showing what's left to earn each one.
+Na sala em grupo, os caçadores chegam pelo portal, se mexem, comemoram quando ficam prontos e falam em balões.|In the group room, hunters arrive through the portal, move around, celebrate when they're ready and talk in speech bubbles.
+Algumas armaduras apareciam duplicadas: uma parte se mexia e a outra ficava parada.|Some armor showed up twice: one part moved and the other stood still.
+Katanas e adagas que ainda estavam com o fio virado para trás, inclusive nos temas de arma.|Katanas and daggers that still had the edge facing backwards, including weapon themes.
+Perfil|Profile
+Cartão|Card
+Lendários|Legendary
+Épicos|Epic
+Raros|Rare
+Comuns|Common
+Seus títulos|Your titles
+Da vitrine|From the shop
+Receber|Claim
+À venda|For sale
+Tirar título|Remove title
+Título em uso|Title in use
+Título retirado|Title removed
+de {} títulos|of {} titles
+faltam {}|{} to go
+falta 1|1 to go
+inimigos abatidos|enemies slain
+bosses derrotados|bosses defeated
+sombras despertadas|shadows awakened
+esquivas perfeitas|perfect dodges
+andares de castelo|castle floors
+equipamentos achados|gear found
+partidas em grupo|group runs
+aliados levantados|allies revived
+tempo de caça|hunting time
+Títulos|Titles
+Mais fortes, mais vivos|Stronger, livelier
+Uma escada de força|A ladder of strength
+Perfil novo|New profile
+Títulos em ordem|Titles in order
+Sala viva|Lively room
+Todos em movimento|Everyone on the move
+Mochila esperta|Smart bag
+Venda e equipe certo|Sell and equip right
+Vender fracos agora vende tudo o que está dois ranks ou mais abaixo do que você usa. Favoritos, armas vivas e conjuntos salvos ficam.|Sell weak gear now sells everything two or more ranks below what you use. Favorites, living weapons and saved sets stay.
+Equipar melhores também escolhe a melhor arma para a segunda mão.|Equip best also picks the best weapon for your second hand.
+São as peças dois ranks ou mais abaixo do que você usa. Favoritos, armas vivas e conjuntos salvos ficam.|These are two or more ranks below what you use. Favorites, living weapons and saved sets stay.
+{} armas|{} weapons
+1 arma|1 weapon
+{} armaduras|{} armors
+1 armadura|1 armor
+{} de cash|{} cash
+{} delas são douradas|{} of them are golden
+1 delas é dourada|1 of them is golden
 `;

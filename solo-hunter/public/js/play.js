@@ -11,6 +11,7 @@ import { sfx, buzz, music } from './audio.js';
 import { net } from './coop.js';
 import * as Lv from './lives.js';
 import { newSkill } from './skills.js';
+import { seatSay } from './scenes.js';
 import { t as tx } from './i18n.js';
 import { input, desk, keyOf, keyName } from './input.js';
 import { place, editHud } from './hud.js';
@@ -33,7 +34,7 @@ play.start = o => {
 net.on.run = (run, id) => { const again = play.run && play.co; play.o = { mode: run.mode, tier: run.tier, castle: run.castle, night: run.night }; S.setSelf({ look: A.S.look, ...pick4(R.derive(A.S)) }, A.S.past); if (again) run.t = 9; begin(run, id, true, again); };
 net.on.end = (m, r) => { if (!play.run && !r) return; const run = play.run || r; run.lastBoss = m.boss; run.rid = m.rid || run.rid; if (play.run) play.me.loot = m.l; end(m.won, { loot: m.l, secs: m.secs, floor: m.floor, table: m.table, n: m.n, note: m.note, run, me: play.me }); };
 net.on.abort = m => { if (!play.run) return; const run = play.run, me = play.me; end(false, { loot: me.loot, secs: run.t, floor: run.floor, n: run.n, run, me, note: m || 'Você saiu da partida' }); };
-net.on.say = (id, i) => { if (play.run && view) { const v = view.vis[id] ||= {}; v.say = 2.5; v.sayS = tx(i); sfx('tap'); } else { const m = net.room?.m.find(q => q.id === id); if (m) K.toast(`${m.card.name}: ${tx(i)}`); } };
+net.on.say = (id, i) => { if (play.run && view) { const v = view.vis[id] ||= {}; v.say = 2.5; v.sayS = tx(i); sfx('tap'); } else { const m = net.room?.m.find(q => q.id === id); if (m) { seatSay(id, tx(i)); sfx('tap'); } } };
 
 function begin(run, id, co, again) {
   shut(true); play.run = run; play.co = co; play.me = run.players.find(p => p.id === id); play.paused = false; if (!again) play.auto = false; over = 0; t0 = performance.now(); offered = false; keys.clear(); joy = null; cache = {};

@@ -121,3 +121,17 @@ test('Pesadelo: abre depois do Normal, a décima vitória deve a arma e o efeito
   S.portals[0].n = 9; assert.equal(R.nightLeft(S, 0), 1); assert.equal(R.nightOwe(S, 0), true); const i = R.makeItem('insone'), m = R.makeItem('mordida'); S.inv.push(i, m); assert.equal(R.nightOwe(S, 0), false, 'já tem'); S.portals[0].n = 10; assert.equal(R.nightLeft(S, 0), 10);
   i.aff = []; S.eq.w = i.id; const a = R.derive(S).crit; S.inv.push({ id: 'zz', k: D.SHOP_W[0], star: 0, plus: 0, aff: [] }); S.eq.w = 'zz'; assert.ok(a > R.derive(S).crit); assert.ok(R.cleanSave(JSON.parse(JSON.stringify(S))).inv.some(q => q.k === 'insone'));
 });
+
+test('Perfil: cada título de conquista é único e cabe numa raridade', async () => {
+  const T = D.ACHS.map(a => a[6]).filter(Boolean); assert.equal(new Set([...T, ...D.TITLES]).size, T.length + D.TITLES.length);
+  const S = R.newSave('t'); S.ach.k1 = 1; assert.deepEqual(R.titles(S), ['Novato']); assert.equal(R.claimAch(S, 'k2'), 0, 'não dá para receber antes da hora');
+});
+
+test('Vender fracos: dois ranks abaixo de tudo o que está em uso; equipar melhores enche as duas mãos', () => {
+  const S = R.newSave('t'), of = (t, r) => Object.values(D.ITEMS).find(i => i.t === t && i.r === r && !i.live).k, add = (id, k, o = {}) => S.inv.push({ id, k, star: 0, plus: 0, aff: [], ...o });
+  S.lvl = 80; S.rank = 5; add('s5', of('w', 5)); add('s4', of('w', 4)); add('s3', of('w', 3)); add('s2', of('w', 2)); add('d2', of('w', 2), { plus: 2 }); add('f2', of('w', 2), { fv: 1 }); add('c2', of('w', 2)); add('g2', of('w', 2), { star: 6 }); add('a5', of('a', 5)); add('a4', of('a', 4)); add('a3', of('a', 3));
+  assert.ok(R.canBetter(S)); R.equipBest(S); assert.equal(S.eq.a, 'a5'); assert.equal(S.eq.w, 'g2', 'a dourada forte ganha do rank'); assert.equal(S.eq.s, 's5'); assert.equal(R.canBetter(S), false);
+  S.eq = { w: 's5', s: 's4', a: 'a5', r: null }; S.sets[0] = { n: 'x', eq: { w: 'c2', a: 'a5' }, team: [], slots: [], look: {} };
+  assert.deepEqual(R.weakGear(S).map(i => i.id).sort(), ['a0', 'a3', 'd2', 's2', 'w0']);
+  S.lvl = R.SECOND_LVL - 1; assert.equal(R.bestGear(S).s, null);
+});

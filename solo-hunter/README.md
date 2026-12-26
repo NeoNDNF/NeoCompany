@@ -54,6 +54,7 @@ Abra <http://localhost:8080>. Sem `DATABASE_URL`, as contas ficam no arquivo `da
 | `public/js/engine.js` | A luta. O mesmo código roda no celular e no servidor |
 | `public/js/sprites.js`, `gear.js` | Desenho de personagens, criaturas e equipamentos |
 | `public/js/skills.js`, `feats.js` | Painel de habilidades com demonstração ao vivo; desenho de cada habilidade na luta |
+| `public/js/profile.js` | Perfil: cartão, títulos por raridade e carreira |
 | `public/js/night.js`, `dream.js` | Pesadelo: as armas vivas e tudo o que muda na tela e na luta |
 | `public/js/lives.js`, `throne.js`, `lands.js`, `beyond.js` | Renascer, história e desenhos do Outro Lado |
 | `public/js/i18n.js`, `en.js` | Idiomas. O jogo é escrito em português e `en.js` tem uma linha por texto: `português\|inglês`. Texto sem tradução aparece em português |

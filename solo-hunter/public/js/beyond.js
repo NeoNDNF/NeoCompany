@@ -36,7 +36,7 @@ export const BEYOND = {
     const d = (p.throne ? SELF.past : SELF.me) || { look: { hood: 1, cape: 1 }, wk: 'mestre', ak: 'guardiao', wstar: 0 }, bob = -abs(sin(f * TAU)) * 2.2, st = sin(f * TAU) * 5, y = -38 + bob;
     if (p.throne) { gl(c, 0, -30, 52, p.tint, 0.4); for (let i = 0; i < 9; i++) at(c, 0, -34, PI + 0.3 + i * (PI - 0.6) / 8, () => S(c, `M22 -2.4L${i % 2 ? 34 : 42} 0L22 2.4z`, i % 2 ? '#5a1420' : '#1a0a0e', { lw: 1.2 })); }
     hero(c, { look: { ...DEFAULT_LOOK, ...d.look }, ak: d.ak, f, ec: p.throne ? '#ff2f4a' : '#ffffff', dual: !p.throne && !!d.w2 });
-    if (!p.throne && d.w2) { const [a, ey, hx, hy] = HOLD[ITEMS[d.w2.k].cls]; offArm(c, { ...DEFAULT_LOOK, ...d.look }, d.ak, hx - st * 0.5, hy + bob, bob, () => { c.rotate(a); c.scale(0.86, 0.86 * ey); drawWeapon(c, d.w2.k, d.w2.star, f * 3); }, 1); }
+    if (!p.throne && d.w2) { const [a, ey, hx, hy] = HOLD[ITEMS[d.w2.k].cls]; offArm(c, { ...DEFAULT_LOOK, ...d.look }, d.ak, hx - st * 0.5, hy + bob, bob, () => { c.rotate(a); c.scale(0.86, 0.86 * ey); drawWeapon(c, d.w2.k, d.w2.star, f * 3); }, 1, f * 8); }
     at(c, 11 + st * 0.5, -14 + bob, -0.8, () => drawWeapon(c, d.wk, d.wstar, f * 3), 0.86);
     if (p.throne) {
       tint(c, 'rgba(18,4,10,.52)'); L(c, `M-4 ${-26 + bob}L0 ${-21 + bob}L-3 ${-15 + bob}M6 ${-25 + bob}L4 ${-19 + bob}L7 ${-14 + bob}`, '#ff5a6e', 1.3);

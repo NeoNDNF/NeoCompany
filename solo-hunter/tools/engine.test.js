@@ -140,6 +140,8 @@ test('Pesadelo: olhos no chão com tempo de sair, arma viva garantida e nada dis
 
 test('Buraco Negro implode no fim e Frenesi bate mais rápido e mais forte', () => {
   const { r, p } = arena('buraco'); p.x = 340; p.y = 480; for (const q of r.en) { q.x = 400; q.y = 460; } assert.ok(castSkill(r, p, 0)); let boom = 0; for (let i = 0; i < 110; i++) { p.hp = p.max; step(r, 1 / 30); boom ||= r.zones.some(z => z.st === 'implode'); } assert.ok(boom); assert.ok(!r.zones.some(z => z.own === p.id));
-  const dps = k => { const { r, p } = arena(k); let d = 0; p.atkCd = 0; castSkill(r, p, 0); for (let i = 0; i < 210; i++) { p.hp = p.max; for (const e of r.en) { d += e.max - e.hp; e.hp = e.max; if (e === r.en[0]) { e.x = p.x + 40; e.y = p.y; } } step(r, 1 / 30); r.ev.length = 0; } return d; };
-  assert.ok(dps('frenesi') > dps('contra') * 1.3);
+  const dps = on => { const { r, p } = arena('frenesi'); let d = 0; p.atkCd = 0; if (on) castSkill(r, p, 0); for (let i = 0; i < 210; i++) { p.hp = p.max; for (const e of r.en) { d += e.max - e.hp; e.hp = e.max; if (e === r.en[0]) { e.x = p.x + 40; e.y = p.y; } } step(r, 1 / 30); r.ev.length = 0; } return d; };
+  const rnd = Math.random; let z = 7; Math.random = () => (z = z * 16807 % 2147483647) / 2147483647; // sorteio fixo: crítico não decide a comparação
+  const avg = k => { let d = 0; for (let i = 0; i < 12; i++) d += dps(k); return d / 12; };
+  try { const f = avg(true), c = avg(false); assert.ok(f > c * 1.7, `${f / c}`); } finally { Math.random = rnd; }
 });
