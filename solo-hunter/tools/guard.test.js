@@ -53,7 +53,7 @@ test('a conquista de renascer resgatada no mesmo save e as histórias já vistas
   let g = put(q => { assert.ok(R.reborn(q)); assert.equal(R.claimAch(q, 'x1'), 500); seen(q); }, 0, N(0)); assert.deepEqual(g.notes, []); assert.equal(g.touched, false); assert.equal(g.S.gems, N(0).gems + 500); assert.ok(g.S.ach.x1);
   g = put(q => { q.stats.bosses++; q.stats.kills++; q.codex.guardiao = 1; q.stats.runs++; q.stats.time += 30; q.flags.limiar = 1; assert.ok(R.reborn(q)); R.claimAch(q, 'x1'); assert.equal(R.claimAch(q, 'x2'), 1000); }, 40, N(1)); assert.deepEqual(g.notes, []); assert.equal(g.S.re, 2);
   // ver a história não é prova de nada
-  g = put(q => { seen(q); q.rank = 13; q.lvl = 200; q.flags.trono = 1; }, 3600, N(2)); has(g, 'rank'); assert.equal(g.S.rank, D.OUT); assert.ok(!g.S.flags.trono); /* a travessia é de graça para quem já está no 130 da terceira vida */ const h = put(seen, 0, N(0)); assert.deepEqual(h.notes, []);
+  g = put(q => { seen(q); q.rank = 13; q.lvl = 200; q.flags.trono = 1; }, 3600, N(2)); has(g, 'nivel'); assert.equal(g.S.rank, D.OUT); assert.ok(!g.S.flags.trono); /* a travessia é de graça para quem já está no 130 da terceira vida */ const h = put(seen, 0, N(0)); assert.deepEqual(h.notes, []);
 });
 test('o que o Renascer zera não volta no save seguinte', () => {
   const P = N(0), g = put(q => { const old = copy(q); assert.ok(R.reborn(q)); q.inv = old.inv; q.eq = old.eq; q.cash = old.cash; q.ess = old.ess; for (const [i, z] of q.shadows.entries()) z.lv = old.shadows[i].lv; q.castles = { nada: 60 }; q.portals = { 5: { c: 9, n: 0, best: 40 } }; }, 60, P); has(g, 'itens', 'cash', 'ess', 'castelos', 'conta');
