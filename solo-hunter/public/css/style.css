@@ -417,3 +417,12 @@ kbd{font:700 .82rem/1 Barlow,sans-serif;color:#f3ecdb;background:#0b1418;border:
 .nmare .aut-row,.beyond .aut-row{background:#170a11;box-shadow:inset 0 0 0 1px #54283a}.beyond .aut-row.new{box-shadow:inset 0 0 0 2px var(--mint)}
 @media (prefers-reduced-motion:reduce){.rnd.aut.on .ic{animation:none}}
 .pz .aut kbd{bottom:-1.2rem}.pz:has(.aut kbd)~.tipa{top:calc(4.9rem + var(--st))}
+
+/* ---------- marca de quem renasceu ---------- */
+.rb1{color:#ff9a4a!important}.rb2{color:#d9ccff!important;filter:drop-shadow(0 0 4px #9a7dff)}
+.rbp{position:absolute;left:50%;bottom:.45rem;transform:translateX(-50%);display:flex;align-items:center;gap:.4rem;padding:.2rem 1.15rem;white-space:nowrap;line-height:1.15;clip-path:polygon(.7rem 0,calc(100% - .7rem) 0,100% 50%,calc(100% - .7rem) 100%,.7rem 100%,0 50%)}.rbp .ic{width:1.1rem;height:1.1rem}.rbp b{font-weight:700;font-size:1rem}.rbp i{font:700 1.05rem/1 Georgia,"Times New Roman",serif}
+.rbp1{background:linear-gradient(#ff9a3c,#b83a10);color:#1d0803}
+.rbp2{background:linear-gradient(110deg,#c9b6ff,#fff 22%,#ffe09a 42%,#c9b6ff 60%,#fff 80%,#c9b6ff);background-size:250% 100%;color:#1b1240;animation:pan 5s linear infinite}
+.lic.re1:not(.fr){background:linear-gradient(135deg,#ffc27a,#c2410f 45%,#ffb060)}.lic.re2:not(.fr){background:linear-gradient(120deg,#fff,#a998ff 25%,#ffd98a 50%,#efe6ff 70%,#7a68e8)}
+.lic.sm .rbp{bottom:.25rem;padding:.12rem .8rem;gap:.25rem}.lic.sm .rbp b{font-size:.85rem}.lic.sm .rbp i{font-size:.9rem}.lic.sm .rbp .ic{width:.9rem;height:.9rem}
+@media (prefers-reduced-motion:reduce){.rbp2{animation:none}}

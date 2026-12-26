@@ -123,3 +123,32 @@ export function portrait(c, w, h, card, t = 0) {
   const b = D.BANNERS[card.prof?.banner || 0], g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, b[1]); g.addColorStop(1, b[2]); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = S.alpha(b[3], 0.16); c.lineWidth = h * 0.05; for (let i = -2; i < 9; i++) { c.beginPath(); c.moveTo(i * w * 0.2, h); c.lineTo(i * w * 0.2 + h * 0.8, 0); c.stroke(); }
   hunterBig(c, w * 0.47, h * 1.46, h / 40, card, t, 1, { face: 1 });
 }
+
+// ---------- marca de quem renasceu, atrás do caçador no cartão ----------
+// 1 = asas de brasa. 2 = asas duplas de luz diante de um eclipse.
+function plumes(c, u, side, n, len, from, to, col, t, wide) {
+  for (let i = n - 1; i >= 0; i--) {
+    const k = i / (n - 1), sway = Math.sin(t * 1.3 - k * 1.4) * 0.045 * (0.4 + k), a = from + (to - from) * k + sway, L = u * len * (0.5 + 0.5 * Math.sin(0.5 + k * 1.75)), w = u * wide * (1.15 - k * 0.35);
+    c.save(); c.translate(side * u * 0.1, -u * 0.05 + k * u * 0.1); c.scale(side, 1); c.rotate(a);
+    const g = c.createLinearGradient(0, 0, L, 0); g.addColorStop(0, col[2]); g.addColorStop(0.45, col[1]); g.addColorStop(1, col[0]); c.fillStyle = g; c.strokeStyle = col[3]; c.lineWidth = Math.max(1, u * 0.014);
+    c.beginPath(); c.moveTo(0, -w * 0.3); c.quadraticCurveTo(L * 0.6, -w * 1.1, L, w * 0.15); c.quadraticCurveTo(L * 0.62, w * 0.95, 0, w * 0.55); c.closePath(); c.fill(); c.stroke();
+    c.globalAlpha *= 0.55; c.strokeStyle = col[0]; c.beginPath(); c.moveTo(L * 0.2, w * 0.08); c.quadraticCurveTo(L * 0.6, -w * 0.18, L * 0.93, w * 0.12); c.stroke(); c.restore();
+  }
+}
+export function rebornCrest(c, w, h, re, t) {
+  if (!re) return; const u = Math.min(h * 0.5, w * 0.36), x = w / 2 - 4, y = h * 0.52, two = re > 1; c.save(); c.translate(x, y);
+  const glow = (r, a, b) => { const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2); };
+  if (!two) {
+    glow(u * 1.5, 'rgba(255,140,50,.6)', 'rgba(255,90,20,0)');
+    for (const s of [-1, 1]) plumes(c, u, s, 9, 1.32, -1.32, 0.5, ['#ffe7a0', '#ff8a2c', '#8e2208', '#4a1006'], t, 0.13);
+    for (let i = 0; i < 16; i++) { const k = (t * (0.2 + i % 4 * 0.05) + i * 0.37) % 1, a = i * 2.4; c.globalAlpha = Math.sin(k * Math.PI); c.fillStyle = i % 3 ? '#ffb04a' : '#fff0c0'; const q = u * (0.022 + i % 3 * 0.009); c.beginPath(); c.arc(Math.cos(a) * u * 1.15 + Math.sin(t + i) * 4, u * (0.9 - k * 1.8), q, 0, 7); c.fill(); }
+  } else {
+    glow(u * 1.75, 'rgba(160,130,255,.75)', 'rgba(70,50,190,0)');
+    c.save(); c.rotate(t * 0.12); for (let i = 0; i < 24; i++) { c.rotate(Math.PI / 12); const L = u * (i % 2 ? 1.02 : 1.24 + 0.06 * Math.sin(t * 2 + i)), g = c.createLinearGradient(0, -u * 0.6, 0, -L); g.addColorStop(0, 'rgba(255,244,205,.9)'); g.addColorStop(1, 'rgba(190,170,255,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(-u * 0.035, -u * 0.6); c.lineTo(0, -L); c.lineTo(u * 0.035, -u * 0.6); c.fill(); } c.restore();
+    for (const s of [-1, 1]) plumes(c, u, s, 11, 1.62, -1.38, 0.66, ['#ffffff', '#a794ff', '#33277e', '#19124a'], t, 0.125);
+    c.fillStyle = '#0b0818'; c.beginPath(); c.arc(0, -u * 0.06, u * 0.6, 0, 7); c.fill(); c.lineWidth = u * 0.045; const g = c.createLinearGradient(-u * 0.6, -u * 0.6, u * 0.6, u * 0.6); g.addColorStop(0, '#fff'); g.addColorStop(0.4, '#ffd98a'); g.addColorStop(0.7, '#c9b6ff'); g.addColorStop(1, '#fff'); c.strokeStyle = g; c.stroke();
+    for (const s of [-1, 1]) plumes(c, u, s, 7, 1.0, -1.05, 0.5, ['#fffbe6', '#ffd27a', '#8a5a1c', '#4a2c0c'], t + 0.5, 0.115);
+    for (let i = 0; i < 10; i++) { const a = t * 0.35 + i * 0.628, z = Math.sin(t * 2.2 + i * 1.9), q = u * (0.05 + 0.03 * z), X = Math.cos(a) * u * 1.42, Y = Math.sin(a) * u * 0.86 - u * 0.05; c.globalAlpha = 0.6 + 0.4 * z; c.fillStyle = i % 2 ? '#fff' : '#ffe3a0'; c.beginPath(); for (let j = 0; j < 8; j++) { const r = j % 2 ? q * 0.3 : q * 1.5, b = j * Math.PI / 4; c.lineTo(X + Math.cos(b) * r, Y + Math.sin(b) * r); } c.fill(); }
+  }
+  c.restore();
+}
