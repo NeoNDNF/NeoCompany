@@ -1,0 +1,141 @@
+// Versão do jogo e o que mudou em cada uma. A primeira da lista é a que está no ar.
+// Ao lançar: some uma entrada no topo e suba NET só quando celular antigo e servidor novo não puderem lutar juntos.
+// Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
+export const NEWS = [
+  {
+    v: '5.7.5', d: '26/12/2026', t: 'Cada golpe tem sua voz',
+    l: [
+      ['Novo', 'Todos os efeitos sonoros foram refeitos. Cada tipo de arma tem o seu, muda a cada golpe do combo e soa diferente em pedra, osso, vidro, metal ou carne. O que se repete muito nunca toca igual duas vezes seguidas.'],
+      ['Novo', 'Cada boss tem voz própria ao chegar, ao ficar furioso e ao cair. Os monstros também: goblins riem, sapos coaxam, morcegos guincham.'],
+      ['Novo', 'Toda habilidade sua e cada uma das 47 das sombras tem som próprio. O impacto soa como o material: gelo estala, fogo queima, ouro tilinta.'],
+      ['Novo', 'Cada lugar tem som de fundo e eco: pingos na caverna, vento no cemitério, relógio na Cidade Invertida.'],
+      ['Melhor', 'O som vem do lado certo da tela e fica mais baixo quando é longe. Com pouca vida, você ouve o coração bater.'],
+      ['Melhor', 'Equipar, vender, comprar poção, absorver sombra, item raro e cada tipo de vitória agora têm sons diferentes.']
+    ]
+  },
+  {
+    v: '3.7.0', d: '26/12/2026', t: 'As sombras atacam',
+    l: [
+      ['Novo', 'Cada sombra agora tem uma habilidade só dela, que usa sozinha de tempo em tempo. São 47, uma para cada boss. Quanto melhor a sombra, mais forte e mais vezes ela ataca.'],
+      ['Melhor', 'Aba das Sombras refeita: habilidade, dano e aura na carta, repetidas juntas numa só, vagas livres à vista e um botão para evoluir a equipe inteira de uma vez.'],
+      ['Corrigido', 'Equipar melhores sombras agora escolhe a equipe que luta melhor de verdade, contando todas as auras. A fusão também não deixa mais uma vaga vazia.'],
+      ['Mudou', 'O primeiro Renascer agora pede nível 125. O segundo continua no 130.'],
+      ['Novo', 'Quem já renasceu pode usar a luta automática no Pesadelo, nos portais que já venceu.'],
+      ['Corrigido', 'As sombras não ficam mais lutando sozinhas num canto do mapa: elas voltam para perto de você. Sem ninguém na tela, a seta do monstro mais perto cresce e pulsa.'],
+      ['Corrigido', 'Em alguns celulares, o caçador e os monstros sumiam no Pesadelo e no Abismo. O jogo agora usa bem menos memória e, se o aparelho apagar os desenhos, refaz tudo sozinho.']
+    ]
+  },
+  {
+    v: '3.5.1', d: '26/12/2026', t: 'Luta automática à vista', rev: 1,
+    l: [
+      ['Melhor', 'A luta automática agora tem nome no botão e aparece antes de entrar. Ela libera em portais que você já venceu e em castelos completos.'],
+      ['Mudou', 'No Pesadelo não há mais luta automática: lá é só na mão.'],
+      ['Mudou', 'O jogo não pausa mais quando você troca de aba ou de janela: a luta continua. Para parar, use o botão de pausa.', 1]
+    ]
+  },
+  {
+    v: '3.5.0', d: '26/12/2026', t: 'Mais fortes, mais vivos',
+    l: [
+      ['Novo', 'O painel de habilidades foi refeito: uma escada só, da mais forte à mais fraca, com a força de cada uma e o que falta para a próxima.'],
+      ['Novo', 'Toque numa habilidade para ver ela em ação antes de escolher.'],
+      ['Mudou', 'Cada habilidade nova agora é mais forte que todas as anteriores.'],
+      ['Melhor', 'As habilidades agora miram sozinhas no melhor lugar: contam quantos inimigos pegam, quem morre com o golpe e quem é mais perigoso. No automático, também esperam a hora certa.'],
+      ['Mudou', 'Ao trocar de habilidade, a que entra herda o nível da que sai. Nenhum ponto se perde.'],
+      ['Melhor', 'Visual novo para as habilidades: cristais de gelo, espadas gigantes caindo do céu, um Buraco Negro que implode e um Frenesi em chamas.'],
+      ['Novo', 'Perfil refeito em três abas. Os títulos aparecem do mais raro ao mais comum, com o que falta para ganhar cada um.'],
+      ['Novo', 'Na sala em grupo, os caçadores chegam pelo portal, se mexem, comemoram quando ficam prontos e falam em balões.'],
+      ['Mudou', 'Vender fracos agora vende tudo o que está dois ranks ou mais abaixo do que você usa. Favoritos, armas vivas e conjuntos salvos ficam.'],
+      ['Corrigido', 'Equipar melhores também escolhe a melhor arma para a segunda mão.'],
+      ['Corrigido', 'Algumas armaduras apareciam duplicadas: uma parte se mexia e a outra ficava parada.'],
+      ['Corrigido', 'Katanas e adagas que ainda estavam com o fio virado para trás, inclusive nos temas de arma.'],
+      ['Corrigido', 'O número da recarga às vezes ficava preso no botão mesmo com a habilidade pronta.']
+    ]
+  },
+  {
+    v: '3.1.0', d: '26/12/2026', t: 'Olhos abertos',
+    l: [
+      ['Novo', 'O Pesadelo virou outro mundo: ao tocar na aba, a tela inteira muda, e a luta ganhou chão, inimigos, bosses e música próprios.'],
+      ['Novo', 'Catorze armas vivas, uma por região, que só existem no Pesadelo. São 12% de chance por vitória, e a décima vitória na região garante a arma para quem ainda não tem.'],
+      ['Novo', 'Pesadelo em grupo: escolha ao criar a sala ou toque em Grupo dentro do portal. Todos precisam ter vencido a região no Normal.'],
+      ['Novo', 'Três conquistas novas, cada uma com um título.'],
+      ['Mudou', 'No Pesadelo o chão abre os olhos. Saia de cima antes que pisquem.'],
+      ['Melhor', 'O portal agora mostra tudo o que o Pesadelo rende a mais, e o poder recomendado ficou honesto.'],
+      ['Corrigido', 'O código de recuperação da conta é aceito com ou sem traços, espaços e letras maiúsculas.']
+    ]
+  },
+  {
+    v: '3.0.0', d: '25/12/2026', t: 'Três vidas', big: 1,
+    hi: [['phoenix', 'Dois Renascer', 'Bônus para sempre'], ['crown', 'O Outro Lado', 'Cinco regiões'], ['skull', 'Boss da semana', 'Corra pelo melhor tempo'], ['star', 'Vestiário', 'Trajes, asas e efeitos']], // só em atualização grande: destaque no painel
+    l: [
+      ['Novo', 'Duas armas de verdade: o caçador segura a segunda arma na mão esquerda e luta com as duas. Cada tipo tem golpes próprios, e o terceiro golpe usa as duas juntas.'],
+      ['Novo', 'Cinco habilidades do Outro Lado, uma por senhor vencido, cada uma mais forte que a anterior: Troca de Almas, Morte Vendida, Maré de Vidro, Parar o Tempo e Decreto do Trono. Quem já venceu recebe na hora.'],
+      ['Novo', 'Renascer: no nível 130 e no rank N, recomece do zero ganhando 1,5× cash e 2× EXP para sempre. Sombras, gems, visuais e títulos ficam com você, e ainda vem um conjunto exclusivo.'],
+      ['Novo', 'Segundo Renascer: vença o Guardião do Limiar. Ele vira a sombra mais forte do jogo e os bônus sobem para 2× cash e 3× EXP.'],
+      ['Novo', 'O Outro Lado: na terceira vida, ao chegar no nível 130, outro mundo se abre. Cinco regiões, monstros, bosses, armas e armaduras inéditos, um trono no lugar da Base, uma história com final e nível máximo 200. Dá para ir e voltar quando quiser, e chamar amigos.'],
+      ['Novo', 'O jogo agora fala inglês. Troque na tela de entrada ou em Ajustes. Cada um do grupo joga no seu idioma.'],
+      ['Novo', 'Vestiário completo: trajes que cobrem a armadura, temas de arma, presenças, entradas no portal, cor das sombras e capas refeitas. Prove tudo antes de comprar. É só estilo, ninguém fica mais forte.'],
+      ['Novo', 'Copiar aparência: use de graça o visual de qualquer arma ou armadura que você já teve.'],
+      ['Novo', 'Títulos difíceis brilham, queimam ou piscam. A licença ganhou molduras.'],
+      ['Novo', 'Boss da semana: todos entram com a mesma força e o melhor tempo aparece no ranking.'],
+      ['Novo', 'Missões da semana e 14 conquistas novas.'],
+      ['Novo', 'Quatro habilidades: Coração da Tempestade, Contra-ataque, Ecos do Caçador e Dragão Espectral.'],
+      ['Novo', 'Dois castelos para os ranks G e N, com inimigos, bosses, armas e relíquias inéditos.'],
+      ['Novo', 'Famílias: use 2 ou 3 peças que combinam e ganhe um bônus.'],
+      ['Novo', 'Três conjuntos salvos. Troque equipamento, sombras, habilidades e visual com um toque.'],
+      ['Melhor', 'Tela inicial mais limpa: Ranking e Memórias ficam no seu perfil, e o Boss da semana fica em Portais. O botão Notas mostra as últimas atualizações.'],
+      ['Melhor', 'Veja lado a lado o que muda antes de trocar um equipamento, filtre por tipo e marque favoritas para não vender sem querer.'],
+      ['Melhor', 'A luta não engasga mais no começo, e a qualidade se ajusta sozinha em celular mais fraco.'],
+      ['Corrigido', 'Fechar o jogo na tela “Desperte!” não perde mais a sombra. No Abismo e nos castelos, todas as sombras são pagas.'],
+      ['Corrigido', 'O Abismo travava a partir do andar 55. Agora ele continua sem fim.'],
+      ['Corrigido', 'As novidades agora mostram todas as versões que você perdeu, não só a última.'],
+      ['Mudou', 'O servidor confere se os ganhos combinam com o tempo de jogo. Seu progresso atual não muda.']
+    ]
+  },
+  {
+    v: '2.2.2', d: '25/12/2026', t: 'Um passo para trás',
+    l: [
+      ['Corrigido', 'No computador, o caçador aparecia perto demais na tela, com a arma cortada.']
+    ]
+  },
+  {
+    v: '2.2.1', d: '25/12/2026', t: 'Dose certa',
+    l: [
+      ['Mudou', 'Poções agora gastam um uso a cada 10 andares de castelo ou Abismo. Antes, um castelo inteiro gastava só um. Nos portais, nada mudou.'],
+      ['Novo', 'O jogo avisa quando a poção acaba no meio da subida.']
+    ]
+  },
+  {
+    v: '2.2.0', d: '25/12/2026', t: 'Do seu jeito',
+    l: [
+      ['Novo', 'Solo Hunter no computador: tela larga, teclado, mouse e controle de videogame. A conta é a mesma do celular.'],
+      ['Novo', 'Setas no lugar do direcional: em Ajustes, escolha como andar.'],
+      ['Novo', 'Poderes automáticos: escolha quais saem sozinhos, ou segure o botão do poder durante a luta.'],
+      ['Novo', 'Personalize os botões: arraste, mude o tamanho e a visibilidade.'],
+      ['Corrigido', 'O ranking ficava parado até trocar de aba. Agora atualiza ao abrir e enquanto você olha.'],
+      ['Melhor', 'A aba Poder do ranking segue só o poder, não mais o rank primeiro.']
+    ]
+  },
+  {
+    v: '2.1.0', d: '25/12/2026', t: 'Lâmina afiada',
+    l: [
+      ['Novo', 'Jogue deitado: em Ajustes, escolha a posição da tela.'],
+      ['Novo', 'Pilar Solar entra no lugar da Égide. Quem tinha a Égide recebeu a nova no mesmo nível e no mesmo espaço.'],
+      ['Novo', 'Novidades de cada versão, com aviso quando sair uma atualização.'],
+      ['Melhor', 'Habilidades com nota, comparação contra grupos e boss, e um botão para usar as três melhores.'],
+      ['Melhor', 'Sombras: equipe e reserva separadas, troca direta e botão de equipar as melhores.'],
+      ['Melhor', 'Buraco Negro e Frenesi ficaram mais fortes.'],
+      ['Corrigido', 'Espadas curvas estavam com o fio para trás. Agora toda arma corta com o lado certo, também no golpe de volta.'],
+      ['Corrigido', 'O Abismo podia travar na escolha de bênção, e uma compra com o inventário cheio podia sumir.'],
+      ['Corrigido', 'Se o celular fechar o jogo no meio da caçada, o saque volta para você.']
+    ]
+  },
+  {
+    v: '2.0.0', d: '25/12/2026', t: 'O primeiro portal',
+    l: [
+      ['Novo', 'Nove portais, castelos e o Abismo, sozinho ou em grupo de até quatro.'],
+      ['Novo', 'Sombras, forja, fusão, missões, ranking e contas com progresso na nuvem.']
+    ]
+  }
+];
+// Sem nota: suba só o último número aqui. Com nota: a entrada nova no topo e VERSION iguais.
+export const VERSION = '5.7.5', NET = 4;

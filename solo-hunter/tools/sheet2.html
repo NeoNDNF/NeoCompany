@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset=utf8><body style="margin:0;background:#3a4650;color:#fff;font:11px sans-serif"><canvas id=a></canvas><script type=module>
+import * as S from '../public/js/sprites.js';import * as D from '../public/js/data.js';
+const Q=new URLSearchParams(location.search),q=Q.get('p'),a=document.getElementById('a'),c=a.getContext('2d'),f=+(Q.get('f')||.15);a.width=1500;a.height=+(Q.get('h')||1000);
+const K=q=='mobs'?[...D.PORTAL_MOBS.slice(14).flat(),'relogio1','coracao1']:q=='boss'?Object.keys(D.BOSSES).filter(k=>D.BOSSES[k].t>=14):q.split(',');
+const n=+(Q.get('n')||9),z=+(Q.get('z')||2.2),X=1500/n,Y=+(Q.get('y')||190);
+K.forEach((k,i)=>{const x=X/2+(i%n)*X,y=Y-24+Math.floor(i/n)*Y;c.save();c.translate(x,y);c.scale(z,z);try{S.creature(c,k,f)}catch(e){console.log(k,e.message)}c.restore();c.fillStyle='#fff';c.fillText(k,x-20,y+16)});document.title='ok'</script>

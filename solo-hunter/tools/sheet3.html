@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset=utf8><body style="margin:0;background:#2a343c;color:#fff;font:11px sans-serif"><canvas id=a></canvas><script type=module>
+import * as S from '../public/js/sprites.js';import * as D from '../public/js/data.js';
+const Q=new URLSearchParams(location.search),q=Q.get('p'),T=+(Q.get('t')||0.8),R0=+(Q.get('r')||14),a=document.getElementById('a'),c=a.getContext('2d');a.width=1500;a.height=+(Q.get('h')||1000);
+const W=Object.values(D.ITEMS).filter(i=>i.r>=R0&&(q=='w'?i.t=='w':q=='r'?i.t=='r':i.t=='a'));
+W.forEach((i,k)=>{if(q=='w'){const x=k%4*372+130,y=100+Math.floor(k/4)*190;c.save();c.translate(x,y);c.scale(2,2);S.drawWeapon(c,i.k,0,T);c.restore();c.fillText(i.n+' '+i.cls,x-120,y+88)}
+if(q=='a'){const x=k%4*370+180,y=440+Math.floor(k/4)*470;c.save();c.translate(x,y);c.scale(6,6);S.hero(c,{look:{hood:0,hair:k%8,cape:0,skin:k%8},ak:i.k,f:.1,idle:1});c.restore();c.drawImage(S.pauldronSprite(i.k),x+70,y-420,160,160);c.fillText(i.n,x-120,y+16)}
+if(q=='r'){const x=k%5*300+150,y=150+Math.floor(k/5)*300;c.save();c.translate(x,y);c.scale(3.2,3.2);c.translate(0,0);S.drawItem(c,i.k,78,0,T);c.restore();c.fillText(i.n,x-120,y+145)}});document.title='ok'</script>
