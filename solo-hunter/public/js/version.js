@@ -3,7 +3,7 @@
 // Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
 export const NEWS = [
   {
-    v: '3.6.0', d: '26/12/2026', t: 'As sombras atacam',
+    v: '3.7.0', d: '26/12/2026', t: 'As sombras atacam',
     l: [
       ['Novo', 'Cada sombra agora tem uma habilidade só dela, que usa sozinha de tempo em tempo. São 47, uma para cada boss. Quanto melhor a sombra, mais forte e mais vezes ela ataca.'],
       ['Melhor', 'Aba das Sombras refeita: habilidade, dano e aura na carta, repetidas juntas numa só, vagas livres à vista e um botão para evoluir a equipe inteira de uma vez.'],
