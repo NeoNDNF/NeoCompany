@@ -127,7 +127,7 @@ export const shadowTier = (S, b) => S.re ? Math.min(BOSSES[b].t, S.rank + (BOSSE
 export function shadowStats(S, s) {
   const b = BOSSES[s.b], T = shadowTier(S, s.b), pw = Math.pow(1.55, s.star) * (1 + 0.07 * (Math.min(s.lv, shadowMax(S)) - 1)) * (1 + 0.016 * S.attr.dom);
   const role = b.role, atk = D.curve(D.SHADOW_ATK, T) * pw * (role === 'tank' ? 0.8 : role === 'ranged' ? 0.9 : 1.15);
-  return { atk: Math.round(atk), hp: Math.round(D.curve(D.MOB_ATK, T) * 11 * pw * (role === 'tank' ? 2 : 1)), role };
+  return { atk: Math.round(atk), hp: Math.round(D.curve(D.MOB_ATK, T) * 11 * pw * (role === 'tank' ? 2 : 1)), role, q: Math.round(T * 10) / 10 };
 }
 
 // Tudo que a luta precisa saber sobre um jogador.
@@ -160,7 +160,7 @@ export function derive(S) {
     skills: S.slots.map(k => k && { k, lv: S.skills[k] || 1 }),
     team: team.map(z => ({ b: z.b, star: z.star, ...shadowStats(S, z) }))
   };
-  st.power = Math.round(st.atk * (1 + st.crit * st.critd / 1e4) * st.aspd * 3 + st.hp * 0.5 + st.def * 2 + st.team.reduce((p, z) => p + z.atk * 1.6, 0));
+  st.power = Math.round(st.atk * (1 + st.crit * st.critd / 1e4) * st.aspd * 3 + st.hp * 0.5 + st.def * 2 + st.team.reduce((p, z) => p + z.atk * 1.6, 0) * st.shadow);
   return st;
 }
 
@@ -173,7 +173,7 @@ export function setBonus(S, eq = S.eq) {
 
 // ---------- Renascer ----------
 // Duas vezes, no máximo. A segunda só abre depois de vencer o Guardião do Limiar (flag limiar).
-export const reReady = S => S.re < D.RE_MAX && S.lvl >= D.MAX_LVL && S.rank === D.TOP;
+export const reReady = S => S.re < D.RE_MAX && S.lvl >= D.RE_LVL[S.re] && S.rank === D.TOP;
 export const canRe = S => reReady(S) && (S.re === 0 || !!S.flags.limiar);
 // Volta tudo ao começo. Ficam sombras (no nível 1), gems, poções, visuais, títulos, coleção e recordes.
 export function reborn(S) {
@@ -190,7 +190,7 @@ export function reborn(S) {
 export function nextStep(S) {
   const q = S.rank, n = Math.min(D.CONQ, S.portals[q]?.c || 0), out = o => ({ ...o, ok: S.lvl >= o.lvl && (o.n == null || o.n >= D.CONQ) });
   if (q < D.TOP) return out({ k: 'exam', lvl: D.RANK_LVL[q + 1] });
-  if (q === D.TOP) return out({ k: S.re >= D.RE_MAX ? 'cross' : S.re && !S.flags.limiar ? 'porta' : 're', lvl: D.MAX_LVL });
+  if (q === D.TOP) return out({ k: S.re >= D.RE_MAX ? 'cross' : S.re && !S.flags.limiar ? 'porta' : 're', lvl: D.RE_LVL[S.re] ?? D.MAX_LVL });
   if (q < D.LAST) return out({ k: 'lord', lvl: D.RANK_LVL[q + 1], n, b: D.LORDS[q - D.OUT] });
   return S.flags.trono ? null : out({ k: 'throne', lvl: D.OUT_LVL, n, b: 'voce' });
 }
@@ -286,7 +286,8 @@ export function fuse(S, kind, key) {
   const three = grp.slice(0, 3), keep = three[0], gone = new Set([three[1].id, three[2].id]);
   keep.star++;
   if (kind === 'shadow') {
-    keep.lv = Math.max(...three.map(z => z.lv)); S.shadows = S.shadows.filter(z => !gone.has(z.id)); S.team = S.team.filter(id => !gone.has(id));
+    keep.lv = Math.max(...three.map(z => z.lv)); S.shadows = S.shadows.filter(z => !gone.has(z.id)); const had = S.team.length; S.team = S.team.filter(id => !gone.has(id));
+    while (S.team.length < had) { const b = S.shadows.filter(z => !S.team.includes(z.id)).sort((x, y) => shadowStats(S, y).atk - shadowStats(S, x).atk)[0]; if (!b) break; S.team.push(b.id); } // a vaga que a fusão abriu não fica vazia
   } else {
     keep.plus = Math.max(...three.map(z => z.plus)); if (!keep.aff.length) keep.aff = three.find(z => z.aff.length)?.aff || makeItem(keep.k, 1).aff;
     S.inv = S.inv.filter(z => !gone.has(z.id)); for (const s of ['w', 'a', 's', 'r']) if (gone.has(S.eq[s])) S.eq[s] = null;
@@ -298,17 +299,34 @@ export function levelShadow(S, id) {
   if (!s || s.lv >= shadowMax(S) || !spend(S, { ess: shadowCost(s) })) return false;
   s.lv++; return true;
 }
+// Gasta a essência na equipe, sempre na sombra que mais ganha dano por ponto gasto. Com dry, só conta.
+export function levelTeam(S, dry) {
+  const L = S.team.map(id => S.shadows.find(z => z.id === id)).filter(Boolean).map(z => dry ? { ...z } : z); let left = S.ess, n = 0, cost = 0;
+  for (;;) {
+    let b = null, bv = 0; for (const z of L) { if (z.lv >= shadowMax(S)) continue; const c = shadowCost(z); if (c > left) continue; const v = (shadowStats(S, { ...z, lv: z.lv + 1 }).atk - shadowStats(S, z).atk + 0.01) / c; if (v > bv) { bv = v; b = z; } }
+    if (!b) break; const c = shadowCost(b); b.lv++; left -= c; cost += c; n++;
+  } if (!dry) S.ess = left; return { n, cost };
+}
+// As repetidas que estão na reserva: a melhor fica, o resto pode virar essência. As únicas e as que lutam nunca entram.
+export const spares = (S, b, star) => { const L = S.shadows.filter(z => z.b === b && z.star === star && !BOSSES[b].own).sort((x, y) => S.team.includes(y.id) - S.team.includes(x.id) || y.lv - x.lv); return L.slice(1).filter(z => !S.team.includes(z.id)); };
 export function toggleTeam(S, id) {
   if (S.team.includes(id)) { S.team = S.team.filter(z => z !== id); return true; }
   if (S.team.length >= D.TEAM_SLOTS[S.rank]) return false;
   S.team.push(id); return true;
 }
-// A equipe que mais aumenta o poder do caçador, contando o dano e a aura de cada sombra.
+// Quanto uma equipe vale na luta: o poder (que já conta dano, vida, defesa e dano das sombras) mais as auras que não aparecem nele.
+// Cash e EXP não ajudam a vencer, então só desempatam.
+export function teamValue(S, team) {
+  const d = derive({ ...S, team }), hero = d.atk * (1 + d.crit * d.critd / 1e4) * d.aspd * 3;
+  return d.power + hero * (d.cdr * 0.45 + (d.spd / 132 - 1) * 0.3 + d.ls * 2) + d.power * ((d.cash + d.exp) * 1e-4);
+}
 export function bestTeam(S) {
   const n = D.TEAM_SLOTS[S.rank], P = [...S.shadows].sort((a, b) => shadowStats(S, b).atk - shadowStats(S, a).atk), C = new Set(P.slice(0, n + 8));
   for (const k of new Set(P.map(z => BOSSES[z.b].aura[0]))) P.filter(z => BOSSES[z.b].aura[0] === k).sort((a, b) => auraVal(b) - auraVal(a)).slice(0, 2).forEach(z => C.add(z));
-  const T = []; while (T.length < n && C.size) { let b = null, bp = -1; for (const z of C) { const p = derive({ ...S, team: [...T, z.id] }).power; if (p > bp) { bp = p; b = z; } } T.push(b.id); C.delete(b); }
-  return S.team.length >= T.length && derive(S).power >= derive({ ...S, team: T }).power ? [...S.team] : T;
+  const T = []; while (T.length < n && C.size) { let b = null, bp = -1; for (const z of C) { const p = teamValue(S, [...T, z.id]); if (p > bp) { bp = p; b = z; } } T.push(b.id); C.delete(b); }
+  // revisão: troca uma por uma enquanto melhorar, porque uma aura pode valer mais (ou menos) com o time completo
+  let v = teamValue(S, T); for (let go = 1, k = 0; go && k < 4; k++) { go = 0; for (let i = 0; i < T.length; i++) for (const z of C) { const Q = T.map((t, j) => j === i ? z.id : t), q = teamValue(S, Q); if (q > v * 1.0001) { C.add(S.shadows.find(w => w.id === T[i])); C.delete(z); T[i] = z.id; v = q; go = 1; } } }
+  const by = id => shadowStats(S, S.shadows.find(z => z.id === id)).atk; if (S.team.length === T.length && teamValue(S, S.team) >= v) return [...S.team]; return T.sort((a, b) => by(b) - by(a));
 }
 export function swapTeam(S, out, id) { const i = S.team.indexOf(out); if (i < 0 || S.team.includes(id) || !S.shadows.some(z => z.id === id)) return false; S.team[i] = id; return true; }
 export const absorbGain = b => ({ gems: 4 + 3 * Math.floor(BOSSES[b].t), ess: Math.round(18 * Math.pow(Math.floor(BOSSES[b].t) + 1, 1.35)) });
@@ -406,7 +424,7 @@ export function claimQuest(S, i) {
 // ---------- Pesadelo ----------
 export const nightWins = S => Object.values(S.portals).reduce((a, p) => a + (p.n || 0), 0);
 // Luta automática: só sozinho, em portal vencido no Normal, castelo completo ou no Abismo. Pesadelo e portal instável são na mão.
-export const canAuto = (S, o) => !o.night && !o.mod && (o.mode === 'abyss' || (o.mode === 'portal' ? (S.portals[o.tier]?.c || 0) > 0 : o.mode === 'castle' && (S.castles[o.castle] || 0) >= D.CASTLES[o.castle].floors));
+export const canAuto = (S, o) => (!o.night || S.re > 0) && !o.mod && (o.mode === 'abyss' || (o.mode === 'portal' ? (S.portals[o.tier]?.c || 0) > 0 : o.mode === 'castle' && (S.castles[o.castle] || 0) >= D.CASTLES[o.castle].floors));
 export const canNight = (S, i) => (S.portals[i]?.c || 0) > 0; // só depois de vencer a região acordado
 export const hasLive = (S, i) => S.inv.some(z => z.k === D.NIGHT[i]);
 export const nightLeft = (S, i) => D.NIGHT_SURE - (S.portals[i]?.n || 0) % D.NIGHT_SURE; // vitórias até a arma garantida

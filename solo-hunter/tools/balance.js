@@ -49,7 +49,7 @@ export function live(S, skill, end, log = () => {}) {
 if (process.argv[1]?.endsWith('balance.js')) {
   const skill = +(process.argv[2] || 0.7), lives = +(process.argv[3] || 1), S = R.newSave('bot');
   for (let v = 1; v <= lives; v++) {
-    const h = live(S, skill, v === 3 ? D.LAST : D.TOP, console.log); console.log(`vida ${v}: ${h.toFixed(1)} h`); if (S.lvl < D.MAX_LVL) break;
+    const h = live(S, skill, v === 3 ? D.LAST : D.TOP, console.log); console.log(`vida ${v}: ${h.toFixed(1)} h`); if (S.lvl < (D.RE_LVL[v - 1] ?? D.MAX_LVL)) break;
     if (v === 2) { const g = play(S, { mode: 'lord', boss: 'guardiao' }, skill); console.log('Guardião:', g.won ? 'venceu' : 'perdeu', g.t.toFixed(0) + 's'); S.flags.limiar = 1; } if (v < lives) R.reborn(S);
   }
 }

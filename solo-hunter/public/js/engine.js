@@ -3,6 +3,7 @@
 import * as D from './data.js';
 import { clamp, rnd, pick, makeItem } from './rules.js';
 import * as Aim from './aim.js';
+import { unleash, cdOf, GAP } from './legion.js';
 
 export const W = 720, H = 960, PR = 12;
 const TAU = Math.PI * 2, { MOBS, BOSSES, CLASSES, SKILLS, curve } = D;
@@ -53,7 +54,7 @@ export function createRun(o) {
 // Lugar de cada sombra ao lado do dono: em duas alas, sem cobrir o caçador.
 const FORM = [[-58, 6], [58, 6], [-44, 52], [44, 52], [-104, 32], [104, 32]];
 function addShadow(r, p, s, i, extra = {}) {
-  const z = { id: r.id++, own: p.id, b: s.b, star: s.star || 0, i, x: p.x + FORM[i % 6][0], y: p.y + FORM[i % 6][1], fl: 1, hp: s.hp, max: s.hp, atk: s.atk, role: s.role, cd: rnd(0.3, 1), st: 0, t: 0, down: 0, tg: null, ...extra };
+  const z = { id: r.id++, own: p.id, b: s.b, star: s.star || 0, i, x: p.x + FORM[i % 6][0], y: p.y + FORM[i % 6][1], fl: 1, hp: s.hp, max: s.hp, atk: s.atk, role: s.role, q: s.q || 0, kd: rnd(3, 5) + i * 1.6, cd: rnd(0.3, 1), st: 0, t: 0, down: 0, tg: null, ...extra };
   r.sh.push(z); return z;
 }
 
@@ -275,7 +276,7 @@ function hitShadow(r, s, dmg) { if (s.down > 0) return; s.hp -= dmg * (s.life ? 
 // ---------- projéteis e zonas ----------
 function shoot(r, x, y, a, sp, o) {
   if (r.shots.length > 220) return;
-  const s = { id: r.id++, x: r1(x), y: r1(y), vx: r1(Math.cos(a) * sp), vy: r1(Math.sin(a) * sp), r: o.r || 6, life: o.life || 4, foe: o.foe ? 1 : 0, dmg: o.dmg, col: o.col || '#ff5238', st: o.st || 'orb', home: o.home || 0, own: o.own, src: o.src, pier: o.pier || 0, hits: null, kind: o.kind, tg: o.tg || 0 };
+  const s = { id: r.id++, x: r1(x), y: r1(y), vx: r1(Math.cos(a) * sp), vy: r1(Math.sin(a) * sp), r: o.r || 6, life: o.life || 4, foe: o.foe ? 1 : 0, dmg: o.dmg, col: o.col || '#ff5238', st: o.st || 'orb', home: o.home || 0, own: o.own, src: o.src, sh: o.sh || 0, pier: o.pier || 0, hits: null, kind: o.kind, tg: o.tg || 0 };
   r.shots.push(s); ev(r, 'sh', s.id, s.x, s.y, s.vx, s.vy, s.r, s.life, s.foe, s.col, s.st, s.home, s.tg); return s;
 }
 // Teleguiado: segue o alvo que recebeu; se ele cair, o mais perto.
@@ -287,7 +288,7 @@ export function moveShot(s, dt, tx, ty) {
 function addZone(r, z) {
   z = { id: r.id++, t: 0, tel: 0, dur: 0, a: 0, len: 0, w: 0, r: 0, va: 0, ...z, x: r1(z.x), y: r1(z.y) };
   r.zones.push(z);
-  ev(r, 'z', { id: z.id, k: z.k, x: z.x, y: z.y, r: z.r, a: r1(z.a * 100) / 100, len: z.len, w: z.w, tel: z.tel, dur: z.dur, va: z.va, foe: z.foe || 0, col: z.col, st: z.st, v: z.v, gap: z.gap, src: z.srcId });
+  ev(r, 'z', { id: z.id, k: z.k, x: z.x, y: z.y, r: z.r, a: r1(z.a * 100) / 100, len: z.len, w: z.w, tel: z.tel, dur: z.dur, va: z.va, foe: z.foe || 0, col: z.col, st: z.st, f: z.f, v: z.v, gap: z.gap, src: z.srcId });
   return z;
 }
 const inLine = (px, py, z, rad) => { const c = Math.cos(z.a), s = Math.sin(z.a), dx = px - z.x, dy = py - z.y, u = dx * c + dy * s, v = -dx * s + dy * c; return u > -rad && u < z.len + rad && Math.abs(v) < z.w / 2 + rad * 0.7; };
@@ -310,7 +311,7 @@ function stepZones(r, dt) {
     if (z.k === 'c' || z.k === 'l' || z.k === 'cone') {
       if (was < act && z.t >= act) {
         if (z.foe) { for (const p of r.players) if (inZone(z, p.x, p.y, PR)) hitPlayer(r, p, z.dmg, z.src); for (const s of r.sh) if (!s.down && inZone(z, s.x, s.y, 12)) hitShadow(r, s, z.dmg); }
-        else { const p = byId(r, z.own); for (const e of r.en) if (inZone(z, e.x, e.y, e.r)) { hitEnemy(r, e, z.dmg * (z.exe ? (2 - e.hp / e.max) * (e.boss ? 1.3 : 1) : 1), { p, kn: 120, a: atan(e.y - z.y, e.x - z.x), kind: z.kind }); if (z.fz && !e.dead) freeze(r, e, z.fz); } }
+        else { const p = z.sh ? null : byId(r, z.own); for (const e of r.en) if (inZone(z, e.x, e.y, e.r)) { hitEnemy(r, e, z.dmg * (z.sh ? shPow(r, z, e) : 1) * (z.exe ? (2 - e.hp / e.max) * (e.boss ? 1.3 : 1) : 1), { p, kn: 120, a: atan(e.y - z.y, e.x - z.x), kind: z.kind }); if (z.fz && !e.dead) freeze(r, e, z.fz); } }
       }
     } else if (z.k === 'beam') {
       if (z.t > act && z.t < act + z.dur) for (const p of r.players) if (inLine(p.x, p.y, z, PR)) hitPlayer(r, p, z.dmg, null);
@@ -319,7 +320,7 @@ function stepZones(r, dt) {
         z.tick = (z.tick || 0) - dt; if (z.tick <= 0) {
           z.tick = 0.4;
           if (z.foe) { for (const p of r.players) if (inZone(z, p.x, p.y, 4)) hitPlayer(r, p, z.dmg, null); }
-          else { const p = byId(r, z.own); for (const e of r.en) if (inZone(z, e.x, e.y, e.r)) hitEnemy(r, e, z.dps * 0.4, { p, kind: 5, nocrit: 1 }); if (z.heal) for (const q of alive(r)) if (inZone(z, q.x, q.y, PR)) heal(r, q, q.max * z.heal * 0.4, true); }
+          else { const p = z.sh ? null : byId(r, z.own); for (const e of r.en) if (inZone(z, e.x, e.y, e.r)) hitEnemy(r, e, z.dps * 0.4 * (z.sh ? shPow(r, z, e) : 1), { p, kind: z.sh ? 4 : 5, nocrit: 1 }); if (z.heal) for (const q of alive(r)) if (inZone(z, q.x, q.y, PR)) heal(r, q, q.max * z.heal * 0.4, true); }
         }
       }
     } else if (z.k === 'wave') {
@@ -339,9 +340,9 @@ function stepZones(r, dt) {
       if (z.n < 6 && z.t > z.tel + z.n * 0.13) { const L = r.sh.filter(s => s.own === z.own && !(s.down > 0)), s = L[z.n % (L.length || 1)], a = z.n * 2.4 + 0.6; z.n++; if (s) { s.x = clamp(z.x + Math.cos(a) * 52, 30, W - 30); s.y = clamp(z.y + Math.sin(a) * 40, 44, H - 30); s.cd = 0.5; ev(r, 'sa', s.id); } ev(r, 'fx', 'charge', r1(z.x), r1(z.y), r1(a)); for (const q of r.en) if (!q.dead && hyp(q.x - z.x, q.y - z.y) < 105 + q.r) hitEnemy(r, q, z.dmg * (q.boss ? 0.9 : 0.7), { p, kind: 4 }); }
       if (!z.fell && z.t > z.tel + 0.85) { z.fell = 1; addZone(r, { k: 'c', x: z.x, y: z.y, r: z.r, tel: 0.5, dmg: z.dmg * 4.6, own: z.own, col: '#ff4a62', st: 'verdict' }); }
     } else if (z.k === 'hole') {
-      const p = byId(r, z.own);
-      if (z.t < z.dur) { z.tick = (z.tick || 0) - dt; for (const e of r.en) if (!e.boss && !e.dead) { const dx = z.x - e.x, dy = z.y - e.y, d = hyp(dx, dy); if (d < z.r * 1.7 && d > 8) { e.x += dx / d * 150 * dt; e.y += dy / d * 150 * dt; } } if (z.tick <= 0) { z.tick = 0.3; for (const e of r.en) if (inZone(z, e.x, e.y, e.r)) hitEnemy(r, e, z.dmg, { p }); } }
-      else if (!z.fell) { z.fell = 1; addZone(r, { k: 'c', x: z.x, y: z.y, r: z.r * 1.5, tel: 0.05, dmg: z.dmg * 5, own: z.own, col: '#b58cff', st: 'implode' }); }
+      const p = z.sh ? null : byId(r, z.own);
+      if (z.t < z.dur) { z.tick = (z.tick || 0) - dt; for (const e of r.en) if (!e.boss && !e.dead) { const dx = z.x - e.x, dy = z.y - e.y, d = hyp(dx, dy); if (d < z.r * 1.7 && d > 8) { e.x += dx / d * 150 * dt; e.y += dy / d * 150 * dt; } } if (z.tick <= 0) { z.tick = 0.3; for (const e of r.en) if (inZone(z, e.x, e.y, e.r)) hitEnemy(r, e, z.dmg * (z.sh ? shPow(r, z, e) : 1), { p, kind: z.kind }); } }
+      else if (!z.fell) { z.fell = 1; addZone(r, { k: 'c', x: z.x, y: z.y, r: z.r * 1.5, tel: 0.05, dmg: z.dmg * 5, own: z.own, sh: z.sh, kind: z.kind, f: z.f, col: z.sh ? z.col : '#b58cff', st: z.sh ? 'lg' : 'implode' }); }
     } else if (z.k === 'swords') {
       const p = byId(r, z.own); z.tick = (z.tick || 0) - dt;
       if (z.n > 0 && z.tick <= 0) { z.tick = 0.13; z.n--; const e = rain(r, z, p || z, 40, z.est, 0.32, 460), x = e ? e.x + rnd(-6, 6) : z.x + rnd(-90, 90), y = e ? e.y + rnd(-6, 6) : z.y + rnd(-90, 90); addZone(r, { k: 'c', x, y, r: 40, tel: 0.32, dmg: z.dmg, own: p?.id, col: '#fff0c9', st: 'sword' }); }
@@ -367,7 +368,7 @@ function stepShots(r, dt) {
       for (const p of r.players) if (!p.down && !p.gone && hyp(p.x - s.x, p.y - s.y) < s.r + PR * 0.75) { const was = p.ifr > 0; hitPlayer(r, p, s.dmg, null); if (!was) { s.dead = 1; ev(r, 'sx', s.id, r1(s.x), r1(s.y)); break; } }
       if (!s.dead) for (const z of r.sh) if (!z.down && hyp(z.x - s.x, z.y - s.y) < s.r + 12) { hitShadow(r, z, s.dmg); s.dead = 1; ev(r, 'sx', s.id, r1(s.x), r1(s.y)); break; }
     } else for (const e of r.en) if (!e.dead && e.born <= 0 && hyp(e.x - s.x, e.y - s.y) < s.r + e.r && !(s.hits && s.hits.has(e.id))) {
-      hitEnemy(r, e, s.dmg, { p: byId(r, s.own), kn: 90, a: atan(s.vy, s.vx), kind: s.kind });
+      hitEnemy(r, e, s.dmg * (s.sh ? shPow(r, s, e) : 1), { p: s.sh ? null : byId(r, s.own), kn: 90, a: atan(s.vy, s.vx), kind: s.kind });
       if (s.pier) { (s.hits ||= new Set()).add(e.id); } else { s.dead = 1; ev(r, 'sx', s.id, r1(s.x), r1(s.y)); break; }
     }
   }
@@ -406,7 +407,8 @@ function stepPlayer(r, p, dt) {
   for (let i = r.orbs.length - 1; i >= 0; i--) { const o = r.orbs[i]; if (hyp(o.x - p.x, o.y - p.y) < 30) { heal(r, p, p.max * 0.14); r.orbs.splice(i, 1); ev(r, 'orbx', o.id, p.id); } }
 }
 
-function near(r, x, y, max = 1e9) { let b = null, bd = max; for (const e of r.en) if (!e.dead && e.born <= 0) { const d = hyp(e.x - x, e.y - y) - e.r; if (d < bd) { bd = d; b = e; } } return b; }
+// own: só vale quem estiver ao alcance dele também
+function near(r, x, y, max = 1e9, own = null) { let b = null, bd = max; for (const e of r.en) if (!e.dead && e.born <= 0 && (!own || hyp(e.x - own.x, e.y - own.y) < LEASH)) { const d = hyp(e.x - x, e.y - y) - e.r; if (d < bd) { bd = d; b = e; } } return b; }
 
 function autoAttack(r, p) {
   if (p.atkCd > 0 || p.dashT > 0) return;
@@ -509,14 +511,27 @@ export function castUlt(r, p) {
 }
 
 // ---------- sombras ----------
+// Contra bosses a habilidade da sombra rende menos: a luta continua sendo do caçador. O dano entra na conta do dono.
+function shPow(r, z, e) { const k = e.boss ? 0.8 : 1, p = byId(r, z.own); if (p) p.dmg += (z.dps ? z.dps * 0.4 : z.dmg) * k; return k; }
+const LEASH = 230, BASIC = 0.9; // até onde ela se afasta do dono; e o quanto o golpe comum cedeu para a habilidade entrar
+function taunt(s, L) { for (const q of L) if (!q.boss && hyp(q.x - s.x, q.y - s.y) < 170) { q.tg = s; q.tgT = 3; } }
 function stepShadow(r, s, dt) {
   const p = byId(r, s.own); if (!p || p.gone) { s.dead = 1; return; }
   if (s.life && ((s.life -= dt) <= 0 || s.down > 0)) { s.dead = 1; ev(r, 'fx', 'shade', r1(s.x), r1(s.y)); return; }
   if (s.down > 0) { s.down -= dt; if (s.down <= 0) { s.hp = s.max; s.x = p.x + rnd(-30, 30); s.y = p.y + 20; ev(r, 'fx', 'rise', r1(s.x), r1(s.y)); } return; }
   s.cd -= dt; if (s.at > 0) s.at -= dt;
-  const boost = p.ultT > 0 ? 1.8 : 1, pow = s.atk * p.st.shadow * (1 + 0.35 * (p.bl.legiao || 0)) * boost;
-  if (!s.tg || s.tg.dead || s.tg.born > 0 || (s.rt = (s.rt || 0) - dt) <= 0) { s.rt = 0.7; s.tg = r.state === 'fight' ? near(r, s.x, s.y, 330) : null; }
-  const F = FORM[s.i % 6]; let gx = p.x + F[0], gy = p.y + F[1], sp = 150;
+  const boost = p.ultT > 0 ? 1.8 : 1, full = s.atk * p.st.shadow * (1 + 0.35 * (p.bl.legiao || 0)) * boost, pow = full * (s.mob ? 1 : BASIC), away = hyp(p.x - s.x, p.y - s.y);
+  if (s.rush) { const u = Math.min(dt, s.rush.t); s.x = clamp(s.x + s.rush.vx * u, 34, W - 34); s.y = clamp(s.y + s.rush.vy * u, 46, H - 32); if ((s.rush.t -= dt) <= 0) s.rush = null; return; }
+  if (!s.mob && r.state === 'fight') {
+    if (s.kd > 0) s.kd -= dt; if (p.shG > r.t || s.kd > 0) { /* ainda recarregando, ou outra acabou de usar */ }
+    else if (unleash(r, s, p, full, { zone: z => addZone(r, z), shoot: (x, y, a, v, o) => shoot(r, x, y, a, v, o), ev: (...a) => ev(r, ...a), taunt, heal: (q, v) => heal(r, q, v) })) { s.kd = cdOf(s.q) * rnd(0.92, 1.08); p.shG = r.t + GAP; s.at = 0.4; s.cd = Math.max(s.cd, 0.45); } else s.kd = 0.5;
+  }
+  // Nunca longe do dono: quem se afasta larga o alvo e volta. Assim ninguém fica preso num canto lutando sozinho.
+  if (away > 460) { s.x = clamp(p.x + rnd(-40, 40), 34, W - 34); s.y = clamp(p.y + 24, 46, H - 32); s.tg = null; ev(r, 'fx', 'rise', r1(s.x), r1(s.y)); }
+  if (away > LEASH + 40) s.home = 1; else if (away < 130) s.home = 0;
+  if (!s.tg || s.tg.dead || s.tg.born > 0 || (s.rt = (s.rt || 0) - dt) <= 0) { s.rt = 0.7; s.tg = r.state === 'fight' && !s.home ? near(r, s.x, s.y, 330, p) : null; }
+  if (s.home) s.tg = null;
+  const F = FORM[s.i % 6]; let gx = p.x + F[0], gy = p.y + F[1], sp = away > 150 ? 230 : 150;
   const e = s.tg;
   if (e) {
     const dx = e.x - s.x, dy = e.y - s.y, d = hyp(dx, dy) || 1, reach = s.role === 'ranged' ? 200 : e.r + 26; s.fl = dx < 0 ? -1 : 1;
@@ -529,7 +544,7 @@ function stepShadow(r, s, dt) {
       p.dmg += pow;
     }
   } else if (Math.abs(p.x - s.x) > 6) s.fl = p.fl;
-  const dx = gx - s.x, dy = gy - s.y, d = hyp(dx, dy); if (d > 420) { s.x = p.x; s.y = p.y + 20; }
+  const dx = gx - s.x, dy = gy - s.y, d = hyp(dx, dy);
   if (d > 6) { const v = Math.min(sp * dt, d); s.x += dx / d * v; s.y += dy / d * v; }
   for (const q of r.sh) if (q !== s && !q.down) { const ax = s.x - q.x, ay = s.y - q.y, ad = hyp(ax, ay) || 1; if (ad < 24) { s.x += ax / ad * 30 * dt; s.y += ay / ad * 30 * dt; } }
 }

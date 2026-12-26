@@ -26,9 +26,10 @@ export const LIM = {
   deep: 40      // Abismo: vida do inimigo do andar por ponto de poder; o melhor chegou a 16
 };
 const CUM = [0, 0]; for (let l = 1; l < D.OUT_LVL; l++) CUM[l + 1] = CUM[l] + D.expNeed(l);
-const FULL = CUM[D.MAX_LVL], rankOf = l => D.RANK_LVL.findLastIndex(v => l >= v), LV = D.MAX_LVL - 1, lvlAt = v => CUM.findLastIndex(c => c <= v);
-// EXP somada de todas as vidas. As duas primeiras vão até o nível 130, a terceira até o 200. Renascer não muda o total (nível 130 de uma vida = nível 1 da seguinte).
-export const progress = S => { const top = R.maxLvl(S); return S.re * FULL + Math.min(CUM[top], CUM[S.lvl] + (S.lvl >= top ? 0 : S.exp)); };
+// OFF: EXP somada com que cada vida começa. Quem passa do nível exigido na primeira vida não leva a sobra para a segunda.
+const OFF = [0, CUM[D.RE_LVL[0]], CUM[D.RE_LVL[0]] + CUM[D.RE_LVL[1]]], lifeOf = (e, top) => { let re = top; while (re && e < OFF[re]) re--; return re; }, rankOf = l => D.RANK_LVL.findLastIndex(v => l >= v), LV = D.MAX_LVL - 1, lvlAt = v => CUM.findLastIndex(c => c <= v);
+// EXP somada de todas as vidas. As duas primeiras vão até o nível 130, a terceira até o 200. Quem renasce no nível exigido fica com o mesmo total.
+export const progress = S => { const top = R.maxLvl(S); return OFF[S.re] + Math.min(CUM[top], CUM[S.lvl] + (S.lvl >= top ? 0 : S.exp)); };
 // Lutas vencidas para chegar até aqui: provas de rank, Guardião, senhores das regiões e o trono. Renascer e atravessar não têm luta.
 export const fights = S => S.re * D.TOP + Math.min(S.rank, D.TOP) + (S.re > 1 || S.flags.limiar ? 1 : 0) + Math.max(0, S.rank - D.OUT) + (S.flags.trono ? 1 : 0);
 const wins = p => p ? p.c + p.n : 0;
@@ -101,13 +102,13 @@ function limits(P, S, t, x, cut) {
   const q0 = fights(P), steps = Math.floor(Math.min(t / LIM.duel, dB + ['guardiao', ...D.LORDS].filter(b => S.codex[b] > (P.codex[b] || 0)).length)); let capped = false;
   const fit = () => { while (S.rank > 0 && S.lvl < D.RANK_LVL[S.rank]) S.rank--; };
   // nível: soma nível a nível, no ritmo do rank daquele nível
-  const e0 = progress(P); let e = e0, left = h, need = progress(S);
+  const e0 = S.re > P.re ? Math.min(progress(P), OFF[P.re + 1]) : progress(P); let e = e0, left = h, need = progress(S);
   if (need > e0) {
     const G = Math.max(bonus(P, 'exp'), bonus(S, 'exp')) + (S.re > P.re ? 0.4 : 0), deep = 0.2 * Math.max(P.abyss, S.abyss); // + 0,4: a relíquia de EXP da vida passada não aparece mais em lugar nenhum
     const rate = (re, l) => { let q = rankOf(l); if (q > D.TOP) q = Math.max(D.TOP, Math.min(q, S.rank)); const a = re ? LIM.exp * curve(D.RUN_EXP, q + 1.3) : LIM.exp0 * D.RUN_EXP[q], low = !re && q < 4, b = q ? (low ? LIM.abExp0 : LIM.abExp) * curve(D.RUN_EXP, Math.min(deep, q + (low ? 4 : 5))) : 0; return Math.max(a, b) * G * D.RE[re].exp / MIN; };
-    while (left > 0 && e < need) { const re = Math.min(S.re, Math.floor(e / FULL)), into = e - re * FULL, l = Math.min(lvlAt(into), D.OUT_LVL - 1), v = rate(re, l), g = Math.min(CUM[l + 1] - into, need - e); if (g <= 0) break; const s = g / v; if (s >= left) { e += v * left; left = 0; } else { e += g; left -= s; } }
+    while (left > 0 && e < need) { const re = lifeOf(e, S.re), into = e - OFF[re], l = Math.min(lvlAt(into), D.OUT_LVL - 1), v = rate(re, l), g = Math.min(CUM[l + 1] - into, need - e); if (g <= 0) break; const s = g / v; if (s >= left) { e += v * left; left = 0; } else { e += g; left -= s; } }
     e += co.exp * 1.02 + (co.exp ? 2 : 0);
-    if (need > Math.ceil(e)) { cut('nivel'); capped = true; const re = Math.min(S.re, Math.floor(e / FULL)); if (re < S.re) S.rank = D.TOP; S.re = re; const top = R.maxLvl(S), into = Math.min(e - re * FULL, CUM[top]); S.lvl = Math.min(top, lvlAt(into)); S.exp = S.lvl < top ? Math.max(0, Math.floor(into - CUM[S.lvl])) : 0; fit(); }
+    if (need > Math.ceil(e)) { cut('nivel'); capped = true; const re = lifeOf(e, S.re); if (re < S.re) S.rank = D.TOP; S.re = re; const top = R.maxLvl(S), into = Math.min(e - OFF[re], CUM[top]); S.lvl = Math.min(top, lvlAt(into)); S.exp = S.lvl < top ? Math.max(0, Math.floor(into - CUM[S.lvl])) : 0; fit(); }
   }
   // o que não tem como ter vindo antes da hora: trono sem o nível e as vitórias, senhor sem as vitórias, Guardião sem ter chegado ao N
   if (S.flags.trono && !P.flags.trono && !(S.rank === D.LAST && S.lvl >= D.OUT_LVL && conq(D.LAST))) { cut('rank'); delete S.flags.trono; }
@@ -115,7 +116,7 @@ function limits(P, S, t, x, cut) {
   for (let q = D.OUT; q < S.rank; q++) if (!conq(q) && !(P.re === S.re && P.rank > q)) { cut('rank'); capped = true; S.rank = q; }
   if (fights(S) > q0 + steps) {
     cut('rank'); capped = true;
-    while (fights(S) > q0 + steps) if (S.flags.trono) delete S.flags.trono; else if (S.rank) S.rank--; else if (S.re) { S.re--; S.lvl = D.MAX_LVL; S.exp = 0; S.rank = D.TOP; if (S.re < 2 && !P.flags.limiar) delete S.flags.limiar; } else break;
+    while (fights(S) > q0 + steps) if (S.flags.trono) delete S.flags.trono; else if (S.rank) S.rank--; else if (S.re) { S.re--; S.lvl = D.RE_LVL[S.re]; S.exp = 0; S.rank = D.TOP; if (S.re < 2 && !P.flags.limiar) delete S.flags.limiar; } else break;
     fit();
   }
   if (x.re > P.re && S.re <= P.re) { cut('nivel'); x.re = P.re; for (const k of LIFE) S[k] = structuredClone(P[k]); } // Renascer que não aconteceu: volta tudo ao que era

@@ -7,6 +7,7 @@ export const RANK_LVL = [1, 8, 16, 26, 38, 52, 68, 86, 105, 130, 145, 160, 175, 
 export const TEAM_SLOTS = [1, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 6, 6, 6];
 export const TOP = 8, OUT = 9, LAST = 13; // rank N, primeira região e última região
 export const MAX_LVL = 130, OUT_LVL = 200; // nível máximo das duas primeiras vidas e da terceira
+export const RE_LVL = [125, 130]; // nível exigido por cada Renascer
 export const rankName = q => q < OUT ? 'rank ' + RANKS[q] : 'domínio ' + RANKS[q];
 
 // Curvas por tier (E..N, I..V). O motor interpola entre elas para castelos e abismo.

@@ -6,6 +6,7 @@ import { tear } from './throne.js';
 import { shadowThrone } from './scenes.js';
 import * as Z from './arcana.js';
 import * as F from './feats.js';
+import * as LF from './legionfx.js';
 import { nightFloor, centerEye, eyeZone } from './dream.js';
 import { W, H } from './engine.js';
 import { SKINS, AURAS, WS, AU } from './style.js';
@@ -23,9 +24,17 @@ const out3 = k => 1 - (1 - k) ** 3, wrap = a => Math.atan2(sin(a), cos(a)), lerp
 
 const OFFT = 0.24, BLADE = { espada: 1, katana: 1, adaga: 1 }; // fim do golpe da mão esquerda; lâminas que se cruzam
 export class View {
-  constructor(cv) { this.cv = cv; this.c = cv.getContext('2d', { alpha: false }); this.reset(); }
+  constructor(cv) { this.cv = cv; this.c = cv.getContext('2d', { alpha: false }); this.reset(); S.whenLost(() => this.forget()); cv.addEventListener('contextrestored', () => S.purge()); }
   reset() { this.fx = []; this.nums = []; this.trails = []; this.sh = 0; this.cam = { x: W / 2, y: H * 0.6 }; this.sw = {}; this.sa = {}; this.es = {}; this.flash = 0; this.flashC = '#fff'; this.floor = null; this.t = 0; this.zoom = 1; this.motes = Array.from({ length: 26 }, () => [rnd(0, W), rnd(0, H), rnd(0.4, 1), rnd(0, 9)]); this.pos = new Map(); this.stop = 0; this.punch = 0; this.dec = []; this.vis = {}; this.last = new Map(); this.intro = null; this.jobs = []; this.slow = 0; this.fast = 0; }
   resize(w, h) { const d0 = min(window.devicePixelRatio || 1, opts.q === 1 ? 1 : opts.q === 2 ? 2 : 2.5), d = max(0.75, d0 * opts.cut); this.w = w; this.h = h; this.d = d; this.cv.width = Math.round(w * d); this.cv.height = Math.round(h * d); this.k = w > h * 1.15 ? max(h / 430, w / 890) : max(w / VW, h / 760); this.vigId = null; S.setQuality(min(3, max(1, Math.round(this.k * d0 * 2) / 2))); }
+
+  // Tudo que esta tela guarda desenhado, para refazer quando o aparelho apagar a memória de vídeo.
+  forget() { this.floor = this.vigId = this.rays = this.gl = this.sw_ = this.gs_ = this.dial_ = this.lastSoul = null; this.fx = this.fx.filter(p => !p.spr); this.jobs = []; this.done = new Set(); this.wv = -1; }
+  // Desenha com rede de segurança: um erro num efeito não pode deixar a tela inteira torta dali para a frente.
+  paint(r, ev, dt, me) {
+    try { this.consume(r, ev, me); this.draw(r, dt, me); this.bad = 0; } catch (e) { this.c.reset?.(); if (!this.c.reset) this.cv.width = this.cv.width; this.fx = []; this.trails = []; this.bad = (this.bad || 0) + 1; if (this.bad > 2) { S.purge(); this.bad = 0; } if (!this.told) { this.told = 1; console.error(e); } }
+    if ((this.chk = (this.chk || 0) + dt) > 2) { this.chk = 0; S.check(); }
+  }
 
   // ---------- chão ----------
   buildFloor(r) {
@@ -99,6 +108,7 @@ export class View {
       case 'bolt': this.p({ k: 'bolt', pts: e[1], x: 0, y: 0, c: '#9fe4ff', l: 0.24 }); sfx('zap'); break;
       case 'esw': this.es[e[1]] = 0.26; break;
       case 'sa': this.sa[e[1]] = 0.26; break;
+      case 'shk': LF.cast(this, r, e); break;
       case 'shake': this.shake(e[1]); break;
       case 'down': this.word(e[2], e[3] - 40, 'Caiu!', '#ff5238', 20); sfx('down'); buzz(120); break;
       case 'revive': this.ring(e[2], e[3], 80, '#62f0c4', 0.5); this.word(e[2], e[3] - 40, 'De pé!', '#62f0c4', 20); sfx('heal'); break;
@@ -273,6 +283,7 @@ export class View {
     if (a1 - a0 > 0.1 && k < 0.5) { c.globalAlpha = 1 - k * 2; c.drawImage(S.glow('#ffffff', 1), cos(a1) * R * 0.95 - 13, sin(a1) * R * 0.95 - 13, 26, 26); } c.restore();
   }
   zone(c, r, z) {
+    if (z.st === 'lg') return LF.zone(c, this, z);
     if (z.st === 'eye') { if (eyeZone(c, z, this, r.players.find(p => p.id === this.me) || r.players[0])) sfx('boom'); if (!z.up) { z.up = 1; sfx('eyes'); } return; }
     if (z.k === 'tide') return Z.tideFloor(c, z, this); if (z.k === 'decree') return Z.decreeFloor(c, z, this); if (z.x < this.vb[0] - z.r - 900 || z.k === 'swords') return; const k = z.tel ? min(1, z.t / z.tel) : 1, post = z.t - z.tel, foe = z.foe || z.k === 'warn', col = z.col || '#ff5238'; c.save();
     if (z.k === 'c') {
@@ -308,6 +319,7 @@ export class View {
   }
   boom(z) { const c = z.st === 'cast' ? '#c79bff' : z.foe ? '#ff8a4a' : z.col; this.ring(z.x, z.y, z.r * 1.05, c, 0.3, 8); this.burst(z.x, z.y, c, z.r > 60 ? 16 : 9, z.r * 3.4); this.smoke(z.x, z.y, '#2a2422', z.r > 60 ? 6 : 3); this.shake(z.r > 90 ? 7 : 3); sfx(z.r > 80 ? 'boombig' : 'boom'); }
   shot(c, s) {
+    if (s.st.startsWith('lg:')) return LF.shot(c, this, s);
     const a = Math.atan2(s.vy, s.vx); if (s.st === 'orb' || s.st === 'home') { const R = s.r * (1 + 0.1 * sin(this.t * 22 + s.id)); c.drawImage(S.glow(s.col, 0.9), s.x - R * 2.6, s.y - R * 2.6, R * 5.2, R * 5.2); c.fillStyle = S.INK; c.beginPath(); c.arc(s.x, s.y, R + 1.6, 0, TAU); c.fill(); c.fillStyle = s.foe ? '#ff5238' : s.col; c.beginPath(); c.arc(s.x, s.y, R, 0, TAU); c.fill(); c.fillStyle = '#fff3dc'; c.beginPath(); c.arc(s.x - R * 0.15, s.y - R * 0.15, R * 0.5, 0, TAU); c.fill(); if (s.st === 'home' && Math.random() < 0.4) this.p({ x: s.x, y: s.y, c: s.col, l: 0.35, s: 3 }); return; }
     c.save(); c.translate(s.x, s.y); c.rotate(a);
     if (s.st === 'arrow') { c.strokeStyle = S.INK; c.lineWidth = 5; c.beginPath(); c.moveTo(-12, 0); c.lineTo(8, 0); c.stroke(); c.strokeStyle = '#ff7a5a'; c.lineWidth = 2.4; c.stroke(); c.fillStyle = '#ffe9d0'; c.beginPath(); c.moveTo(14, 0); c.lineTo(5, -5); c.lineTo(5, 5); c.fill(); }
@@ -402,5 +414,6 @@ export class View {
       const g = this.glyphs(n.k), s = [0.34, 0.52, 0.46, 0.36, 0.28, 0.28, 0.36][n.k] * pop, str = (n.k === 3 ? '+' : '') + n.v, w = 21 * s; let X = x - str.length * w / 2; for (const ch of str) { const j = GLY.indexOf(ch); c.drawImage(g, j * 34, 0, 34, 52, X - 6 * s, y - 26 * s, 34 * s, 52 * s); X += w; }
     } c.globalAlpha = 1;
   }
-  arrows(c, r, P) { if (r.state !== 'fight') return; const [x0, y0, x1, y1] = [this.vb[0] + 90, this.vb[1] + 90 + (this.w > this.h ? 56 : 90) / this.k, this.vb[2] - 90, this.vb[3] - 130 - (this.w > this.h ? 30 : 190) / this.k]; const L = [...(r.obj ? [[r.obj.x, r.obj.y, MARK_COL[r.obj.k], 1.7]] : []), ...r.en.filter(e => e.st !== 5).map(e => [e.x, e.y - 16, e.boss ? '#ffc83d' : '#ff5238']), ...r.players.filter(p => p !== P && !p.gone).map(p => [p.x, p.y - 16, p.down ? '#fff' : '#62f0c4'])]; for (const [x, y, col, big] of L) { if (x > x0 && x < x1 && y > y0 - 50 && y < this.vb[3] - 130) continue; const X = min(x1 - 14, max(x0 + 14, x)), Y = min(y1, max(y0, y)), a = Math.atan2(y - Y, x - X); c.save(); c.translate(X, Y); c.rotate(a); if (big) { const u = big + 0.15 * sin(this.t * 5); c.drawImage(S.glow(col, 0.9), -26, -26, 52, 52); c.scale(u, u); } c.globalAlpha = big ? 1 : 0.85; c.fillStyle = S.INK; c.beginPath(); c.moveTo(12, 0); c.lineTo(-8, -10); c.lineTo(-4, 0); c.lineTo(-8, 10); c.fill(); c.fillStyle = col; c.beginPath(); c.moveTo(8.5, 0); c.lineTo(-5, -6.5); c.lineTo(-2, 0); c.lineTo(-5, 6.5); c.fill(); c.restore(); } c.globalAlpha = 1; }
+  arrows(c, r, P) { if (r.state !== 'fight') return; const [x0, y0, x1, y1] = [this.vb[0] + 90, this.vb[1] + 90 + (this.w > this.h ? 56 : 90) / this.k, this.vb[2] - 90, this.vb[3] - 130 - (this.w > this.h ? 30 : 190) / this.k]; const seen = (x, y) => x > x0 && x < x1 && y > y0 - 50 && y < this.vb[3] - 130, foes = r.en.filter(e => e.st !== 5 && !e.dead); // ninguém na tela: a seta do mais perto cresce e pulsa
+    const lone = foes.some(e => seen(e.x, e.y - 16)) ? null : foes.reduce((q, e) => !q || hypot(e.x - P.x, e.y - P.y) < hypot(q.x - P.x, q.y - P.y) ? e : q, null), L = [...(r.obj ? [[r.obj.x, r.obj.y, MARK_COL[r.obj.k], 1.7]] : []), ...foes.map(e => [e.x, e.y - 16, e.boss ? '#ffc83d' : '#ff5238', e === lone ? 1.5 : 0]), ...r.players.filter(p => p !== P && !p.gone).map(p => [p.x, p.y - 16, p.down ? '#fff' : '#62f0c4'])]; for (const [x, y, col, big] of L) { if (seen(x, y)) continue; const X = min(x1 - 14, max(x0 + 14, x)), Y = min(y1, max(y0, y)), a = Math.atan2(y - Y, x - X); c.save(); c.translate(X, Y); c.rotate(a); if (big) { const u = big + 0.15 * sin(this.t * 5); c.drawImage(S.glow(col, 0.9), -26, -26, 52, 52); c.scale(u, u); } c.globalAlpha = big ? 1 : 0.85; c.fillStyle = S.INK; c.beginPath(); c.moveTo(12, 0); c.lineTo(-8, -10); c.lineTo(-4, 0); c.lineTo(-8, 10); c.fill(); c.fillStyle = col; c.beginPath(); c.moveTo(8.5, 0); c.lineTo(-5, -6.5); c.lineTo(-2, 0); c.lineTo(-5, 6.5); c.fill(); c.restore(); } c.globalAlpha = 1; }
 }

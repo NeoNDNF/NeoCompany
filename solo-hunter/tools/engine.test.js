@@ -5,6 +5,7 @@ import * as D from '../public/js/data.js';
 import * as R from '../public/js/rules.js';
 import { createRun, makePlayer, step, chooseBoon, castSkill, castUlt, startDodge, rollBoons, hitEnemy, inZone, W, H } from '../public/js/engine.js';
 import * as Aim from '../public/js/aim.js';
+import * as Lg from '../public/js/legion.js';
 import { drive } from '../public/js/bot.js';
 
 const hero = (S, i = 0) => makePlayer(i, 'p' + i, S.look, R.derive(S), i);
@@ -174,4 +175,29 @@ test('Mira: Giro e Nova deslizam até o bando, param se já pegam alguém e não
 test('Mira: no automático, a habilidade grande não é gasta em resto de onda', () => {
   const a = field('dragao', [[400, 480, { hp: 5 }]]); assert.equal(Aim.ready(a.r, a.p, 0), false); const b = field('dragao', PACK); assert.equal(Aim.ready(b.r, b.p, 0), true); const c = field('contra', PACK); assert.equal(Aim.ready(c.r, c.p, 0), false);
   assert.ok(castSkill(a.r, a.p, 0), 'na mão, sai quando o jogador quiser');
+});
+
+// ---------- sombras ----------
+const squad = (b, o = {}, foes = [[420, 480], [440, 500], [400, 520], [430, 460]]) => {
+  const S = R.newSave('x'); S.rank = o.rank ?? 6; S.lvl = 90; S.shadows = [].concat(b).map((k, i) => ({ id: 's' + i, b: k, lv: 5, star: o.star || 0 })); S.team = S.shadows.map(z => z.id); const p = hero(S), r = createRun({ mode: 'portal', tier: 3, players: [p] }); r.ob = []; p.st.atk = 0; while (r.state !== 'fight') step(r, 1 / 30);
+  r.queue = []; r.pulse = 1e9; for (let i = 0; i < 60 && r.en.length < foes.length; i++) { r.queue = [['lobo']]; r.pulse = 0; step(r, 1 / 30); r.queue = []; r.pulse = 1e9; } r.en.length = foes.length; r.zones = []; r.shots = []; p.x = 360; p.y = 480; p.atkCd = 1e9; p.hp = p.max = p.st.hp = 1e9;
+  r.en.forEach((e, i) => { e.x = foes[i][0]; e.y = foes[i][1]; e.born = 0; e.hp = e.max = 1e9; e.spd = 0; e.ai = 'x'; }); r.sh.forEach((s, i) => { s.x = 350; s.y = 470 + i * 8; s.hp = s.max = 1e12; s.cd = 1e9; s.kd = 1e9; }); r.ev.length = 0; return { S, p, r };
+};
+const run = (q, T, f) => { for (let t = 0; t < T; t += 1 / 30) { q.r.pulse = 1e9; step(q.r, 1 / 30); f?.(t, q.r.ev); q.r.ev.length = 0; } };
+test('toda sombra tem uma habilidade só dela, e ela acerta', () => {
+  const B = Object.keys(D.BOSSES).filter(b => D.BOSSES[b].aura); assert.deepEqual(new Set(B), new Set(Object.keys(Lg.POWER))); assert.equal(new Set(B.map(b => Lg.POWER[b].n)).size, B.length, 'nomes únicos'); assert.equal(new Set(B.map(b => Lg.POWER[b].k + Lg.POWER[b].f + Lg.POWER[b].col)).size, B.length, 'aparência única');
+  for (const b of B) for (const star of [0, 2]) { const q = squad(b, { star }); q.r.sh[0].kd = 0; let n = 0; run(q, 4, (t, ev) => { for (const e of ev) if (e[0] === 'shk') { n++; assert.equal(e[2], b); } }); assert.equal(n, 1, b); assert.ok(q.r.en.some(e => e.hp < e.max), b + ' não acertou ninguém'); assert.ok(q.p.dmg > 0, 'conta para o dono'); assert.ok(Number.isFinite(q.p.dmg) && q.r.sh.every(s => Number.isFinite(s.x + s.y) && s.x > 20 && s.x < W - 20 && s.y > 30 && s.y < H - 20), b); assert.ok(Lg.HOW[Lg.POWER[b].k] && Lg.HIT[Lg.POWER[b].k]); }
+});
+test('sombra melhor: habilidade mais forte e mais vezes; e nunca várias ao mesmo tempo', () => {
+  for (let q = 1; q < 13; q++) { assert.ok(Lg.cdOf(q) < Lg.cdOf(q - 1)); assert.ok(Lg.mulOf(q) > Lg.mulOf(q - 1)); } assert.ok(Lg.cdOf(13) > 9);
+  const q = squad(['furia', 'golem', 'olhoz', 'banshee', 'reiesp']), at = []; for (const s of q.r.sh) s.kd = 0; run(q, 9, (t, ev) => { for (const e of ev) if (e[0] === 'shk') at.push(t); }); assert.equal(at.length, 5); for (let i = 1; i < at.length; i++) assert.ok(at[i] - at[i - 1] > Lg.GAP - 0.1, String(at));
+});
+test('sem inimigo por perto a habilidade espera; monstro despertado e eco não têm', () => {
+  const q = squad('furia', {}, [[60, 900]]); q.r.sh[0].kd = 0; let n = 0; run(q, 3, (t, ev) => { n += ev.filter(e => e[0] === 'shk').length; }); assert.equal(n, 0); q.r.en[0].x = 420; q.r.en[0].y = 480; run(q, 1.5, (t, ev) => { n += ev.filter(e => e[0] === 'shk').length; }); assert.equal(n, 1);
+  const m = squad('furia'); m.r.sh[0].mob = 1; m.r.sh[0].kd = 0; run(m, 3, (t, ev) => { assert.ok(!ev.some(e => e[0] === 'shk')); });
+});
+test('a sombra nunca fica longe do dono, nem o monstro que ela provoca', () => {
+  const q = squad(['golem', 'furia'], {}, [[60, 80], [80, 90]]); for (const s of q.r.sh) { s.x = 80; s.y = 100; s.cd = 0; s.tg = q.r.en[0]; } for (const e of q.r.en) e.tg = q.r.sh[0]; run(q, 2); for (const s of q.r.sh) assert.ok(Math.hypot(s.x - q.p.x, s.y - q.p.y) < 260, 'voltou para o dono');
+  // luta normal: medindo a partida inteira de um caçador que anda para longe
+  const w = squad(['golem', 'furia', 'reiesp']); w.r.en.forEach(e => { e.ai = 'chase'; e.spd = 70; }); for (const s of w.r.sh) { s.cd = 0; s.kd = 0; } let far = 0; for (const [x, y] of [[90, 90], [640, 880], [90, 880], [640, 90]]) run(w, 6, () => { const d = Math.hypot(x - w.p.x, y - w.p.y); w.p.mx = d > 20 ? (x - w.p.x) / d : 0; w.p.my = d > 20 ? (y - w.p.y) / d : 0; w.p.atkCd = 1e9; far = Math.max(far, ...w.r.sh.map(s => Math.hypot(s.x - w.p.x, s.y - w.p.y))); }); assert.ok(far < 470, 'mais longe: ' + far);
 });

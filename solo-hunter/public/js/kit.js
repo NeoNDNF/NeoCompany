@@ -92,6 +92,7 @@ export function paint(root) {
   }
 }
 const live = new Set(); let lt = 0;
+S.whenLost(() => { for (const cv of $$('canvas[data-cv]')) cv.done = 0; paint(document); });
 // A luta e os menus contam o tempo de pontos diferentes: um salto para trás não pode congelar os desenhos.
 export function tickLive(t) { if (Math.abs(t - lt) < 0.055) return; lt = t; for (const cv of live) { if (!cv.isConnected) { live.delete(cv); continue; } const d = cv.width / cv.clientWidth, c = cv.getContext('2d'); if (!cv.clientWidth) continue; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, cv.clientWidth, cv.clientHeight); draw(c, cv.clientWidth, cv.clientHeight, cv.dataset.cv.split(':'), t); } }
 export const painters = { ...paintDream };

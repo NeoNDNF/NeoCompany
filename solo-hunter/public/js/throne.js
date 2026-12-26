@@ -102,6 +102,7 @@ export function mapArt(c, w, h, t, s) {
 }
 
 // ---------- cartas da história ----------
+S.whenLost(() => bg.clear());
 const bg = new Map(); // a paisagem é pintada uma vez e depois só desliza
 export function storyArt(c, w, h, t, tier, fig, card) {
   const k = `${tier}|${fig}|${Math.round(w)}|${Math.round(h)}`; let v = bg.get(k); if (!v) { bg.clear(); v = S.mk(Math.round(w * 1.5), Math.round(h * 1.5)); const d = v.getContext('2d'); d.scale(1.5, 1.5); S.landscape(d, w, h, tier, 2); bg.set(k, v); }

@@ -353,7 +353,7 @@ Fusão pronta|Fusion ready
 Reserva|Reserve
 {} fora da luta|{} not fighting
 fora da luta|not fighting
-Todas as suas sombras estão lutando. As próximas que você despertar aparecem aqui embaixo.|All of your shadows are fighting. The next ones you awaken show up down here.
+Todas as suas sombras estão lutando. As próximas que você despertar aparecem aqui embaixo.|All your shadows are fighting. The next ones you awaken show up down here.
 Ninguém atendeu ainda|Nobody has answered yet
 Derrote o boss de um portal e use “Desperte!” para trazê-lo para o seu lado.|Defeat a portal's boss and use “Arise!” to bring it to your side.
 Sua equipe|Your team
@@ -1982,4 +1982,89 @@ O caçador anda, luta e desvia sozinho. Dá para mudar durante a luta.|Your hunt
 Chegue ao último andar para liberar.|Reach the top floor to unlock.
 Vença aqui uma vez para liberar.|Clear this once to unlock.
 O jogo não pausa mais quando você troca de aba ou de janela: a luta continua. Para parar, use o botão de pausa.|The game no longer pauses when you switch tabs or windows: the fight goes on. To stop, use the pause button.
+As sombras atacam|The shadows strike
+Cada sombra agora tem uma habilidade só dela, que usa sozinha de tempo em tempo. São 47, uma para cada boss. Quanto melhor a sombra, mais forte e mais vezes ela ataca.|Every shadow now has a skill of its own, which it uses by itself from time to time. There are 47, one for each boss. The better the shadow, the harder and more often it strikes.
+Aba das Sombras refeita: habilidade, dano e aura na carta, repetidas juntas numa só, vagas livres à vista e um botão para evoluir a equipe inteira de uma vez.|Shadows tab remade: skill, damage and aura on the card, duplicates stacked into one, free slots in view and a button to level up the whole team at once.
+Equipar melhores sombras agora escolhe a equipe que luta melhor de verdade, contando todas as auras. A fusão também não deixa mais uma vaga vazia.|Equip best for shadows now picks the team that truly fights best, counting every aura. Fusing no longer leaves an empty slot either.
+O primeiro Renascer agora pede nível 125. O segundo continua no 130.|The first Rebirth now requires level 125. The second stays at 130.
+Quem já renasceu pode usar a luta automática no Pesadelo, nos portais que já venceu.|Reborn hunters can use auto battle in Nightmare, in gates they've already cleared.
+As sombras não ficam mais lutando sozinhas num canto do mapa: elas voltam para perto de você. Sem ninguém na tela, a seta do monstro mais perto cresce e pulsa.|Shadows no longer stay fighting alone in a corner of the map: they come back to you. With no one on screen, the arrow to the nearest monster grows and pulses.
+Em alguns celulares, o caçador e os monstros sumiam no Pesadelo e no Abismo. O jogo agora usa bem menos memória e, se o aparelho apagar os desenhos, refaz tudo sozinho.|On some phones, the hunter and the monsters vanished in Nightmare and in the Abyss. The game now uses far less memory and, if the device wipes the drawings, rebuilds everything by itself.
+Chuva de Ossos|Rain of Bones
+Magia Roubada|Stolen Magic
+Punho da Caverna|Fist of the Cave
+Bote Venenoso|Venom Lunge
+Maré Baixa|Low Tide
+Lodo Real|Royal Sludge
+Machado dos Dois Clãs|Axe of Two Clans
+Grito Que Chega Antes|The Scream That Comes First
+Ferrão da Duna|Sting of the Dune
+Ordem do Trono Frio|Order of the Cold Throne
+Corte da Outra Margem|Cut from the Far Shore
+Três Bocas|Three Mouths
+Revoada do Enterro|Funeral Flock
+Teto de Gelo|Ceiling of Ice
+Trovão com Nome|Thunder with a Name
+Sopro do Inverno|Breath of Winter
+Queda do Arcanjo|Fall of the Archangel
+Regra Nenhuma|No Rules
+Veredito|Verdict
+Aluguel Atrasado|Overdue Rent
+Marcha das Cinzas|March of Ashes
+O Anúncio|The Announcement
+Voo do Último Dia|Flight of the Last Day
+Prece Esquecida|Forgotten Prayer
+Canteiro|Flowerbed
+Muralha de Éter|Wall of Ether
+O Primeiro Golpe|The First Blow
+Fome de Estrelas|Hunger for Stars
+Exército Que Não Acordou|The Army That Never Woke
+Rega de Sangue|Watering of Blood
+Linha Apagada|Erased Line
+Nenhuma Alma Passa|No Soul Shall Pass
+Mil Donos|A Thousand Owners
+Última Ordem|Last Order
+Ninguém Fica Para Trás|No One Left Behind
+Engolir|Swallow
+Dou-lhe Três|Going, Going, Gone
+Oferta Final|Final Offer
+Maré de Cacos|Tide of Shards
+Ninho de Luz|Nest of Light
+Quem Você Acertou|The One You Hit
+Meia-Noite|Midnight
+Desabar|Collapse
+Folha em Branco|Blank Page
+Todos de Uma Vez|All at Once
+Sentença|Sentence
+Tudo o Que Você Faz|Everything You Do
+Esmaga a área onde há mais inimigos|Crushes the area with the most enemies
+Explode em volta da sombra e atordoa os comuns|Bursts around the shadow and stuns common enemies
+Cai do céu sobre vários inimigos|Falls from the sky on several enemies
+Dispara um leque que atravessa todos|Fires a fan that pierces everyone
+Solta projéteis que perseguem os inimigos|Releases projectiles that chase enemies
+Avança atravessando quem estiver no caminho|Charges through whoever is in the way
+Um raio longo na direção com mais inimigos|A long beam toward the most enemies
+Dois cortes gigantes que se cruzam no alvo|Two giant slashes that cross on the target
+Rompe o chão em linha até o alvo|Breaks the ground in a line to the target
+Cobre o chão e queima quem ficar em cima|Covers the ground and burns whoever stands on it
+Puxa os inimigos e explode|Pulls enemies in and explodes
+Corta vários inimigos num piscar de olhos|Slashes several enemies in the blink of an eye
+Chama a atenção dos inimigos e protege você com um escudo|Draws the enemies' attention and shields you
+Rouba vida dos inimigos e cura você|Steals life from enemies and heals you
+Nv. {}|Lv. {}
+Evoluir equipe|Level up team
+Evoluir a equipe?|Level up the team?
+{} de essência viram {} níveis, divididos onde rendem mais dano.|{} essence become {} levels, spread where they give the most damage.
+{} de essência viram {} nível, divididos onde rendem mais dano.|{} essence become {} level, spent where it gives the most damage.
+Evoluir|Level up
+A escolha soma o dano e a aura de cada uma. Por isso, às vezes, uma mais fraca com aura melhor entra na frente.|The pick adds up each one's damage and aura. That's why a weaker one with a better aura sometimes goes in first.
+Equipe trocada pelas auras|Team swapped for the auras
+Habilidade|Skill
+Absorver as {} repetidas|Absorb the {} duplicates
+Absorver as repetidas?|Absorb the duplicates?
+Fica a melhor {}. As outras {} viram {} de essência.|The best {} stays. The other {} become {} essence.
+Fica a melhor {}. As outras {} viram {} de essência. Três iguais também podem ser fundidas.|The best {} stays. The other {} become {} essence. Three alike can also be fused.
+Luta automática no Pesadelo|Auto battle in Nightmare
+Nos portais que você já venceu, o caçador passa a lutar sozinho também no Pesadelo.|In gates you've already cleared, your hunter also fights alone in Nightmare.
+No Pesadelo, libera no primeiro Renascer.|In Nightmare, it unlocks at your first Rebirth.
 `;

@@ -296,16 +296,40 @@ export const def = key => { if (key.endsWith('#')) key = key.slice(0, -1); retur
 export function creature(c, key, f) { const m = def(key); FN[m.spr.f](c, key.endsWith('#') ? { ...m.spr, shut: 1 } : m.spr, f); }
 
 // ---------- cache de quadros ----------
-const cache = new Map(), mk = (w, h) => { const v = document.createElement('canvas'); v.width = Math.max(1, Math.ceil(w)); v.height = Math.max(1, Math.ceil(h)); return v; };
+// Celular tem pouca memória de vídeo. Passou do teto, saem os quadros parados há mais tempo; os da luta atual ficam.
+const cache = { m: new Map(), sum: 0, cap: (globalThis.navigator?.deviceMemory || 8) <= 3 ? 72e6 : 112e6,
+  get(k) { const e = this.m.get(k); if (!e) return; e.t = performance.now(); return e.v; },
+  set(k, v) { this.delete(k); const cv = v.cv || v, n = cv.width * cv.height * 4; this.m.set(k, { v, cv, n, t: performance.now() }); this.sum += n; if (this.sum > this.cap) this.trim(this.cap * 0.8, 5000); },
+  drop(k, e) { this.m.delete(k); this.sum -= e.n; e.cv.width = e.cv.height = 1; }, // zerar o tamanho devolve a memória na hora, sem esperar o navegador
+  delete(k) { const e = this.m.get(k); if (e) this.drop(k, e); },
+  keys() { return this.m.keys(); },
+  clear() { for (const [k, e] of [...this.m]) this.drop(k, e); this.sum = 0; },
+  trim(to, idle = 0) { const now = performance.now(); for (const [k, e] of [...this.m].sort((a, b) => a[1].t - b[1].t)) { if (this.sum <= to || now - e.t < idle) break; this.drop(k, e); } },
+  old(k) { const e = this.m.get(k); if (e) e.t -= 6e4; } // só serviu de molde: é o primeiro a sair
+};
+export const trimCache = mb => cache.trim(mb * 1e6), cacheSize = () => cache.sum;
+const mk = (w, h) => { const v = document.createElement('canvas'); v.width = Math.max(1, Math.ceil(w)); v.height = Math.max(1, Math.ceil(h)); return v; };
 export const FRAMES = 8;
 const BW = 66, BU = 82, BD = 12, BOX = [BW, BU, BD];
-let Q = 2; export const setQuality = q => { if (q !== Q) { Q = q; cache.clear(); } };
+let Q = 2, lim = 3; export const setQuality = q => { q = Math.min(q, lim); if (q !== Q) { Q = q; cache.clear(); } };
 export function clearCache() { cache.clear(); }
+// Desenho pequeno e fixo, feito uma vez só: u é o tamanho em unidades da luta.
+export function baked(id, w, h, draw) { let r = cache.get(id); if (r) return r; r = mk(w * Q, h * Q); const c = r.getContext('2d'); c.scale(Q, Q); draw(c); cache.set(id, r); return r; }
+// O aparelho às vezes apaga os desenhos guardados quando a memória de vídeo acaba. Confere um deles; se estiver vazio, refaz tudo mais leve.
+let eyeC = null, turnI = 0, bad = 0; const onLost = [];
+export const whenLost = f => onLost.push(f);
+export function check() {
+  const L = [...cache.m].filter(([, e]) => e.v.cv && performance.now() - e.t < 1500); eyeC ||= mk(16, 16).getContext('2d', { willReadFrequently: true });
+  for (let n = 0; n < 2 && L.length; n++) { const [k, e] = L[(turnI += 7) % L.length]; eyeC.clearRect(0, 0, 16, 16); eyeC.drawImage(e.cv, 0, 0, 16, 16); const d = eyeC.getImageData(0, 0, 16, 16).data; let ok = false; for (let i = 3; i < d.length && !ok; i += 4) ok = d[i] > 0; if (!ok) { cache.delete(k); bad++; } } // um vazio só: refaz esse
+  if (bad > 1) purge(true);
+}
+// less: faltou memória, então daqui para a frente guarda menos e desenha mais leve
+export function purge(less) { bad = 0; if (less) { cache.cap = Math.max(4e7, cache.cap * 0.7); lim = 2; Q = Math.min(Q, lim); } cache.clear(); for (const f of onLost) f(); }
 // variant: '' normal | 'w' branco (dano) | 's' sombra | 'i' congelado
 function post(src, variant, w, h, q, ey) {
   if (!variant) return src;
   const v = mk(w, h), c = v.getContext('2d');
-  if (variant === 'w' || variant === 'i') { c.drawImage(src, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = variant === 'w' ? 'rgba(255,255,255,.88)' : 'rgba(140,215,255,.62)'; c.fillRect(0, 0, w, h); return v; }
+  if (variant === 'w' || variant === 'i') { c.drawImage(src, 0, 0, w, h); c.globalCompositeOperation = 'source-atop'; c.fillStyle = variant === 'w' ? 'rgba(255,255,255,.88)' : 'rgba(140,215,255,.62)'; c.fillRect(0, 0, w, h); return v; }
   if (variant === 'n') { // Pesadelo: cores afundadas em carmim, contorno aceso e olhos vermelhos
     const sil = mk(w, h), s = sil.getContext('2d'); s.drawImage(src, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#ff1f4c'; s.fillRect(0, 0, w, h); c.globalAlpha = 0.13; for (let i = 0; i < 8; i++) c.drawImage(sil, cos(i * TAU / 8) * 3.6 * q, sin(i * TAU / 8) * 3.6 * q); c.globalAlpha = 0.9; for (let i = 0; i < 8; i++) c.drawImage(sil, cos(i * TAU / 8) * 0.9 * q, sin(i * TAU / 8) * 0.9 * q); c.globalAlpha = 1;
     const b = mk(w, h), d = b.getContext('2d'); d.drawImage(src, 0, 0); d.globalCompositeOperation = 'source-atop'; const g = d.createLinearGradient(0, h * 0.2, 0, h); g.addColorStop(0, 'rgba(40,4,28,.34)'); g.addColorStop(1, 'rgba(110,6,36,.66)'); d.fillStyle = g; d.fillRect(0, 0, w, h); c.drawImage(b, 0, 0);
@@ -322,8 +346,8 @@ function post(src, variant, w, h, q, ey) {
 const BIG = [78, 106, 26], TALL = new Set(['caosz', 'primeiro', 'guardiao', 'estandarteb', 'mercador', 'levvidro', 'rainhar', 'relojoeira', 'torre', 'arqverd', 'carrasco', 'carregador', 'torrinha', 'voce']);
 export function sprite(key, frame, variant = '', s = 1) {
   const id = key + '|' + frame + '|' + variant + '|' + s; let r = cache.get(id); if (r) return r;
-  const b = TALL.has(key.replace('#', '')) ? BIG : null, [X, U, V] = b || BOX, q = Q * s, w = Math.ceil(X * 2 * q), h = Math.ceil((U + V) * q);
-  if (variant) { const o = sprite(key, frame, '', s); r = { cv: post(o.cv, variant, w, h, Math.max(1, Q), o.eyes), s, b }; } else { const v = mk(w, h), c = v.getContext('2d'); c.scale(q, q); c.translate(X, U); eyes = []; setFx(false); creature(c, key, frame / FRAMES); setFx(true); r = { cv: v, s, eyes, b }; eyes = null; }
+  const b = TALL.has(key.replace('#', '')) ? BIG : null, [X, U, V] = b || BOX, q = Math.min(Q * s, Math.max(s, 5)) * (variant === 'w' ? 0.5 : 1), w = Math.ceil(X * 2 * q), h = Math.ceil((U + V) * q);
+  if (variant) { const o = sprite(key, frame, '', s); r = { cv: post(o.cv, variant, w, h, Math.max(1, q / s), o.eyes), s, b }; if (variant === 'n') cache.old(key + '|' + frame + '||' + s); } else { const v = mk(w, h), c = v.getContext('2d'); c.scale(q, q); c.translate(X, U); eyes = []; setFx(false); creature(c, key, frame / FRAMES); setFx(true); r = { cv: v, s, eyes, b }; eyes = null; }
   cache.set(id, r); return r;
 }
 // As asas dos renascidos passam da caixa comum: o quadro delas é maior.

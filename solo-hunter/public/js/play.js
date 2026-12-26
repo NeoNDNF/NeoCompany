@@ -39,7 +39,7 @@ net.on.say = (id, i) => { if (play.run && view) { const v = view.vis[id] ||= {};
 
 function begin(run, id, co, again) {
   shut(true); play.run = run; play.co = co; play.me = run.players.find(p => p.id === id); play.paused = false; play.auto = !co && !!A.set.auto && canAuto(); over = 0; t0 = performance.now(); offered = false; keys.clear(); joy = null; cache = {};
-  const cvs = $('#game'); view ||= new View(cvs); view.reset(); stage().classList.add('play'); build(); play.layout(true); hold = again ? 0 : performance.now() + (co ? 700 : 1500); if (hold) opening(run); else iris(); view.warm(run, roster(run)); tut = !co && !A.S.flags.tut && run.mode === 'portal' ? { i: -1, walk: 0, x: play.me.x, y: play.me.y } : null; if (tut) nextTip();
+  const cvs = $('#game'); view ||= new View(cvs); view.reset(); S.trimCache(24); stage().classList.add('play'); build(); play.layout(true); hold = again ? 0 : performance.now() + (co ? 700 : 1500); if (hold) opening(run); else iris(); view.warm(run, roster(run)); tut = !co && !A.S.flags.tut && run.mode === 'portal' ? { i: -1, walk: 0, x: play.me.x, y: play.me.y } : null; if (tut) nextTip();
   song(run, run.mode === 'lord'); try { navigator.wakeLock?.request('screen').then(w => { wake = w; }, () => {}); } catch { /* sem suporte */ }
 }
 const song = (r, boss) => music(r.mode === 'lord' ? 'final' : boss ? 'boss' : r.night ? 'night' : r.biome >= D.OUT && r.biome <= D.LAST ? 'beyond' : 'battle', Math.round((r.biome || 0) % 5) - 2);
@@ -131,7 +131,7 @@ play.frame = (dt, far) => {
     }
     flow(r, me, dt); if (play.run !== r) return;
   }
-  const ev = r.ev; r.ev = []; for (const e of ev) hear(r, e); if (far) return view.skip(ev); view.consume(r, ev, me.id); view.draw(r, play.paused && !play.co ? 0 : dt, me.id); tick(r, me);
+  const ev = r.ev; r.ev = []; for (const e of ev) hear(r, e); if (far) return view.skip(ev); view.paint(r, ev, play.paused && !play.co ? 0 : dt, me.id); tick(r, me);
 };
 let autoT = 0;
 const near = (r, me) => r.en.some(q => !(q.born > 0) && Math.hypot(q.x - me.x, q.y - me.y) < 140);

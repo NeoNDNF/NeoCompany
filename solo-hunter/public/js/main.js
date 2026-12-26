@@ -9,10 +9,12 @@ import { net } from './coop.js';
 import { title, camp, stage as lobbyStage } from './scenes.js';
 import { setLang, missing } from './i18n.js';
 import { throneCamp } from './throne.js';
+import { purge } from './sprites.js';
 import { telling } from './lives.js';
 import { pauseAudio, unlock, music } from './audio.js';
 
 const { $, painters } = K, st = $('#stage'), scene = $('#scene'), c = scene.getContext('2d', { alpha: false });
+scene.addEventListener('contextrestored', () => { const d = scene.width / w; c.setTransform(d, 0, 0, d, 0, 0); purge(); }); // o aparelho apagou os desenhos: refaz
 let land = false, w = 0, h = 0, T = 0, last = 0, acc = 0;
 
 function size() {

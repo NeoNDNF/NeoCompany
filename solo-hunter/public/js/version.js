@@ -3,6 +3,18 @@
 // Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
 export const NEWS = [
   {
+    v: '3.6.0', d: '26/12/2026', t: 'As sombras atacam',
+    l: [
+      ['Novo', 'Cada sombra agora tem uma habilidade só dela, que usa sozinha de tempo em tempo. São 47, uma para cada boss. Quanto melhor a sombra, mais forte e mais vezes ela ataca.'],
+      ['Melhor', 'Aba das Sombras refeita: habilidade, dano e aura na carta, repetidas juntas numa só, vagas livres à vista e um botão para evoluir a equipe inteira de uma vez.'],
+      ['Corrigido', 'Equipar melhores sombras agora escolhe a equipe que luta melhor de verdade, contando todas as auras. A fusão também não deixa mais uma vaga vazia.'],
+      ['Mudou', 'O primeiro Renascer agora pede nível 125. O segundo continua no 130.'],
+      ['Novo', 'Quem já renasceu pode usar a luta automática no Pesadelo, nos portais que já venceu.'],
+      ['Corrigido', 'As sombras não ficam mais lutando sozinhas num canto do mapa: elas voltam para perto de você. Sem ninguém na tela, a seta do monstro mais perto cresce e pulsa.'],
+      ['Corrigido', 'Em alguns celulares, o caçador e os monstros sumiam no Pesadelo e no Abismo. O jogo agora usa bem menos memória e, se o aparelho apagar os desenhos, refaz tudo sozinho.']
+    ]
+  },
+  {
     v: '3.5.1', d: '26/12/2026', t: 'Luta automática à vista', rev: 1,
     l: [
       ['Melhor', 'A luta automática agora tem nome no botão e aparece antes de entrar. Ela libera em portais que você já venceu e em castelos completos.'],
