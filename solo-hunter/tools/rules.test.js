@@ -135,3 +135,9 @@ test('Vender fracos: dois ranks abaixo de tudo o que está em uso; equipar melho
   assert.deepEqual(R.weakGear(S).map(i => i.id).sort(), ['a0', 'a3', 'd2', 's2', 'w0']);
   S.lvl = R.SECOND_LVL - 1; assert.equal(R.bestGear(S).s, null);
 });
+
+test('Luta automática: só no que já foi vencido, nunca no Pesadelo nem no portal instável', () => {
+  const S = R.newSave('t'), P = { mode: 'portal', tier: 0 }; assert.equal(R.canAuto(S, P), false); S.portals[0] = { c: 1, n: 5, best: 0 };
+  assert.equal(R.canAuto(S, P), true); assert.equal(R.canAuto(S, { ...P, night: 1 }), false); assert.equal(R.canAuto(S, { ...P, mod: 'x' }), false); assert.equal(R.canAuto(S, { mode: 'portal', tier: 1 }), false);
+  const k = Object.keys(D.CASTLES)[0], C = { mode: 'castle', castle: k }; S.castles[k] = D.CASTLES[k].floors - 1; assert.equal(R.canAuto(S, C), false); S.castles[k]++; assert.equal(R.canAuto(S, C), true); for (const mode of ['abyss', 'exam', 'week', 'lord']) assert.equal(R.canAuto(S, { mode, tier: 0 }), false);
+});

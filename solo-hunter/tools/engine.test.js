@@ -150,7 +150,7 @@ test('Buraco Negro implode no fim e Frenesi bate mais rápido e mais forte', () 
 // ---------- mira das habilidades ----------
 const field = (k, at, o = {}) => { // at: [x, y, dados do inimigo]
   const { r, p } = arena(k); r.ob = []; r.zones = []; r.shots = []; p.x = 340; p.y = 480; p.hp = p.max; const m = r.en[0]; r.queue = [];
-  r.en = at.map(([x, y, z], i) => ({ ...m, id: 900 + i, x, y, r: 14, elite: null, ai: 'chase', st: 0, born: 0, hp: 1e9, max: 1e9, ifr: 0, fz: 0, vx: 0, vy: 0, dead: false, ...z })); Object.assign(p, o); return { r, p };
+  r.en = at.map(([x, y, z], i) => ({ ...m, m: { ...m.m, armor: 0 }, id: 900 + i, x, y, r: 14, elite: null, ai: 'chase', st: 0, born: 0, hp: 1e9, max: 1e9, ifr: 0, fz: 0, vx: 0, vy: 0, dead: false, ...z })); Object.assign(p, o); return { r, p };
 };
 const PACK = [[520, 400], [545, 420], [530, 440], [555, 395]], LONE = [[300, 470]];
 test('Mira: áreas caem no meio do bando, não em quem está mais perto', () => {

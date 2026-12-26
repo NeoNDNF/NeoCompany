@@ -408,3 +408,12 @@ kbd{font:700 .82rem/1 Barlow,sans-serif;color:#f3ecdb;background:#0b1418;border:
 .beyond .pgrid button,.beyond .qts button,.beyond .tr.off{background:#170a11;box-shadow:inset 0 0 0 1px #54283a}.beyond .pgrid .on,.beyond .qts .on{background:#35182a;box-shadow:inset 0 0 0 2px var(--mint)}
 .land .pfb{display:grid;grid-template-columns:minmax(0,19rem) minmax(0,1fr);gap:0 1.1rem;align-items:start}.land .pfb .pfl,.land .pfb.ed .pfl{position:sticky;top:0;margin:0;padding:0;background:none}.land .pfb .lic .pt{height:clamp(7.5rem,34vh,15rem)}.land .pfr>.sec:first-child{margin-top:0}
 .pgrid button{position:relative}.pgrid.bn small,.pgrid small{display:block}.pgrid small .ic{display:inline-block;vertical-align:-.12em;margin-right:.2rem}
+
+/* ---------- luta automática ---------- */
+.rnd.aut{width:auto;grid-auto-flow:column;gap:.3rem;padding:0 .15rem}.rnd.aut>b{font-size:.98rem;letter-spacing:.04em}.rnd.aut.on{color:var(--mint);filter:drop-shadow(0 0 5px #62f0c4aa)}.rnd.aut.on .ic{animation:spin 2.4s linear infinite}
+.tipa{position:absolute;right:.6rem;top:calc(4.3rem + var(--st));z-index:4;max-width:15.5rem;padding:.6rem .8rem;background:var(--bone);color:#1c1810;font-weight:600;line-height:1.2;box-shadow:0 0 0 2px #0b1014;pointer-events:none!important;animation:tipa .35s}.tipa b{display:block;font-weight:700;font-size:1.05rem;margin-bottom:.15rem}.tipa::before{content:"";position:absolute;right:5rem;top:-.55rem;border:.6rem solid #0000;border-top:0;border-bottom-color:var(--bone)}@keyframes tipa{from{opacity:0;transform:translateY(-10px)}}
+.land .tipa{right:calc(.8rem + var(--sr))}
+.aut-row{display:flex;align-items:center;gap:.7rem;margin-top:.8rem;padding:.6rem .75rem;background:#0b171d;box-shadow:inset 0 0 0 1px #2b4450;text-align:left}.aut-row>.ic{width:1.6rem;height:1.6rem;flex:none;color:var(--mint)}.aut-row b{display:block}.aut-row small{color:#bccac5;font-weight:600;line-height:1.15;display:block}.aut-row .tg{flex:none}.aut-row.off>.ic{color:#93a5a4}.aut-row.off b{color:#b3c0bc}.aut-row.new{margin:0 0 .7rem;box-shadow:inset 0 0 0 2px var(--mint)}
+.nmare .aut-row,.beyond .aut-row{background:#170a11;box-shadow:inset 0 0 0 1px #54283a}.beyond .aut-row.new{box-shadow:inset 0 0 0 2px var(--mint)}
+@media (prefers-reduced-motion:reduce){.rnd.aut.on .ic{animation:none}}
+.pz .aut kbd{bottom:-1.2rem}.pz:has(.aut kbd)~.tipa{top:calc(4.9rem + var(--st))}

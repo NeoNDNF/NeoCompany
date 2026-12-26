@@ -572,7 +572,7 @@ Criar|Create
 Aparecer na lista de salas|Show in the room list
 O código tem 4 letras|The code has 4 letters
 Você saiu da partida|You left the run
-Luta automática|Automatic combat
+Luta automática|Auto battle
 Falar com o grupo|Talk to the group
 Pausar|Pause
 Esquivar|Dodge
@@ -1970,4 +1970,15 @@ Sua alma fica no lugar e você surge atrás do melhor alvo. Tudo no caminho é c
 Suas sombras se ajoelham, atacam juntas o alvo mais perigoso e a Espada do Trono cai do céu.|Your shadows kneel, strike the most dangerous target together, and the Sword of the Throne falls from the sky.
 As habilidades agora miram sozinhas no melhor lugar: contam quantos inimigos pegam, quem morre com o golpe e quem é mais perigoso. No automático, também esperam a hora certa.|Skills now aim themselves at the best spot: they weigh how many enemies they hit, who dies from it and who is most dangerous. On auto, they also wait for the right moment.
 Cada habilidade nova agora é mais forte que todas as anteriores.|Each new skill is now stronger than all the ones before it.
+Luta automática à vista|Auto battle in plain sight
+A luta automática agora tem nome no botão e aparece antes de entrar. Ela libera em portais que você já venceu e em castelos completos.|Auto battle now has its name on the button and shows up before you enter. It unlocks in gates you've already cleared and in completed castles.
+No Pesadelo não há mais luta automática: lá é só na mão.|Nightmare no longer has auto battle: you fight it yourself.
+Você já venceu aqui|You've cleared this one
+Toque em AUTO e o caçador anda, luta e desvia sozinho.|Tap AUTO and your hunter moves, fights and dodges on their own.
+Luta automática liberada|Auto battle unlocked
+Da próxima vez, toque em AUTO e ele luta sozinho aqui.|Next time, tap AUTO and your hunter fights here on their own.
+No Pesadelo, só na mão.|In Nightmare, you fight it yourself.
+O caçador anda, luta e desvia sozinho. Dá para mudar durante a luta.|Your hunter moves, fights and dodges alone. You can change it mid-fight.
+Chegue ao último andar para liberar.|Reach the top floor to unlock.
+Vença aqui uma vez para liberar.|Clear this once to unlock.
 `;

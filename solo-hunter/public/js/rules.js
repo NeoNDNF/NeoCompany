@@ -405,6 +405,8 @@ export function claimQuest(S, i) {
 }
 // ---------- Pesadelo ----------
 export const nightWins = S => Object.values(S.portals).reduce((a, p) => a + (p.n || 0), 0);
+// Luta automática: só sozinho, em portal vencido no Normal ou castelo completo. Pesadelo e portal instável são na mão.
+export const canAuto = (S, o) => !o.night && !o.mod && (o.mode === 'portal' ? (S.portals[o.tier]?.c || 0) > 0 : o.mode === 'castle' && (S.castles[o.castle] || 0) >= D.CASTLES[o.castle].floors);
 export const canNight = (S, i) => (S.portals[i]?.c || 0) > 0; // só depois de vencer a região acordado
 export const hasLive = (S, i) => S.inv.some(z => z.k === D.NIGHT[i]);
 export const nightLeft = (S, i) => D.NIGHT_SURE - (S.portals[i]?.n || 0) % D.NIGHT_SURE; // vitórias até a arma garantida

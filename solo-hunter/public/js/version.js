@@ -3,6 +3,13 @@
 // Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
 export const NEWS = [
   {
+    v: '3.5.1', d: '26/12/2026', t: 'Luta automática à vista',
+    l: [
+      ['Melhor', 'A luta automática agora tem nome no botão e aparece antes de entrar. Ela libera em portais que você já venceu e em castelos completos.'],
+      ['Mudou', 'No Pesadelo não há mais luta automática: lá é só na mão.']
+    ]
+  },
+  {
     v: '3.5.0', d: '26/12/2026', t: 'Mais fortes, mais vivos',
     l: [
       ['Novo', 'O painel de habilidades foi refeito: uma escada só, da mais forte à mais fraca, com a força de cada uma e o que falta para a próxima.'],
