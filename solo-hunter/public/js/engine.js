@@ -45,7 +45,7 @@ export function createRun(o) {
   const r = {
     mode: o.mode, tier: o.tier || 0, castle: o.castle || null, mod: o.mod || null, night: o.night || 0, co: !!o.co, n, biome: bio,
     players: o.players, en: [], sh: [], shots: [], zones: [], orbs: [], ob: [], ev: [], t: 0, ts: 1, slow: 0, id: 1, wave: 0, waves: 5, floor: o.floor || 0,
-    state: 'ready', stT: 1.8, queue: [], pulse: 0, boss: null, bossKey: null, offers: {}, ease: o.ease || 1, lag: o.co ? 0.13 : 0, cashK: 1, expK: 1, picks: 0
+    state: 'ready', stT: 1.8, queue: [], pulse: 0, boss: null, bossKey: null, offers: {}, ease: o.ease || 1, lag: o.co ? 0.13 : 0, picks: 0
   };
   if (duel(r)) { r.tier = o.mode === 'week' ? D.WEEK_TIER : o.mode === 'lord' ? BOSSES[o.boss].t : o.tier; r.waves = 0; r.foe = o.mode === 'exam' ? 'examinador' : o.boss; }
   if (land(r) || r.mode === 'fuse') r.waves = 3; { const q = Q.want({ ...o, mode: r.mode, tier: r.tier }); if (q.kind) Q.init(r, q); } if (r.mode === 'queda') { r.tier = D.LAST; r.waves = 1; } if (Z.ruled(r) && !r.kind) { r.wx = Z.world(); r.fld = []; }
