@@ -11,6 +11,11 @@ const letterP = (c, x, y, r, s = 1, seal = '#d83a4a') => at(c, x, y, r, () => { 
 const leg4 = (c, X, y, h, st, col, w = 5) => { for (const [i, x] of X.entries()) { const k = (i % 2 ? st : -st), q = i < 2 ? 0.35 : 0.1; S(c, `M${n(x - w / 2)} ${y}L${n(x + w / 2)} ${y}L${n(x + w * 0.4 + k * 0.5)} ${n(y + h * 0.5)}L${n(x + w * 0.5 + k)} 0L${n(x - w * 0.6 + k)} 0L${n(x - w * 0.45 + k * 0.5)} ${n(y + h * 0.5)}z`, dark(col, q), { lw: 1.5 }); } };
 
 export const LASTART = {
+  // Mão do Colosso: pedra, anéis e uma letra acesa nas costas
+  fist(c, p, f) {
+    const g = W(f) * 1.6, M = d => G(c, d, grad(c, -26, -50, 26, 4, lite(p.c, 0.4), p.c, dark(p.c, 0.45)), 2); gl(c, 0, -26, 44, p.c2, 0.4); M('M-17 -44L-14 -78L16 -78L19 -44z'); L(c, 'M-15 -56L17 -56M-15.6 -50L18 -50', p.c2, 3); L(c, 'M-6 -78L-9 -64L-3 -58M8 -76L5 -66', dark(p.c, 0.5), 1.6); M('M-27 -44C-31 -30 -30 -12 -25 -4L25 -4C31 -14 31 -32 26 -45C12 -51 -14 -51 -27 -44z');
+    for (const [i, x] of [-19.5, -6.5, 6.5, 19.5].entries()) M(`M${x - 6.8} ${n(-20 + g * (i % 2 ? 1 : -1))}C${x - 7.4} -2 ${x - 5} 4 ${x} 4C${x + 5} 4 ${x + 7.4} -2 ${x + 6.8} ${n(-20 + g * (i % 2 ? 1 : -1))}C${x + 5} -26 ${x - 5} -26 ${x - 6.8} -20z`); for (const x of [-19.5, 6.5]) L(c, `M${x - 6} -12L${x + 6} -12`, p.c2, 3); gl(c, 0, -35, 18, p.c2, 0.9); T(c, 'Ω', 0, -34, 17, p.c2, INK); L(c, 'M-24 -38L-17 -32L-20 -26M24 -40L18 -34', dark(p.c, 0.55), 1.5);
+  },
   // ---------- Cidade Sem Portais ----------
   queuer(c, p, f) {
     const st = W(f) * 4.4, b = bobs(f), a = W(f, 1, 0.2) * 1.5; legs(c, st, '#1c2233', 0.85, -14); c.save(); c.translate(0, b);
