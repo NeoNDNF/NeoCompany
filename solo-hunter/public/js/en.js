@@ -3210,4 +3210,7 @@ ABERTO|OPEN
 FILA|LINE
 SENHA|TICKET
 LISTA|LIST
+Força ×{}|Strength ×{}
+Cash ×{}|Cash ×{}
+EXP ×{}|EXP ×{}
 `;
