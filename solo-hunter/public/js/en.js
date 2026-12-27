@@ -2614,4 +2614,6 @@ Adiantar o relógio|Wind the Clock
 Cada crítico adianta em quase 1 segundo a recarga das suas habilidades.|Each crit takes almost 1 second off your skill cooldowns.
 Sonho ruim|Bad Dream
 Quem morre explode em três sombras que caçam os outros. O boss também solta sombras quando apanha.|Whoever dies explodes into three shadows that hunt the others. Bosses also shed shadows when hit.
+As de mais dano entram primeiro. A aura só decide entre sombras de força parecida.|The ones with the most damage go in first. Auras only decide between shadows of similar strength.
+Suas sombras mais fortes estão na equipe|Your strongest shadows are on the team
 `;

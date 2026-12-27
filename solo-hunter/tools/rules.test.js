@@ -154,8 +154,12 @@ test('Luta automática: só no que já foi vencido, nunca no Pesadelo nem no por
 });
 
 const horde = (seed, rank, n) => { let q = seed; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647, S = R.newSave('x'); S.rank = rank; S.lvl = D.RANK_LVL[rank] + 5; S.ess = 2e4; for (const k in S.attr) S.attr[k] = Math.floor(rnd() * 60); const B = Object.keys(D.BOSSES).filter(b => D.BOSSES[b].aura && !D.BOSSES[b].own && D.BOSSES[b].t <= rank + 1); for (let i = 0; i < n; i++) S.shadows.push({ id: 'h' + i, b: B[Math.floor(rnd() * B.length)], lv: 1 + Math.floor(rnd() * 30), star: rnd() < 0.2 ? 1 : 0 }); S.team = S.shadows.slice(0, Math.min(2, D.TEAM_SLOTS[rank])).map(z => z.id); return S; };
-test('equipar as melhores sombras: nunca piora, enche as vagas, não repete e apertar de novo não muda nada', () => {
-  for (let i = 1; i < 60; i++) { const S = horde(i * 7919, i % 9, 3 + i % 25), v0 = R.teamValue(S, S.team), T = R.bestTeam(S); assert.equal(new Set(T).size, T.length); assert.equal(T.length, Math.min(D.TEAM_SLOTS[S.rank], S.shadows.length)); assert.ok(R.teamValue(S, T) >= v0 - 1e-6); const v = R.teamValue(S, T); for (let j = 0; j < T.length; j++) for (const z of S.shadows) if (!T.includes(z.id)) assert.ok(R.teamValue(S, T.map((t, q) => q === j ? z.id : t)) <= v * 1.0002, 'nenhuma troca simples melhora'); S.team = T; assert.deepEqual(new Set(R.bestTeam(S)), new Set(T)); }
+test('equipar as melhores sombras: enche as vagas, não repete, ninguém bem mais forte fica de fora e apertar de novo não muda nada', () => {
+  for (let i = 1; i < 60; i++) {
+    const S = horde(i * 7919, i % 9, 3 + i % 25), T = R.bestTeam(S), at = id => R.shadowStats(S, S.shadows.find(z => z.id === id)).atk; assert.equal(new Set(T).size, T.length); assert.equal(T.length, Math.min(D.TEAM_SLOTS[S.rank], S.shadows.length));
+    const low = Math.min(...T.map(at)); for (const z of S.shadows) if (!T.includes(z.id)) assert.ok(at(z.id) <= low * R.TEAM_GAP + 1e-6, `${z.b} ficou de fora com ${at(z.id)} e entrou uma de ${low}`);
+    const top = [...S.shadows].sort((a, b) => at(b.id) - at(a.id)).slice(0, T.length).map(z => z.id); assert.ok(R.teamValue(S, T) >= R.teamValue(S, top) - 1e-6, 'a aura só entra para somar'); S.team = T; assert.deepEqual(R.bestTeam(S), T);
+  }
 });
 test('das repetidas, entra a de nível mais alto; dourada ganha da comum', () => {
   const S = horde(5, 5, 0); S.shadows = [{ id: 'a', b: 'furia', lv: 3, star: 0 }, { id: 'b', b: 'furia', lv: 9, star: 0 }, { id: 'c', b: 'furia', lv: 9, star: 1 }, { id: 'd', b: 'golem', lv: 1, star: 0 }]; S.team = ['a']; const T = R.bestTeam(S); assert.equal(T[0], 'c', 'a de mais dano na frente'); assert.ok(T.includes('b'));

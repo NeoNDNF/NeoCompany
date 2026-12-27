@@ -395,13 +395,15 @@ export function teamValue(S, team) {
   const d = derive({ ...S, team }), hero = d.atk * (1 + d.crit * d.critd / 1e4) * d.aspd * 3;
   return d.power + hero * (d.cdr * 0.45 + (d.spd / 132 - 1) * 0.3 + d.ls * 2) + d.power * ((d.cash + d.exp) * 1e-4);
 }
+// As melhores: começa pelas de mais dano e troca pela aura só entre forças parecidas.
+// Ninguém fica na reserva sendo mais de TEAM_GAP vezes mais forte que alguém da equipe.
+export const TEAM_GAP = 1.5;
 export function bestTeam(S) {
-  const n = slotsOf(S), P = [...S.shadows].sort((a, b) => shadowStats(S, b).atk - shadowStats(S, a).atk), C = new Set(P.slice(0, n + 8));
-  for (const k of new Set(P.map(z => BOSSES[z.b].aura[0]))) P.filter(z => BOSSES[z.b].aura[0] === k).sort((a, b) => auraVal(b) - auraVal(a)).slice(0, 2).forEach(z => C.add(z));
-  const T = []; while (T.length < n && C.size) { let b = null, bp = -1; for (const z of C) { const p = teamValue(S, [...T, z.id]); if (p > bp) { bp = p; b = z; } } T.push(b.id); C.delete(b); }
-  // revisão: troca uma por uma enquanto melhorar, porque uma aura pode valer mais (ou menos) com o time completo
-  let v = teamValue(S, T); for (let go = 1, k = 0; go && k < 4; k++) { go = 0; for (let i = 0; i < T.length; i++) for (const z of C) { const Q = T.map((t, j) => j === i ? z.id : t), q = teamValue(S, Q); if (q > v * 1.0001) { C.add(S.shadows.find(w => w.id === T[i])); C.delete(z); T[i] = z.id; v = q; go = 1; } } }
-  const by = id => shadowStats(S, S.shadows.find(z => z.id === id)).atk; if (S.team.length === T.length && teamValue(S, S.team) >= v) return [...S.team]; return T.sort((a, b) => by(b) - by(a));
+  const n = slotsOf(S), A = new Map(S.shadows.map(z => [z.id, shadowStats(S, z).atk])), P = [...S.shadows].sort((a, b) => A.get(b.id) - A.get(a.id)), by = (a, b) => A.get(b) - A.get(a);
+  let T = P.slice(0, n).map(z => z.id); if (P.length <= n) return S.team.length === T.length ? [...S.team] : T;
+  const C = P.filter(z => A.get(z.id) * TEAM_GAP >= A.get(T[n - 1])), fair = Q => { const m = Math.min(...Q.map(i => A.get(i))) * TEAM_GAP, o = P.find(z => !Q.includes(z.id)); return A.get(o.id) <= m; };
+  let v = teamValue(S, T); for (let go = 1, k = 0; go && k < 6; k++) { go = 0; for (let i = 0; i < n; i++) for (const z of C) { if (T.includes(z.id)) continue; const Q = T.map((t, j) => j === i ? z.id : t); if (!fair(Q)) continue; const q = teamValue(S, Q); if (q > v * 1.0001) { T = Q; v = q; go = 1; } } }
+  if (S.team.length === n && fair(S.team) && teamValue(S, S.team) >= v) return [...S.team]; return T.sort(by);
 }
 export function swapTeam(S, out, id) { const i = S.team.indexOf(out); if (i < 0 || S.team.includes(id) || !S.shadows.some(z => z.id === id)) return false; S.team[i] = id; return true; }
 export const absorbGain = b => ({ gems: 4 + 3 * Math.floor(BOSSES[b].t), ess: Math.round(18 * Math.pow(Math.floor(BOSSES[b].t) + 1, 1.35)) });
