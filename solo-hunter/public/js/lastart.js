@@ -2,10 +2,11 @@
 // Mesma regra dos outros: origem nos pés, olhando para a direita.
 import { S, P, mix, dark, lite, alpha, INK, eye, hero, DEFAULT_LOOK } from './sprites.js';
 import { drawWeapon } from './gear.js';
+import { t as say } from './i18n.js';
 import { F, L, LL, el, gl, at, grad, G, inside, legs, wisp, tint, n } from './beyond.js';
 const TAU = Math.PI * 2, { sin, cos, PI, abs, max } = Math, W = (f, k = 1, o = 0) => sin((f * k + o) * TAU), bobs = f => -abs(sin(f * TAU)) * 2.2;
 const star4 = (x, y, r, q = 0.28) => { let d = ''; for (let i = 0; i < 8; i++) { const a = i * PI / 4 - PI / 2, k = i % 2 ? r * q : r; d += (i ? 'L' : 'M') + n(x + cos(a) * k) + ' ' + n(y + sin(a) * k); } return d + 'z'; };
-const T = (c, s, x, y, h, col, ol, font = 'Georgia,serif') => { c.font = `800 ${h}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; if (ol) { c.strokeStyle = ol; c.lineWidth = h * 0.22; c.lineJoin = 'round'; c.strokeText(s, x, y); } c.fillStyle = col; c.fillText(s, x, y); };
+const T = (c, s, x, y, h, col, ol, font = 'Georgia,serif') => { s = say(s); c.font = `800 ${h}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; if (ol) { c.strokeStyle = ol; c.lineWidth = h * 0.22; c.lineJoin = 'round'; c.strokeText(s, x, y); } c.fillStyle = col; c.fillText(s, x, y); };
 const neon = (c, d, col, w = 2) => { L(c, d, alpha(col, 0.35), w * 3); L(c, d, col, w); L(c, d, lite(col, 0.75), w * 0.4); };
 const letterP = (c, x, y, r, s = 1, seal = '#d83a4a') => at(c, x, y, r, () => { S(c, 'M-6 -4L6 -4L6 4L-6 4z', '#fff4dc', { lw: 1.2 }); L(c, 'M-5.6 -3.6L0 0.6L5.6 -3.6', '#a89470', 0.9); F(c, el(0, 0.8, 1.7, 1.7), seal); }, s);
 const leg4 = (c, X, y, h, st, col, w = 5) => { for (const [i, x] of X.entries()) { const k = (i % 2 ? st : -st), q = i < 2 ? 0.35 : 0.1; S(c, `M${n(x - w / 2)} ${y}L${n(x + w / 2)} ${y}L${n(x + w * 0.4 + k * 0.5)} ${n(y + h * 0.5)}L${n(x + w * 0.5 + k)} 0L${n(x - w * 0.6 + k)} 0L${n(x - w * 0.45 + k * 0.5)} ${n(y + h * 0.5)}z`, dark(col, q), { lw: 1.5 }); } };

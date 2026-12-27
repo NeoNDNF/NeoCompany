@@ -14,8 +14,8 @@ export const world = q => q < OUT ? 0 : q < RUI ? 1 : q < ORI ? 2 : q < ULT ? 3 
 export const WORLDS = ['Mundo antigo', 'O Outro Lado', 'O Império em Ruína', 'A Origem', 'O Último Rank'];
 
 // Curvas por tier (E..N, I..V). O motor interpola entre elas para castelos e abismo.
-export const MOB_HP = [62, 320, 900, 2150, 4600, 9600, 20000, 40000, 76000, 150000, 305000, 590000, 1120000, 2060000, 3.2e6, 4.9e6, 7.6e6, 1.25e7, 2.2e7, 2.8e7, 4.8e7, 8.6e7, 5.2e8, 9.4e8, 1.6e9, 2.9e9, 5e9];
-export const MOB_ATK = [17, 52, 104, 178, 300, 500, 860, 1450, 2350, 4600, 8100, 13600, 23000, 38500, 5.6e4, 8e4, 1.12e5, 1.52e5, 2.15e5, 3.2e5, 5.2e5, 8.2e5, 1.18e6, 1.68e6, 2.38e6, 3.36e6, 4.7e6];
+export const MOB_HP = [62, 320, 900, 2150, 4600, 9600, 20000, 40000, 76000, 150000, 305000, 590000, 1120000, 2060000, 3.2e6, 4.9e6, 7.6e6, 1.25e7, 2.2e7, 2.8e7, 4.8e7, 8.6e7, 5.2e8, 9.4e8, 1.44e9, 1.75e9, 3.1e9];
+export const MOB_ATK = [17, 52, 104, 178, 300, 500, 860, 1450, 2350, 4600, 8100, 13600, 23000, 38500, 5.6e4, 8e4, 1.12e5, 1.52e5, 2.15e5, 3.2e5, 5.2e5, 8.2e5, 1.18e6, 1.68e6, 2.3e6, 2.8e6, 4.1e6];
 export const DEF_K = [22, 42, 74, 120, 195, 315, 510, 830, 1350, 2250, 3900, 6700, 11300, 19000, 2.64e4, 3.68e4, 5.1e4, 7e4, 9.6e4, 1.28e5, 1.8e5, 2.54e5, 3.6e5, 5.1e5, 7.2e5, 1.02e6, 1.44e6];
 export const RUN_CASH = [90, 420, 1400, 4200, 12500, 36000, 100000, 280000, 780000, 2e6, 5e6, 12.5e6, 31e6, 78e6, 1.6e8, 3.2e8, 6.2e8, 1.2e9, 2.3e9, 3.6e9, 6e9, 1e10, 1.7e10, 2.9e10, 5e10, 8.5e10, 1.45e11];
 export const RUNS_PER_RANK = [5, 8, 10, 11, 12, 13, 14, 15, 15, 4, 3.8, 3.7, 3.6, 3.2, 1.75, 1.7, 1.65, 1.6, 1.55, 4.5, 3.4, 2.6, 1.6, 1.6, 1.6, 1.6, 1.6];
@@ -337,35 +337,35 @@ export const ATTR = {
 // Da mais fraca à mais forte, na ordem em que liberam. Cada uma tem de ser melhor que a anterior: tools/skills.js mede.
 // x: golpes por uso num mesmo alvo. rt: quanto acelera as ondas e o boss, em %, medido no nível 5. g: ganho do Frenesi.
 export const SKILLS = {
-  giro:     { n: 'Corte Giratório', lvl: 1, cd: 5, m: 1.69, x: 1.25, rt: [24, 34], tag: 'Em volta de você', d: 'Gira a lâmina e acerta tudo ao redor. Se não houver ninguém perto, desliza até o bando.', col: '#ffd9a0' },
-  estocada: { n: 'Estocada Sombria', lvl: 4, cd: 7, ch: 2, m: 2.46, x: 1, rt: [35, 31], tag: 'Em linha', d: 'Avança em linha, atravessando inimigos sem levar dano.', col: '#62f0c4' },
+  giro:     { n: 'Corte Giratório', lvl: 1, cd: 5, m: 1.69, x: 1.25, rt: [26, 36], tag: 'Em volta de você', d: 'Gira a lâmina e acerta tudo ao redor. Se não houver ninguém perto, desliza até o bando.', col: '#ffd9a0' },
+  estocada: { n: 'Estocada Sombria', lvl: 4, cd: 7, ch: 2, m: 2.46, x: 1, rt: [38, 32], tag: 'Em linha', d: 'Avança em linha, atravessando inimigos sem levar dano.', col: '#62f0c4' },
   laminas:  { n: 'Lâminas Espectrais', lvl: 8, cd: 8, m: 0.627, x: 6, rt: [28, 41], tag: 'Persegue alvos', d: 'Dispara 6 lâminas de luz que perseguem os inimigos.', col: '#7fd8ff' },
-  nova:     { n: 'Nova Gélida', lvl: 14, cd: 12, m: 4.73, x: 1, rt: [40, 35], tag: 'Congela em volta', d: 'O chão congela e cristais rompem em volta de você. Quem for pego fica preso por 1,6 s. Se todos estiverem longe, desliza até eles.', col: '#b7ecff' },
-  solar:    { n: 'Pilar Solar', lvl: 20, cd: 11, m: 3.08, x: 1.52, rt: [47, 34], tag: 'Área e cura', d: 'Um pilar de luz cai onde pega mais inimigos e deixa um chão sagrado que queima eles e cura o grupo.', col: '#ffc83d' },
+  nova:     { n: 'Nova Gélida', lvl: 14, cd: 12, m: 4.73, x: 1, rt: [43, 36], tag: 'Congela em volta', d: 'O chão congela e cristais rompem em volta de você. Quem for pego fica preso por 1,6 s. Se todos estiverem longe, desliza até eles.', col: '#b7ecff' },
+  solar:    { n: 'Pilar Solar', lvl: 20, cd: 11, m: 3.08, x: 1.52, rt: [47, 36], tag: 'Área e cura', d: 'Um pilar de luz cai onde pega mais inimigos e deixa um chão sagrado que queima eles e cura o grupo.', col: '#ffc83d' },
   tempestade: { n: 'Coração da Tempestade', lvl: 24, cd: 12, m: 0.433, x: 9, rt: [46, 43], tag: 'Raios em volta', d: 'Por 5 s, raios caem sozinhos nos inimigos perto de você.', col: '#8fd0ff' },
-  chuva:    { n: 'Chuva de Espadas', lvl: 28, cd: 13, m: 0.859, x: 9, rt: [45, 52], tag: 'Vários alvos', d: 'O céu se abre e 9 espadas gigantes caem, cada uma no alvo que mais vale.', col: '#fff0c9' },
-  contra:   { n: 'Contra-ataque', lvl: 33, cd: 7, m: 11.1, x: 1, rt: [43, 64], tag: 'Na hora certa', d: 'Postura de 1,1 s. Se te acertarem, você não sofre nada e devolve um corte devastador.', col: '#ff8a5a' },
-  passo:    { n: 'Passo do Vazio', lvl: 38, cd: 9, ch: 2, m: 1.28, x: 1, rt: [46, 65], tag: 'Crítico certo', d: 'Corta com crítico os 4 inimigos mais perigosos por perto e surge num lugar seguro.', col: '#b58cff' },
-  buraco:   { n: 'Buraco Negro', lvl: 50, cd: 16, m: 0.753, x: 15, rt: [62, 53], tag: 'Puxa e prende', d: 'Puxa e esmaga inimigos por 3 s, depois implode e solta tudo de uma vez.', col: '#8a6bff' },
-  ecos:     { n: 'Ecos do Caçador', lvl: 58, cd: 18, m: 0.946, x: 14, rt: [46, 74], tag: 'Dois clones', d: 'Dois reflexos seus lutam ao seu lado por 9 s.', col: '#7fe0c8' },
-  frenesi:  { n: 'Frenesi', lvl: 65, cd: 17, m: 0, x: 0, g: 1.22, rt: [51, 75], tag: 'Reforço e cura', d: 'Por 8 s você luta como uma fera: ataca quase duas vezes mais rápido, bate mais forte e cada golpe cura você.', col: '#ff5a4a' },
-  dragao:   { n: 'Dragão Espectral', lvl: 80, cd: 12, m: 8.42, x: 1.4, rt: [61, 67], tag: 'Corredor enorme', d: 'Um dragão de sombra atravessa a arena e deixa fogo no caminho.', col: '#5affc8' },
+  chuva:    { n: 'Chuva de Espadas', lvl: 28, cd: 13, m: 0.859, x: 9, rt: [46, 50], tag: 'Vários alvos', d: 'O céu se abre e 9 espadas gigantes caem, cada uma no alvo que mais vale.', col: '#fff0c9' },
+  contra:   { n: 'Contra-ataque', lvl: 33, cd: 7, m: 11.1, x: 1, rt: [47, 58], tag: 'Na hora certa', d: 'Postura de 1,1 s. Se te acertarem, você não sofre nada e devolve um corte devastador.', col: '#ff8a5a' },
+  passo:    { n: 'Passo do Vazio', lvl: 38, cd: 9, ch: 2, m: 1.28, x: 1, rt: [53, 75], tag: 'Crítico certo', d: 'Corta com crítico os 4 inimigos mais perigosos por perto e surge num lugar seguro.', col: '#b58cff' },
+  buraco:   { n: 'Buraco Negro', lvl: 50, cd: 16, m: 0.753, x: 15, rt: [60, 54], tag: 'Puxa e prende', d: 'Puxa e esmaga inimigos por 3 s, depois implode e solta tudo de uma vez.', col: '#8a6bff' },
+  ecos:     { n: 'Ecos do Caçador', lvl: 58, cd: 18, m: 0.946, x: 14, rt: [42, 76], tag: 'Dois clones', d: 'Dois reflexos seus lutam ao seu lado por 9 s.', col: '#7fe0c8' },
+  frenesi:  { n: 'Frenesi', lvl: 65, cd: 17, m: 0, x: 0, g: 1.22, rt: [56, 77], tag: 'Reforço e cura', d: 'Por 8 s você luta como uma fera: ataca quase duas vezes mais rápido, bate mais forte e cada golpe cura você.', col: '#ff5a4a' },
+  dragao:   { n: 'Dragão Espectral', lvl: 80, cd: 12, m: 8.42, x: 1.4, rt: [76, 74], tag: 'Corredor enorme', d: 'Um dragão de sombra atravessa a arena e deixa fogo no caminho.', col: '#5affc8' },
   // Do Outro Lado: cada senhor vencido ensina a sua. rg = região de onde ela vem.
-  almas:    { n: 'Troca de Almas', rg: 9, cd: 6, m: 1.8, x: 2, rt: [61, 74], tag: 'Troca de lugar', d: 'Sua alma fica no lugar e você surge atrás do melhor alvo. Tudo no caminho é cortado, e a alma explode.', col: '#8fa8ff' },
-  pacto:    { n: 'Morte Vendida', rg: 10, cd: 10, m: 5.56, x: 1.4, rt: [65, 79], tag: 'Ceifa e salva', d: 'A Morte ceifa os inimigos, com até o dobro do dano em quem está ferido. Uma vez por partida, se você cair, ela vem no seu lugar e você volta com metade da vida.', col: '#ffb84a' },
-  mare:     { n: 'Maré de Vidro', rg: 11, cd: 13, m: 4.51, x: 3, rt: [56, 95], tag: 'Varre a arena', d: 'Uma onda gigante atravessa a arena, arrasta os inimigos, apaga os tiros deles e quebra em estilhaços.', col: '#8ff0ff' },
-  tempo:    { n: 'Parar o Tempo', rg: 12, cd: 20, m: 21.1, x: 1.4, rt: [61, 104], tag: 'Congela tudo', d: 'Por 2,6 s nada se move, só você e as suas sombras. Quando o relógio quebra, metade do dano que você causou volta de uma vez.', col: '#ffe08a' },
-  decreto:  { n: 'Decreto do Trono', rg: 13, cd: 18, m: 2.12, x: 10, rt: [67, 110], tag: 'O golpe final', d: 'Suas sombras se ajoelham, atacam juntas o alvo mais perigoso e a Espada do Trono cai do céu.', col: '#ff4a62' },
+  almas:    { n: 'Troca de Almas', rg: 9, cd: 6, m: 1.8, x: 2, rt: [77, 81], tag: 'Troca de lugar', d: 'Sua alma fica no lugar e você surge atrás do melhor alvo. Tudo no caminho é cortado, e a alma explode.', col: '#8fa8ff' },
+  pacto:    { n: 'Morte Vendida', rg: 10, cd: 10, m: 5.56, x: 1.4, rt: [74, 85], tag: 'Ceifa e salva', d: 'A Morte ceifa os inimigos, com até o dobro do dano em quem está ferido. Uma vez por partida, se você cair, ela vem no seu lugar e você volta com metade da vida.', col: '#ffb84a' },
+  mare:     { n: 'Maré de Vidro', rg: 11, cd: 13, m: 4.51, x: 3, rt: [62, 95], tag: 'Varre a arena', d: 'Uma onda gigante atravessa a arena, arrasta os inimigos, apaga os tiros deles e quebra em estilhaços.', col: '#8ff0ff' },
+  tempo:    { n: 'Parar o Tempo', rg: 12, cd: 20, m: 21.1, x: 1.4, rt: [63, 114], tag: 'Congela tudo', d: 'Por 2,6 s nada se move, só você e as suas sombras. Quando o relógio quebra, metade do dano que você causou volta de uma vez.', col: '#ffe08a' },
+  decreto:  { n: 'Decreto do Trono', rg: 13, cd: 18, m: 2.12, x: 10, rt: [76, 105], tag: 'O golpe final', d: 'Suas sombras se ajoelham, atacam juntas o alvo mais perigoso e a Espada do Trono cai do céu.', col: '#ff4a62' },
   // Da Ruína e da Origem.
-  covas:    { n: 'Vala Comum', rg: 14, cd: 9, m: 1.1, x: 9, rt: [78, 102], tag: 'Prende no chão', d: 'O chão se abre. Mãos enormes agarram todo mundo por 3 s e puxam para baixo, esmagando sem parar.', col: '#8af0b8' },
-  correntes: { n: 'Correntes do Fundo', rg: 16, cd: 7, ch: 2, m: 1.66, x: 4, rt: [82, 108], tag: 'Puxa e bate', d: 'Quatro âncoras voam para os lados, voltam arrastando os inimigos e batem todos no mesmo lugar.', col: '#6fdcff' },
-  ruinas:   { n: 'O Céu Caiu', rg: 18, cd: 20, m: 3.84, x: 7, rt: [92, 118], tag: 'A arena inteira', d: 'O golpe que derrubou o seu império, agora na sua mão. O céu racha e cai em pedaços em cima de todos.', col: '#ff5a3a' },
-  floresta: { n: 'Mundo Novo', rg: 19, cd: 14, m: 1.27, x: 14, rt: [98, 124], tag: 'Cresce e cura', d: 'Uma floresta nasce em volta de você por 6 s. As raízes atravessam os inimigos e curam o grupo.', col: '#8dffb0' },
-  primluz:  { n: 'Primeira Luz', rg: 21, cd: 10, m: 22.3, x: 1.6, rt: [100, 142], tag: 'Antes de tudo', d: 'Tudo escurece. Você abre uma porta de luz e um corte só atravessa a arena de ponta a ponta.', col: '#fff0b0' },
+  covas:    { n: 'Vala Comum', rg: 14, cd: 9, m: 1.1, x: 9, rt: [107, 91], tag: 'Prende no chão', d: 'O chão se abre. Mãos enormes agarram todo mundo por 3 s e puxam para baixo, esmagando sem parar.', col: '#8af0b8' },
+  correntes: { n: 'Correntes do Fundo', rg: 16, cd: 7, ch: 2, m: 1.66, x: 4, rt: [141, 112], tag: 'Puxa e bate', d: 'Quatro âncoras voam para os lados, voltam arrastando os inimigos e batem todos no mesmo lugar.', col: '#6fdcff' },
+  ruinas:   { n: 'O Céu Caiu', rg: 18, cd: 20, m: 3.84, x: 7, rt: [133, 178], tag: 'A arena inteira', d: 'O golpe que derrubou o seu império, agora na sua mão. O céu racha e cai em pedaços em cima de todos.', col: '#ff5a3a' },
+  floresta: { n: 'Mundo Novo', rg: 19, cd: 14, m: 1.27, x: 14, rt: [111, 110], tag: 'Cresce e cura', d: 'Uma floresta nasce em volta de você por 6 s. As raízes atravessam os inimigos e curam o grupo.', col: '#8dffb0' },
+  primluz:  { n: 'Primeira Luz', rg: 21, cd: 10, m: 22.3, x: 1.6, rt: [120, 176], tag: 'Antes de tudo', d: 'Tudo escurece. Você abre uma porta de luz e um corte só atravessa a arena de ponta a ponta.', col: '#fff0b0' },
   // Do Último Rank.
-  marca:    { n: 'Marca da Caçada', rg: 22, cd: 5, ch: 2, m: 11, x: 2.3, rt: [108, 150], tag: 'Salta e explode', d: 'Você salta na melhor presa e deixa um número nela. Meio segundo depois, o número explode.', col: '#6ff0ff' },
-  pagina:   { n: 'Página Arrancada', rg: 24, cd: 11, m: 24, x: 2.6, rt: [116, 158], tag: 'Dobra o chão', d: 'O chão vira papel. A página se levanta com os inimigos em cima e se fecha.', col: '#ffe6b0' },
-  posto:    { n: 'O Último Rank', rg: 26, cd: 18, m: 60, x: 1.8, rt: [126, 175], tag: 'O golpe final', d: 'O número 1 cai do céu, do tamanho de uma torre, e o chão abre em volta dele.', col: '#ffd24a' }
+  marca:    { n: 'Marca da Caçada', rg: 22, cd: 5, ch: 2, m: 5.2, x: 2.3, rt: [125, 246], tag: 'Salta e explode', d: 'Você salta na melhor presa e deixa um número nela. Meio segundo depois, o número explode.', col: '#6ff0ff' },
+  pagina:   { n: 'Página Arrancada', rg: 24, cd: 11, m: 12.5, x: 2.6, rt: [121, 266], tag: 'Dobra o chão', d: 'O chão vira papel. A página se levanta com os inimigos em cima e se fecha.', col: '#ffe6b0' },
+  posto:    { n: 'O Último Rank', rg: 26, cd: 18, m: 44, x: 1.8, rt: [97, 309], tag: 'O golpe final', d: 'O número 1 cai do céu, do tamanho de uma torre, e o chão abre em volta dele.', col: '#ffd24a' }
 };
 // A do trono só vem com a última luta; as outras, ao deixar a região para trás.
 const RG_FLAG = { [LAST]: 'trono', [RUI_LAST]: 'ruina', [ORI_LAST]: 'origem', [ULT_LAST]: 'lista' };
@@ -804,7 +804,7 @@ export const BOSSES = {
   tracarainha: Z('Rainha das Traças', 24, { f: 'moth', c: '#f0e0c0', c2: '#c0303a', big: 1 }, {
     ttl: 'Comeu o seu nome e gostou', hp: 1.5, r: 36, s: 2.8, spd: 92, role: 'ranged', aura: ['ls', 3], p1: [['homing', 10], ['dash', 4], ['pages', 3]], p2: [['spiral', 60], ['homing', 12], ['summon', 'traca', 4], ['pages', 5]] }),
   arquivista: Z('O Arquivista', 24.2, { f: 'archivist', c: '#5a1f2c', c2: '#ffe6b0' }, {
-    ttl: 'Escreveu cada letra, do E ao Ω', hp: 1.75, r: 34, s: 3, spd: 78, role: 'ranged', aura: ['cdr', 26], say: ['Rank E. Você chorou nesse dia. Está anotado.', 'Eu posso riscar você. É uma linha só.', ''],
+    ttl: 'Escreveu cada letra, do E ao Ω', hp: 1.49, r: 34, s: 3, spd: 78, role: 'ranged', aura: ['cdr', 26], say: ['Rank E. Você chorou nesse dia. Está anotado.', 'Eu posso riscar você. É uma linha só.', ''],
     p1: [['pages', 4], ['stamp', 4], ['ring', 24, 2]], p2: [['pages', 6], ['stamp', 6], ['clock', 2], ['letters', 13], ['halves', 3]] }),
   campfogo: Z('Ignes, a Brasa', 25, { f: 'hunter', look: { hood: 0, hair: 2, hairc: 5, cape: 8, capec: 1, skin: 3 }, ak: 'flamejantea', wk: 'flamejante', eye: '#ff8a3a', champ: '#ff7a3a' }, {
     ttl: 'A mais forte de um mundo em chamas', hp: 1.1, r: 28, s: 2.4, spd: 110, role: 'melee', aura: ['atk', 56], p1: [['leap', 3], ['fissure', 5], ['slam']], p2: [['leap', 4], ['fissure', 7], ['burst', 6]] }),
@@ -815,14 +815,14 @@ export const BOSSES = {
   campcoroa: Z('Rei Oséias', 25, { f: 'hunter', look: { hood: 3, hair: 7, hairc: 4, cape: 3, capec: 5, skin: 5 }, ak: 'firmamento', wk: 'juizo', eye: '#ffd24a', champ: '#ffd24a' }, {
     ttl: 'Deixou um trono para lutar aqui', hp: 1.2, r: 30, s: 2.5, spd: 98, role: 'melee', aura: ['cash', 80], p1: [['sweep', 4], ['orbit', 10], ['dash', 4]], p2: [['sweep', 5], ['orbit', 16], ['toll', 4], ['halves', 2]] }),
   campeaz: Z('A Campeã', 25.2, { f: 'champion', c: '#e0b04a', c2: '#ff3a5a' }, {
-    ttl: 'Mil lutas. Nenhuma derrota', hp: 1.5, r: 32, s: 2.8, spd: 116, role: 'melee', aura: ['atk', 64], say: ['Se eu perder, me mandam para casa. Eu esqueci onde fica.', 'Isso! Assim! Ninguém bate assim há cem anos!', ''],
+    ttl: 'Mil lutas. Nenhuma derrota', hp: 1.35, r: 32, s: 2.8, spd: 116, role: 'melee', aura: ['atk', 64], say: ['Se eu perder, me mandam para casa. Eu esqueci onde fica.', 'Isso! Assim! Ninguém bate assim há cem anos!', ''],
     p1: [['jabs', 4], ['leap', 3], ['ring', 24]], p2: [['jabs', 6], ['leap', 4], ['orbit', 14], ['burst', 7], ['sweep', 5]] }),
   juizpedra: Z('Juiz de Pedra', 26, { f: 'colossusj', c: '#8a86b0', c2: '#ffd24a' }, {
     ttl: 'Julga em silêncio', hp: 1.2, r: 44, s: 3.6, spd: 40, role: 'tank', aura: ['def', 76], p1: [['rain', 14], ['fan', 13, 2], ['gates', 10]], p2: [['spiral', 60], ['halves', 3], ['rain', 18], ['toll', 4]] }),
   juizferro: Z('Juíza de Ferro', 26, { f: 'colossusj', c: '#4a4668', c2: '#ff5a72', alt: 1 }, {
     ttl: 'Nunca absolveu ninguém', hp: 1.25, r: 44, s: 3.6, spd: 40, role: 'tank', aura: ['critd', 90], p1: [['volley', 12], ['cross', 9], ['ring', 26, 2]], p2: [['laser', 6], ['volley', 15], ['gates', 13], ['burst', 8]] }),
   numeroum: Z('O Número Um', 26.4, { f: 'numberone', c: '#f4f0ff', c2: '#ffd24a' }, {
-    ttl: 'Contou todo mundo. Sobrou ele', hp: 2.3, r: 40, s: 3.3, spd: 84, role: 'ranged', aura: ['atk', 90], own: 1, say: ['Eu inventei os ranks para achar alguém do meu tamanho.', 'Não vai embora. Ninguém nunca chegou até aqui.', 'Se você ganhar, eu fico em segundo. Segundo é alguém, não é?'],
+    ttl: 'Contou todo mundo. Sobrou ele', hp: 2, r: 40, s: 3.3, spd: 84, role: 'ranged', aura: ['atk', 90], own: 1, say: ['Eu inventei os ranks para achar alguém do meu tamanho.', 'Não vai embora. Ninguém nunca chegou até aqui.', 'Se você ganhar, eu fico em segundo. Segundo é alguém, não é?'],
     p1: [['stamp', 4], ['ring', 26, 3], ['letters', 11]], p2: [['pages', 5], ['jabs', 5], ['orbit', 16], ['cones', 7], ['halves', 3]], p3: [['stamp', 6], ['pages', 6], ['orbit', 20], ['doors', 7], ['laser', 6], ['letters', 16], ['burst', 9]] })
 };
 // Cópia corrompida: a versão da Ruína usa o desenho da original com a luz da região saindo pelas rachaduras.
@@ -887,7 +887,6 @@ export const MIS = {
   25: [{ k: 'coliseu', n: 'Portão dos novatos', duels: ['campfogo', 'camplanca', 'campsombra'], boss: 'campcoroa', d: 'Quatro campeões, quatro mundos. Todos trazidos à força.' }, { k: 'onda', n: 'Jaula aberta', boss: 'campfogo', d: 'A plateia pediu bicho. Soltaram todos.' }, { k: 'coliseu', n: 'Aposta alta', duels: ['camplanca', 'campcoroa', 'campfogo'], boss: 'campsombra', tw: 'raio', d: 'Alguém apostou contra você. Muita gente, na verdade.' }, { k: 'colosso', n: 'O prêmio do dia', boss: 'juizferro', d: 'Hoje o adversário não coube no portão.' }, { k: 'exped', n: 'Por baixo da areia', boss: 'camplanca', d: 'Os corredores onde guardam quem perdeu.' }, { k: 'coliseu', n: 'Semifinal', duels: ['campsombra', 'campfogo', 'campcoroa'], boss: 'camplanca', tw: 'rival', rival: 'campcoroa', d: 'Eles não querem mais lutar. Os Juízes não perguntaram.' }],
   26: [{ k: 'colosso', n: 'Primeiro juiz', boss: 'juizpedra', d: 'A escada é feita de placas com nomes riscados.' }, { k: 'fuga', n: 'A escada cai', boss: 'juizferro', d: 'Os degraus estão sumindo. Suba.' }, { k: 'coliseu', n: 'Os quatro de novo', duels: ['campfogo', 'camplanca', 'campsombra'], boss: 'campcoroa', d: 'Os campeões voltaram. Sem coleira, e do seu lado ou contra você.' }, { k: 'exped', n: 'Sala dos riscados', boss: 'juizferro', tw: 'papel', d: 'Aqui ficam os que ninguém contou.' }, { k: 'colosso', n: 'Segunda juíza', boss: 'juizferro', tw: 'raio', d: 'Ela dá a sentença antes de ouvir.' }, { k: 'colosso', n: 'O placar', boss: 'juizpedra', tw: 'papel', d: 'Falta um nome em cima do seu.' }]
 };
-export const CONQ = 8; // incursões vencidas numa região para o senhor dela aceitar o desafio
 
 export const CASTLES = {
   sombrio: { n: 'Castelo Sombrio', rank: 1, floors: 30, t0: .8, t1: 3, biome: 3, tint: '#7a86b0', mobs: ['cavsom', 'arqsom', 'gargula', 'goblinsup'], boss: 'reisombrio', mids: ['golem', 'jacare'], relics: ['olho', 'sino', 'moeda'], wpn: 'presa', d: 'Trinta andares e um trono vazio.' },

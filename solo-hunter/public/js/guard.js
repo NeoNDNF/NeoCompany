@@ -88,7 +88,7 @@ function limits(P, S, t, x, cut) {
   // contadores: só sobem dentro do tempo
   for (const [k, c] of [['kills', co.kills], ['bosses', co.bosses.length + (co.won || 0)], ['floors', co.floors], ['perfect', co.perfect], ['revives', co.revives], ['time', co.secs], ['runs', co.n], ['coop', co.n], ['fuses', 0]]) if (k !== 'time' || !x.loose) over(st, k, p0[k] + Math.floor(LIM[k] * m) + c, 'conta');
   over(st, 'night', p0.night + Math.floor(LIM.portals * m) + co.n, 'conta'); over(st, 'weeks', p0.weeks + dt.pays, 'conta');
-  over(st, 'aw', Math.max(p0.aw, ...S.inv.map(i => i.aw || 0)), 'conta'); over(st, 'evo', p0.evo + Math.floor(S.lvl / 30) + 1, 'conta'); over(st, 'miss', p0.miss + Math.floor(LIM.runs * m) + co.n, 'conta');
+  over(st, 'aw', Math.max(p0.aw, ...S.inv.map(i => i.aw || 0)), 'conta'); over(st, 'evo', p0.evo + (Math.max(0, S.re - P.re) + 1) * 2 * Object.keys(D.SKILLS).length, 'conta'); over(st, 'miss', p0.miss + Math.floor(LIM.runs * m) + co.n, 'conta');
   const dK = Math.max(0, st.kills - p0.kills), dB = Math.max(0, st.bosses - p0.bosses), 
     // almas: as que já esperavam no save anterior viram sombra ou recompensa sem tempo novo; as novas dividem com as sombras o teto de bosses
     sN = many(P.souls), sS = many(S.souls), freed = {}; for (const b in sN) freed[b] = Math.max(0, sN[b] - (sS[b] || 0));
@@ -98,7 +98,7 @@ function limits(P, S, t, x, cut) {
   over(st, 'awake', p0.awake + Math.floor(bossN) + nFree, 'conta');
   const codex = Object.keys(S.codex).filter(k => S.codex[k] > (P.codex[k] || 0)); if (codex.reduce((s, k) => s + S.codex[k] - (P.codex[k] || 0), 0) > LIM.kills * m + co.kills + LIM.bosses * m + co.bosses.length) { cut('conta'); for (const k of codex) if (P.codex[k]) S.codex[k] = P.codex[k]; else delete S.codex[k]; }
 
-  // regiões: cada vitória tem um boss no chão e leva tempo. O senhor só aceita o desafio depois de oito (cinco na Ruína e na Origem).
+  // regiões: cada vitória tem um boss no chão e leva tempo. O senhor só aceita o desafio depois de CONQ_N vitórias.
   const P9 = S.re > P.re ? {} : P.portals; let rw = Math.floor(Math.min(LIM.regions * m + co.n, dB));
   for (let i = D.OUT; i <= D.END; i++) { const z = S.portals[i], a = P9[i], d = wins(z) - wins(a); if (d > rw) { cut('conta'); S.portals[i] = { ...z, c: (a?.c || 0) + rw, n: a?.n || 0 }; if (!wins(S.portals[i])) delete S.portals[i]; } rw -= clamp(d, 0, rw); }
   const conq = q => (S.portals[q]?.c || 0) >= D.CONQ_N(q);

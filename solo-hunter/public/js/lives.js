@@ -8,7 +8,7 @@ import * as T from './throne.js';
 import * as U from './ruintale.js';
 import { FILM } from './ruinfilm.js';
 import './lastfilm.js';
-import { mapArt, MAP4_P, MAP4_L } from './lastui.js';
+import { mapArt, MAP4_P, MAP4_L, potRow } from './lastui.js';
 import { sfx, buzz, music } from './audio.js';
 import { hunterBig } from './scenes.js';
 import { play } from './play.js';
@@ -87,7 +87,7 @@ function prize(b) {
 }
 actions.lordInfo = b => {
   const z = D.BOSSES[b], q = D.LORDS.indexOf(b), bio = b === 'guardiao' ? D.LIMIAR : b === 'ruina' ? D.RUI_LAST : Math.floor(D.BOSSES[b].t), W = prize(b), rule = D.RULES[bio];
-  sheet(`<div class="hero-land wkh">${cv(`land:${bio}`, '', 1)}<span class="wkb">${cv(`boss:${b}:-`, '', 1)}</span><h2>${z.n}</h2></div><p class="saying">“${z.say.find(Boolean)}”</p><p class="lead">${LORD_T[b] || (RUIN(b) ? 'Um general da Ruína. Tomou esta região quando a sua coroa quebrou.' : 'O senhor desta região. Quem vence fica com o domínio.')} A luta é um duelo em ${z.p3 ? 'três' : 'duas'} fases: só você e as suas sombras.</p>${rule ? `<p class="lead rul">${ic('warn')}<span><b>${rule.n}.</b> A regra da região continua valendo aqui dentro.</span></p>` : ''}<div class="box gold" style="margin:.8rem 0"><b>${W[0]}</b><p>${W[1]}</p></div>${lordSkill(b) ? lesson(lordSkill(b)) : ''}${btn('Enfrentar', 'lordGo', { v: b, c: 'red big', k: 'w100', i: 'sword' })}`);
+  sheet(`<div class="hero-land wkh">${cv(`land:${bio}`, '', 1)}<span class="wkb">${cv(`boss:${b}:-`, '', 1)}</span><h2>${z.n}</h2></div><p class="saying">“${z.say.find(Boolean)}”</p><p class="lead">${LORD_T[b] || (RUIN(b) ? 'Um general da Ruína. Tomou esta região quando a sua coroa quebrou.' : 'O senhor desta região. Quem vence fica com o domínio.')} A luta é um duelo em ${z.p3 ? 'três' : 'duas'} fases: só você e as suas sombras.</p>${rule ? `<p class="lead rul">${ic('warn')}<span><b>${rule.n}.</b> A regra da região continua valendo aqui dentro.</span></p>` : ''}<div class="box gold" style="margin:.8rem 0"><b>${W[0]}</b><p>${W[1]}</p></div>${lordSkill(b) ? lesson(lordSkill(b)) : ''}${potRow('lord')}${btn('Enfrentar', 'lordGo', { v: b, c: 'red big', k: 'w100', i: 'sword' })}`);
 };
 actions.lordGo = b => { const f = () => play.start({ mode: 'lord', tier: Math.min(D.END, Math.floor(D.BOSSES[b].t)), boss: b }); if (b === 'guardiao' && !seen('limiar')) tell('limiar', f); else f(); };
 const lordSkill = b => Object.keys(D.SKILLS).find(k => D.SKILLS[k].rg === D.OUT + D.LORDS.indexOf(b));

@@ -1900,7 +1900,7 @@ Por 8 s você luta como uma fera: ataca quase duas vezes mais rápido, bate mais
 Aprendiz|Apprentice
 Elite|Elite
 Monarca|Monarch
-Na luta|Equipped
+Na luta|In battle
 Usar as mais fortes|Use the strongest
 Você já leva as mais fortes|You already carry the strongest
 As três mais fortes estão com você|You now carry the three strongest
@@ -2390,7 +2390,7 @@ Trocar por {}|Swap for {}
 Vieram da vida passada. Seladas, elas crescem com o seu rank e acordam de vez na Origem.|They came from your past life. Sealed, they grow with your rank and fully awaken in the Origin.
 O que estiver no corpo agora vai junto, selado. Cresce com você e acorda de vez na Origem. Quer levar outra peça? Equipe antes.|What you're wearing now goes with you, sealed. It grows with you and fully awakens in the Origin. Want to bring another piece? Equip it first.
 O que atravessa com você|What crosses with you
-Você vive a quarta vida|You are living your fourth life
+Você vive a quarta vida|You are living the fourth life
 e o fim da Ruína|and the end of the Ruin
 e rank N|and rank N
 Os nove portais viram três|The nine gates become three
@@ -2616,4 +2616,598 @@ Sonho ruim|Bad Dream
 Quem morre explode em três sombras que caçam os outros. O boss também solta sombras quando apanha.|Whoever dies explodes into three shadows that hunt the others. Bosses also shed shadows when hit.
 As de mais dano entram primeiro. A aura só decide entre sombras de força parecida.|The ones with the most damage go in first. Auras only decide between shadows of similar strength.
 Suas sombras mais fortes estão na equipe|Your strongest shadows are on the team
+Convite Recusado|Declined Invitation
+Cidade Sem Portais|City Without Gates
+Luz de Poste|Streetlight
+Soco de Rua|Street Punch
+Quebra-Asfalto|Asphalt Breaker
+Estrada que Anda|The Walking Road
+A Estrada que Anda|The Walking Road
+Retrovisor|Rearview Mirror
+Última Milha|Last Mile
+Pena que Assina|The Signing Quill
+Arquivo dos Ranks|Archive of Ranks
+O Arquivo dos Ranks|The Archive of Ranks
+Punhos de Capa Dura|Hardcover Fists
+Glória|Glory
+Coliseu dos Ω|Coliseum of Ω
+O Coliseu dos Ω|The Coliseum of Ω
+Ovação|Ovation
+Punhos da Campeã|Champion's Fists
+Trono dos Juízes|Throne of the Judges
+O Trono dos Juízes|The Throne of the Judges
+Pódio|Podium
+O Último Rank|The Last Rank
+Último Rank|Last Rank
+O Número Um|Number One
+Faixas de Treino|Training Wraps
+Garras de Lobo|Wolf Claws
+Punhos em Brasa|Ember Fists
+Mãos do Trovão|Thunder Hands
+Dois Meteoros|Two Meteors
+Punhos da Última Guilda|Fists of the Last Guild
+Mãos de Vidro|Glass Hands
+Mãos do Rei|King's Hands
+Punhos de Lápide|Tombstone Fists
+Badalo Duplo|Twin Clappers
+Punhos de Estrela|Star Fists
+Sobretudo de Esquina|Street Corner Overcoat
+Couro de Estrada|Road Leather
+Couraça Encadernada|Bound Cuirass
+Armadura da Arena|Arena Armor
+Toga de Placas|Plated Toga
+Armadura da Lista|Armor of the List
+Bilhete de Ida|One-Way Ticket
+Hodômetro Parado|Stopped Odometer
+Carimbo do Arquivista|Archivist's Stamp
+Coroa de Louros|Laurel Crown
+O Número Zero|Number Zero
++40% de vida, +2 cargas de esquiva e +35% de dano|+40% health, +2 dodge charges and +35% damage
+Recarga 28% mais rápida e +45% de dano|28% faster cooldowns and +45% damage
++70% de dano, +35% de vida, regenera 1% por segundo e +1 carga de esquiva|+70% damage, +35% health, regenerates 1% per second and +1 dodge charge
+O Carteiro-Chefe|The Head Mail Carrier
+Nunca perdeu uma entrega|Never missed a delivery
+A Matilha de um Só|The Pack of One
+Fareja quem é forte|Sniffs out the strong
+O Recrutador|The Recruiter
+Você não respondeu ao convite|You did not answer the invitation
+O mais forte de cada mundo. É só isso que eu levo.|The strongest of each world. That is all I take.
+Ninguém nunca disse não duas vezes.|No one has ever said no twice.
+O Comboio|The Convoy
+Ninguém está dirigindo|No one is driving
+A Encruzilhada|The Crossroads
+Todas as setas apontam para ela|Every arrow points to it
+A Fome da Estrada|The Hunger of the Road
+A estrada é a língua dela|The road is its tongue
+Todos que você perdeu passaram por mim.|Everyone you lost passed through me.
+Anda mais um pouco. Já está quase na garganta.|Walk a little more. You are almost at the throat.
+A Estante Faminta|The Hungry Bookcase
+Guarda quem lê|It shelves its readers
+Rainha das Traças|Queen of the Moths
+Comeu o seu nome e gostou|Ate your name and liked it
+O Arquivista|The Archivist
+Escreveu cada letra, do E ao Ω|Wrote every letter, from E to Ω
+Rank E. Você chorou nesse dia. Está anotado.|Rank E. You cried that day. It is on record.
+Eu posso riscar você. É uma linha só.|I can cross you out. It takes a single line.
+Ignes, a Brasa|Ignes, the Ember
+A mais forte de um mundo em chamas|The strongest of a world in flames
+Torvald Meia-Lua|Torvald Half-Moon
+Venceu um mar inteiro sozinho|Beat a whole sea alone
+No mundo dela não sobrou quem desse um nome|No one was left in that world to give a name
+Rei Oséias|King Hosea
+Deixou um trono para lutar aqui|Left a throne to fight here
+A Campeã|The Champion
+Mil lutas. Nenhuma derrota|A thousand fights. No defeats
+Se eu perder, me mandam para casa. Eu esqueci onde fica.|If I lose, they send me home. I forgot where that is.
+Isso! Assim! Ninguém bate assim há cem anos!|Yes! Like that! No one has hit like that in a hundred years!
+Juiz de Pedra|Stone Judge
+Julga em silêncio|Judges in silence
+Juíza de Ferro|Iron Judge
+Nunca absolveu ninguém|Never acquitted anyone
+Contou todo mundo. Sobrou ele|Counted everyone. Only he was left
+Eu inventei os ranks para achar alguém do meu tamanho.|I invented the ranks to find someone my size.
+Não vai embora. Ninguém nunca chegou até aqui.|Do not leave. No one has ever made it this far.
+Se você ganhar, eu fico em segundo. Segundo é alguém, não é?|If you win, I come second. Second is someone, isn't it?
+Mão do Colosso|Hand of the Colossus
+O da Fila|The One in Line
+Carteiro Cinza|Gray Mail Carrier
+Cão de Busca|Search Hound
+Semáforo Andante|Walking Traffic Light
+Caroneiro|Hitchhiker
+Pneu Vivo|Living Tire
+Placa que Mente|Lying Sign
+Pedágio Vivo|Living Tollbooth
+Traça de Papel|Paper Moth
+Ficha Viva|Living File
+Escrivão|Clerk
+Carimbo Ambulante|Walking Stamp
+Gladiador Emprestado|Borrowed Gladiator
+Leão de Bronze|Bronze Lion
+Apostador|Gambler
+Elefante de Guerra|War Elephant
+Número Solto|Loose Number
+Togado sem Rosto|Faceless Robe
+Guarda do Placar|Scoreboard Guard
+Pedestal Vazio|Empty Pedestal
+Marca da Caçada|Mark of the Hunt
+Salta e explode|Leaps and explodes
+Você salta na melhor presa e deixa um número nela. Meio segundo depois, o número explode.|You leap at the best prey and leave a number on it. Half a second later, the number explodes.
+Página Arrancada|Torn Page
+Dobra o chão|Folds the ground
+O chão vira papel. A página se levanta com os inimigos em cima e se fecha.|The ground turns to paper. The page rises with the enemies on it and closes.
+O número 1 cai do céu, do tamanho de uma torre, e o chão abre em volta dele.|The number 1 falls from the sky, tall as a tower, and the ground splits around it.
+Entrega Urgente|Urgent Delivery
+A Rua Inteira Late|The Whole Street Barks
+Proposta Irrecusável|An Offer You Can't Refuse
+Sem Freio na Descida|No Brakes Downhill
+Vire à Esquerda|Turn Left
+Engarrafamento|Traffic Jam
+Mil Páginas|A Thousand Pages
+Buraco no Papel|Hole in the Paper
+Linha Riscada|Crossed-Out Line
+Mundo em Chamas|World in Flames
+Mar Vencido|Beaten Sea
+Sem Nome, Sem Som|No Name, No Sound
+Decreto do Exilado|The Exile's Decree
+Aplausos|Applause
+Martelo do Tribunal|Court Hammer
+Culpado|Guilty
+Primeiro da Fila|First in Line
+O Último Rank: a história continua para quem venceu a Origem. São cinco lugares com inimigos, senhores, armas, armaduras e relíquias próprios, e duas cenas animadas.|The Last Rank: the story goes on for those who beat the Origin. Five places, each with its own enemies, lords, weapons, armor and relics, plus two animated scenes.
+Caçada: o boss foge ferido e você segue o rastro por três arenas. Fuga: o chão anda e algo enorme vem atrás. Expedição: você escolhe a próxima sala entre luta, tesouro, risco e descanso. Os três aparecem desde os primeiros ranks, pagam mais e contam para subir.|Hunt: the wounded boss flees and you follow its trail through three arenas. Escape: the ground moves and something huge comes after you. Expedition: you pick the next room among fight, treasure, risk and rest. All three show up from the first ranks, pay more and count toward ranking up.
+No capítulo novo também tem Coliseu, com duelos diante da plateia, e Colosso, um boss gigante que se quebra por partes.|The new chapter also has the Coliseum, with duels before a crowd, and the Colossus, a giant boss you break piece by piece.
+Despertar: abra a ficha de uma arma e leve ela por cinco formas. A partir da terceira, o golpe que fecha a sequência solta mais um corte. Trocou de arma? Dá para passar o despertar.|Awakening: open a weapon's sheet and take it through five forms. From the third on, the hit that ends the combo releases one more slash. Switched weapons? You can pass the awakening on.
+Manoplas: socos rápidos, de perto, com as duas mãos. Há 12 delas, do rank E ao Último Rank.|Gauntlets: fast, close punches with both hands. There are 12 of them, from rank E to the Last Rank.
+Evolução de habilidades: no nível 10, 30 pontos abrem um de dois caminhos. Ela muda de efeito e de aparência, e você pode trocar de caminho quando quiser depois de abrir os dois.|Skill evolution: at level 10, 30 points open one of two paths. The skill changes effect and look, and you can switch paths any time once both are open.
+Três habilidades novas, traje, manto, presença, tema de arma, títulos e conquistas do capítulo.|Three new skills, an outfit, mantle, presence, weapon theme, titles and achievements for the chapter.
+Aura de poder: a partir do nível 300 ela cresce a cada 25 níveis.|Power aura: from level 300 on, it grows every 25 levels.
+Recarga das habilidades: rápidas voltam em 4 a 7 segundos, médias em 9 a 13, supremas em no máximo 20. Há habilidades fortes nos três ritmos.|Skill cooldowns: quick ones return in 4 to 7 seconds, medium in 9 to 13, supreme in 20 at most. There are strong skills at all three paces.
+Poções: a que você compra fica guardada. Ligue a que quiser antes da luta. Ela aparece durante a luta e no resultado, com os usos que faltam. As suas de antes continuam valendo.|Potions: the ones you buy are stored. Turn on the one you want before the fight. It shows during the fight and in the results, with the uses left. The ones you already had still work.
+Os pontos de habilidade ficam sempre à vista, com o melhor lugar para usar cada um.|Skill points are always in sight, with the best place to use each one.
+Os lugares mais demorados pedem menos vitórias para abrir o desafio.|The longest places need fewer wins to open the challenge.
+As notas guardam as dez últimas atualizações.|The notes keep the last ten updates.
+As peças dos ranks mais altos ganharam moldura própria.|Gear from the highest ranks has its own frame.
+A bolinha em Habilidades acendia sem ter nada para fazer.|The dot on Skills lit up with nothing to do.
+Bosses ficavam todos brancos quando levavam muitos golpes seguidos.|Bosses turned fully white when taking many hits in a row.
+Você fechou a última porta. Alguém bateu do outro lado.|You closed the last door. Someone knocked from the other side.
+Cinco lugares novos|Five new places
+Quem inventou os ranks leva embora o caçador mais forte de cada mundo. Agora é a sua vez. Nível até 400, e ninguém perde nada.|Whoever invented the ranks takes away the strongest hunter of each world. Now it is your turn. Level up to 400, and no one loses anything.
+Cada luta, um jeito|Every fight, its own way
+Persiga o boss ferido, corra do que vem atrás, escolha a próxima porta. Já a partir dos primeiros portais.|Chase the wounded boss, run from what follows, pick the next door. Right from the first gates.
+Armas que despertam|Weapons that awaken
+A arma de que você gosta passa por cinco formas. Cada uma mais bonita, com um poder a mais.|The weapon you love goes through five forms. Each one more beautiful, with one more power.
+Habilidades que evoluem|Skills that evolve
+Recargas refeitas: forte não quer mais dizer lenta. No nível 10, escolha um de dois caminhos.|Reworked cooldowns: strong no longer means slow. At level 10, pick one of two paths.
+O seu poder aparece|Your power shows
+Do nível 300 ao 400 a aura cresce no seu corpo, na luta e nos menus.|From level 300 to 400 the aura grows on your body, in fights and in menus.
+Tudo mais claro|Everything clearer
+Poções guardadas e à vista, pontos de habilidade sempre na tela, bolinha só quando há algo a fazer.|Potions stored and in sight, skill points always on screen, a dot only when there is something to do.
+Um capítulo inteiro|A whole chapter
+Cinco lugares e um final|Five places and an ending
+30 missões|30 missions
+Cinco jeitos de lutar|Five ways to fight
+Um tipo de arma novo|A new weapon type
+Sem renascer de novo|Without a new rebirth
+Página anterior|Previous page
+Próxima página|Next page
+4 a 7 s|4 to 7 s
+9 a 13 s|9 to 13 s
+até 20 s|up to 20 s
+Passar o despertar?|Pass the awakening?
+Passar o despertar|Pass the awakening
+{} volta à forma comum. {} fica com as {} formas.|{} returns to its common form. {} gets the {} forms.
+Passar|Pass
+Próxima forma|Next form
+{} despertou|{} awakened
+Poção de {} ligada para a próxima partida|{} potion on for the next match
+Guardada na prateleira|Stored on the shelf
+Ele fugiu|It fled
+Siga o rastro|Follow the trail
+Fogueira|Campfire
+Metade da vida de volta|Half your health back
+entrou na briga|joined the fight
+Presa abatida|Prey down
+Você escapou|You escaped
+Expedição completa|Expedition complete
+Campeão da arena|Arena champion
+O colosso caiu|The colossus fell
+A caçada começa|The hunt begins
+Ele parou aqui|It stopped here
+Encurralado|Cornered
+Machuque e siga o rastro|Wound it and follow the trail
+Não deixe descansar|Don't let it rest
+Agora ele não foge mais|Now it can't flee anymore
+Vire e lute|Turn and fight
+Acabou a estrada|The road is over
+Corra!|Run!
+Trecho {} de {}|Stretch {} of {}
+Covil|Lair
+Duelo final|Final duel
+Duelo {}|Duel {}
+Dois contra você|Two against you
+Abra caminho|Clear the way
+Ele está acordando|It is waking up
+Quem abriu a sala escolhe o caminho|Whoever opened the room picks the path
+você está ferido|you are wounded
+Para onde agora?|Where to now?
+Sala {} de {}|Room {} of {}
+Sem rank|No rank
+Sem Rank|Rankless
+Restam {} usos|{} uses left
+Resta 1 uso|1 use left
+Acabou|Used up
+Alguém está batendo|Someone is knocking
+Nível {}: alguma coisa se mexe atrás da porta|Level {}: something moves behind the door
+A porta ficou aberta. Cace à vontade|The door stayed open. Hunt at will
+Foi ele quem bateu na sua porta. Leva o mais forte de cada mundo, e nunca voltou de mãos vazias.|The one who knocked on your door. Takes the strongest of each world, and never came back empty-handed.
+A estrada inteira cabe na boca dela. Quem anda por aqui já está sendo engolido.|The whole road fits in its mouth. Whoever walks here is already being swallowed.
+Escreveu a ficha de todo caçador que já existiu. Sabe de cor tudo que você errou.|Wrote the file of every hunter who ever lived. Knows all your mistakes by heart.
+Mil lutas, nenhuma derrota. Está aqui há tanto tempo que esqueceu o próprio mundo.|A thousand fights, no defeats. Here for so long that home was forgotten.
+O primeiro caçador que existiu. Inventou os ranks para achar alguém do tamanho dele.|The first hunter who ever lived. Invented the ranks to find someone his size.
+Depois dele não sobra nenhum rank|After him there are no ranks left
+O Número Um vira sua sombra. Você ganha {} e o título {}.|Number One becomes your shadow. You get {} and the title {}.
+A vitória abre {}|Winning opens {}
+Mais gente volta para a sua Base · sombras até o nível {} · equipamentos novos na forja|More people return to your Base · shadows up to level {} · new gear in the forge
+Era a caneta que escrevia a lista. Agora só risca.|It was the pen that wrote the list. Now it only crosses out.
+Ninguém mais pode medir você. O Número Um agora anda ao seu lado, e está aprendendo a ser o segundo.|No one can measure you anymore. Number One now walks by your side, learning to be second.
+O caminho está aberto. Mais gente que foi levada chegou à sua Base.|The way is open. More of the people who were taken have reached your Base.
+Ainda trancado|Still locked
+Depois de {}|After {}
+Deixar bater|Let them knock
+Abrir|Open
+A última porta está fechada desde a Origem. E tem alguém do outro lado dela.|The last door has been closed since the Origin. And there is someone on the other side.
+Um capítulo novo começa aqui|A new chapter starts here
+Cinco lugares, cada um jogado de um jeito. O nível vai até {}. Você não perde nada: nível, armas e sombras vão junto.|Five places, each played its own way. Levels go up to {}. You lose nothing: level, weapons and shadows come along.
+Chegue ao rank A|Reach rank A
+Renasça uma vez|Be reborn once
+Renasça duas vezes|Be reborn twice
+Renasça três vezes|Be reborn three times
+Entre na Cidade Sem Portais|Enter the City Without Gates
+Você já guardou o máximo desta poção|You already store the most of this potion
+Apague a lista|Erase the list
+· {} cargas|· {} charges
+{} cargas|{} charges
+Dá para subir de nível|You can level up
+{} das que você usa ainda sobem|{} of the ones you use can still level up
+{} ainda sobe|{} can still level up
+{}. Cada ponto vale um nível.|{}. Each point is one level.
+{} pode evoluir|{} can evolve
+Toque nela e escolha um dos dois caminhos. Custa {} pontos.|Tap it and pick one of the two paths. Costs {} points.
+Nenhum ponto agora|No points right now
+Você ganha 1 ponto a cada nível do caçador.|You earn 1 point per hunter level.
+Faltam {} para evoluir|{} to go to evolve
+As que você usa estão no nível máximo. Com {} pontos, uma delas muda de forma.|The ones you use are at max level. With {} points, one of them changes form.
+As que você usa já evoluíram. Os pontos ficam guardados para as outras.|The ones you use have already evolved. The points stay stored for the others.
+Força é o dano que ela rende numa luta, já contando a recarga. Rápidas voltam em poucos segundos; supremas batem forte de uma vez. Ao trocar, o nível vai junto.|Strength is the damage it deals in a fight, cooldown included. Quick ones return in a few seconds; supreme ones hit hard at once. When you swap, the level goes along.
+você tem {} {}|you have {} {}
+você tem {} pontos|you have {} points
+você tem {} ponto|you have {} point
+abre no nível {}|opens at level {}
+Tocar para usar|Tap to use
+Evolução|Evolution
+Voltou à forma comum|Back to the common form
+Seguir o caminho {}?|Follow the {} path?
+Custa {} pontos. O outro caminho continua lá: quando tiver mais pontos, dá para comprar os dois e trocar de graça.|Costs {} points. The other path stays there: with more points you can buy both and switch for free.
+· já está com você|· already with you
+· {} tem {}|· {} has {}
+Paga {}% a mais.|Pays {}% more.
+Conta igual para subir.|Counts the same toward ranking up.
+Sem luz|No light
+Vento de papel|Paper wind
+Um rival aparece|A rival shows up
+Missão fechada|Locked mission
+Centelha|Spark
+O fio da arma acende|The weapon's edge lights up
+Guarda Aberta|Open Guard
+A guarda se abre em asas|The guard opens into wings
+Segundo Corte|Second Slash
+O golpe que fecha a sequência solta mais um corte|The hit that ends the combo releases one more slash
+Órbita|Orbit
+Cristais giram em volta, e o segundo corte dói mais|Crystals circle around, and the second slash hurts more
+Forma Verdadeira|True Form
+De tempos em tempos a forma verdadeira cai em cima do inimigo|Every so often the true form falls on the enemy
+Despertar|Awaken
+A arma chegou à forma verdadeira|The weapon reached its true form
+Próxima forma: {}|Next form: {}
+Forma final|Final form
+Ainda adormecida|Still asleep
+Despertar {}|Awaken {}
+Passar {}|Pass {}
+{} volta ao normal, e esta fica com as {} formas. Custa menos da metade.|{} goes back to normal, and this one gets the {} forms. Costs less than half.
+ligada · {}|on · {}
+Poções nesta partida|Potions in this match
+Mais cash por inimigo e por vitória|More cash per enemy and per win
+Mais EXP: sobe de nível mais rápido|More EXP: level up faster
+Mais dano seu na luta inteira|More damage from you all fight long
+{} guardados|{} stored
+Nenhuma guardada|None stored
+Ligada|On
+Ligar|Turn on
+Poção comprada fica guardada. Ligue a que quiser: ela vale até acabar, e cada partida gasta um uso. Castelo e Abismo gastam mais um a cada 10 andares.|Bought potions are stored. Turn on the one you want: it works until it runs out, and each match takes one use. Castle and Abyss take one more every 10 floors.
+Caçada|Hunt
+Fuga|Escape
+Expedição|Expedition
+Coliseu|Coliseum
+Colosso|Colossus
+Rápida|Quick
+Média|Medium
+Suprema|Supreme
+Ela persegue|It chases
+Ela dobra|It doubles
+Você fechou a última porta. Parecia o fim.|You closed the last door. It felt like the end.
+Primeiro, a sua letra sumiu.|First, your letter vanished.
+Depois, alguém bateu. Do lado de lá.|Then, someone knocked. From the other side.
+“O mais forte deste mundo é você. Vim te levar.”|“You are the strongest of this world. I came to take you.”
+Você não foi levado.|You were not taken.
+Você foi atrás.|You went after them.
+Sem rank, ele foi o único que ninguém conseguiu contar.|Without a rank, the only one no one could count.
+A lista tinha um nome para cada mundo.|The list had one name for each world.
+Não tem mais.|Not anymore.
+E todos os que foram levados voltaram para casa.|And everyone who was taken went back home.
+Nenhum rank. Nenhuma ordem.|No ranks. No order.
+Só caçadores em volta do fogo.|Just hunters around the fire.
+Ondas de inimigos e um boss no fim.|Waves of enemies and a boss at the end.
+Lute até o fim|Fight to the end
+O boss foge ferido. Siga o rastro por três lugares e encurrale ele.|The boss flees wounded. Follow the trail through three places and corner it.
+Persiga o boss|Chase the boss
+O chão anda e o boss vem atrás. Corra, passe pelas brechas e vire para lutar no fim.|The ground moves and the boss follows. Run, slip through the gaps and turn to fight at the end.
+Corra sem parar|Run without stopping
+Cinco salas. A cada uma você escolhe a próxima: luta, tesouro, risco ou descanso.|Five rooms. At each one you pick the next: fight, treasure, risk or rest.
+Escolha o caminho|Pick the path
+Três duelos seguidos na frente da plateia. Lute bonito e ela joga presentes.|Three duels in a row before the crowd. Fight in style and they throw gifts.
+Duelos|Duels
+Grande demais para cair de uma vez. Quebre as mãos e acerte o peito quando ele abrir.|Too big to fall at once. Break the hands and hit the chest when it opens.
+Quebre por partes|Break it piece by piece
+Emboscada|Ambush
+Luta comum. Ganha uma bênção.|Common fight. Earns a blessing.
+Guarda de elite|Elite guard
+Poucos e fortes. A bênção vem rara.|Few and strong. The blessing comes rare.
+Sala do tesouro|Treasure room
+Quebre os baús antes do tempo acabar. Sem bênção.|Break the chests before time runs out. No blessing.
+Pacto|Pact
+Os inimigos ficam 15% mais fortes até o fim. O saque sobe 30%.|Enemies get 15% stronger until the end. Loot goes up 30%.
+Recupera metade da vida. Sem luta e sem bênção.|Restores half your health. No fight and no blessing.
+Selo aberto|Open seal
+Segure o círculo enquanto eles não param de chegar.|Hold the circle while they keep coming.
+Sala sem luz|Lightless room
+Você só enxerga em volta de si. O saque sobe 15%.|You only see around yourself. Loot goes up 15%.
+O boss.|The boss.
+Ele fugiu ferido. Corra até a marca|It fled wounded. Run to the mark
+Faltam|Left:
+Plateia|Crowd
+Eles estão de pé!|They are on their feet!
+Esquive no tempo certo para animar|Dodge at the right time to thrill them
+Quebre os baús|Break the chests
+Segure o círculo|Hold the circle
+Tire os inimigos de dentro|Clear the enemies out
+Fique dentro até fechar|Stay inside until it closes
+Respire|Breathe
+O peito abriu!|The chest opened!
+Bata nele agora|Hit it now
+Quebre as mãos|Break the hands
+O corpo dele não sente nada|Its body feels nothing
+VOCÊ|YOU
+Fugiu!|Fled!
+A plateia vai à loucura!|The crowd goes wild!
+Furacão|Hurricane
+O giro volta sozinho logo depois, com 60% da força.|The spin repeats by itself right after, at 60% strength.
+Corte Sedento|Thirsty Cut
+Dói 20% mais e cada inimigo cortado cura você.|Hurts 20% more and each enemy cut heals you.
+Sem Freio|No Brakes
+Ganha mais uma carga.|Gains one more charge.
+Ponta Cruel|Cruel Point
+45% a mais de chance de crítico, e dói mais em boss.|45% more crit chance, and hurts bosses more.
+Lâminas 40% mais fortes, e ainda piores para grupos.|Blades 40% stronger, and even worse for groups.
+Lâminas Famintas|Hungry Blades
+Cada abate devolve 1,2 segundo da recarga.|Each kill gives back 1.2 seconds of cooldown.
+Zero Absoluto|Absolute Zero
+O gelo alcança 25% mais longe e dói 25% mais.|The ice reaches 25% farther and hurts 25% more.
+Quebra-gelo|Icebreaker
+Dói 60% mais em boss.|Hurts bosses 60% more.
+Meio-dia|High Noon
+Quem é pego pega fogo.|Whoever is caught burns.
+Santuário|Sanctuary
+Ao usar, cura 12% da vida e dá um escudo.|On use, heals 12% of your health and gives a shield.
+Olho do Furacão|Eye of the Storm
+Raios 40% mais fortes.|Lightning 40% stronger.
+Para-raios|Lightning Rod
+Cada uso enche 14% do golpe final.|Each use fills 14% of the final blow.
+Arsenal|Arsenal
+Uma segunda chuva cai em seguida, com 45% da força.|A second rain falls right after, at 45% strength.
+Execução|Execution
+Quase o dobro de dano em quem está com pouca vida.|Almost double damage to anyone low on health.
+Reflexo|Reflex
+Volta 30% mais cedo.|Returns 30% sooner.
+O troco dói 40% mais, e a postura deixa um escudo.|The counter hurts 40% more, and the stance leaves a shield.
+Mil Passos|A Thousand Steps
+Sangue Frio|Cold Blood
+Cada abate devolve 3 segundos da recarga.|Each kill gives back 3 seconds of cooldown.
+Supermassivo|Supermassive
+Puxa de 30% mais longe e esmaga 20% mais.|Pulls from 30% farther and crushes 20% harder.
+Fome Rápida|Quick Hunger
+Volta 28% mais cedo.|Returns 28% sooner.
+Reflexos Fiéis|Faithful Reflections
+Os clones batem 40% mais forte.|The clones hit 40% harder.
+Ecos Próximos|Close Echoes
+Sem Controle|Out of Control
+O frenesi bate 25% mais forte.|The frenzy hits 25% harder.
+Cabeça Fria|Cool Head
+Ao entrar, adianta 4 segundos das outras habilidades.|On entering, takes 4 seconds off your other skills.
+Duas Cabeças|Two Heads
+Um segundo dragão passa logo atrás, com metade da força.|A second dragon follows right behind, at half strength.
+Fogo Antigo|Ancient Fire
+Quem ele toca continua queimando.|Whoever it touches keeps burning.
+Três Almas|Three Souls
+Alma Gêmea|Soulmate
+Dói 20% mais e cada troca cura 6% da vida.|Hurts 20% more and each swap heals 6% of your health.
+O dobro de dano em quem está com pouca vida.|Double damage to anyone low on health.
+Contrato Curto|Short Contract
+Ressaca|Undertow
+Outra onda vem atrás, com metade da força.|Another wave follows, at half strength.
+Água Viva|Living Water
+Dói 20% mais e cura 10% da vida.|Hurts 20% more and heals 10% of your health.
+Segundo Roubado|Stolen Second
+Adianta 6 segundos das outras habilidades.|Takes 6 seconds off your other skills.
+Ponteiro Quebrado|Broken Hand
+O relógio quebra 40% mais forte.|The clock shatters 40% harder.
+Dói 40% mais em boss.|Hurts bosses 40% more.
+Ordem Imediata|Immediate Order
+Fome da Terra|Hunger of the Earth
+Cada abate devolve 1,5 segundo da recarga.|Each kill gives back 1.5 seconds of cooldown.
+Cova Funda|Deep Grave
+O buraco é 30% maior e aperta 20% mais.|The hole is 30% wider and squeezes 20% harder.
+Âncora Reserva|Spare Anchor
+Ferro em Brasa|Red-Hot Iron
+As correntes queimam quem arrastam.|The chains burn whoever they drag.
+Queda Total|Total Collapse
+Os pedaços do céu batem 40% mais.|The pieces of sky hit 40% harder.
+Céu Instável|Unstable Sky
+Primavera|Spring
+Ao usar, cura 15% da vida e dá um escudo.|On use, heals 15% of your health and gives a shield.
+Mata Fechada|Dense Woods
+As raízes vão mais longe e doem 30% mais.|The roots reach farther and hurt 30% more.
+Aurora Dupla|Double Aurora
+Um segundo corte sai em seguida, com metade da força.|A second slash comes right after, at half strength.
+Luz que Fica|Lingering Light
+Quem ela toca queima, e as outras voltam 2 segundos antes.|Whoever it touches burns, and the others return 2 seconds sooner.
+Rastro|Trail
+Cada abate devolve 2,5 segundos da recarga.|Each kill gives back 2.5 seconds of cooldown.
+Presa Única|Single Prey
+Dói 45% mais em boss.|Hurts bosses 45% more.
+Livro Inteiro|The Whole Book
+Outra página cai em seguida, com metade da força.|Another page falls right after, at half strength.
+Primeiro Lugar|First Place
+Dói 35% mais em boss.|Hurts bosses 35% more.
+Sem Fila|No Line
+Quem é que bateu?|Who knocked?
+Vença o Recrutador|Beat the Recruiter
+Recusou a Vaga|Turned Down the Job
+Três perguntas na mesa|Three questions on the table
+Chegue ao Coliseu dos Ω|Reach the Coliseum of Ω
+Campeão deste Mundo|Champion of This World
+Ninguém mais mede você|No one measures you anymore
+Vença o Número Um|Beat Number One
+Ela abriu os olhos|It opened its eyes
+Desperte uma arma|Awaken a weapon
+Despertador|Awakener
+A forma verdadeira|The true form
+Leve uma arma até a quinta forma|Take a weapon to its fifth form
+Forjado Junto|Forged Together
+Do meu jeito|My way
+Evolua uma habilidade|Evolve a skill
+Escola própria|A school of your own
+Evolua 6 habilidades|Evolve 6 skills
+Mestre de Estilo|Style Master
+Não era só um portal|It wasn't just a gate
+Vença 10 Caçadas, Fugas ou Expedições|Win 10 Hunts, Escapes or Expeditions
+Aventureiro|Adventurer
+Mapa sem canto escuro|A map with no dark corners
+Vença 80 Caçadas, Fugas ou Expedições|Win 80 Hunts, Escapes or Expeditions
+Desbravador|Trailblazer
+Manoplas|Gauntlets
+Manopla|Gauntlets
+Dois punhos, socos sem parar|Two fists, nonstop punches
+Manto dos Nomes|Mantle of Names
+Rank riscado|Crossed-out rank
+Relógio dos ranks|Clock of ranks
+O primeiro convite|The first invitation
+Uma carta chegou com o seu nome. Quem entregou ainda está na rua.|A letter came with your name. Whoever delivered it is still out there.
+Apagão|Blackout
+Cortaram a luz do bairro inteiro. Alguma coisa fareja no escuro.|The whole block lost power. Something is sniffing in the dark.
+Último ônibus|Last bus
+A avenida começou a andar. O que vem atrás não para no ponto.|The avenue started moving. What comes behind doesn't make stops.
+Por cima dos telhados|Over the rooftops
+Ela pula de prédio em prédio. Você também.|It leaps from roof to roof. So do you.
+O prédio sem saída|The building with no exit
+Cinco andares, e em cada porta alguém que foi levado.|Five floors, and behind each door someone who was taken.
+A lista de nomes|The list of names
+Os dois sabem quem mandou as cartas. Pegue os dois.|Both know who sent the letters. Get them both.
+Pé na estrada|On the road
+Aqui, quem para é engolido.|Here, whoever stops gets swallowed.
+Posto abandonado|Abandoned gas station
+Uma parada, luz acesa e ninguém no caixa.|A stop, lights on and no one at the register.
+Carona errada|Wrong ride
+Um caminhão sem motorista levou gente demais. Alcance ele.|A driverless truck took too many people. Catch it.
+Quilômetro zero|Mile zero
+A placa diz que falta pouco. A placa mente.|The sign says you are almost there. The sign lies.
+Cidades de beira|Roadside towns
+Cinco paradas. Em cada uma, uma história de quem ficou.|Five stops. At each one, a story of someone who stayed.
+A garganta|The throat
+A estrada ficou macia. E morna.|The road went soft. And warm.
+Setor E|Section E
+A sua ficha começa aqui. Procure onde ela termina.|Your file starts here. Find where it ends.
+As páginas se viram sozinhas. Não fique na dobra.|The pages turn by themselves. Stay out of the fold.
+Setor S|Section S
+As fichas daqui têm sangue na borda.|The files here have blood on the edges.
+Página roubada|Stolen page
+Uma estante saiu correndo com a sua página na boca.|A bookcase ran off with your page in its mouth.
+O Juiz arquivado|The filed Judge
+Guardaram um deles entre duas prateleiras. Ele acordou.|They kept one between two shelves. It woke up.
+Setor Ω|Section Ω
+Só tem uma ficha. A letra é a sua.|There is only one file. The handwriting is yours.
+Portão dos novatos|Rookies' gate
+Quatro campeões, quatro mundos. Todos trazidos à força.|Four champions, four worlds. All brought by force.
+Jaula aberta|Open cage
+A plateia pediu bicho. Soltaram todos.|The crowd asked for beasts. They let them all out.
+Aposta alta|High stakes
+Alguém apostou contra você. Muita gente, na verdade.|Someone bet against you. Many people, actually.
+O prêmio do dia|Prize of the day
+Hoje o adversário não coube no portão.|Today the opponent didn't fit through the gate.
+Por baixo da areia|Under the sand
+Os corredores onde guardam quem perdeu.|The halls where they keep those who lost.
+Semifinal|Semifinal
+Eles não querem mais lutar. Os Juízes não perguntaram.|They don't want to fight anymore. The Judges didn't ask.
+Primeiro juiz|First judge
+A escada é feita de placas com nomes riscados.|The stairs are made of plaques with crossed-out names.
+A escada cai|The falling stairs
+Os degraus estão sumindo. Suba.|The steps are vanishing. Climb.
+Os quatro de novo|The four again
+Os campeões voltaram. Sem coleira, e do seu lado ou contra você.|The champions are back. Without a leash, with you or against you.
+Sala dos riscados|Room of the crossed-out
+Aqui ficam os que ninguém contou.|Here are the ones no one counted.
+Segunda juíza|Second judge
+Ela dá a sentença antes de ouvir.|She gives the sentence before listening.
+O placar|The scoreboard
+Falta um nome em cima do seu.|There is one name left above yours.
+Sem Convite|Uninvited
+Fim da Estrada|End of the Road
+Fora de Catálogo|Out of Print
+Campeã de Tudo|Champion of Everything
+Sem Juiz|No Judge
+Alguém bateu|Someone knocked
+“Você podia só ter aceitado”, diz o Recrutador, juntando os papéis.|“You could have just said yes”, says the Recruiter, gathering the papers.
+Na pasta dele há milhares de fichas. Um mundo em cada uma.|In that folder there are thousands of files. One world in each.
+Todos os carimbos apontam para a mesma estrada.|Every stamp points to the same road.
+Ela já está andando quando você chega.|It is already moving when you arrive.
+A estrada termina numa porta de biblioteca.|The road ends at a library door.
+Aqui guardam todo caçador que já existiu, em ordem de letra.|Here they keep every hunter who ever lived, in order of letter.
+A gaveta do E tem a sua foto. Você era tão pequeno.|The E drawer has your picture. You were so small.
+E alguém está escrevendo a sua página agora.|And someone is writing your page right now.
+“Eu só anoto”, diz o Arquivista. “Quem decide assiste.”|“I only take notes”, says the Archivist. “The ones who decide just watch.”
+Debaixo do Arquivo há aplausos.|Beneath the Archive there is applause.
+Os mais fortes de cada mundo lutam lá, todo dia, até esquecerem por quê.|The strongest of each world fight there, every day, until they forget why.
+O portão abre. O seu nome já está no placar.|The gate opens. Your name is already on the board.
+A Campeã larga a espada. “Me lembrei. Tinha um rio perto de casa.”|The Champion drops the sword. “I remember now. There was a river near home.”
+A plateia fica em silêncio pela primeira vez.|The crowd goes silent for the first time.
+Lá em cima, três cadeiras. Duas ocupadas.|Up there, three chairs. Two are taken.
+Na do meio, alguém conta em voz alta. Só sabe um número.|In the middle one, someone counts out loud. They only know one number.
+O fim da lista|The end of the list
+posto 100|post 100
+posto {}|post {}
+Ninguém|No One
+{} de essência viram {} {}, divididos onde rendem mais dano.|{} essence becomes {} {}, split where they deal the most damage.
+Três iguais também podem ser fundidas.|Three of the same can also be fused.
+Sem prova: você sobe na hora|No exam: you rank up right away
+{} de {} vitórias|{} of {} wins
+PAGUE|PAY UP
+EXTINTO|EXTINCT
+LEVADOS|TAKEN
+CASA|HOME
+FIM|THE END
+VOLTE|GO BACK
+AQUI|HERE
+ABERTO|OPEN
+FILA|LINE
+SENHA|TICKET
+LISTA|LIST
 `;

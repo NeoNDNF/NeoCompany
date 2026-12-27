@@ -1,8 +1,9 @@
 // Cenários do Último Rank: cidade sem portais, estrada que anda, arquivo, coliseu e trono dos juízes. Mesmas quatro peças de lands.js.
 import { S, P, mix, dark, lite, alpha, glow, INK } from './sprites.js';
 import { F, L, el, at, lum, twin } from './ruinlands.js';
+import { t as say } from './i18n.js';
 const TAU = Math.PI * 2, { sin, cos, PI, abs, max, min, floor } = Math, n = v => v.toFixed(1);
-const txt = (c, s, x, y, h, col, font = 'Georgia,serif') => { c.font = `800 ${h}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); };
+const txt = (c, s, x, y, h, col, font = 'Georgia,serif') => { s = say(s); c.font = `800 ${h}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); };
 const neon = (c, d, col, w = 2) => { L(c, d, alpha(col, 0.3), w * 3.4); L(c, d, col, w); L(c, d, lite(col, 0.75), w * 0.4); };
 const BOOK = ['#8a2a34', '#2f5a7a', '#3a6a48', '#c8923a', '#5a3a78', '#a8563a', '#d8c8a0'];
 // fileira de livros de x0 a x1, em pé sobre y
