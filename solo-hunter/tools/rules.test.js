@@ -216,3 +216,6 @@ test('despertar: abre com a história, custa caro, dá força e passa para outra
   const S = rich(), w = R.gain(S, R.makeItem('ferro')), o = R.gain(S, R.makeItem('espectral')); S.cash = 1e15; S.ess = 1e12; S.rank = 3; assert.equal(R.rouse(S, w.id), false); S.rank = 8; const p = R.itemPow(w); assert.ok(R.rouse(S, w.id)); assert.ok(R.itemPow(w) >= Math.floor(p * 1.08)); assert.equal(R.rouse(S, w.id), false); S.re = 3; for (let i = 0; i < 3; i++) assert.ok(R.rouse(S, w.id)); assert.equal(R.rouse(S, w.id), false); S.rank = 22; assert.ok(R.rouse(S, w.id)); assert.equal(w.aw, 5); assert.equal(R.itemLook(w), 500); assert.ok(R.passAw(S, w.id, o.id)); assert.deepEqual([w.aw, o.aw], [undefined, 5]); assert.equal(R.passAw(S, w.id, o.id), false);
   R.equip(S, o.id); assert.equal(R.derive(S).aw, 5); assert.equal(R.cleanSave(JSON.parse(JSON.stringify({ ...S, lvl: 400 })), 'x').inv.find(i => i.id === o.id).aw, 5);
 });
+test('o texto de cada relíquia diz os mesmos números do efeito', () => {
+  for (const k in D.ITEMS) { const i = D.ITEMS[k]; if (i.t === 'r') for (const f in i.fx) if (f !== 'boon') assert.ok(i.desc.includes(String(i.fx[f]).replace('.', ',')), `${k}: ${f} ${i.fx[f]}`); }
+});
