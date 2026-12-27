@@ -3,6 +3,35 @@
 // Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
 export const NEWS = [
   {
+    v: '7.0.0', d: '27/12/2026', t: 'O Último Rank', big: 1,
+    pg: [['capa', 'O Último Rank', 'Você fechou a última porta. Alguém bateu do outro lado.'],
+      ['lugares', 'Cinco lugares novos', 'Quem inventou os ranks leva embora o caçador mais forte de cada mundo. Agora é a sua vez. Nível até 400, e ninguém perde nada.'],
+      ['jeitos', 'Cada luta, um jeito', 'Persiga o boss ferido, corra do que vem atrás, escolha a próxima porta. Já a partir dos primeiros portais.'],
+      ['armas', 'Armas que despertam', 'A arma de que você gosta passa por cinco formas. Cada uma mais bonita, com um poder a mais.'],
+      ['poderes', 'Habilidades que evoluem', 'Recargas refeitas: forte não quer mais dizer lenta. No nível 10, escolha um de dois caminhos.'],
+      ['aura', 'O seu poder aparece', 'Do nível 300 ao 400 a aura cresce no seu corpo, na luta e nos menus.'],
+      ['ajustes', 'Tudo mais claro', 'Poções guardadas e à vista, pontos de habilidade sempre na tela, bolinha só quando há algo a fazer.']],
+    hi: [['portal', 'Um capítulo inteiro', 'Cinco lugares e um final'], ['sword', '30 missões', 'Cinco jeitos de lutar'], ['star', 'Manoplas', 'Um tipo de arma novo'], ['up', 'Nível 400', 'Sem renascer de novo']],
+    l: [
+      ['Novo', 'O Último Rank: a história continua para quem venceu a Origem. São cinco lugares com inimigos, senhores, armas, armaduras e relíquias próprios, e duas cenas animadas.'],
+      ['Novo', 'Caçada: o boss foge ferido e você segue o rastro por três arenas. Fuga: o chão anda e algo enorme vem atrás. Expedição: você escolhe a próxima sala entre luta, tesouro, risco e descanso. Os três aparecem desde os primeiros ranks, pagam mais e contam para subir.'],
+      ['Novo', 'No capítulo novo também tem Coliseu, com duelos diante da plateia, e Colosso, um boss gigante que se quebra por partes.'],
+      ['Novo', 'Despertar: abra a ficha de uma arma e leve ela por cinco formas. A partir da terceira, o golpe que fecha a sequência solta mais um corte. Trocou de arma? Dá para passar o despertar.'],
+      ['Novo', 'Manoplas: socos rápidos, de perto, com as duas mãos. Há 12 delas, do rank E ao Último Rank.'],
+      ['Novo', 'Evolução de habilidades: no nível 10, 30 pontos abrem um de dois caminhos. Ela muda de efeito e de aparência, e você pode trocar de caminho quando quiser depois de abrir os dois.'],
+      ['Novo', 'Três habilidades novas, traje, manto, presença, tema de arma, títulos e conquistas do capítulo.'],
+      ['Novo', 'Aura de poder: a partir do nível 300 ela cresce a cada 25 níveis.'],
+      ['Mudou', 'Recarga das habilidades: rápidas voltam em 4 a 7 segundos, médias em 9 a 13, supremas em no máximo 20. Há habilidades fortes nos três ritmos.'],
+      ['Mudou', 'Poções: a que você compra fica guardada. Ligue a que quiser antes da luta. Ela aparece durante a luta e no resultado, com os usos que faltam. As suas de antes continuam valendo.'],
+      ['Melhor', 'Os pontos de habilidade ficam sempre à vista, com o melhor lugar para usar cada um.'],
+      ['Melhor', 'Os lugares mais demorados pedem menos vitórias para abrir o desafio.'],
+      ['Melhor', 'As notas guardam as dez últimas atualizações.'],
+      ['Melhor', 'As peças dos ranks mais altos ganharam moldura própria.'],
+      ['Corrigido', 'A bolinha em Habilidades acendia sem ter nada para fazer.'],
+      ['Corrigido', 'Bosses ficavam todos brancos quando levavam muitos golpes seguidos.']
+    ]
+  },
+  {
     v: '6.1.0', d: '26/12/2026', t: 'Armas vivas com fome',
     l: [
       ['Mudou', 'As armas vivas do Pesadelo agora comem outras armas. Ela fica com a força da arma que comeu, aprimoramento e fusão junto, e mais 15%. A arma comida some para sempre.'],
@@ -165,4 +194,4 @@ export const NEWS = [
   }
 ];
 // Sem nota: suba só o último número aqui. Com nota: a entrada nova no topo e VERSION iguais.
-export const VERSION = '6.1.0', NET = 6;
+export const VERSION = '7.0.0', NET = 7;

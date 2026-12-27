@@ -217,7 +217,7 @@ export function derive(S) {
     taken: 1 + x.taken / 100, regen: x.regen / 100, dodge: 1 + x.dodge, boon: x.boon,
     cls: cw.cls, wk: w.k, ak: a.k, c1: cw.c1, c2: cw.c2, wstar: itemLook(w), w2: s2 ? { k: s2.k, star: itemLook(s2), cls: ITEMS[s2.k].cls, c1: ITEMS[s2.k].c1, c2: ITEMS[s2.k].c2 } : null,
     ac1: ITEMS[a.k].c1, ac2: ITEMS[a.k].c2,
-    skills: S.slots.map(k => { if (!k) return null; const e = evoOf(S, k); return { k, lv: S.skills[k] || 1, ...(e ? { ev: { ...e.z, c: e.c } } : {}) }; }), aw: w.aw || 0,
+    skills: S.slots.map(k => { if (!k) return null; const e = evoOf(S, k); return { k, lv: S.skills[k] || 1, ...(e ? { ev: { ...e.z, c: e.c } } : {}) }; }), aw: w.aw || 0, lv: S.lvl,
     team: team.map(z => ({ b: z.b, star: z.star, ...shadowStats(S, z) }))
   };
   if (cw.live) st.live = { k: w.k, m: liveK(w) }; // o poder dela só acorda na mão principal

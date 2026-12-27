@@ -815,14 +815,14 @@ export const BOSSES = {
   campcoroa: Z('Rei Oséias', 25, { f: 'hunter', look: { hood: 3, hair: 7, hairc: 4, cape: 3, capec: 5, skin: 5 }, ak: 'firmamento', wk: 'juizo', eye: '#ffd24a', champ: '#ffd24a' }, {
     ttl: 'Deixou um trono para lutar aqui', hp: 1.2, r: 30, s: 2.5, spd: 98, role: 'melee', aura: ['cash', 80], p1: [['sweep', 4], ['orbit', 10], ['dash', 4]], p2: [['sweep', 5], ['orbit', 16], ['toll', 4], ['halves', 2]] }),
   campeaz: Z('A Campeã', 25.2, { f: 'champion', c: '#e0b04a', c2: '#ff3a5a' }, {
-    ttl: 'Mil lutas. Nenhuma derrota', hp: 1.8, r: 32, s: 2.8, spd: 116, role: 'melee', aura: ['atk', 64], say: ['Se eu perder, me mandam para casa. Eu esqueci onde fica.', 'Isso! Assim! Ninguém bate assim há cem anos!', ''],
+    ttl: 'Mil lutas. Nenhuma derrota', hp: 1.5, r: 32, s: 2.8, spd: 116, role: 'melee', aura: ['atk', 64], say: ['Se eu perder, me mandam para casa. Eu esqueci onde fica.', 'Isso! Assim! Ninguém bate assim há cem anos!', ''],
     p1: [['jabs', 4], ['leap', 3], ['ring', 24]], p2: [['jabs', 6], ['leap', 4], ['orbit', 14], ['burst', 7], ['sweep', 5]] }),
   juizpedra: Z('Juiz de Pedra', 26, { f: 'colossusj', c: '#8a86b0', c2: '#ffd24a' }, {
-    ttl: 'Julga em silêncio', hp: 1.5, r: 44, s: 3.6, spd: 40, role: 'tank', aura: ['def', 76], p1: [['rain', 14], ['fan', 13, 2], ['gates', 10]], p2: [['spiral', 60], ['halves', 3], ['rain', 18], ['toll', 4]] }),
+    ttl: 'Julga em silêncio', hp: 1.2, r: 44, s: 3.6, spd: 40, role: 'tank', aura: ['def', 76], p1: [['rain', 14], ['fan', 13, 2], ['gates', 10]], p2: [['spiral', 60], ['halves', 3], ['rain', 18], ['toll', 4]] }),
   juizferro: Z('Juíza de Ferro', 26, { f: 'colossusj', c: '#4a4668', c2: '#ff5a72', alt: 1 }, {
-    ttl: 'Nunca absolveu ninguém', hp: 1.6, r: 44, s: 3.6, spd: 40, role: 'tank', aura: ['critd', 90], p1: [['volley', 12], ['cross', 9], ['ring', 26, 2]], p2: [['laser', 6], ['volley', 15], ['gates', 13], ['burst', 8]] }),
+    ttl: 'Nunca absolveu ninguém', hp: 1.25, r: 44, s: 3.6, spd: 40, role: 'tank', aura: ['critd', 90], p1: [['volley', 12], ['cross', 9], ['ring', 26, 2]], p2: [['laser', 6], ['volley', 15], ['gates', 13], ['burst', 8]] }),
   numeroum: Z('O Número Um', 26.4, { f: 'numberone', c: '#f4f0ff', c2: '#ffd24a' }, {
-    ttl: 'Contou todo mundo. Sobrou ele', hp: 3.6, r: 40, s: 3.3, spd: 84, role: 'ranged', aura: ['atk', 90], own: 1, say: ['Eu inventei os ranks para achar alguém do meu tamanho.', 'Não vai embora. Ninguém nunca chegou até aqui.', 'Se você ganhar, eu fico em segundo. Segundo é alguém, não é?'],
+    ttl: 'Contou todo mundo. Sobrou ele', hp: 2.3, r: 40, s: 3.3, spd: 84, role: 'ranged', aura: ['atk', 90], own: 1, say: ['Eu inventei os ranks para achar alguém do meu tamanho.', 'Não vai embora. Ninguém nunca chegou até aqui.', 'Se você ganhar, eu fico em segundo. Segundo é alguém, não é?'],
     p1: [['stamp', 4], ['ring', 26, 3], ['letters', 11]], p2: [['pages', 5], ['jabs', 5], ['orbit', 16], ['cones', 7], ['halves', 3]], p3: [['stamp', 6], ['pages', 6], ['orbit', 20], ['doors', 7], ['laser', 6], ['letters', 16], ['burst', 9]] })
 };
 // Cópia corrompida: a versão da Ruína usa o desenho da original com a luz da região saindo pelas rachaduras.
@@ -876,7 +876,9 @@ export const LIVE_POW = {
 export const NIGHT = Object.values(ITEMS).filter(i => i.live).map(i => i.k), NIGHT_DROP = 0.2, NIGHT_SURE = 5, NIGHT_GOLD = 0.08;
 export const EXAM_WINS = 3; // vitórias no portal do próprio rank (Normal ou Pesadelo) para a prova abrir: ninguém sobe só de castelo
 export const CASTLE_AGAIN = 0.4; // cash e EXP de andar de castelo que o caçador já venceu; saque, essência e sombras não mudam
-export const CONQ_N = q => q < RUI ? 8 : q < ORI ? 5 : q < ULT ? 7 : MIS[q].length; // na Ruína e na Origem as incursões são mais longas
+// No Outro Lado e na Origem são menos vitórias, e cada uma paga mais: a região termina antes sem ninguém chegar fraco na próxima.
+export const LONG_PAY = q => q < OUT ? 1 : q < RUI ? 1.3 : q >= ORI && q < ULT ? 1.15 : 1;
+export const CONQ_N = q => q < RUI ? 6 : q < ORI ? 5 : q < ULT ? 6 : MIS[q].length; // na Ruína e na Origem as incursões são mais longas
 // As missões do Último Rank, na ordem. k: o jeito de jogar. tw: o que muda no lugar. boss: quem espera no fim.
 export const MIS = {
   22: [{ k: 'caca', n: 'O primeiro convite', boss: 'carteirao', d: 'Uma carta chegou com o seu nome. Quem entregou ainda está na rua.' }, { k: 'onda', n: 'Apagão', boss: 'matilha', tw: 'escuro', d: 'Cortaram a luz do bairro inteiro. Alguma coisa fareja no escuro.' }, { k: 'fuga', n: 'Último ônibus', boss: 'carteirao', d: 'A avenida começou a andar. O que vem atrás não para no ponto.' }, { k: 'caca', n: 'Por cima dos telhados', boss: 'matilha', tw: 'raio', d: 'Ela pula de prédio em prédio. Você também.' }, { k: 'exped', n: 'O prédio sem saída', boss: 'carteirao', d: 'Cinco andares, e em cada porta alguém que foi levado.' }, { k: 'caca', n: 'A lista de nomes', boss: 'matilha', tw: 'rival', rival: 'carteirao', d: 'Os dois sabem quem mandou as cartas. Pegue os dois.' }],
@@ -916,10 +918,10 @@ export const UNSTABLE = {
 export const LOOK = {
   hair: ['Raspado', 'Curto', 'Moicano', 'Longo', 'Franja', 'Rabo de cavalo', 'Cacheado', 'Tranças'],
   hood: ['Sem capuz', 'Capuz', 'Meia máscara', 'Coroa de ossos', 'Chifres', 'Elmo', 'Coroa do trono', 'Coroa do Imperador'],
-  cape: ['Sem capa', 'Capa rasgada', 'Cachecol', 'Manto longo', 'Asas partidas', 'Manto do monarca', 'Asas de serafim', 'Véu de estrelas', 'Manto em brasas', 'Asas de dragão', 'Asas do eclipse', 'Asas do Limiar', 'Manto do Imperador', 'Asas da Aurora'],
-  fit: ['Só a armadura', 'Terno de gala', 'Quimono da lua', 'Lobo fantasma', 'Arauto do gelo', 'Dragão carmesim', 'Natal sombrio', 'Rei das sombras', 'Senhor do Limiar', 'Imperador', 'Imperador em Farrapos', 'Imperador em Chamas', 'Filho da Origem'],
-  ws: ['A própria arma', 'Gelo eterno', 'Cerejeira', 'Trovão', 'Néon', 'Realeza', 'Eclipse', 'Chave do Limiar', 'Primeira luz'],
-  au: ['Nenhuma', 'Selo do monarca', 'Tempestade', 'Jardim noturno', 'Eclipse', 'Círculo do Limiar', 'Chão em brasa', 'Aurora'],
+  cape: ['Sem capa', 'Capa rasgada', 'Cachecol', 'Manto longo', 'Asas partidas', 'Manto do monarca', 'Asas de serafim', 'Véu de estrelas', 'Manto em brasas', 'Asas de dragão', 'Asas do eclipse', 'Asas do Limiar', 'Manto do Imperador', 'Asas da Aurora', 'Manto dos Nomes'],
+  fit: ['Só a armadura', 'Terno de gala', 'Quimono da lua', 'Lobo fantasma', 'Arauto do gelo', 'Dragão carmesim', 'Natal sombrio', 'Rei das sombras', 'Senhor do Limiar', 'Imperador', 'Imperador em Farrapos', 'Imperador em Chamas', 'Filho da Origem', 'Sem Rank'],
+  ws: ['A própria arma', 'Gelo eterno', 'Cerejeira', 'Trovão', 'Néon', 'Realeza', 'Eclipse', 'Chave do Limiar', 'Primeira luz', 'Rank riscado'],
+  au: ['Nenhuma', 'Selo do monarca', 'Tempestade', 'Jardim noturno', 'Eclipse', 'Círculo do Limiar', 'Chão em brasa', 'Aurora', 'Relógio dos ranks'],
   gate: ['Passo do portal', 'Queda do céu', 'Relâmpago', 'Revoada', 'Pétalas', 'Trono de sombras', 'Rasgo do Limiar', 'Amanhecer'],
   shc: ['Alma', 'Violeta', 'Carmesim', 'Ouro velho', 'Gelo', 'Rosa', 'Eclipse', 'Aurora'],
   mark: ['Nenhuma', 'Cicatriz', 'Pintura de guerra', 'Runas'],
@@ -932,11 +934,11 @@ export const SHC = ['#62f0c4', '#b58cff', '#ff5a5a', '#ffd35a', '#a9ecff', '#ff9
 // Requisito de cada visual: r = rank mínimo, g = preço em gems, a = conquista, w = boss da semana, re = quantas vezes renasceu, tr = venceu a primeira vida, fl = marca da história (flags do save), x = época do ano
 export const LOOK_REQ = {
   hood: { 2: { g: 60 }, 3: { r: 2 }, 4: { r: 4 }, 5: { g: 150 }, 6: { tr: 1 }, 7: { fl: 'coroa' } },
-  cape: { 3: { g: 120 }, 4: { r: 6 }, 5: { r: 8 }, 6: { g: 1200 }, 7: { g: 700 }, 8: { r: 5 }, 9: { w: 1 }, 10: { re: 1 }, 11: { re: 2 }, 12: { fl: 'coroa' }, 13: { re: 3 } },
+  cape: { 3: { g: 120 }, 4: { r: 6 }, 5: { r: 8 }, 6: { g: 1200 }, 7: { g: 700 }, 8: { r: 5 }, 9: { w: 1 }, 10: { re: 1 }, 11: { re: 2 }, 12: { fl: 'coroa' }, 13: { re: 3 }, 14: { fl: 'lista' } },
   mark: { 2: { g: 40 }, 3: { r: 3 } },
-  fit: { 1: { g: 400 }, 2: { g: 500 }, 3: { g: 600 }, 4: { g: 600 }, 5: { g: 900 }, 6: { x: 'natal' }, 7: { re: 1 }, 8: { re: 2 }, 9: { fl: 'coroa' }, 10: { fl: 'queda' }, 11: { fl: 'ruina' }, 12: { fl: 'origem' } },
-  ws: { 1: { g: 450 }, 2: { g: 450 }, 3: { g: 600 }, 4: { g: 600 }, 5: { g: 800 }, 6: { re: 1 }, 7: { re: 2 }, 8: { re: 3 } },
-  au: { 1: { r: 7 }, 2: { g: 700 }, 3: { g: 600 }, 4: { re: 1 }, 5: { re: 2 }, 6: { fl: 'ruina' }, 7: { re: 3 } },
+  fit: { 1: { g: 400 }, 2: { g: 500 }, 3: { g: 600 }, 4: { g: 600 }, 5: { g: 900 }, 6: { x: 'natal' }, 7: { re: 1 }, 8: { re: 2 }, 9: { fl: 'coroa' }, 10: { fl: 'queda' }, 11: { fl: 'ruina' }, 12: { fl: 'origem' }, 13: { fl: 'lista' } },
+  ws: { 1: { g: 450 }, 2: { g: 450 }, 3: { g: 600 }, 4: { g: 600 }, 5: { g: 800 }, 6: { re: 1 }, 7: { re: 2 }, 8: { re: 3 }, 9: { a: 'h2' } },
+  au: { 1: { r: 7 }, 2: { g: 700 }, 3: { g: 600 }, 4: { re: 1 }, 5: { re: 2 }, 6: { fl: 'ruina' }, 7: { re: 3 }, 8: { a: 'q2' } },
   gate: { 1: { g: 250 }, 2: { g: 350 }, 3: { a: 's2' }, 4: { g: 300 }, 5: { re: 1 }, 6: { re: 2 }, 7: { re: 3 } },
   shc: { 1: { g: 200 }, 2: { g: 200 }, 3: { a: 'b2' }, 4: { g: 200 }, 5: { g: 200 }, 6: { re: 1 }, 7: { re: 3 } },
   banner: { 3: { r: 2 }, 4: { r: 1 }, 5: { r: 4 }, 6: { g: 80 }, 7: { r: 8 }, 8: { re: 1 }, 9: { re: 2 }, 10: { fl: 'ruina' }, 11: { re: 3 } },
@@ -948,7 +950,7 @@ export const FRAMES = ['Simples', 'Ouro real', 'Geleira', 'Sombria', 'Néon', 'E
 export const RE_GIFT = { 1: [['fit', 7], ['cape', 10], ['ws', 6], ['au', 4], ['gate', 5], ['frame', 5], ['banner', 8], ['shc', 6]], 2: [['fit', 8], ['cape', 11], ['ws', 7], ['au', 5], ['gate', 6], ['frame', 6], ['banner', 9]], 3: [['cape', 13], ['ws', 8], ['au', 7], ['gate', 7], ['frame', 7], ['banner', 11], ['shc', 7]] };
 export const TITLES = ['Filho do Trovão', 'Flor da Meia-Noite', 'Estrela Cadente']; // à venda; os outros vêm das conquistas
 // Efeito nas letras de cada título especial (classe de estilo em style.css)
-export const TITLE_FX = { 'Caçador de Elite': 'prata', 'Orgulho Nacional': 'ouro', 'General Sombrio': 'sombra', 'Fim das Dinastias': 'brasa', Abissal: 'mar', 'O Segundo Caçador': 'vazio', Renascido: 'eclipse', 'Senhor do Limiar': 'limiar', Invasor: 'sangue', 'Quebra-Coroas': 'brasa', 'Dono do Trono': 'trono', Imperador: 'imperio', 'O Que Restou': 'cinza', 'Quebra-Generais': 'sangue', 'Fim da Ruína': 'ruina', 'Três Vezes Nascido': 'aurora', 'Dois de Uma Vez': 'raio', 'Mais Velho que a Noite': 'astro', 'O Começo': 'origem', 'Carrasco de Deuses': 'brasa', 'Comandante da Legião': 'sombra', 'Senhor das Torres': 'ouro', 'O Nada Olhou Primeiro': 'vazio', 'Lenda da Semana': 'ouro', 'Filho do Trovão': 'raio', 'Flor da Meia-Noite': 'flor', 'Estrela Cadente': 'astro' };
+export const TITLE_FX = { 'Caçador de Elite': 'prata', 'Orgulho Nacional': 'ouro', 'General Sombrio': 'sombra', 'Fim das Dinastias': 'brasa', Abissal: 'mar', 'O Segundo Caçador': 'vazio', Renascido: 'eclipse', 'Senhor do Limiar': 'limiar', Invasor: 'sangue', 'Quebra-Coroas': 'brasa', 'Dono do Trono': 'trono', Imperador: 'imperio', 'O Que Restou': 'cinza', 'Quebra-Generais': 'sangue', 'Fim da Ruína': 'ruina', 'Três Vezes Nascido': 'aurora', 'Dois de Uma Vez': 'raio', 'Mais Velho que a Noite': 'astro', 'O Começo': 'origem', 'Sem Rank': 'semrank', 'Campeão deste Mundo': 'ouro', 'Forjado Junto': 'aurora', 'Mestre de Estilo': 'raio', Desbravador: 'limiar', 'Carrasco de Deuses': 'brasa', 'Comandante da Legião': 'sombra', 'Senhor das Torres': 'ouro', 'O Nada Olhou Primeiro': 'vazio', 'Lenda da Semana': 'ouro', 'Filho do Trovão': 'raio', 'Flor da Meia-Noite': 'flor', 'Estrela Cadente': 'astro' };
 export const EMBLEMS = ['lobo', 'coroa', 'cranio', 'chama', 'olho', 'lua', 'espadas', 'corvo', 'raio', 'rosa'];
 export const BANNERS = [
   ['Noite de caça', '#12313a', '#0b161b', '#62f0c4'], ['Sangue e ferro', '#6a1a1c', '#1d0c0e', '#ff8a6a'], ['Alvorada', '#c9672f', '#4a1f3a', '#ffe0a0'],
@@ -997,7 +999,12 @@ export const ACHS = [
   ['e3', 'Eles achavam que você morreu', 'Recupere três pedaços da coroa', 'pieces', 3, 1000, 'Quebra-Generais'], ['e4', 'O império de pé', 'Derrote a Ruína', 'ruina', 1, 2500, 'Fim da Ruína'],
   ['x3', 'Mais uma vez, inteiro', 'Renasça pela terceira vez', 're', 3, 1500, 'Três Vezes Nascido'], ['f1', 'Um para cada mão', 'Vença 6 portais fundidos', 'fused', 6, 500, 'Dois de Uma Vez'],
   ['o4', 'Antes das estrelas', 'Chegue ao Céu por Nascer', 'ori', 2, 1200, 'Mais Velho que a Noite'], ['o5', 'A primeira porta', 'Vença a Origem', 'origem', 1, 4000, 'O Começo'],
-  ['l2', 'Museu do fim do mundo', 'Tenha 70 equipamentos diferentes', 'col', 70, 600, 'Curador']
+  ['l2', 'Museu do fim do mundo', 'Tenha 70 equipamentos diferentes', 'col', 70, 600, 'Curador'],
+  ['u1', 'Quem é que bateu?', 'Vença o Recrutador', 'ult', 1, 1000, 'Recusou a Vaga'], ['u2', 'Três perguntas na mesa', 'Chegue ao Coliseu dos Ω', 'ult', 3, 1600, 'Campeão deste Mundo'],
+  ['u3', 'Ninguém mais mede você', 'Vença o Número Um', 'lista', 1, 5000, 'Sem Rank'],
+  ['h1', 'Ela abriu os olhos', 'Desperte uma arma', 'aw', 1, 150, 'Despertador'], ['h2', 'A forma verdadeira', 'Leve uma arma até a quinta forma', 'aw', 5, 900, 'Forjado Junto'],
+  ['v1', 'Do meu jeito', 'Evolua uma habilidade', 'evo', 1, 150, ''], ['v2', 'Escola própria', 'Evolua 6 habilidades', 'evo', 6, 600, 'Mestre de Estilo'],
+  ['q1', 'Não era só um portal', 'Vença 10 Caçadas, Fugas ou Expedições', 'miss', 10, 200, 'Aventureiro'], ['q2', 'Mapa sem canto escuro', 'Vença 80 Caçadas, Fugas ou Expedições', 'miss', 80, 800, 'Desbravador']
 ];
 
 // ---------- História ----------

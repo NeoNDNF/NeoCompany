@@ -259,7 +259,7 @@ function kill(r, e, p) {
   }
   if (Math.random() < 0.09) { const o = { id: r.id++, x: r1(e.x), y: r1(e.y), t: 0 }; r.orbs.push(o); ev(r, 'orb', o); }
 }
-function lootMul(r) { return (r.kind ? Q.mulOf(r) : 1) * (r.mod ? D.UNSTABLE[r.mod][2] : 1) * (r.night ? 1.25 : 1) * (1 + 0.12 * (r.n - 1)); }
+function lootMul(r) { return (r.kind ? Q.mulOf(r) : 1) * (r.mode === 'portal' ? D.LONG_PAY(r.tier) : 1) * (r.mod ? D.UNSTABLE[r.mod][2] : 1) * (r.night ? 1.25 : 1) * (1 + 0.12 * (r.n - 1)); }
 function drop(r, q, e) {
   let k = null, aff = 0, star = 0; const luck = (r.mod ? 1.5 : 1) * (r.night ? 1.5 : 1) * (1 + 0.1 * (r.n - 1)), t = clamp(Math.floor(r.T + 0.05), 0, land(r) ? r.tier : D.TOP);
   if (e.boss && port(r)) {

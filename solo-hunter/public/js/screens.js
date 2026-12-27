@@ -18,6 +18,7 @@ import { profile, licence, titlesDue } from './profile.js';
 import { t, lang, LANGS, loc, setLang, flag, globe } from './i18n.js';
 import { net } from './coop.js';
 import { NEWS, VERSION } from './version.js';
+import { note7 } from './lastnote.js';
 import { POWER, HOW, HIT, cdOf, mulOf } from './legion.js';
 import * as LF from './legionfx.js';
 import * as LU from './lastui.js';
@@ -115,12 +116,12 @@ const NOTE = [['Novo', 'mint', 'star', 'Novidades'], ['Melhor', 'gold', 'up', 'M
 const newsList = n => NOTE.map(([k, c, i, t]) => { const L = n.l.filter(q => q[0] === k); return L.length ? `<div class="nk ${c}">${ic(i)}<b>${t}</b><i>${L.length}</i></div><ul class="news">${L.map(q => `<li>${q[1]}</li>`).join('')}</ul>` : ''; }).join('');
 const bigTag = `<span class="bigu"><i></i><b>Big Update</b><i></i></span>`;
 // A versão grande ganha capa própria; as outras abrem com um toque.
-const newsBody = L => L.map((n, i) => { const now = n.v === NEWS[0].v; return n.big ? `<section class="nbig"><div class="ncov">${cv(n.v[0] > 5 ? 'land:18:ruina' : 'land:13:voce', '', 1)}<div>${bigTag}<h2>${n.t}</h2><p><b>${n.v}</b> · <span>${n.d}</span>${now ? ' · <span class="mint">no ar</span>' : ''}</p></div></div><div class="nhi">${n.hi.map(([k, t, d]) => `<div>${ic(k)}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>${newsList(n)}</section>` : `<details class="nver" ${i ? '' : 'open'}><summary><span class="grow"><b>${n.t}</b><small><span>${n.v}</span> · <span>${n.d}</span></small></span>${ic('next')}</summary>${newsList(n)}</details>`; }).join('');
-actions.news = () => sheet(`<h2 class="nh">Notas de atualização</h2>${newsBody(NEWS.slice(0, 3))}`, { c: 'notes' });
+const newsBody = L => L.map((n, i) => { const now = n.v === NEWS[0].v; return n.pg ? `<section class="nbig n70">${note7(n, bigTag, card())}<div class="nhi">${n.hi.map(([k, t, d]) => `<div>${ic(k)}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>${newsList(n)}</section>` : n.big ? `<section class="nbig"><div class="ncov">${cv(n.v[0] > 5 ? 'land:18:ruina' : 'land:13:voce', '', 1)}<div>${bigTag}<h2>${n.t}</h2><p><b>${n.v}</b> · <span>${n.d}</span>${now ? ' · <span class="mint">no ar</span>' : ''}</p></div></div><div class="nhi">${n.hi.map(([k, t, d]) => `<div>${ic(k)}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>${newsList(n)}</section>` : `<details class="nver" ${i ? '' : 'open'}><summary><span class="grow"><b>${n.t}</b><small><span>${n.v}</span> · <span>${n.d}</span></small></span>${ic('next')}</summary>${newsList(n)}</details>`; }).join('');
+actions.news = () => sheet(`<h2 class="nh">Notas de atualização</h2>${newsBody(NEWS.slice(0, 10))}`, { c: 'notes' });
 function greet() { // uma vez por versão, e só para quem já jogava
   if (!A.S) return; const rv = NEWS[0].rev || 0, was = A.set.rev || 0;
   if (A.set.seen === NEWS[0].v) { if (was >= rv) return; A.set.rev = rv; applySet(); if (A.S.stats.runs) sheet(`<h2>Chegou mais na ${VERSION}</h2>${newsList({ l: NEWS[0].l.filter(q => q[2] > was) })}<div style="height:1.5rem"></div>${btn('Vamos caçar', 'shut', { c: 'red big', k: 'w100' })}`); return; }
-  const old = A.S.stats.runs > 0, i = NEWS.findIndex(n => n.v === A.set.seen), miss = NEWS.slice(0, i < 0 ? 1 : i); A.set.seen = NEWS[0].v; A.set.rev = NEWS[0].rev || 0; // quem ficou fora vê todas as versões que perdeu
+  const old = A.S.stats.runs > 0, i = NEWS.findIndex(n => n.v === A.set.seen), miss = NEWS.slice(0, i < 0 ? 1 : Math.min(i, 10)); A.set.seen = NEWS[0].v; A.set.rev = NEWS[0].rev || 0; // quem ficou fora vê todas as versões que perdeu
   applySet(); if (!old) return;
   sheet(`<h2>O jogo foi atualizado</h2><p class="dim" style="font-weight:600">Versão ${VERSION}. Seu progresso está igual.</p>${newsBody(miss)}${btn('Vamos caçar', 'shut', { c: 'red big', k: 'w100' })}`);
 }
