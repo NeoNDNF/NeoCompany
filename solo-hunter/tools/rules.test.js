@@ -156,12 +156,22 @@ test('Luta automática: só no que já foi vencido, nunca no Pesadelo nem no por
 });
 
 const horde = (seed, rank, n) => { let q = seed; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647, S = R.newSave('x'); S.rank = rank; S.lvl = D.RANK_LVL[rank] + 5; S.ess = 2e4; for (const k in S.attr) S.attr[k] = Math.floor(rnd() * 60); const B = Object.keys(D.BOSSES).filter(b => D.BOSSES[b].aura && !D.BOSSES[b].own && D.BOSSES[b].t <= rank + 1); for (let i = 0; i < n; i++) S.shadows.push({ id: 'h' + i, b: B[Math.floor(rnd() * B.length)], lv: 1 + Math.floor(rnd() * 30), star: rnd() < 0.2 ? 1 : 0 }); S.team = S.shadows.slice(0, Math.min(2, D.TEAM_SLOTS[rank])).map(z => z.id); return S; };
-test('equipar as melhores sombras: enche as vagas, não repete, ninguém bem mais forte fica de fora e apertar de novo não muda nada', () => {
+test('equipar as melhores sombras: enche as vagas, não repete, nenhuma troca daria mais poder e apertar de novo não muda nada', () => {
   for (let i = 1; i < 60; i++) {
-    const S = horde(i * 7919, i % 9, 3 + i % 25), T = R.bestTeam(S), at = id => R.shadowStats(S, S.shadows.find(z => z.id === id)).atk; assert.equal(new Set(T).size, T.length); assert.equal(T.length, Math.min(D.TEAM_SLOTS[S.rank], S.shadows.length));
-    const low = Math.min(...T.map(at)); for (const z of S.shadows) if (!T.includes(z.id)) assert.ok(at(z.id) <= low * R.TEAM_GAP + 1e-6, `${z.b} ficou de fora com ${at(z.id)} e entrou uma de ${low}`);
-    const top = [...S.shadows].sort((a, b) => at(b.id) - at(a.id)).slice(0, T.length).map(z => z.id); assert.ok(R.teamValue(S, T) >= R.teamValue(S, top) - 1e-6, 'a aura só entra para somar'); S.team = T; assert.deepEqual(R.bestTeam(S), T);
+    const S = horde(i * 7919, i % 9, 3 + i % 25), p0 = R.teamValue(S, S.team), T = R.bestTeam(S), v = R.teamValue(S, T); assert.equal(new Set(T).size, T.length); assert.equal(T.length, Math.min(R.slotsOf(S), S.shadows.length)); assert.ok(v >= p0 || S.shadows.length <= R.slotsOf(S));
+    if (S.shadows.length > T.length) for (let j = 0; j < T.length; j++) for (const z of S.shadows) if (!T.includes(z.id)) assert.ok(R.teamValue(S, T.map((t, q) => q === j ? z.id : t)) <= v * 1.0001, `${z.b} deixaria a equipe mais forte`);
+    S.team = T; assert.deepEqual(R.bestTeam(S), T); const W = R.teamWorth(S), low = Math.min(...T.map(t => W[t])); if (T.length === R.slotsOf(S)) for (const z of S.shadows) assert.ok(T.includes(z.id) || W[z.id] <= low * 1.001 + v * 1e-3 + 1, 'o número da carta concorda com o botão');
   }
+});
+test('relíquias do Último Rank: cada uma dá mais poder que a anterior, e a primeira nova passa até a antiga no +10', () => {
+  const S = R.newSave('x'); S.rank = 26; S.re = 3; S.lvl = 380; S.attr.str = 500; S.attr.agi = 200; const at = (k, plus = 0) => { const i = R.makeItem(k); i.plus = plus; return R.derive({ ...S, inv: [...S.inv, i], eq: { ...S.eq, r: i.id } }).power; };
+  const N = ['bilhete', 'hodometro', 'carimboz', 'louro', 'zero']; N.reduce((p, k) => { const v = at(k); assert.ok(v > p, k); return v; }, 0); for (const k in D.ITEMS) if (D.ITEMS[k].t === 'r' && D.ITEMS[k].r < 22) assert.ok(at(k, 10) < at('bilhete'), k);
+  for (const k in D.ITEMS) if (D.ITEMS[k].t === 'r') { const i = R.makeItem(k), r = D.ITEMS[k].r; assert.ok(R.enhanceCost(i).cash >= D.RUN_CASH[r] * 0.6 - 1, k); }
+});
+test('arma viva: conta pela força real, tem teto e o Equipar melhores sabe disso', () => {
+  const S = R.newSave('x'); S.rank = 10; S.lvl = R.SECOND_LVL; const k = Object.keys(D.ITEMS).find(q => D.ITEMS[q].live), f = Object.keys(D.ITEMS).filter(q => D.ITEMS[q].t === 'w' && !D.ITEMS[q].live && D.ITEMS[q].r <= 10).sort((a, b) => D.ITEMS[b].atk - D.ITEMS[a].atk)[0];
+  const v = R.gain(S, R.makeItem(k)), o = R.gain(S, R.makeItem(f)); R.devour(S, v.id, o.id); const n = R.gain(S, R.makeItem(f)); assert.ok(R.mainPow(S, v) > R.mainPow(S, n)); assert.equal(R.bestGear(S).w, v.id); assert.equal(R.bestGear(S).s, n.id);
+  assert.ok(R.liveCap(S, v) > R.itemPow(v)); Object.assign(v, { f: [f, 2], plus: 10, tw: R.TWIN_MAX, aw: R.awMax(S) }); assert.equal(R.liveCap(S, v), R.itemPow(v)); assert.equal(R.canEat(S, v, n), false);
 });
 test('das repetidas, entra a de nível mais alto; dourada ganha da comum', () => {
   const S = horde(5, 5, 0); S.shadows = [{ id: 'a', b: 'furia', lv: 3, star: 0 }, { id: 'b', b: 'furia', lv: 9, star: 0 }, { id: 'c', b: 'furia', lv: 9, star: 1 }, { id: 'd', b: 'golem', lv: 1, star: 0 }]; S.team = ['a']; const T = R.bestTeam(S); assert.equal(T[0], 'c', 'a de mais dano na frente'); assert.ok(T.includes('b'));

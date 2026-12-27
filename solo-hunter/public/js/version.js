@@ -3,6 +3,18 @@
 // Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
 export const NEWS = [
   {
+    v: '7.0.1', d: '27/12/2026', t: 'Força que aparece',
+    l: [
+      ['Corrigido', 'As armas vivas do Pesadelo ficavam no fim da mochila mesmo sendo mais fortes. Agora armas e armaduras aparecem da mais forte para a mais fraca.'],
+      ['Novo', 'A ficha da arma viva mostra o limite dela no seu rank e quanto falta para chegar lá.'],
+      ['Corrigido', 'Equipar melhores, nas Sombras, escolhe a equipe que dá mais poder de verdade, somando o dano e a aura de cada uma.'],
+      ['Novo', 'Cada carta de sombra mostra quanto ela soma ao seu poder.'],
+      ['Mudou', 'As cinco relíquias do Último Rank ficaram bem mais fortes. A primeira já nasce à altura da melhor antiga no +10.'],
+      ['Mudou', 'Aprimorar relíquias de rank alto custa o mesmo que aprimorar armas do mesmo rank. O que você já aprimorou continua seu.'],
+      ['Melhor', 'O poder agora conta recarga, cura, esquiva, vida e defesa a mais, que antes ficavam de fora.']
+    ]
+  },
+  {
     v: '7.0.0', d: '27/12/2026', t: 'O Último Rank', big: 1,
     pg: [['capa', 'O Último Rank', 'Você fechou a última porta. Alguém bateu do outro lado.'],
       ['lugares', 'Cinco lugares novos', 'Quem inventou os ranks leva embora o caçador mais forte de cada mundo. Agora é a sua vez. Nível até 400, e ninguém perde nada.'],
@@ -194,4 +206,4 @@ export const NEWS = [
   }
 ];
 // Sem nota: suba só o último número aqui. Com nota: a entrada nova no topo e VERSION iguais.
-export const VERSION = '7.0.0', NET = 7;
+export const VERSION = '7.0.1', NET = 7;

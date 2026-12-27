@@ -274,11 +274,11 @@ R('luva', 'Luva do Primeiro', 18, '#ff4a62', '#2a0c14', '+44% de dano, +30% de v
 R('semente1', 'Semente do Mundo', 19, '#9affb0', '#3a4a2a', '+45% de vida, regenera 1,5% por segundo e +25% de dano', { hp: 45, regen: 1.5, atk: 25 }, 'Raiz do Mundo');
 R('estrelag', 'Estrela na Gaiola', 20, '#ffffff', '#3a3f9a', '+110% de dano crítico e +12% de chance crítica', { critd: 110, crit: 12 }, 'Céu por Nascer');
 R('macaneta', 'Maçaneta', 21, '#ffe9a8', '#4a3f7a', '+50% de dano, recarga 20% mais rápida e +1 carga de esquiva', { atk: 50, cdr: 20, dodge: 1 }, 'Primeira Porta');
-R('bilhete', 'Bilhete de Ida', 22, '#7df4ff', '#2a3348', '+55% de dano e +10% de velocidade de ataque', { atk: 55, aspd: 10 }, 'Cidade Sem Portais');
-R('hodometro', 'Hodômetro Parado', 23, '#ffb04a', '#2b2a30', '+40% de vida, +2 cargas de esquiva e +35% de dano', { hp: 40, dodge: 2, atk: 35 }, 'Estrada que Anda');
-R('carimboz', 'Carimbo do Arquivista', 24, '#ff5a5a', '#4a2a20', 'Recarga 28% mais rápida e +45% de dano', { cdr: 28, atk: 45 }, 'Arquivo dos Ranks');
-R('louro', 'Coroa de Louros', 25, '#ffd86a', '#3a5a2a', '+120% de dano crítico, +14% de chance crítica e +25% de dano', { critd: 120, crit: 14, atk: 25 }, 'Coliseu dos Ω');
-R('zero', 'O Número Zero', 26, '#ffffff', '#2a2350', '+70% de dano, +35% de vida, regenera 1% por segundo e +1 carga de esquiva', { atk: 70, hp: 35, regen: 1, dodge: 1 }, 'Trono dos Juízes');
+R('bilhete', 'Bilhete de Ida', 22, '#7df4ff', '#2a3348', '+130% de dano e recarga 22% mais rápida', { atk: 130, cdr: 22 }, 'Cidade Sem Portais');
+R('hodometro', 'Hodômetro Parado', 23, '#ffb04a', '#2b2a30', '+185% de dano, +60% de vida e +2 cargas de esquiva', { atk: 185, hp: 60, dodge: 2 }, 'Estrada que Anda');
+R('carimboz', 'Carimbo do Arquivista', 24, '#ff5a5a', '#4a2a20', 'Recarga 30% mais rápida e +175% de dano', { cdr: 30, atk: 175 }, 'Arquivo dos Ranks');
+R('louro', 'Coroa de Louros', 25, '#ffd86a', '#3a5a2a', '+80% de dano crítico, +12% de chance crítica e +200% de dano', { critd: 80, crit: 12, atk: 200 }, 'Coliseu dos Ω');
+R('zero', 'O Número Zero', 26, '#ffffff', '#2a2350', '+280% de dano, recarga 15% mais rápida, +60% de vida e +1 carga de esquiva', { atk: 280, cdr: 15, hp: 60, dodge: 1 }, 'Trono dos Juízes');
 export const ITEMS = Object.fromEntries(list.map(i => [i.k, i]));
 export const SHOP_W = list.filter(i => i.t === 'w' && !i.src).map(i => i.k);
 export const SHOP_A = list.filter(i => i.t === 'a' && !i.src).map(i => i.k);

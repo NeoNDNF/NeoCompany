@@ -174,9 +174,14 @@ export const passCost = (i, o) => { const c = { cash: 0, ess: 0 }; for (let n = 
 export function passAw(S, from, to) { const i = item(S, from), o = item(S, to); if (!i || !o || i === o || ITEMS[o.k].t !== 'w' || (i.aw || 0) <= (o.aw || 0) || !spend(S, passCost(i, o))) return false; o.aw = i.aw; delete i.aw; return true; }
 export const sealed = (S, i) => S.re > 2 && S.rank < D.ORI && ITEMS[i.k].t !== 'r' && itemRank(i) > S.rank + 1;
 export const powOf = (S, i) => sealed(S, i) ? Math.round(REF[ITEMS[i.k].t][S.rank] * 1.3 * (1 + 0.03 * i.plus) * twinK(i)) : itemPow(i);
+// Quanto a arma rende na mão principal: o poder da arma viva só acorda ali, e conta junto.
+export const mainPow = (S, i) => powOf(S, i) * (ITEMS[i.k].live ? 1 + 0.1 * liveK(i) : 1);
+// Até onde a arma viva pode chegar no rank de hoje: a melhor arma comum, prismática e +10, com os 15%, as cinco gêmeas e o despertar aberto.
+export const liveCap = (S, i) => Math.max(itemPow(i), Math.round(REF.w[Math.max(S.rank, itemRank(i))] * 2.25 * 1.7 * LIVE_UP * twinK({ tw: TWIN_MAX, aw: Math.max(awMax(S), i.aw || 0) })));
 export const itemPrice = i => Math.max(20, ITEMS[i.k].price) * Math.pow(3, i.star);
 export const sellPrice = i => Math.round(itemPrice(i) * 0.25);
-export const enhanceCost = i => ({ cash: Math.round(Math.max(60, itemPrice(i), i.f ? itemPrice(fed(i)) : 0) * 0.1 * Math.pow(i.plus + 1, 1.2)), ess: i.plus >= 5 ? (itemRank(i) + 1) * 6 * (i.plus - 4) : 0 });
+// Relíquia não se vende na loja, então o aprimoramento dela segue o que uma partida do rank rende, como nas armas.
+export const enhanceCost = i => ({ cash: Math.round(Math.max(60, itemPrice(i), ITEMS[i.k].t === 'r' ? 6 * D.RUN_CASH[ITEMS[i.k].r] : 0, i.f ? itemPrice(fed(i)) : 0) * 0.1 * Math.pow(i.plus + 1, 1.2)), ess: i.plus >= 5 ? (itemRank(i) + 1) * 6 * (i.plus - 4) : 0 });
 export const shadowMax = S => 10 + 5 * S.rank;
 export const shadowCost = s => Math.round(6 * Math.pow(Math.floor(BOSSES[s.b].t) + 1, 1.25) * Math.pow(s.lv, 1.15));
 export const shadowName = s => 'Sombra: ' + BOSSES[s.b].n;
@@ -223,7 +228,9 @@ export function derive(S) {
   if (cw.live) st.live = { k: w.k, m: liveK(w) }; // o poder dela só acorda na mão principal
   st.form = formOf(S); const cr = S.re > 2 ? S.crown : ''; if (cr) st.crown = cr;
   if (cr === 'sombras') { st.shadow *= 1.6; st.legion = 1.45; } else if (cr === 'lamina') { st.aspd += 0.25; st.dodge += 2; } else if (cr === 'ruina') { st.hp = Math.round(st.hp * 1.45); st.atk *= 1.2; }
-  st.power = Math.round(st.atk * (1 + st.crit * st.critd / 1e4) * st.aspd * (st.live ? 3 + 0.3 * st.live.m : 3) + st.hp * 0.5 + st.def * 2 + st.team.reduce((p, z) => p + z.atk * 1.6, 0) * st.shadow);
+  // o que não é dano direto também conta: recarga, cura, esquiva, vida e defesa a mais. Os pesos saíram de lutas medidas.
+  const more = st.cdr + (x.spd + x.hp + x.def) * 1e-3 + st.ls + st.regen * 3 + (st.dodge - 1) * 0.03 - x.taken * 2e-3;
+  st.power = Math.round(st.atk * (1 + st.crit * st.critd / 1e4) * st.aspd * (st.live ? 3 + 0.3 * st.live.m : 3) * (1 + more) + st.hp * 0.5 + st.def * 2 + st.team.reduce((p, z) => p + z.atk * 1.6, 0) * st.shadow);
   return st;
 }
 
@@ -332,8 +339,8 @@ export function buy(S, k) {
 }
 // O melhor para cada mão e para o corpo. No empate fica o que já está em uso.
 export function bestGear(S) {
-  const L = t => S.inv.filter(i => ITEMS[i.k].t === t).sort((a, b) => powOf(S, b) - powOf(S, a) || (S.eq.w === b.id) - (S.eq.w === a.id) || (S.eq.s === b.id) - (S.eq.s === a.id) || (S.eq.a === b.id) - (S.eq.a === a.id)), w = L('w');
-  return { w: w[0].id, s: S.lvl >= SECOND_LVL && w[1] ? w[1].id : null, a: L('a')[0].id };
+  const L = (t, f, X) => S.inv.filter(i => ITEMS[i.k].t === t && i !== X).sort((a, b) => f(S, b) - f(S, a) || (S.eq.w === b.id) - (S.eq.w === a.id) || (S.eq.s === b.id) - (S.eq.s === a.id) || (S.eq.a === b.id) - (S.eq.a === a.id)), w = L('w', mainPow)[0], s = L('w', powOf, w)[0];
+  return { w: w.id, s: S.lvl >= SECOND_LVL && s ? s.id : null, a: L('a', powOf)[0].id };
 }
 export const canBetter = S => { const b = bestGear(S); return ['w', 's', 'a'].some(k => b[k] !== (S.eq[k] || null)); };
 export const equipBest = S => Object.assign(S.eq, bestGear(S));
@@ -408,21 +415,27 @@ export function toggleTeam(S, id) {
   if (S.team.length >= slotsOf(S)) return false;
   S.team.push(id); return true;
 }
-// Quanto uma equipe vale na luta: o poder (que já conta dano, vida, defesa e dano das sombras) mais as auras que não aparecem nele.
-// Cash e EXP não ajudam a vencer, então só desempatam.
-export function teamValue(S, team) {
-  const d = derive({ ...S, team }), hero = d.atk * (1 + d.crit * d.critd / 1e4) * d.aspd * 3;
-  return d.power + hero * (d.cdr * 0.45 + (d.spd / 132 - 1) * 0.3 + d.ls * 2) + d.power * ((d.cash + d.exp) * 1e-4);
-}
-// As melhores: começa pelas de mais dano e troca pela aura só entre forças parecidas.
-// Ninguém fica na reserva sendo mais de TEAM_GAP vezes mais forte que alguém da equipe.
-export const TEAM_GAP = 1.5;
+// Quanto uma equipe vale: o poder do caçador com ela. Cash e EXP não ajudam a vencer, então só desempatam.
+export const teamValue = (S, team) => { const d = derive({ ...S, team }); return d.power * (1 + (d.cash + d.exp) * 1e-5); };
+// As melhores são as que deixam o caçador mais forte, somando o dano delas e a aura.
+// Começa pelas que mais somam e troca uma por uma enquanto o poder subir.
 export function bestTeam(S) {
-  const n = slotsOf(S), A = new Map(S.shadows.map(z => [z.id, shadowStats(S, z).atk])), P = [...S.shadows].sort((a, b) => A.get(b.id) - A.get(a.id)), by = (a, b) => A.get(b) - A.get(a);
-  let T = P.slice(0, n).map(z => z.id); if (P.length <= n) return S.team.length === T.length ? [...S.team] : T;
-  const C = P.filter(z => A.get(z.id) * TEAM_GAP >= A.get(T[n - 1])), fair = Q => { const m = Math.min(...Q.map(i => A.get(i))) * TEAM_GAP, o = P.find(z => !Q.includes(z.id)); return A.get(o.id) <= m; };
-  let v = teamValue(S, T); for (let go = 1, k = 0; go && k < 6; k++) { go = 0; for (let i = 0; i < n; i++) for (const z of C) { if (T.includes(z.id)) continue; const Q = T.map((t, j) => j === i ? z.id : t); if (!fair(Q)) continue; const q = teamValue(S, Q); if (q > v * 1.0001) { T = Q; v = q; go = 1; } } }
-  if (S.team.length === n && fair(S.team) && teamValue(S, S.team) >= v) return [...S.team]; return T.sort(by);
+  const n = slotsOf(S), A = new Map(S.shadows.map(z => [z.id, shadowStats(S, z).atk])), by = (a, b) => A.get(b) - A.get(a), G = {};
+  if (S.shadows.length <= n) return S.team.length === S.shadows.length ? [...S.team] : S.shadows.map(z => z.id).sort(by);
+  for (const z of [...S.shadows].sort((a, b) => by(a.id, b.id) || S.team.includes(b.id) - S.team.includes(a.id))) (G[z.b + z.star] ||= []).push(z.id);
+  // das iguais, só a próxima de mais dano pode entrar; é o que mantém a conta curta
+  const next = T => Object.values(G).map(L => L.find(i => !T.includes(i))).filter(Boolean), climb = T => {
+    while (T.length < n) { let b, bv = -1; for (const i of next(T)) { const v = teamValue(S, [...T, i]); if (v > bv) { bv = v; b = i; } } T.push(b); }
+    let v = teamValue(S, T); for (let k = 0; k < 3 * n; k++) { let b, bv = v * 1.00001; for (let i = 0; i < n; i++) for (const z of next(T)) { const Q = T.map((t, j) => j === i ? z : t), q = teamValue(S, Q); if (q > bv) { bv = q; b = Q; } } if (!b) break; T = b; v = bv; } return [T, v];
+  };
+  const L = [climb([]), climb([...S.shadows].map(z => z.id).sort(by).slice(0, n))]; if (S.team.length === n) L.unshift(climb([...S.team]));
+  const [T, v] = L.reduce((a, b) => b[1] > a[1] * 1.00001 ? b : a); if (S.team.length === n && teamValue(S, S.team) >= v / 1.00001) return [...S.team]; return T.sort(by);
+}
+// Quanto cada sombra soma de poder: as da equipe, no lugar em que estão; as da reserva, no lugar da que menos soma.
+export function teamWorth(S) {
+  const p = T => derive({ ...S, team: T }).power, T = S.team, all = p(T), W = {}; for (const i of T) W[i] = all - p(T.filter(z => z !== i));
+  const low = T.length < slotsOf(S) ? null : T.reduce((a, b) => W[b] < W[a] ? b : a), Q = T.filter(i => i !== low), v = p(Q);
+  for (const z of S.shadows) if (!T.includes(z.id)) W[z.id] = p([...Q, z.id]) - v; return W;
 }
 export function swapTeam(S, out, id) { const i = S.team.indexOf(out); if (i < 0 || S.team.includes(id) || !S.shadows.some(z => z.id === id)) return false; S.team[i] = id; return true; }
 export const absorbGain = b => ({ gems: 4 + 3 * Math.floor(BOSSES[b].t), ess: Math.round(18 * Math.pow(Math.floor(BOSSES[b].t) + 1, 1.35)) });

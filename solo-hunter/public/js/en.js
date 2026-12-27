@@ -3213,4 +3213,21 @@ LISTA|LIST
 Força ×{}|Strength ×{}
 Cash ×{}|Cash ×{}
 EXP ×{}|EXP ×{}
+Limite dela no seu rank|Its limit at your rank
+No limite. Subir de rank aumenta.|At the limit. Ranking up raises it.
+Gêmeas: {} de {}. O resto vem de comer uma arma melhor, aprimorar e despertar.|Twins: {} of {}. The rest comes from eating a better weapon, enhancing and awakening.
+O “poder” em cada carta é quanto aquela sombra soma ao seu, juntando o dano dela e a aura.|The “power” on each card is how much that shadow adds to yours, its damage and aura together.
+Força que aparece|Strength that shows
+As armas vivas do Pesadelo ficavam no fim da mochila mesmo sendo mais fortes. Agora armas e armaduras aparecem da mais forte para a mais fraca.|The Nightmare's living weapons sat at the end of the bag even when they were stronger. Weapons and armor now run from strongest to weakest.
+A ficha da arma viva mostra o limite dela no seu rank e quanto falta para chegar lá.|A living weapon's page shows its limit at your rank and how far it is from it.
+Equipar melhores, nas Sombras, escolhe a equipe que dá mais poder de verdade, somando o dano e a aura de cada uma.|Equip best, in Shadows, picks the team that truly gives the most power, adding up each one's damage and aura.
+Cada carta de sombra mostra quanto ela soma ao seu poder.|Each shadow card shows how much it adds to your power.
+As cinco relíquias do Último Rank ficaram bem mais fortes. A primeira já nasce à altura da melhor antiga no +10.|The five Last Rank relics are much stronger. The first one starts out level with the best older one at +10.
+Aprimorar relíquias de rank alto custa o mesmo que aprimorar armas do mesmo rank. O que você já aprimorou continua seu.|Enhancing high-rank relics costs the same as enhancing weapons of that rank. What you already enhanced stays yours.
+O poder agora conta recarga, cura, esquiva, vida e defesa a mais, que antes ficavam de fora.|Power now counts extra cooldown, healing, dodge, health and defense, which used to be left out.
++130% de dano e recarga 22% mais rápida|+130% damage and 22% faster cooldowns
++185% de dano, +60% de vida e +2 cargas de esquiva|+185% damage, +60% health and +2 dodge charges
+Recarga 30% mais rápida e +175% de dano|30% faster cooldowns and +175% damage
++80% de dano crítico, +12% de chance crítica e +200% de dano|+80% critical damage, +12% critical chance and +200% damage
++280% de dano, recarga 15% mais rápida, +60% de vida e +1 carga de esquiva|+280% damage, 15% faster cooldowns, +60% health and +1 dodge charge
 `;
