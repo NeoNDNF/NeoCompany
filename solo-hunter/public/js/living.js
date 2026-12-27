@@ -37,7 +37,7 @@ export function onHit(r, e, p, crit, f) {
   if (!crit) return false;
   if (w.k === 'mordida' && e.hp > 0) { e.vn = (e.vn || 0) + 1; if (e.vn > 3) { e.vn = 0; blast(f, r, p, 'venom', e.x, e.y, 72, 0.12, 1.6); } else say(f, r, 'bite', e, e.vn); }
   else if (w.k === 'serafim' && !(q.cd > 0)) { q.cd = 0.85; blast(f, r, p, 'ray', e.x, e.y, 64, 0.18, 1.15); }
-  else if (w.k === 'decorda' && !(q.cd > 0) && p.cds.some(c => c > 0)) { q.cd = 0.25; for (let i = 0; i < 3; i++) if (p.cds[i] > 0) p.cds[i] = max(0, p.cds[i] - 0.9 * w.m); say(f, r, 'tick', p, p.id); }
+  else if (w.k === 'decorda' && !(q.cd > 0) && p.cds.some(c => c > 0)) { q.cd = 0.25; for (let i = 0; i < 3; i++) if (p.cds[i] > 0) f.cool(p, i, 0.9 * w.m); say(f, r, 'tick', p, p.id); }
   return false;
 }
 export function onKill(r, e, p, f) { if (is(p, 'maeraiz') && !e.boss && !e.thing && Math.random() < 0.5) seed(r, p, e, f); else if (is(p, 'pesadelo') && !e.thing) imps(r, p, e, 3, f); }

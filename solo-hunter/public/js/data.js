@@ -1,25 +1,25 @@
 // Tabelas do jogo. Nada aqui depende de tela: o servidor usa o mesmo arquivo.
 
 // Tiers 0 a 8: os ranks E..N do nosso lado. 9 a 13: o Outro Lado, na terceira vida. 14 a 18: as mesmas cinco regiões depois da Queda. 19 a 21: a Origem, na quarta vida.
-export const RANKS = ['E', 'D', 'C', 'B', 'A', 'S', 'SS', 'G', 'N', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'α', 'β', 'Ω'];
-export const RANK_COL = ['#8fa3a0', '#6cc04a', '#3fa7e8', '#a071f0', '#ff9036', '#ff4a3d', '#ff5fa8', '#ffc83d', '#fff6df', '#ff6b5a', '#ffb347', '#9ff5ff', '#ffe08a', '#ff2f4a', '#ff8a4a', '#d9a0ff', '#6fdcff', '#ffd24a', '#ff5a3a', '#8dffb0', '#a9b4ff', '#ffffff'];
-export const RANK_LVL = [1, 8, 16, 26, 38, 52, 68, 86, 105, 130, 145, 160, 175, 190, 200, 210, 220, 230, 240, 130, 185, 240];
-export const TEAM_SLOTS = [1, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6];
+export const RANKS = ['E', 'D', 'C', 'B', 'A', 'S', 'SS', 'G', 'N', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'α', 'β', 'Ω', '100', '50', '10', '3', '1'];
+export const RANK_COL = ['#8fa3a0', '#6cc04a', '#3fa7e8', '#a071f0', '#ff9036', '#ff4a3d', '#ff5fa8', '#ffc83d', '#fff6df', '#ff6b5a', '#ffb347', '#9ff5ff', '#ffe08a', '#ff2f4a', '#ff8a4a', '#d9a0ff', '#6fdcff', '#ffd24a', '#ff5a3a', '#8dffb0', '#a9b4ff', '#ffffff', '#6ff0ff', '#ff9a4a', '#ffe6b0', '#ff5a72', '#ffd24a'];
+export const RANK_LVL = [1, 8, 16, 26, 38, 52, 68, 86, 105, 130, 145, 160, 175, 190, 200, 210, 220, 230, 240, 130, 185, 240, 300, 320, 340, 360, 380];
+export const TEAM_SLOTS = [1, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6];
 export const TOP = 8, OUT = 9, LAST = 13; // rank N, primeira região e última região do Outro Lado
-export const RUI = 14, RUI_LAST = 18, ORI = 19, ORI_LAST = 21, END = 21; // a Ruína, a Origem e o último tier que existe
-export const MAX_LVL = 130, OUT_LVL = 200, RUI_LVL = 250, ORI_LVL = 300; // nível máximo das duas primeiras vidas, da terceira, da terceira depois da Queda e da quarta
+export const RUI = 14, RUI_LAST = 18, ORI = 19, ORI_LAST = 21, ULT = 22, ULT_LAST = 26, END = 26; // a Ruína, a Origem, o Último Rank e o último tier que existe
+export const MAX_LVL = 130, OUT_LVL = 200, RUI_LVL = 250, ORI_LVL = 300, ULT_LVL = 400; // nível máximo das duas primeiras vidas, da terceira, da terceira depois da Queda e da quarta
 export const RE_LVL = [125, 130, 250]; // nível exigido por cada Renascer
-export const rankName = q => q < OUT ? 'rank ' + RANKS[q] : 'domínio ' + RANKS[q];
-export const world = q => q < OUT ? 0 : q < RUI ? 1 : q < ORI ? 2 : 3; // mundo antigo, Outro Lado, Ruína, Origem
-export const WORLDS = ['Mundo antigo', 'O Outro Lado', 'O Império em Ruína', 'A Origem'];
+export const rankName = q => q < OUT ? 'rank ' + RANKS[q] : q < ULT ? 'domínio ' + RANKS[q] : 'posto ' + RANKS[q];
+export const world = q => q < OUT ? 0 : q < RUI ? 1 : q < ORI ? 2 : q < ULT ? 3 : 4; // mundo antigo, Outro Lado, Ruína, Origem, Último Rank
+export const WORLDS = ['Mundo antigo', 'O Outro Lado', 'O Império em Ruína', 'A Origem', 'O Último Rank'];
 
 // Curvas por tier (E..N, I..V). O motor interpola entre elas para castelos e abismo.
-export const MOB_HP = [62, 320, 900, 2150, 4600, 9600, 20000, 40000, 76000, 150000, 305000, 590000, 1120000, 2060000, 3.2e6, 4.9e6, 7.6e6, 1.25e7, 2.2e7, 2.8e7, 4.8e7, 8.6e7];
-export const MOB_ATK = [17, 52, 104, 178, 300, 500, 860, 1450, 2350, 4600, 8100, 13600, 23000, 38500, 5.6e4, 8e4, 1.12e5, 1.52e5, 2.15e5, 3.2e5, 5.2e5, 8.2e5];
-export const DEF_K = [22, 42, 74, 120, 195, 315, 510, 830, 1350, 2250, 3900, 6700, 11300, 19000, 2.64e4, 3.68e4, 5.1e4, 7e4, 9.6e4, 1.28e5, 1.8e5, 2.54e5];
-export const RUN_CASH = [90, 420, 1400, 4200, 12500, 36000, 100000, 280000, 780000, 2e6, 5e6, 12.5e6, 31e6, 78e6, 1.6e8, 3.2e8, 6.2e8, 1.2e9, 2.3e9, 3.6e9, 6e9, 1e10];
-export const RUNS_PER_RANK = [5, 8, 10, 11, 12, 13, 14, 15, 15, 9, 9, 9, 9, 5.5, 1.75, 1.7, 1.65, 1.6, 1.55, 4.5, 3.4, 2.6];
-export const SHADOW_ATK = [7, 19, 34, 60, 104, 180, 310, 540, 900, 1450, 2300, 3650, 5800, 9200, 1.32e4, 1.85e4, 2.6e4, 3.6e4, 5e4, 6.6e4, 9.4e4, 1.34e5];
+export const MOB_HP = [62, 320, 900, 2150, 4600, 9600, 20000, 40000, 76000, 150000, 305000, 590000, 1120000, 2060000, 3.2e6, 4.9e6, 7.6e6, 1.25e7, 2.2e7, 2.8e7, 4.8e7, 8.6e7, 1.5e8, 2.5e8, 4.2e8, 6.9e8, 1.12e9];
+export const MOB_ATK = [17, 52, 104, 178, 300, 500, 860, 1450, 2350, 4600, 8100, 13600, 23000, 38500, 5.6e4, 8e4, 1.12e5, 1.52e5, 2.15e5, 3.2e5, 5.2e5, 8.2e5, 1.18e6, 1.68e6, 2.38e6, 3.36e6, 4.7e6];
+export const DEF_K = [22, 42, 74, 120, 195, 315, 510, 830, 1350, 2250, 3900, 6700, 11300, 19000, 2.64e4, 3.68e4, 5.1e4, 7e4, 9.6e4, 1.28e5, 1.8e5, 2.54e5, 3.6e5, 5.1e5, 7.2e5, 1.02e6, 1.44e6];
+export const RUN_CASH = [90, 420, 1400, 4200, 12500, 36000, 100000, 280000, 780000, 2e6, 5e6, 12.5e6, 31e6, 78e6, 1.6e8, 3.2e8, 6.2e8, 1.2e9, 2.3e9, 3.6e9, 6e9, 1e10, 1.7e10, 2.9e10, 5e10, 8.5e10, 1.45e11];
+export const RUNS_PER_RANK = [5, 8, 10, 11, 12, 13, 14, 15, 15, 9, 9, 9, 9, 5.5, 1.75, 1.7, 1.65, 1.6, 1.55, 4.5, 3.4, 2.6, 1.6, 1.6, 1.6, 1.6, 1.6];
+export const SHADOW_ATK = [7, 19, 34, 60, 104, 180, 310, 540, 900, 1450, 2300, 3650, 5800, 9200, 1.32e4, 1.85e4, 2.6e4, 3.6e4, 5e4, 6.6e4, 9.4e4, 1.34e5, 1.9e5, 2.7e5, 3.8e5, 5.4e5, 7.6e5];
 
 export const curve = (arr, t) => {
   if (t <= 0) return arr[0] * Math.pow(arr[1] / arr[0], t);
@@ -34,7 +34,7 @@ const expBase = l => Math.round(40 + 24 * l + 4.2 * l * l);
 export const expNeed = l => Math.round(expBase(l) * (l < 105 ? 1 : l < MAX_LVL ? 1.2 + (l - 105) * 0.11 : 7 + (l - MAX_LVL) * 0.045));
 // EXP de uma partida completa: o bastante para cruzar o rank em N partidas.
 export const RUN_EXP = RANK_LVL.map((lo, t) => {
-  const hi = t === RUI_LAST ? RUI_LVL : RANK_LVL[t + 1] || ORI_LVL;
+  const hi = t === RUI_LAST ? RUI_LVL : RANK_LVL[t + 1] || ULT_LVL;
   let s = 0;
   for (let l = lo; l < hi; l++) s += expBase(l);
   return Math.round(s / RUNS_PER_RANK[t]);
@@ -57,7 +57,8 @@ export const CLASSES = {
   katana:  { n: 'Katana',  range: 68,  arc: 1.9, rate: 2.0,  mult: 0.9,  critd: 35, tip: 'Críticos devastadores' },
   foice:   { n: 'Foice',   range: 80,  arc: 3.6, rate: 1.1,  mult: 1.38, tip: 'Arco enorme' },
   lanca:   { n: 'Lança',   range: 104, arc: 0.7, rate: 1.45, mult: 1.16, line: 1, tip: 'Longo alcance, atravessa' },
-  marreta: { n: 'Marreta', range: 66,  arc: 2.6, rate: 0.95, mult: 1.78, knock: 2.6, tip: 'Lenta, empurra' }
+  marreta: { n: 'Marreta', range: 66,  arc: 2.6, rate: 0.95, mult: 1.78, knock: 2.6, tip: 'Lenta, empurra' },
+  manopla: { n: 'Manoplas', range: 54, arc: 1.9, rate: 3.0, mult: 0.57, knock: 0.7, tip: 'Dois punhos, socos sem parar' }
 };
 const W = (k, n, r, cls, atk, price, c1, c2, src) => ({ k, t: 'w', n, r, cls, atk, price, c1, c2, src });
 const A = (k, n, r, def, price, c1, c2, src) => ({ k, t: 'a', n, r, def, price, c1, c2, src });
@@ -141,6 +142,36 @@ const list = [
   W('chavem', 'Chave-Mestra', 21, 'marreta', 2.5e5, 5.5e10, '#ffe9a8', '#3a2f6a', 'Primeira Porta'),
   W('primeiraluz', 'Primeira Luz', 21, 'katana', 2.95e5, 7e10, '#fffbe6', '#ffb347', 'A Origem'),
 
+  // ---- O Último Rank ----
+  W('convite', 'Convite Recusado', 22, 'katana', 3.6e5, 9e10, '#7df4ff', '#1b2438', 'Cidade Sem Portais'),
+  W('poste', 'Luz de Poste', 22, 'lanca', 3.6e5, 9e10, '#ffe9a0', '#2a3348', 'Cidade Sem Portais'),
+  W('soqueira', 'Soco de Rua', 22, 'manopla', 3.5e5, 8e10, '#6ff0ff', '#2a2f48'),
+  W('asfalto', 'Quebra-Asfalto', 23, 'marreta', 5.15e5, 1.7e11, '#ffb04a', '#2b2a30', 'Estrada que Anda'),
+  W('retrovisor', 'Retrovisor', 23, 'adaga', 5.15e5, 1.7e11, '#d8f0ff', '#a83a2a', 'Estrada que Anda'),
+  W('milha', 'Última Milha', 23, 'foice', 5e5, 1.5e11, '#ff8a3a', '#3a2620'),
+  W('penaw', 'Pena que Assina', 24, 'lanca', 7.35e5, 3e11, '#fff2d0', '#8a2a3a', 'Arquivo dos Ranks'),
+  W('rasura', 'Rasura', 24, 'katana', 7.35e5, 3e11, '#ff4a5a', '#1a1614', 'Arquivo dos Ranks'),
+  W('lombada', 'Punhos de Capa Dura', 24, 'manopla', 7.1e5, 2.7e11, '#e8c070', '#6a2028'),
+  W('gloria', 'Glória', 25, 'espada', 1.05e6, 5.4e11, '#ffe28a', '#b03048', 'Coliseu dos Ω'),
+  W('ovacao', 'Ovação', 25, 'foice', 1.05e6, 5.4e11, '#ff7a8a', '#3a1424', 'Coliseu dos Ω'),
+  W('campea', 'Punhos da Campeã', 25, 'manopla', 1.02e6, 4.9e11, '#ffd24a', '#8a1c34'),
+  W('veredito', 'Veredito', 26, 'marreta', 1.5e6, 9.5e11, '#fff0c0', '#3a3560', 'Trono dos Juízes'),
+  W('sentenca', 'Sentença', 26, 'adaga', 1.5e6, 9.5e11, '#c8d4ff', '#2a2350', 'Trono dos Juízes'),
+  W('podio', 'Pódio', 26, 'lanca', 1.46e6, 8.8e11, '#ffd24a', '#5a5f8a'),
+  W('ultimorank', 'O Último Rank', 26, 'espada', 1.8e6, 1.4e12, '#ffffff', '#ffc22e', 'O Número Um'),
+  // ---- Manoplas do resto do jogo ----
+  W('faixas', 'Faixas de Treino', 0, 'manopla', 17, 380, '#e8dcc4', '#a8442f'),
+  W('garras', 'Garras de Lobo', 1, 'manopla', 40, 2300, '#c2ccd4', '#4a3a30'),
+  W('brasas', 'Punhos em Brasa', 3, 'manopla', 118, 20000, '#ff8a3a', '#4a1f16'),
+  W('trovoes', 'Mãos do Trovão', 5, 'manopla', 335, 170000, '#ffe45a', '#2f3f7a'),
+  W('meteoros', 'Dois Meteoros', 7, 'manopla', 920, 1600000, '#ff9a5a', '#33261f'),
+  W('ultimag', 'Punhos da Última Guilda', 9, 'manopla', 2350, 13e6, '#ffb09a', '#7a1f2c'),
+  W('molde', 'Mãos de Vidro', 11, 'manopla', 5950, 80e6, '#b8f8ff', '#256a80'),
+  W('maosrei', 'Mãos do Rei', 13, 'manopla', 14600, 4.8e8, '#ff5a6e', '#180a10'),
+  W('lapides', 'Punhos de Lápide', 14, 'manopla', 22000, 8.6e8, '#a8f0c0', '#4a524c'),
+  W('sinetes', 'Badalo Duplo', 17, 'manopla', 62000, 5.8e9, '#ffd86a', '#3a2a5a'),
+  W('constelap', 'Punhos de Estrela', 20, 'manopla', 1.7e5, 3.1e10, '#c8dcff', '#1c1f58'),
+
   // ---- Pesadelo: armas vivas, uma por região. fx: o instinto dela, que só vale na mão principal ----
   N('mordida', 'Mordida da Rainha', 0, 'adaga', 27, 900, '#b4ee62', '#35561c', '+8% de dano crítico', { critd: 8 }, 'Um dente dela. Ainda morde.'),
   N('lingua', 'Língua do Brejo', 1, 'foice', 49, 3400, '#ff7f9e', '#2c5a44', '+5% de vida', { hp: 5 }, 'Lambe os lábios quando sente medo. O seu, inclusive.'),
@@ -199,7 +230,13 @@ const list = [
   A('cinzaa', 'Placas de Cinza Viva', 18, 71500, 1.1e10, '#4a3a3c', '#160c0e', 'Trono em Cinzas'),
   A('cascaa', 'Casca do Mundo', 19, 95000, 1.9e10, '#8a7a4a', '#2f3a1f', 'Raiz do Mundo'),
   A('noitea', 'Pele da Noite', 20, 1.34e5, 3.2e10, '#2a2f78', '#0b0d2c', 'Céu por Nascer'),
-  A('batentea', 'Armadura da Porta', 21, 1.9e5, 5.5e10, '#f4ecd8', '#4a3f7a', 'Primeira Porta')
+  A('batentea', 'Armadura da Porta', 21, 1.9e5, 5.5e10, '#f4ecd8', '#4a3f7a', 'Primeira Porta'),
+  A('sobretudo', 'Sobretudo de Esquina', 22, 2.7e5, 9e10, '#2c3550', '#141a2c', 'Cidade Sem Portais'),
+  A('couroestr', 'Couro de Estrada', 23, 3.85e5, 1.7e11, '#7a4a2a', '#26201e', 'Estrada que Anda'),
+  A('encaderna', 'Couraça Encadernada', 24, 5.5e5, 3e11, '#8a2a34', '#e0c48a', 'Arquivo dos Ranks'),
+  A('arenaa', 'Armadura da Arena', 25, 7.8e5, 5.4e11, '#e0b04a', '#8a1c34', 'Coliseu dos Ω'),
+  A('toga', 'Toga de Placas', 26, 1.12e6, 9.5e11, '#f0ecff', '#4a4480', 'Trono dos Juízes'),
+  A('listaa', 'Armadura da Lista', 26, 1.06e6, 8.6e11, '#23264a', '#ffd24a')
 ];
 const R = (k, n, r, c1, c2, desc, fx, src) => list.push({ k, t: 'r', n, r, c1, c2, desc, fx, src, price: 4000 * (r + 1) * (r + 1) });
 R('olho', 'Olho do Rei Sombrio', 2, '#8b9bb5', '#ff4a3d', '+12% de chance crítica', { crit: 12 }, 'Castelo Sombrio');
@@ -237,6 +274,11 @@ R('luva', 'Luva do Primeiro', 18, '#ff4a62', '#2a0c14', '+44% de dano, +30% de v
 R('semente1', 'Semente do Mundo', 19, '#9affb0', '#3a4a2a', '+45% de vida, regenera 1,5% por segundo e +25% de dano', { hp: 45, regen: 1.5, atk: 25 }, 'Raiz do Mundo');
 R('estrelag', 'Estrela na Gaiola', 20, '#ffffff', '#3a3f9a', '+110% de dano crítico e +12% de chance crítica', { critd: 110, crit: 12 }, 'Céu por Nascer');
 R('macaneta', 'Maçaneta', 21, '#ffe9a8', '#4a3f7a', '+50% de dano, recarga 20% mais rápida e +1 carga de esquiva', { atk: 50, cdr: 20, dodge: 1 }, 'Primeira Porta');
+R('bilhete', 'Bilhete de Ida', 22, '#7df4ff', '#2a3348', '+55% de dano e +10% de velocidade de ataque', { atk: 55, aspd: 10 }, 'Cidade Sem Portais');
+R('hodometro', 'Hodômetro Parado', 23, '#ffb04a', '#2b2a30', '+40% de vida, +2 cargas de esquiva e +35% de dano', { hp: 40, dodge: 2, atk: 35 }, 'Estrada que Anda');
+R('carimboz', 'Carimbo do Arquivista', 24, '#ff5a5a', '#4a2a20', 'Recarga 28% mais rápida e +45% de dano', { cdr: 28, atk: 45 }, 'Arquivo dos Ranks');
+R('louro', 'Coroa de Louros', 25, '#ffd86a', '#3a5a2a', '+120% de dano crítico, +14% de chance crítica e +25% de dano', { critd: 120, crit: 14, atk: 25 }, 'Coliseu dos Ω');
+R('zero', 'O Número Zero', 26, '#ffffff', '#2a2350', '+70% de dano, +35% de vida, regenera 1% por segundo e +1 carga de esquiva', { atk: 70, hp: 35, regen: 1, dodge: 1 }, 'Trono dos Juízes');
 export const ITEMS = Object.fromEntries(list.map(i => [i.k, i]));
 export const SHOP_W = list.filter(i => i.t === 'w' && !i.src).map(i => i.k);
 export const SHOP_A = list.filter(i => i.t === 'a' && !i.src).map(i => i.k);
@@ -267,7 +309,12 @@ export const SETS = [
   { n: 'Raiz do Mundo', p: ['raizw', 'seiva', 'cascaa', 'semente1'], b2: { hp: 20, atk: 8 }, b3: { regen: 1, atk: 20 } },
   { n: 'Céu por Nascer', p: ['cauda', 'constela', 'noitea', 'estrelag'], b2: { critd: 50 }, b3: { crit: 10, critd: 60 } },
   { n: 'Primeira Porta', p: ['semnomew', 'chavem', 'batentea', 'macaneta'], b2: { atk: 24 }, b3: { cdr: 10, atk: 20, ls: 2 } },
-  { n: 'Regalia do Império', p: ['coroacaida', 'cinzaa', 'luva'], b2: { atk: 22 }, b3: { shadow: 40, hp: 20, atk: 14 } }
+  { n: 'Regalia do Império', p: ['coroacaida', 'cinzaa', 'luva'], b2: { atk: 22 }, b3: { shadow: 40, hp: 20, atk: 14 } },
+  { n: 'Sem Convite', p: ['convite', 'poste', 'sobretudo', 'bilhete'], b2: { atk: 26 }, b3: { crit: 10, aspd: 10, atk: 10 } },
+  { n: 'Fim da Estrada', p: ['asfalto', 'retrovisor', 'couroestr', 'hodometro'], b2: { hp: 25, atk: 10 }, b3: { spd: 10, atk: 24 } },
+  { n: 'Fora de Catálogo', p: ['penaw', 'rasura', 'encaderna', 'carimboz'], b2: { cdr: 8, atk: 14 }, b3: { shadow: 40, atk: 20 } },
+  { n: 'Campeã de Tudo', p: ['gloria', 'ovacao', 'arenaa', 'louro'], b2: { critd: 60 }, b3: { crit: 10, critd: 70 } },
+  { n: 'Sem Juiz', p: ['veredito', 'sentenca', 'toga', 'zero'], b2: { atk: 32 }, b3: { cdr: 10, atk: 24, ls: 2 } }
 ];
 export const setOf = k => SETS.find(z => z.p.includes(k)) || null;
 
@@ -290,41 +337,45 @@ export const ATTR = {
 // Da mais fraca à mais forte, na ordem em que liberam. Cada uma tem de ser melhor que a anterior: tools/skills.js mede.
 // x: golpes por uso num mesmo alvo. rt: quanto acelera as ondas e o boss, em %, medido no nível 5. g: ganho do Frenesi.
 export const SKILLS = {
-  giro:     { n: 'Corte Giratório', lvl: 1, cd: 6, m: 2, x: 1.25, rt: [24, 34], tag: 'Em volta de você', d: 'Gira a lâmina e acerta tudo ao redor. Se não houver ninguém perto, desliza até o bando.', col: '#ffd9a0' },
-  estocada: { n: 'Estocada Sombria', lvl: 4, cd: 8, m: 2.79, x: 1, rt: [35, 31], tag: 'Em linha', d: 'Avança em linha, atravessando inimigos sem levar dano.', col: '#62f0c4' },
-  laminas:  { n: 'Lâminas Espectrais', lvl: 8, cd: 9, m: 0.7, x: 6, rt: [28, 41], tag: 'Persegue alvos', d: 'Dispara 6 lâminas de luz que perseguem os inimigos.', col: '#7fd8ff' },
-  nova:     { n: 'Nova Gélida', lvl: 14, cd: 13, m: 5.1, x: 1, rt: [40, 35], tag: 'Congela em volta', d: 'O chão congela e cristais rompem em volta de você. Quem for pego fica preso por 1,6 s. Se todos estiverem longe, desliza até eles.', col: '#b7ecff' },
-  solar:    { n: 'Pilar Solar', lvl: 20, cd: 13, m: 3.6, x: 1.52, rt: [47, 34], tag: 'Área e cura', d: 'Um pilar de luz cai onde pega mais inimigos e deixa um chão sagrado que queima eles e cura o grupo.', col: '#ffc83d' },
-  tempestade: { n: 'Coração da Tempestade', lvl: 24, cd: 14, m: 0.5, x: 9, rt: [46, 43], tag: 'Raios em volta', d: 'Por 5 s, raios caem sozinhos nos inimigos perto de você.', col: '#8fd0ff' },
-  chuva:    { n: 'Chuva de Espadas', lvl: 28, cd: 14, m: 0.92, x: 9, rt: [45, 52], tag: 'Vários alvos', d: 'O céu se abre e 9 espadas gigantes caem, cada uma no alvo que mais vale.', col: '#fff0c9' },
-  contra:   { n: 'Contra-ataque', lvl: 33, cd: 10, m: 15.4, x: 1, rt: [43, 64], tag: 'Na hora certa', d: 'Postura de 1,1 s. Se te acertarem, você não sofre nada e devolve um corte devastador.', col: '#ff8a5a' },
-  passo:    { n: 'Passo do Vazio', lvl: 38, cd: 12, m: 1.67, x: 1, rt: [46, 65], tag: 'Crítico certo', d: 'Corta com crítico os 4 inimigos mais perigosos por perto e surge num lugar seguro.', col: '#b58cff' },
-  buraco:   { n: 'Buraco Negro', lvl: 50, cd: 18, m: 0.84, x: 15, rt: [62, 53], tag: 'Puxa e prende', d: 'Puxa e esmaga inimigos por 3 s, depois implode e solta tudo de uma vez.', col: '#8a6bff' },
-  ecos:     { n: 'Ecos do Caçador', lvl: 58, cd: 22, m: 1.14, x: 14, rt: [46, 74], tag: 'Dois clones', d: 'Dois reflexos seus lutam ao seu lado por 9 s.', col: '#7fe0c8' },
-  frenesi:  { n: 'Frenesi', lvl: 65, cd: 20, m: 0, x: 0, g: 1.34, rt: [51, 75], tag: 'Reforço e cura', d: 'Por 8 s você luta como uma fera: ataca quase duas vezes mais rápido, bate mais forte e cada golpe cura você.', col: '#ff5a4a' },
-  dragao:   { n: 'Dragão Espectral', lvl: 80, cd: 22, m: 14.8, x: 1.4, rt: [61, 67], tag: 'Corredor enorme', d: 'Um dragão de sombra atravessa a arena e deixa fogo no caminho.', col: '#5affc8' },
+  giro:     { n: 'Corte Giratório', lvl: 1, cd: 5, m: 1.69, x: 1.25, rt: [24, 34], tag: 'Em volta de você', d: 'Gira a lâmina e acerta tudo ao redor. Se não houver ninguém perto, desliza até o bando.', col: '#ffd9a0' },
+  estocada: { n: 'Estocada Sombria', lvl: 4, cd: 7, ch: 2, m: 2.46, x: 1, rt: [35, 31], tag: 'Em linha', d: 'Avança em linha, atravessando inimigos sem levar dano.', col: '#62f0c4' },
+  laminas:  { n: 'Lâminas Espectrais', lvl: 8, cd: 8, m: 0.627, x: 6, rt: [28, 41], tag: 'Persegue alvos', d: 'Dispara 6 lâminas de luz que perseguem os inimigos.', col: '#7fd8ff' },
+  nova:     { n: 'Nova Gélida', lvl: 14, cd: 12, m: 4.73, x: 1, rt: [40, 35], tag: 'Congela em volta', d: 'O chão congela e cristais rompem em volta de você. Quem for pego fica preso por 1,6 s. Se todos estiverem longe, desliza até eles.', col: '#b7ecff' },
+  solar:    { n: 'Pilar Solar', lvl: 20, cd: 11, m: 3.08, x: 1.52, rt: [47, 34], tag: 'Área e cura', d: 'Um pilar de luz cai onde pega mais inimigos e deixa um chão sagrado que queima eles e cura o grupo.', col: '#ffc83d' },
+  tempestade: { n: 'Coração da Tempestade', lvl: 24, cd: 12, m: 0.433, x: 9, rt: [46, 43], tag: 'Raios em volta', d: 'Por 5 s, raios caem sozinhos nos inimigos perto de você.', col: '#8fd0ff' },
+  chuva:    { n: 'Chuva de Espadas', lvl: 28, cd: 13, m: 0.859, x: 9, rt: [45, 52], tag: 'Vários alvos', d: 'O céu se abre e 9 espadas gigantes caem, cada uma no alvo que mais vale.', col: '#fff0c9' },
+  contra:   { n: 'Contra-ataque', lvl: 33, cd: 7, m: 11.1, x: 1, rt: [43, 64], tag: 'Na hora certa', d: 'Postura de 1,1 s. Se te acertarem, você não sofre nada e devolve um corte devastador.', col: '#ff8a5a' },
+  passo:    { n: 'Passo do Vazio', lvl: 38, cd: 9, ch: 2, m: 1.28, x: 1, rt: [46, 65], tag: 'Crítico certo', d: 'Corta com crítico os 4 inimigos mais perigosos por perto e surge num lugar seguro.', col: '#b58cff' },
+  buraco:   { n: 'Buraco Negro', lvl: 50, cd: 16, m: 0.753, x: 15, rt: [62, 53], tag: 'Puxa e prende', d: 'Puxa e esmaga inimigos por 3 s, depois implode e solta tudo de uma vez.', col: '#8a6bff' },
+  ecos:     { n: 'Ecos do Caçador', lvl: 58, cd: 18, m: 0.946, x: 14, rt: [46, 74], tag: 'Dois clones', d: 'Dois reflexos seus lutam ao seu lado por 9 s.', col: '#7fe0c8' },
+  frenesi:  { n: 'Frenesi', lvl: 65, cd: 17, m: 0, x: 0, g: 1.22, rt: [51, 75], tag: 'Reforço e cura', d: 'Por 8 s você luta como uma fera: ataca quase duas vezes mais rápido, bate mais forte e cada golpe cura você.', col: '#ff5a4a' },
+  dragao:   { n: 'Dragão Espectral', lvl: 80, cd: 12, m: 8.42, x: 1.4, rt: [61, 67], tag: 'Corredor enorme', d: 'Um dragão de sombra atravessa a arena e deixa fogo no caminho.', col: '#5affc8' },
   // Do Outro Lado: cada senhor vencido ensina a sua. rg = região de onde ela vem.
-  almas:    { n: 'Troca de Almas', rg: 9, cd: 13, m: 3.7, x: 2, rt: [61, 74], tag: 'Troca de lugar', d: 'Sua alma fica no lugar e você surge atrás do melhor alvo. Tudo no caminho é cortado, e a alma explode.', col: '#8fa8ff' },
-  pacto:    { n: 'Morte Vendida', rg: 10, cd: 15, m: 8.1, x: 1.4, rt: [65, 79], tag: 'Ceifa e salva', d: 'A Morte ceifa os inimigos, com até o dobro do dano em quem está ferido. Uma vez por partida, se você cair, ela vem no seu lugar e você volta com metade da vida.', col: '#ffb84a' },
-  mare:     { n: 'Maré de Vidro', rg: 11, cd: 18, m: 6.1, x: 3, rt: [56, 95], tag: 'Varre a arena', d: 'Uma onda gigante atravessa a arena, arrasta os inimigos, apaga os tiros deles e quebra em estilhaços.', col: '#8ff0ff' },
-  tempo:    { n: 'Parar o Tempo', rg: 12, cd: 24, m: 25, x: 1.4, rt: [61, 104], tag: 'Congela tudo', d: 'Por 2,6 s nada se move, só você e as suas sombras. Quando o relógio quebra, metade do dano que você causou volta de uma vez.', col: '#ffe08a' },
-  decreto:  { n: 'Decreto do Trono', rg: 13, cd: 28, m: 3.2, x: 10, rt: [67, 110], tag: 'O golpe final', d: 'Suas sombras se ajoelham, atacam juntas o alvo mais perigoso e a Espada do Trono cai do céu.', col: '#ff4a62' },
+  almas:    { n: 'Troca de Almas', rg: 9, cd: 6, m: 1.8, x: 2, rt: [61, 74], tag: 'Troca de lugar', d: 'Sua alma fica no lugar e você surge atrás do melhor alvo. Tudo no caminho é cortado, e a alma explode.', col: '#8fa8ff' },
+  pacto:    { n: 'Morte Vendida', rg: 10, cd: 10, m: 5.56, x: 1.4, rt: [65, 79], tag: 'Ceifa e salva', d: 'A Morte ceifa os inimigos, com até o dobro do dano em quem está ferido. Uma vez por partida, se você cair, ela vem no seu lugar e você volta com metade da vida.', col: '#ffb84a' },
+  mare:     { n: 'Maré de Vidro', rg: 11, cd: 13, m: 4.51, x: 3, rt: [56, 95], tag: 'Varre a arena', d: 'Uma onda gigante atravessa a arena, arrasta os inimigos, apaga os tiros deles e quebra em estilhaços.', col: '#8ff0ff' },
+  tempo:    { n: 'Parar o Tempo', rg: 12, cd: 20, m: 21.1, x: 1.4, rt: [61, 104], tag: 'Congela tudo', d: 'Por 2,6 s nada se move, só você e as suas sombras. Quando o relógio quebra, metade do dano que você causou volta de uma vez.', col: '#ffe08a' },
+  decreto:  { n: 'Decreto do Trono', rg: 13, cd: 18, m: 2.12, x: 10, rt: [67, 110], tag: 'O golpe final', d: 'Suas sombras se ajoelham, atacam juntas o alvo mais perigoso e a Espada do Trono cai do céu.', col: '#ff4a62' },
   // Da Ruína e da Origem.
-  covas:    { n: 'Vala Comum', rg: 14, cd: 18, m: 2.1, x: 9, rt: [78, 102], tag: 'Prende no chão', d: 'O chão se abre. Mãos enormes agarram todo mundo por 3 s e puxam para baixo, esmagando sem parar.', col: '#8af0b8' },
-  correntes: { n: 'Correntes do Fundo', rg: 16, cd: 20, m: 4.4, x: 4, rt: [82, 108], tag: 'Puxa e bate', d: 'Quatro âncoras voam para os lados, voltam arrastando os inimigos e batem todos no mesmo lugar.', col: '#6fdcff' },
-  ruinas:   { n: 'O Céu Caiu', rg: 18, cd: 30, m: 5.6, x: 7, rt: [92, 118], tag: 'A arena inteira', d: 'O golpe que derrubou o seu império, agora na sua mão. O céu racha e cai em pedaços em cima de todos.', col: '#ff5a3a' },
-  floresta: { n: 'Mundo Novo', rg: 19, cd: 24, m: 2.1, x: 14, rt: [98, 124], tag: 'Cresce e cura', d: 'Uma floresta nasce em volta de você por 6 s. As raízes atravessam os inimigos e curam o grupo.', col: '#8dffb0' },
-  primluz:  { n: 'Primeira Luz', rg: 21, cd: 28, m: 58, x: 1.6, rt: [100, 142], tag: 'Antes de tudo', d: 'Tudo escurece. Você abre uma porta de luz e um corte só atravessa a arena de ponta a ponta.', col: '#fff0b0' }
+  covas:    { n: 'Vala Comum', rg: 14, cd: 9, m: 1.1, x: 9, rt: [78, 102], tag: 'Prende no chão', d: 'O chão se abre. Mãos enormes agarram todo mundo por 3 s e puxam para baixo, esmagando sem parar.', col: '#8af0b8' },
+  correntes: { n: 'Correntes do Fundo', rg: 16, cd: 7, ch: 2, m: 1.66, x: 4, rt: [82, 108], tag: 'Puxa e bate', d: 'Quatro âncoras voam para os lados, voltam arrastando os inimigos e batem todos no mesmo lugar.', col: '#6fdcff' },
+  ruinas:   { n: 'O Céu Caiu', rg: 18, cd: 20, m: 3.84, x: 7, rt: [92, 118], tag: 'A arena inteira', d: 'O golpe que derrubou o seu império, agora na sua mão. O céu racha e cai em pedaços em cima de todos.', col: '#ff5a3a' },
+  floresta: { n: 'Mundo Novo', rg: 19, cd: 14, m: 1.27, x: 14, rt: [98, 124], tag: 'Cresce e cura', d: 'Uma floresta nasce em volta de você por 6 s. As raízes atravessam os inimigos e curam o grupo.', col: '#8dffb0' },
+  primluz:  { n: 'Primeira Luz', rg: 21, cd: 10, m: 22.3, x: 1.6, rt: [100, 142], tag: 'Antes de tudo', d: 'Tudo escurece. Você abre uma porta de luz e um corte só atravessa a arena de ponta a ponta.', col: '#fff0b0' },
+  // Do Último Rank.
+  marca:    { n: 'Marca da Caçada', rg: 22, cd: 5, ch: 2, m: 11, x: 2.3, rt: [108, 150], tag: 'Salta e explode', d: 'Você salta na melhor presa e deixa um número nela. Meio segundo depois, o número explode.', col: '#6ff0ff' },
+  pagina:   { n: 'Página Arrancada', rg: 24, cd: 11, m: 24, x: 2.6, rt: [116, 158], tag: 'Dobra o chão', d: 'O chão vira papel. A página se levanta com os inimigos em cima e se fecha.', col: '#ffe6b0' },
+  posto:    { n: 'O Último Rank', rg: 26, cd: 18, m: 60, x: 1.8, rt: [126, 175], tag: 'O golpe final', d: 'O número 1 cai do céu, do tamanho de uma torre, e o chão abre em volta dele.', col: '#ffd24a' }
 };
 // A do trono só vem com a última luta; as outras, ao deixar a região para trás.
-const RG_FLAG = { [LAST]: 'trono', [RUI_LAST]: 'ruina', [ORI_LAST]: 'origem' };
+const RG_FLAG = { [LAST]: 'trono', [RUI_LAST]: 'ruina', [ORI_LAST]: 'origem', [ULT_LAST]: 'lista' };
 export const skillOpen = (S, k) => { const z = SKILLS[k], f = S.flags || {}; return z.rg ? S.rank > z.rg || !!f[RG_FLAG[z.rg]] || z.rg < ORI && !!f.ruina : S.lvl >= z.lvl; }; // quem venceu a Ruína leva tudo que aprendeu para a quarta vida
 // Habilidades aposentadas: quem tinha recebe a nova no mesmo nível e no mesmo espaço.
 export const SKILL_OLD = { egide: 'solar' };
 export const SKILL_MAX = 10;
 // Grupos do painel: [nome, cor, nível em que começa]
-export const SCHOOLS = [['Aprendiz', '#b9c9bd', 1], ['Caçador', '#6fc3ff', 14], ['Elite', '#b98cff', 28], ['Monarca', '#ffb84a', 50], ['Outro Lado', '#ff5a72', 0], ['Fim e começo', '#ffd27a', 0]];
-export const school = k => SKILLS[k].rg ? SKILLS[k].rg < RUI ? 4 : 5 : SCHOOLS.findLastIndex(z => z[2] && SKILLS[k].lvl >= z[2]);
+export const SCHOOLS = [['Aprendiz', '#b9c9bd', 1], ['Caçador', '#6fc3ff', 14], ['Elite', '#b98cff', 28], ['Monarca', '#ffb84a', 50], ['Outro Lado', '#ff5a72', 0], ['Fim e começo', '#ffd27a', 0], ['Último Rank', '#6ff0ff', 0]];
+export const school = k => SKILLS[k].rg ? SKILLS[k].rg < RUI ? 4 : SKILLS[k].rg < ULT ? 5 : 6 : SCHOOLS.findLastIndex(z => z[2] && SKILLS[k].lvl >= z[2]);
 export const skillMul = lv => 1 + 0.13 * (lv - 1);
 
 // ---------- Bênçãos (valem só dentro da partida) ----------
@@ -389,9 +440,15 @@ export const BIOMES = [
   { n: 'Raiz do Mundo', f1: '#3f5a34', f2: '#314a2c', edge: '#0c1a0f', glow: '#8dffb0', sky: ['#0c2418', '#6fc88a'], prop: 'root', dust: '#d8ffb0' },
   { n: 'Céu por Nascer', f1: '#2c3070', f2: '#22265c', edge: '#06071c', glow: '#a9b4ff', sky: ['#070824', '#7a5ad0'], prop: 'star', dust: '#ffffff' },
   { n: 'Primeira Porta', f1: '#d8cfe8', f2: '#c6bcdc', edge: '#f8f4ff', glow: '#6a4ad0', sky: ['#f4eefc', '#b8a4e0'], prop: 'door', dust: '#8a6ae0' },
+  // O Último Rank
+  { n: 'Cidade Sem Portais', f1: '#343c56', f2: '#2a3148', edge: '#0a0e1a', glow: '#6ff0ff', sky: ['#0b1024', '#4a5a9a'], prop: 'lamp', dust: '#bff8ff' },
+  { n: 'Estrada que Anda', f1: '#3a3436', f2: '#2e2a2d', edge: '#7a4a26', glow: '#ff9a3a', sky: ['#3a1a14', '#ffb05a'], prop: 'barrier', dust: '#ffc890' },
+  { n: 'Arquivo dos Ranks', f1: '#6a4a34', f2: '#58402e', edge: '#1e130d', glow: '#ffe0a0', sky: ['#2a1a12', '#d8a868'], prop: 'shelf', dust: '#fff2d8' },
+  { n: 'Coliseu dos Ω', f1: '#c8a06a', f2: '#b68e5a', edge: '#4a2030', glow: '#ff5a72', sky: ['#5a1c34', '#ffb86a'], prop: 'arch', dust: '#ffe4b0' },
+  { n: 'Trono dos Juízes', f1: '#4a4a78', f2: '#3c3c66', edge: '#0d0c22', glow: '#ffd24a', sky: ['#0f0e2a', '#a88ae0'], prop: 'gavel', dust: '#fff0b0' },
   { n: 'O Limiar', f1: '#2c3158', f2: '#232748', edge: '#090b1c', glow: '#c9b6ff', sky: ['#0a0c22', '#6a55c8'], prop: 'rune', dust: '#e6dcff' }
 ];
-export const LIMIAR = 22; // bioma da ponte entre as vidas
+export const LIMIAR = 27; // bioma da ponte entre as vidas
 
 // ---------- Inimigos ----------
 // ai: chase, charge, shoot, cast, bomb, hop, dive, slam
@@ -518,7 +575,33 @@ export const MOBS = {
   chaveiro: M('Chaveiro', 'chase', { f: 'keys', c: '#e0b04a', c2: '#6a4ad0' }, { hp: 1.7, atk: 1.2, spd: 92, r: 14, s: 1.15 }),
   fechadura: M('Fechadura que Espia', 'shoot', { f: 'lock', c: '#8a7ac8', c2: '#ffe9a8' }, { hp: 1.5, spd: 66, r: 15, s: 1.15, fly: 1, tri: 1 }),
   esboco: M('Esboço', 'duel', { f: 'sketch', c: '#4a4066', c2: '#6a4ad0' }, { hp: 1.8, atk: 1.2, spd: 106, r: 13, s: 1.1 }),
-  portanda: M('Porta que Anda', 'slam', { f: 'walkdoor', c: '#a8906a', c2: '#6a4ad0' }, { hp: 3.6, atk: 1.8, spd: 50, r: 22, s: 1.45, armor: .25 })
+  portanda: M('Porta que Anda', 'slam', { f: 'walkdoor', c: '#a8906a', c2: '#6a4ad0' }, { hp: 3.6, atk: 1.8, spd: 50, r: 22, s: 1.45, armor: .25 }),
+  // ---- Cidade Sem Portais ----
+  mao: { n: 'Mão do Colosso', ai: 'still', spr: { f: 'fist', c: '#8a86b8', c2: '#ffd24a' }, hp: 5, atk: 0, spd: 0, r: 34, s: 2 },
+  fila: M('O da Fila', 'chase', { f: 'queuer', c: '#3a4668', c2: '#6ff0ff' }, { hp: 1.5, atk: 1.15, spd: 96, r: 13, s: 1.1 }),
+  carteiro: M('Carteiro Cinza', 'shoot', { f: 'mailman', c: '#5a6484', c2: '#fff2d8' }, { hp: 1.3, spd: 70, r: 14, s: 1.1, tri: 1 }),
+  caobusca: M('Cão de Busca', 'charge', { f: 'hound', c: '#2c3450', c2: '#6ff0ff' }, { hp: 1.7, atk: 1.3, spd: 116, r: 16, s: 1.2 }),
+  semaforo: M('Semáforo Andante', 'slam', { f: 'trafficlight', c: '#2a3040', c2: '#ff5a4a' }, { hp: 3.6, atk: 1.8, spd: 50, r: 21, s: 1.45, armor: .2 }),
+  // ---- Estrada que Anda ----
+  caroneiro: M('Caroneiro', 'duel', { f: 'hiker', c: '#8a5a34', c2: '#ffb04a' }, { hp: 1.9, atk: 1.2, spd: 106, r: 14, s: 1.12 }),
+  pneu: M('Pneu Vivo', 'charge', { f: 'tire', c: '#26242a', c2: '#ff8a3a' }, { hp: 1.6, atk: 1.3, spd: 118, r: 15, s: 1.15 }),
+  placaviva: M('Placa que Mente', 'shoot', { f: 'roadsign', c: '#ffc23a', c2: '#2a2320' }, { hp: 1.5, spd: 66, r: 14, s: 1.15, tri: 1 }),
+  pedagio: M('Pedágio Vivo', 'slam', { f: 'tollbooth', c: '#a83a2a', c2: '#ffe0a0' }, { hp: 3.7, atk: 1.8, spd: 50, r: 22, s: 1.45, armor: .2 }),
+  // ---- Arquivo dos Ranks ----
+  traca: M('Traça de Papel', 'dive', { f: 'moth', c: '#e8d8b8', c2: '#a83a44' }, { hp: 1.2, atk: 1.25, spd: 124, r: 12, s: 1.05, fly: 1 }),
+  ficha: M('Ficha Viva', 'chase', { f: 'card', c: '#f4e8cc', c2: '#c0303a' }, { hp: 1.7, atk: 1.2, spd: 98, r: 14, s: 1.15 }),
+  escriba: M('Escrivão', 'cast', { f: 'scribe', c: '#4a2a34', c2: '#ffe6b0' }, { hp: 1.5, spd: 62, r: 14, s: 1.15 }),
+  carimbo: M('Carimbo Ambulante', 'slam', { f: 'stamp', c: '#8a5a34', c2: '#d8303a' }, { hp: 3.7, atk: 1.85, spd: 52, r: 22, s: 1.45, armor: .15 }),
+  // ---- Coliseu dos Ω ----
+  gladiador: M('Gladiador Emprestado', 'duel', { f: 'glad', c: '#b8803a', c2: '#ff5a72' }, { hp: 2.1, atk: 1.25, spd: 104, r: 15, s: 1.2, armor: .15 }),
+  leao: M('Leão de Bronze', 'charge', { f: 'lion', c: '#c8903a', c2: '#ffe28a' }, { hp: 1.9, atk: 1.35, spd: 114, r: 17, s: 1.25 }),
+  apostador: M('Apostador', 'cura', { f: 'gambler', c: '#5a2040', c2: '#ffd24a' }, { hp: 1.5, spd: 66, r: 14, s: 1.1 }),
+  elefante: M('Elefante de Guerra', 'slam', { f: 'elephant', c: '#7a7484', c2: '#ffd24a' }, { hp: 3.9, atk: 1.85, spd: 54, r: 23, s: 1.55, armor: .2 }),
+  // ---- Trono dos Juízes ----
+  numeral: M('Número Solto', 'dive', { f: 'numeral', c: '#ffd24a', c2: '#2a2350' }, { hp: 1.3, atk: 1.3, spd: 126, r: 12, s: 1.1, fly: 1 }),
+  togado: M('Togado sem Rosto', 'cast', { f: 'judge', c: '#2a2650', c2: '#fff0c0' }, { hp: 1.7, spd: 66, r: 15, s: 1.2 }),
+  guardajuiz: M('Guarda do Placar', 'duel', { f: 'scoreguard', c: '#d8d4f0', c2: '#ffd24a' }, { hp: 2.2, atk: 1.25, spd: 108, r: 15, s: 1.2, armor: .2 }),
+  pedestal: M('Pedestal Vazio', 'slam', { f: 'plinth', c: '#a8a4c8', c2: '#ffd24a' }, { hp: 4, atk: 1.9, spd: 54, r: 22, s: 1.5, armor: .25 })
 };
 export const PORTAL_MOBS = [
   ['goblin', 'goblinarq', 'morcego', 'goblinsup'], ['lobo', 'sapo', 'vespa', 'tigre'], ['orc', 'escorpiao', 'xama', 'minotauro'],
@@ -527,7 +610,8 @@ export const PORTAL_MOBS = [
   ['perdido', 'arqueira', 'curandeira', 'escudeiro'], ['mascate', 'lampiao', 'bau', 'carregador'], ['estilhaco', 'medusa', 'copia', 'caranguejo'],
   ['compasso', 'engrenagem', 'janela', 'torrinha'], ['orfa', 'cavtrono', 'carpideira', 'coroado'],
   ['desperto', 'maocova', 'viuva', 'sepulcro'], ['cobrador1', 'moedas1', 'cofre1', 'balanca'], ['tubarao', 'sereia', 'naufrago', 'ancora'], ['atrasado', 'ponteiro', 'cuco', 'sinovivo'], ['cinzaviva', 'carbon', 'coroafome', 'carvao'],
-  ['broto', 'cervinho', 'fungo', 'tronco'], ['astral', 'cometa', 'nuvem', 'planeta'], ['chaveiro', 'esboco', 'fechadura', 'portanda']
+  ['broto', 'cervinho', 'fungo', 'tronco'], ['astral', 'cometa', 'nuvem', 'planeta'], ['chaveiro', 'esboco', 'fechadura', 'portanda'],
+  ['fila', 'caobusca', 'carteiro', 'semaforo'], ['caroneiro', 'pneu', 'placaviva', 'pedagio'], ['ficha', 'traca', 'escriba', 'carimbo'], ['gladiador', 'leao', 'apostador', 'elefante'], ['guardajuiz', 'numeral', 'togado', 'pedestal']
 ];
 
 // ---------- Bosses ----------
@@ -699,7 +783,47 @@ export const BOSSES = {
     ttl: 'Era para ser você', hp: 1.4, r: 30, s: 2.7, spd: 108, role: 'melee', aura: ['atk', 44], p1: [['blink', 4], ['doors', 3], ['blades', 16]], p2: [['mirror', 8], ['doors', 5], ['sweep', 5], ['volley', 13]] }),
   origem: Z('A Origem', 21.4, { f: 'origin', c: '#fff8e8', c2: '#ffb347' }, {
     ttl: 'Antes da primeira porta', hp: 3.4, r: 42, s: 3.2, spd: 72, role: 'ranged', aura: ['atk', 60], own: 1, say: ['Você abriu a porta por dentro. Eu só segurei a maçaneta.', 'Se eu fechar, acaba. Os portais, os caçadores, você.', 'Fica. Alguém tem que ficar.'],
-    p1: [['doors', 4], ['orbit', 12], ['ring', 24, 3]], p2: [['roots', 6], ['surge', 3], ['doors', 5], ['spiral', 58]], p3: [['orbit', 18], ['toll', 5], ['doors', 7], ['halves', 3], ['laser', 6], ['burst', 8]] })
+    p1: [['doors', 4], ['orbit', 12], ['ring', 24, 3]], p2: [['roots', 6], ['surge', 3], ['doors', 5], ['spiral', 58]], p3: [['orbit', 18], ['toll', 5], ['doors', 7], ['halves', 3], ['laser', 6], ['burst', 8]] }),
+  // ---- O Último Rank ----
+  carteirao: Z('O Carteiro-Chefe', 22, { f: 'mailman', c: '#3a4468', c2: '#fff2d8', big: 1 }, {
+    ttl: 'Nunca perdeu uma entrega', hp: 1.5, r: 32, s: 2.7, spd: 96, role: 'ranged', aura: ['cdr', 22], p1: [['letters', 7], ['blink', 3], ['fan', 9, 2]], p2: [['letters', 11], ['blink', 4], ['cage', 14], ['volley', 12]] }),
+  matilha: Z('A Matilha de um Só', 22, { f: 'hound', c: '#1c2340', c2: '#6ff0ff', big: 1 }, {
+    ttl: 'Fareja quem é forte', hp: 1.5, r: 38, s: 2.7, spd: 112, role: 'melee', aura: ['crit', 22], p1: [['dash', 5], ['leap', 3], ['ring', 22]], p2: [['dash', 6], ['summon', 'caobusca', 2], ['leap', 4], ['cross', 8]] }),
+  recrutador: Z('O Recrutador', 22.2, { f: 'recruiter', c: '#1c2338', c2: '#6ff0ff' }, {
+    ttl: 'Você não respondeu ao convite', hp: 1.7, r: 30, s: 2.9, spd: 100, role: 'ranged', aura: ['atk', 52], say: ['O mais forte de cada mundo. É só isso que eu levo.', 'Ninguém nunca disse não duas vezes.', ''],
+    p1: [['letters', 9], ['stamp', 3], ['blink', 4]], p2: [['stamp', 5], ['letters', 13], ['doors', 5], ['mirror', 7], ['laser', 5]] }),
+  comboio: Z('O Comboio', 23, { f: 'convoy', c: '#a83a2a', c2: '#ffb04a' }, {
+    ttl: 'Ninguém está dirigindo', hp: 1.6, r: 42, s: 2.9, spd: 74, role: 'tank', aura: ['def', 54], p1: [['dash', 5], ['cones', 4], ['slam']], p2: [['dash', 6], ['cones', 6], ['halves', 3], ['surge', 3]] }),
+  encruzilhada: Z('A Encruzilhada', 23, { f: 'roadsign', c: '#ffc23a', c2: '#2a2320', big: 1 }, {
+    ttl: 'Todas as setas apontam para ela', hp: 1.5, r: 36, s: 2.8, spd: 66, role: 'ranged', aura: ['critd', 70], p1: [['gates', 11], ['cones', 4], ['volley', 12]], p2: [['halves', 3], ['gates', 14], ['cross', 9], ['cones', 7]] }),
+  fomeestrada: Z('A Fome da Estrada', 23.2, { f: 'roadmaw', c: '#2a2226', c2: '#ff8a3a' }, {
+    ttl: 'A estrada é a língua dela', hp: 1.75, r: 42, s: 3.2, spd: 66, role: 'tank', aura: ['hp', 60], say: ['Todos que você perdeu passaram por mim.', 'Anda mais um pouco. Já está quase na garganta.', ''],
+    p1: [['fissure', 6], ['pull'], ['cones', 5]], p2: [['pull'], ['fissure', 9], ['burst', 8], ['cones', 8], ['surge', 3]] }),
+  estante: Z('A Estante Faminta', 24, { f: 'bookcase', c: '#6a3a22', c2: '#ffe0a0' }, {
+    ttl: 'Guarda quem lê', hp: 1.65, r: 42, s: 2.9, spd: 52, role: 'tank', aura: ['def', 62], p1: [['pages', 3], ['slam'], ['fan', 13, 2]], p2: [['pages', 5], ['summon', 'traca', 4], ['spiral', 58], ['leap', 3]] }),
+  tracarainha: Z('Rainha das Traças', 24, { f: 'moth', c: '#f0e0c0', c2: '#c0303a', big: 1 }, {
+    ttl: 'Comeu o seu nome e gostou', hp: 1.5, r: 36, s: 2.8, spd: 92, role: 'ranged', aura: ['ls', 3], p1: [['homing', 10], ['dash', 4], ['pages', 3]], p2: [['spiral', 60], ['homing', 12], ['summon', 'traca', 4], ['pages', 5]] }),
+  arquivista: Z('O Arquivista', 24.2, { f: 'archivist', c: '#5a1f2c', c2: '#ffe6b0' }, {
+    ttl: 'Escreveu cada letra, do E ao Ω', hp: 1.75, r: 34, s: 3, spd: 78, role: 'ranged', aura: ['cdr', 26], say: ['Rank E. Você chorou nesse dia. Está anotado.', 'Eu posso riscar você. É uma linha só.', ''],
+    p1: [['pages', 4], ['stamp', 4], ['ring', 24, 2]], p2: [['pages', 6], ['stamp', 6], ['clock', 2], ['letters', 13], ['halves', 3]] }),
+  campfogo: Z('Ignes, a Brasa', 25, { f: 'hunter', look: { hood: 0, hair: 2, hairc: 5, cape: 8, capec: 1, skin: 3 }, ak: 'flamejantea', wk: 'flamejante', eye: '#ff8a3a', champ: '#ff7a3a' }, {
+    ttl: 'A mais forte de um mundo em chamas', hp: 1.1, r: 28, s: 2.4, spd: 110, role: 'melee', aura: ['atk', 56], p1: [['leap', 3], ['fissure', 5], ['slam']], p2: [['leap', 4], ['fissure', 7], ['burst', 6]] }),
+  camplanca: Z('Torvald Meia-Lua', 25, { f: 'hunter', look: { hood: 5, hair: 3, hairc: 4, cape: 5, capec: 2, skin: 1 }, ak: 'escabismo', wk: 'leviata', eye: '#8fe0ff', champ: '#6fc8ff' }, {
+    ttl: 'Venceu um mar inteiro sozinho', hp: 1.15, r: 28, s: 2.4, spd: 104, role: 'melee', aura: ['def', 64], p1: [['dash', 5], ['volley', 11], ['surge', 2]], p2: [['dash', 6], ['surge', 3], ['volley', 14], ['sweep', 4]] }),
+  campsombra: Z('Ninguém', 25, { f: 'hunter', look: { hood: 1, hair: 0, hairc: 0, cape: 1, capec: 7, skin: 7 }, ak: 'trevas', wk: 'punhais', eye: '#c79bff', champ: '#b58cff' }, {
+    ttl: 'No mundo dela não sobrou quem desse um nome', hp: 1, r: 26, s: 2.3, spd: 122, role: 'melee', aura: ['crit', 26], p1: [['blink', 4], ['blades', 14], ['mirror', 5]], p2: [['blink', 6], ['mirror', 8], ['blades', 18]] }),
+  campcoroa: Z('Rei Oséias', 25, { f: 'hunter', look: { hood: 3, hair: 7, hairc: 4, cape: 3, capec: 5, skin: 5 }, ak: 'firmamento', wk: 'juizo', eye: '#ffd24a', champ: '#ffd24a' }, {
+    ttl: 'Deixou um trono para lutar aqui', hp: 1.2, r: 30, s: 2.5, spd: 98, role: 'melee', aura: ['cash', 80], p1: [['sweep', 4], ['orbit', 10], ['dash', 4]], p2: [['sweep', 5], ['orbit', 16], ['toll', 4], ['halves', 2]] }),
+  campeaz: Z('A Campeã', 25.2, { f: 'champion', c: '#e0b04a', c2: '#ff3a5a' }, {
+    ttl: 'Mil lutas. Nenhuma derrota', hp: 1.8, r: 32, s: 2.8, spd: 116, role: 'melee', aura: ['atk', 64], say: ['Se eu perder, me mandam para casa. Eu esqueci onde fica.', 'Isso! Assim! Ninguém bate assim há cem anos!', ''],
+    p1: [['jabs', 4], ['leap', 3], ['ring', 24]], p2: [['jabs', 6], ['leap', 4], ['orbit', 14], ['burst', 7], ['sweep', 5]] }),
+  juizpedra: Z('Juiz de Pedra', 26, { f: 'colossusj', c: '#8a86b0', c2: '#ffd24a' }, {
+    ttl: 'Julga em silêncio', hp: 1.5, r: 44, s: 3.6, spd: 40, role: 'tank', aura: ['def', 76], p1: [['rain', 14], ['fan', 13, 2], ['gates', 10]], p2: [['spiral', 60], ['halves', 3], ['rain', 18], ['toll', 4]] }),
+  juizferro: Z('Juíza de Ferro', 26, { f: 'colossusj', c: '#4a4668', c2: '#ff5a72', alt: 1 }, {
+    ttl: 'Nunca absolveu ninguém', hp: 1.6, r: 44, s: 3.6, spd: 40, role: 'tank', aura: ['critd', 90], p1: [['volley', 12], ['cross', 9], ['ring', 26, 2]], p2: [['laser', 6], ['volley', 15], ['gates', 13], ['burst', 8]] }),
+  numeroum: Z('O Número Um', 26.4, { f: 'numberone', c: '#f4f0ff', c2: '#ffd24a' }, {
+    ttl: 'Contou todo mundo. Sobrou ele', hp: 3.6, r: 40, s: 3.3, spd: 84, role: 'ranged', aura: ['atk', 90], own: 1, say: ['Eu inventei os ranks para achar alguém do meu tamanho.', 'Não vai embora. Ninguém nunca chegou até aqui.', 'Se você ganhar, eu fico em segundo. Segundo é alguém, não é?'],
+    p1: [['stamp', 4], ['ring', 26, 3], ['letters', 11]], p2: [['pages', 5], ['jabs', 5], ['orbit', 16], ['cones', 7], ['halves', 3]], p3: [['stamp', 6], ['pages', 6], ['orbit', 20], ['doors', 7], ['laser', 6], ['letters', 16], ['burst', 9]] })
 };
 // Cópia corrompida: a versão da Ruína usa o desenho da original com a luz da região saindo pelas rachaduras.
 // Marcos: nas regiões não se limpa onda, se toma terreno. Cada região tem o seu, com um prêmio próprio ao ser dominado.
@@ -721,15 +845,16 @@ export const RULES = {
   21: { n: 'Portas que se ligam', d: 'Entre por uma porta e saia pela outra. Os tiros também passam.' }
 };
 // Senhores das regiões: a luta que abre o próximo domínio.
-export const LORDS = ['capita', 'mercador', 'rainhar', 'arqverd', 'voce', 'coveira', 'cobrador', 'afogado', 'sineiro', 'regente', 'maeraiz', 'naonascido', 'origem'];
+export const LORDS = ['capita', 'mercador', 'rainhar', 'arqverd', 'voce', 'coveira', 'cobrador', 'afogado', 'sineiro', 'regente', 'maeraiz', 'naonascido', 'origem', 'recrutador', 'fomeestrada', 'arquivista', 'campeaz', 'numeroum'];
 export const lordOf = (q, S) => q === RUI_LAST && S?.flags?.regente ? 'ruina' : LORDS[q - OUT]; // depois do Regente, a própria Ruína
 export const PORTAL_BOSS = [['rainha', 'goarcano', 'golem'], ['cobra', 'jacare', 'reisapo'], ['senhororc', 'banshee', 'rainhaesc'], ['reiesp', 'hidraf', 'corvoz'], ['leviataz', 'furia', 'dragaogel'], ['arcanjoz', 'caosz', 'olhoz'], ['imperador', 'arauto', 'fenixz'], ['semnome', 'raizes'], ['primeiro', 'dragaonada', 'monarcac'],
   ['colosso', 'estandarteb', 'capita'], ['gulosa', 'leiloeiro', 'mercador'], ['levvidro', 'maemedusa', 'rainhar'], ['relojoeira', 'torre', 'arqverd'], ['legiaoa', 'carrasco'],
-  ['colossor', 'capitar', 'coveira'], ['gulosar', 'leiloeiror', 'cobrador'], ['levvidror', 'rainhar2', 'afogado'], ['relojoeirar', 'arqverdr', 'sineiro'], ['legiaor', 'carrascor', 'regente'], ['cervoz', 'micelio', 'maeraiz'], ['baleia', 'gemeos', 'naonascido'], ['porteiro', 'rascunho']];
+  ['colossor', 'capitar', 'coveira'], ['gulosar', 'leiloeiror', 'cobrador'], ['levvidror', 'rainhar2', 'afogado'], ['relojoeirar', 'arqverdr', 'sineiro'], ['legiaor', 'carrascor', 'regente'], ['cervoz', 'micelio', 'maeraiz'], ['baleia', 'gemeos', 'naonascido'], ['porteiro', 'rascunho'],
+  ['matilha', 'carteirao'], ['comboio', 'encruzilhada'], ['estante', 'tracarainha'], ['campcoroa', 'campfogo', 'camplanca', 'campsombra'], ['juizpedra', 'juizferro']];
 // Duplas dos portais fundidos: [boss de cada bioma]. Quando um cai, o outro se enfurece.
 export const FUSE_BOSS = FUSE.map(f => f.of.map(q => PORTAL_BOSS[q]));
 // arma, arma, armadura, relíquia
-export const PORTAL_DROPS = [...SETS.slice(0, 9), ...SETS.slice(11, 16), ...SETS.slice(16, 24)].map(z => z.p);
+export const PORTAL_DROPS = [...SETS.slice(0, 9), ...SETS.slice(11, 16), ...SETS.slice(16, 24), ...SETS.slice(25, 30)].map(z => z.p);
 // Pesadelo: a arma viva de cada região, a chance por boss e em quantas vitórias ela é garantida para quem não a tem
 // O poder de cada arma viva na luta (living.js): nome e o que faz.
 export const LIVE_POW = {
@@ -751,7 +876,15 @@ export const LIVE_POW = {
 export const NIGHT = Object.values(ITEMS).filter(i => i.live).map(i => i.k), NIGHT_DROP = 0.2, NIGHT_SURE = 5, NIGHT_GOLD = 0.08;
 export const EXAM_WINS = 3; // vitórias no portal do próprio rank (Normal ou Pesadelo) para a prova abrir: ninguém sobe só de castelo
 export const CASTLE_AGAIN = 0.4; // cash e EXP de andar de castelo que o caçador já venceu; saque, essência e sombras não mudam
-export const CONQ_N = q => q < RUI ? 8 : q < ORI ? 5 : 7; // na Ruína e na Origem as incursões são mais longas
+export const CONQ_N = q => q < RUI ? 8 : q < ORI ? 5 : q < ULT ? 7 : MIS[q].length; // na Ruína e na Origem as incursões são mais longas
+// As missões do Último Rank, na ordem. k: o jeito de jogar. tw: o que muda no lugar. boss: quem espera no fim.
+export const MIS = {
+  22: [{ k: 'caca', n: 'O primeiro convite', boss: 'carteirao', d: 'Uma carta chegou com o seu nome. Quem entregou ainda está na rua.' }, { k: 'onda', n: 'Apagão', boss: 'matilha', tw: 'escuro', d: 'Cortaram a luz do bairro inteiro. Alguma coisa fareja no escuro.' }, { k: 'fuga', n: 'Último ônibus', boss: 'carteirao', d: 'A avenida começou a andar. O que vem atrás não para no ponto.' }, { k: 'caca', n: 'Por cima dos telhados', boss: 'matilha', tw: 'raio', d: 'Ela pula de prédio em prédio. Você também.' }, { k: 'exped', n: 'O prédio sem saída', boss: 'carteirao', d: 'Cinco andares, e em cada porta alguém que foi levado.' }, { k: 'caca', n: 'A lista de nomes', boss: 'matilha', tw: 'rival', rival: 'carteirao', d: 'Os dois sabem quem mandou as cartas. Pegue os dois.' }],
+  23: [{ k: 'fuga', n: 'Pé na estrada', boss: 'comboio', d: 'Aqui, quem para é engolido.' }, { k: 'onda', n: 'Posto abandonado', boss: 'encruzilhada', d: 'Uma parada, luz acesa e ninguém no caixa.' }, { k: 'caca', n: 'Carona errada', boss: 'comboio', d: 'Um caminhão sem motorista levou gente demais. Alcance ele.' }, { k: 'fuga', n: 'Quilômetro zero', boss: 'encruzilhada', tw: 'raio', d: 'A placa diz que falta pouco. A placa mente.' }, { k: 'exped', n: 'Cidades de beira', boss: 'comboio', d: 'Cinco paradas. Em cada uma, uma história de quem ficou.' }, { k: 'fuga', n: 'A garganta', boss: 'encruzilhada', tw: 'rival', rival: 'comboio', d: 'A estrada ficou macia. E morna.' }],
+  24: [{ k: 'exped', n: 'Setor E', boss: 'estante', d: 'A sua ficha começa aqui. Procure onde ela termina.' }, { k: 'onda', n: 'Vento de papel', boss: 'tracarainha', tw: 'papel', d: 'As páginas se viram sozinhas. Não fique na dobra.' }, { k: 'exped', n: 'Setor S', boss: 'tracarainha', d: 'As fichas daqui têm sangue na borda.' }, { k: 'caca', n: 'Página roubada', boss: 'estante', tw: 'papel', d: 'Uma estante saiu correndo com a sua página na boca.' }, { k: 'colosso', n: 'O Juiz arquivado', boss: 'juizpedra', d: 'Guardaram um deles entre duas prateleiras. Ele acordou.' }, { k: 'exped', n: 'Setor Ω', boss: 'estante', tw: 'papel', d: 'Só tem uma ficha. A letra é a sua.' }],
+  25: [{ k: 'coliseu', n: 'Portão dos novatos', duels: ['campfogo', 'camplanca', 'campsombra'], boss: 'campcoroa', d: 'Quatro campeões, quatro mundos. Todos trazidos à força.' }, { k: 'onda', n: 'Jaula aberta', boss: 'campfogo', d: 'A plateia pediu bicho. Soltaram todos.' }, { k: 'coliseu', n: 'Aposta alta', duels: ['camplanca', 'campcoroa', 'campfogo'], boss: 'campsombra', tw: 'raio', d: 'Alguém apostou contra você. Muita gente, na verdade.' }, { k: 'colosso', n: 'O prêmio do dia', boss: 'juizferro', d: 'Hoje o adversário não coube no portão.' }, { k: 'exped', n: 'Por baixo da areia', boss: 'camplanca', d: 'Os corredores onde guardam quem perdeu.' }, { k: 'coliseu', n: 'Semifinal', duels: ['campsombra', 'campfogo', 'campcoroa'], boss: 'camplanca', tw: 'rival', rival: 'campcoroa', d: 'Eles não querem mais lutar. Os Juízes não perguntaram.' }],
+  26: [{ k: 'colosso', n: 'Primeiro juiz', boss: 'juizpedra', d: 'A escada é feita de placas com nomes riscados.' }, { k: 'fuga', n: 'A escada cai', boss: 'juizferro', d: 'Os degraus estão sumindo. Suba.' }, { k: 'coliseu', n: 'Os quatro de novo', duels: ['campfogo', 'camplanca', 'campsombra'], boss: 'campcoroa', d: 'Os campeões voltaram. Sem coleira, e do seu lado ou contra você.' }, { k: 'exped', n: 'Sala dos riscados', boss: 'juizferro', tw: 'papel', d: 'Aqui ficam os que ninguém contou.' }, { k: 'colosso', n: 'Segunda juíza', boss: 'juizferro', tw: 'raio', d: 'Ela dá a sentença antes de ouvir.' }, { k: 'colosso', n: 'O placar', boss: 'juizpedra', tw: 'papel', d: 'Falta um nome em cima do seu.' }]
+};
 export const CONQ = 8; // incursões vencidas numa região para o senhor dela aceitar o desafio
 
 export const CASTLES = {
@@ -767,6 +900,9 @@ export const POTIONS = {
   exp: { n: 'Experiência', opts: [[2, 5, 40], [2, 15, 100], [3, 5, 90], [3, 15, 220]] },
   forca: { n: 'Força', opts: [[1.3, 5, 60], [1.3, 15, 150], [1.6, 5, 130], [1.6, 15, 320]] }
 };
+
+export const potLv = (k, m) => m === POTIONS[k].opts[0][0] ? 1 : 2; // 1: fraca, 2: forte
+export const potMul = (k, lv) => POTIONS[k].opts[lv > 1 ? 2 : 0][0];
 
 // Portal instável: aparece por acaso, paga mais.
 export const UNSTABLE = {
@@ -868,8 +1004,8 @@ export const ACHS = [
 // Cenas curtas: art = [bioma, figura]. Aparecem uma vez cada (flags do save) e podem ser revistas na tela de Memórias.
 export const STORY = {
   re1: { t: 'A segunda vida', art: [8, 'hero'], L: ['Você fecha os olhos no topo do mundo.', 'Acorda no rank E, com uma faca enferrujada na mão.', 'As sombras ainda respondem ao seu chamado.', 'Mas alguém ficou para trás. Sentado. Esperando.'] },
-  limiar: { t: 'O Limiar', art: [22, 'guardiao'], L: ['Entre uma vida e a outra existe uma ponte.', 'Na primeira vez você passou por ela dormindo.', 'Desta vez, o dono da ponte está acordado.'] },
-  re2: { t: 'A terceira vida', art: [22, 'guardiao'], L: ['O Guardião se ajoelha e entrega a chave.', '“Ninguém volta duas vezes”, ele diz. “Então vou com você.”', 'O Guardião do Limiar agora é a sua sombra.'] },
+  limiar: { t: 'O Limiar', art: [27, 'guardiao'], L: ['Entre uma vida e a outra existe uma ponte.', 'Na primeira vez você passou por ela dormindo.', 'Desta vez, o dono da ponte está acordado.'] },
+  re2: { t: 'A terceira vida', art: [27, 'guardiao'], L: ['O Guardião se ajoelha e entrega a chave.', '“Ninguém volta duas vezes”, ele diz. “Então vou com você.”', 'O Guardião do Limiar agora é a sua sombra.'] },
   o9: { t: 'O último portal não fecha', art: [9, 'perdido'], L: ['Você vence o Nada, e o portal continua aberto.', 'Do lado de lá, alguém acende uma luz.', 'Não é uma caverna. É uma casa. Eles moram aqui.', 'E, quando veem você, correm.'] },
   o10: { t: 'Mercado dos Ossos', art: [10, 'mercador'], L: ['“Você demorou”, diz a Capitã, no chão. “Ele já sentou no trono.”', 'No mercado se vende de tudo: dentes, nomes, horas de sono.', 'O Mercador tem uma lista. O seu nome aparece duas vezes.'] },
   o11: { t: 'Mar de Vidro', art: [11, 'rainhar'], L: ['“Um de vocês já me pagou”, ri o Mercador. “Adivinha qual.”', 'Depois do mercado a água não mexe. O reflexo, sim.', 'O seu pisca um pouco depois de você.'] },

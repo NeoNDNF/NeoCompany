@@ -6,7 +6,7 @@ import { clamp, rnd, pick } from './rules.js';
 import { W, H, PR } from './engine.js';
 
 const TAU = Math.PI * 2, { hypot: hyp, atan2: atan, cos, sin, max, min, abs, round } = Math, r1 = v => round(v * 10) / 10;
-export const ruled = r => r.biome >= D.RUI && r.biome <= D.END && (r.mode === 'portal' || r.mode === 'lord'); // só onde a regra vale
+export const ruled = r => r.biome >= D.RUI && r.biome <= D.ORI_LAST && (r.mode === 'portal' || r.mode === 'lord'); // só onde a regra vale
 // A regra em vigor: no Trono em Cinzas, a de outra região volta sem avisar.
 export const ruleOf = r => !r.wx ? 0 : r.wx.echo || r.biome;
 const has = (r, k) => !!r.wx && (r.biome === k || r.wx.echo === k);
@@ -33,9 +33,9 @@ export function charge(r, p, i, f) { if (i === 0) { p.max = round(p.max * 0.9); 
 // Prepara a onda: o que aparece no chão e o objetivo dela.
 export function setWave(r, boss, f) {
   const w = r.wx ||= world(), n = r.wave, k = r.biome; w.fz = 0; w.warn = 0; r.back = []; r.trail = null; r.wt = 0;
-  if (k === D.RUI_LAST) { const L = [14, 16, 17].filter(q => q !== w.last); w.echo = w.last = boss ? 17 : pick(L); } else if (k === D.END && boss && r.mode === 'lord') w.echo = 20; else w.echo = 0;
+  if (k === D.RUI_LAST) { const L = [14, 16, 17].filter(q => q !== w.last); w.echo = w.last = boss ? 17 : pick(L); } else if (k === D.ORI_LAST && boss && r.mode === 'lord') w.echo = 20; else w.echo = 0;
   w.gv = 0; w.g = rnd(0, TAU);
-  if (boss) { r.fld = r.fld?.filter(q => q.k === 'fire') || []; for (const q of r.fld) q.on = 1; if (k === D.RUI_LAST && r.fld.length < 3) { r.fld = []; put(r, 'fire', 4, 260, { on: 1 }); } if (k === D.END) doors(r, 1); w.sh = 0; return null; }
+  if (boss) { r.fld = r.fld?.filter(q => q.k === 'fire') || []; for (const q of r.fld) q.on = 1; if (k === D.RUI_LAST && r.fld.length < 3) { r.fld = []; put(r, 'fire', 4, 260, { on: 1 }); } if (k === D.ORI_LAST) doors(r, 1); w.sh = 0; return null; }
   r.fld = []; const co = r.n > 1 ? 1 : 0;
   if (k === 14) put(r, 'grave', 2 + n, 200, { r: 64 });
   else if (k === 15) { const [x, y] = place(r, 0, []); r.fld.push({ id: r.id++, k: 'altar', x, y, r: 66, p: 0, on: 0, i: 0 }); w.bag = 0; w.need = 8 + 3 * n + (r.debt || 0) + 4 * (r.n - 1); r.due = 30; }

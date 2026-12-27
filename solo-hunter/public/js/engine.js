@@ -6,6 +6,7 @@ import * as Aim from './aim.js';
 import { unleash, cdOf, GAP } from './legion.js';
 import * as Z from './ruin.js';
 import * as LV from './living.js';
+import * as Q from './quest.js';
 
 export const W = 720, H = 960, PR = 12;
 const TAU = Math.PI * 2, { MOBS, BOSSES, CLASSES, SKILLS, curve } = D;
@@ -17,11 +18,20 @@ const ev = (r, ...a) => { if (r.ev.length < 400) r.ev.push(a); };
 const alive = r => r.players.filter(p => !p.down && !p.gone);
 
 // ---------- criação ----------
+const chOf = s => (SKILLS[s.k].ch || 1) + (s.ev?.ch || 0); // cargas de cada habilidade
+const cdFull = (p, i) => { const s = p.st.skills[i]; return SKILLS[s.k].cd * (s.ev?.cd || 1) * (1 - p.st.cdr) * Math.pow(0.86, p.bl.foco || 0); };
+// Adianta a recarga de uma habilidade em t segundos. Com cargas, cds só guarda quanto falta quando não sobrou nenhuma.
+export function cool(p, i, t) {
+  const s = p.st.skills[i]; if (!s) return; const n = chOf(s);
+  if (n < 2) { if (p.cds[i] > 0) p.cds[i] = Math.max(0, p.cds[i] - t); return; }
+  if (p.lk?.[i] > 0) p.lk[i] -= t; if (p.stk[i] < n && (p.rc[i] -= t) <= 0) { p.stk[i]++; p.rc[i] = p.stk[i] < n ? p.rc[i] + cdFull(p, i) : 0; }
+  p.cds[i] = p.stk[i] > 0 ? Math.max(0, p.lk?.[i] || 0) : Math.max(0, p.rc[i]);
+}
 export function makePlayer(id, name, look, st, slot = 0) {
   return {
     id, name, look, st, slot, x: W / 2 + (slot % 2 ? 34 : -34) * (slot ? 1 : 0), y: H * 0.72 + (slot > 1 ? 30 : 0), mx: 0, my: 0, face: -Math.PI / 2, fl: 1,
     hp: st.hp, max: st.hp, shield: 0, shT: 0, ifr: 0, dashT: 0, dx: 0, dy: 0, dodge: st.dodge, dodgeCd: 0, perf: 0, focus: 0,
-    atkCd: 0, kCash: 1, kExp: 1, combo: 0, comboT: 0, hits: 0, cds: [0, 0, 0], fren: 0, frenD: 1, ult: 0, ultT: 0, bl: {}, down: false, rev: 0, gone: false, orb: 0, offQ: null, guard: 0, guardD: 0, storm: 0, stormT: 0, stormD: 0, hurts: 0, pullX: 0, pullY: 0,
+    atkCd: 0, kCash: 1, kExp: 1, combo: 0, comboT: 0, hits: 0, cds: [0, 0, 0], cdm: [1, 1, 1], stk: st.skills.map(s => s ? chOf(s) : 1), rc: [0, 0, 0], fren: 0, frenD: 1, ult: 0, ultT: 0, bl: {}, down: false, rev: 0, gone: false, orb: 0, offQ: null, guard: 0, guardD: 0, storm: 0, stormT: 0, stormD: 0, hurts: 0, pullX: 0, pullY: 0,
     loot: { cash: 0, exp: 0, ess: 0, gems: 0, items: [], kills: {}, perfect: 0, skills: 0, bosses: [], floors: 0, revives: 0, pots: 1 }, dmg: 0
   };
 }
@@ -38,7 +48,7 @@ export function createRun(o) {
     state: 'ready', stT: 1.8, queue: [], pulse: 0, boss: null, bossKey: null, offers: {}, ease: o.ease || 1, lag: o.co ? 0.13 : 0, cashK: 1, expK: 1, picks: 0
   };
   if (duel(r)) { r.tier = o.mode === 'week' ? D.WEEK_TIER : o.mode === 'lord' ? BOSSES[o.boss].t : o.tier; r.waves = 0; r.foe = o.mode === 'exam' ? 'examinador' : o.boss; }
-  if (land(r) || r.mode === 'fuse') r.waves = 3; if (r.mode === 'queda') { r.tier = D.LAST; r.waves = 1; } if (Z.ruled(r)) { r.wx = Z.world(); r.fld = []; }
+  if (land(r) || r.mode === 'fuse') r.waves = 3; { const q = Q.want({ ...o, mode: r.mode, tier: r.tier }); if (q.kind) Q.init(r, q); } if (r.mode === 'queda') { r.tier = D.LAST; r.waves = 1; } if (Z.ruled(r) && !r.kind) { r.wx = Z.world(); r.fld = []; }
   if (o.mode === 'castle') r.waves = D.CASTLES[o.castle].floors;
   if (o.mode === 'abyss') r.waves = 999;
   for (let i = 0; i < 40 && r.ob.length < 7; i++) {
@@ -65,6 +75,7 @@ function addShadow(r, p, s, i, extra = {}) {
 function tierNow(r) {
   if (r.mode === 'castle') { const c = D.CASTLES[r.castle]; return c.t0 + (c.t1 - c.t0) * (r.floor - 1) / (c.floors - 1); }
   if (r.mode === 'abyss') return r.floor * 0.2;
+  if (r.kind) return r.tier + 0.22 * (r.wave - 1) / r.waves;
   return r.tier + (port(r) ? (r.wave - 1) * (land(r) ? 0.12 : 0.07) : 0) + (r.night ? 0.85 : 0);
 }
 export const tierAt = tierNow;
@@ -72,8 +83,9 @@ export const tierAt = tierNow;
 function planWave(r) {
   r.wave++;
   if (r.mode === 'castle' || r.mode === 'abyss') r.floor = r.wave === 1 ? Math.max(1, r.floor) : r.floor + 1;
-  const t = tierNow(r), w = r.wave, coop = 1 + 0.35 * (r.n - 1);
+  const t = tierNow(r), w = r.wave;
   r.T = t; r.queue = []; r.bossKey = null; r.obj = null; r.duo = null;
+  r.lm = lootMul(r); if (r.kind) { Q.plan(r, F); return; }
   let roster, n, boss = null;
   if (r.mode === 'portal') {
     roster = D.PORTAL_MOBS[r.tier]; n = land(r) ? 9 + 2 * w : 4 + w + Math.min(2, r.tier);
@@ -91,7 +103,11 @@ function planWave(r) {
   } else boss = r.foe;
   if (r.wx) r.obj = Z.setWave(r, boss, F); if (boss) { r.bossKey = boss; r.total = 0; return; }
   if (land(r) && !r.wx) { const [x, y] = markSpot(r); r.obj = { k: r.tier - D.OUT, x, y, r: 78, p: 0, gx: x, gy: y }; }
-  if (r.mod === 'enxame') n *= 1.6;
+  fill(r, roster, n);
+}
+// Monta uma onda com o elenco do lugar, em duas ou três levas.
+function fill(r, roster, n) {
+  const w = r.wave, coop = 1 + 0.35 * (r.n - 1); if (r.mod === 'enxame') n *= 1.6;
   n = Math.round(n * coop);
   const open = port(r) && !land(r) ? Math.min(roster.length, 1 + Math.ceil(w * 0.75)) : roster.length, list = [];
   while (n > 0) {
@@ -150,7 +166,7 @@ function spawn(r, key, o = {}) {
   const m = MOBS[key], t = r.T, [x, y] = o.x != null ? [o.x, o.y] : spot(r), coHp = 1 + 0.75 * (r.n - 1), coAt = 1 + 0.08 * (r.n - 1);
   let hp = curve(D.MOB_HP, t) * m.hp * coHp * (0.5 + r.ease / 2), atk = curve(D.MOB_ATK, t) * m.atk * coAt * r.ease, spd = m.spd * rnd(0.92, 1.08), fast = 1;
   if (r.mode === 'fuse') { hp *= D.FUSE_HARD[0]; atk *= D.FUSE_HARD[1]; } else if (r.mode === 'portal' && t >= D.RUI) hp *= D.FAR_HP;
-  if (r.mod === 'colossal') hp *= 2; if (r.mod === 'enxame') { hp *= 0.75; atk *= 0.85; } if (r.mod === 'furioso') { spd *= 1.25; fast = 1.25; }
+  if (r.risk) atk *= 1 + 0.15 * r.risk; if (r.mod === 'colossal') hp *= 2; if (r.mod === 'enxame') { hp *= 0.75; atk *= 0.85; } if (r.mod === 'furioso') { spd *= 1.25; fast = 1.25; }
   if (elite) { hp *= 3; atk *= 1.25; if (elite === 'veloz') { spd *= 1.4; fast *= 1.25; } if (elite === 'blindado') hp *= 1.5; }
   const e = { id: r.id++, key, m, x, y, r: m.r * (elite ? 1.3 : 1) * (r.mod === 'colossal' ? 1.2 : 1), sc: (elite ? 1.3 : 1) * (r.mod === 'colossal' ? 1.2 : 1), hp, max: hp, atk, spd, fast, ai: m.ai, elite, st: 0, t: 0, cd: rnd(0.4, 1.4), born: 0.8, fl: 1, kx: 0, ky: 0, fz: 0, burn: 0, burnD: 0, hit: 0, tg: null, tgT: 0, wob: rnd(0, 9), add: !!o.add };
   if (m.ai === 'mimic') { e.st = 5; e.t = 0; }
@@ -158,10 +174,10 @@ function spawn(r, key, o = {}) {
 }
 
 function spawnBoss(r, key, two = 0) {
-  const b = BOSSES[key], t = r.T, co = 1 + 0.8 * (r.n - 1), solo = r.mode === 'exam' ? 0.85 : r.duo ? 0.62 * D.FUSE_HARD[0] : r.mode === 'lord' && t >= D.RUI ? key === 'origem' ? 1.8 : 2.4 : r.mode === 'portal' && t >= D.RUI ? D.FAR_HP : r.mode === 'week' ? 1.15 / b.hp : r.mode === 'castle' && key !== D.CASTLES[r.castle].boss ? 0.75 : 1;
+  const b = BOSSES[key], t = r.T, co = 1 + 0.8 * (r.n - 1), solo = r.mode === 'exam' ? 0.85 : r.kind ? (t >= D.RUI ? D.FAR_HP : 1) * (r.kind === 'caca' ? 1.7 : r.duo ? 0.6 : r.kind === 'coliseu' ? 1.3 : r.kind === 'colosso' ? 1.15 : 1) : r.duo ? 0.62 * D.FUSE_HARD[0] : r.mode === 'lord' && t >= D.RUI ? ['origem', 'numeroum'].includes(key) ? 1.8 : 2.4 : r.mode === 'portal' && t >= D.RUI ? D.FAR_HP : r.mode === 'week' ? 1.15 / b.hp : r.mode === 'castle' && key !== D.CASTLES[r.castle].boss ? 0.75 : 1;
   const hp = curve(D.MOB_HP, t) * 19 * b.hp * co * solo * (0.5 + r.ease / 2) * (r.mod === 'colossal' ? 1.5 : 1);
   const e = { id: r.id++, key, m: b, boss: true, x: W / 2 + (r.duo ? two ? 120 : -120 : 0), y: H * 0.33, r: b.r, sc: 1, hp, max: hp, atk: curve(D.MOB_ATK, t) * 1.55 * (r.mode === 'fuse' ? D.FUSE_HARD[1] : 1) * r.ease * (1 + 0.08 * (r.n - 1)), spd: b.spd, fast: r.mod === 'furioso' ? 1.25 : 1, ai: 'boss', st: 0, t: 0, cd: 0, born: 1.6, fl: 1, kx: 0, ky: 0, fz: 0, burn: 0, burnD: 0, hit: 0, wob: 0, wait: 0.6, mv: null, ph: 1, tg: null };
-  e.co = brain(r, e); r.en.push(e); if (r.mode === 'queda') { e.hp = e.max = 1e15; e.atk *= 0.55; r.fallT = 46; } if (two) { r.boss2 = e; e.wait = 1.8; return e; } r.boss = e; r.boss2 = null; ev(r, 'boss', key); if (b.say?.[0]) ev(r, 'say', key, 0); if (r.duo) spawnBoss(r, r.duo, 1); return e;
+  if (r.kind) { e.hp = Math.round(e.max * Q.startHp(r)); if (r.kind === 'colosso') { e.y = 150; e.spd = 0; e.giant = 1; } if (r.risk) e.atk *= 1 + 0.15 * r.risk; } e.co = brain(r, e); r.en.push(e); if (r.mode === 'queda') { e.hp = e.max = 1e15; e.atk *= 0.55; r.fallT = 46; } if (two) { r.boss2 = e; e.wait = 1.8; return e; } r.boss = e; r.boss2 = null; ev(r, 'boss', key); if (b.say?.[0]) ev(r, 'say', key, 0); if (r.duo) spawnBoss(r, r.duo, 1); return e;
 }
 
 // ---------- movimento do jogador (também usado na previsão local do co-op) ----------
@@ -174,7 +190,7 @@ export function movePlayer(r, p, dt) {
     if (m > 0.15) { p.face = atan(p.my, p.mx); if (Math.abs(p.mx) > 0.2) p.fl = p.mx < 0 ? -1 : 1; }
   }
   if (!(r.still > 0)) for (const z of r.zones) if (z.k === 'pull' && z.t < z.dur) { const dx = z.x - p.x, dy = z.y - p.y, d = hyp(dx, dy) || 1; if (d > 30 && p.dashT <= 0) { vx += dx / d * 62; vy += dy / d * 62; } }
-  if (r.wx) [vx, vy] = Z.drift(r, p, vx, vy);
+  if (r.wx) [vx, vy] = Z.drift(r, p, vx, vy); if (r.kind) [vx, vy] = Q.drift(r, p, vx, vy);
   p.x += vx * dt; p.y += vy * dt; bound(r, p, PR);
 }
 function bound(r, p, rad) {
@@ -193,10 +209,10 @@ export function startDodge(r, p) {
 const byId = (r, id) => r.players.find(p => p.id === id);
 function pAtk(r, p) { return p.st.atk * (1 + 0.15 * (p.bl.furia || 0)) * (p.ultT > 0 ? 1.3 : 1) * (p.st.crown ? Z.crownK(p) : 1); }
 export function hitEnemy(r, e, base, o = {}) {
-  if (e.dead || e.born > 0 || r.wx?.fz > 0) return 0; if (e.ifr > 0) { ev(r, 'fx', 'miss', r1(e.x), r1(e.y - e.r * 1.6)); return 0; }
-  const p = o.p; let d = base * rnd(0.92, 1.08), crit = false;
+  if (e.dead || e.born > 0 || r.wx?.fz > 0) return 0; if (e.shut) { if (!(e.shT > r.t)) { e.shT = r.t + 0.5; ev(r, 'fx', 'block', r1(e.x), r1(e.y)); } return 0; } if (e.ifr > 0) { ev(r, 'fx', 'miss', r1(e.x), r1(e.y - e.r * 1.6)); return 0; }
+  const p = o.p, T = p && !o.melee && r.tag?.p === p ? r.tag : null, V = T?.v; let d = base * rnd(0.92, 1.08), crit = false;
   if (p) {
-    const ch = p.st.crit + 8 * (p.bl.olho || 0) + (o.crit || 0);
+    const ch = p.st.crit + 8 * (p.bl.olho || 0) + (o.crit || 0) + (V?.crit || 0); if (V) d *= (e.boss ? V.boss || 1 : V.mob || 1) * (V.exe && e.hp < e.max * 0.35 ? 1 + V.exe : 1);
     if (!o.nocrit && (p.focus > 0 && o.melee || Math.random() * 100 < ch)) { crit = true; d *= 1 + (p.st.critd + 35 * (p.bl.letal || 0)) / 100; if (o.melee) p.focus = 0; }
     if (p.bl.carrasco && e.hp < e.max * 0.35) d *= 1 + 0.45 * p.bl.carrasco;
     if (p.bl.gigante && (e.boss || e.elite)) d *= 1 + 0.25 * p.bl.gigante;
@@ -210,8 +226,9 @@ export function hitEnemy(r, e, base, o = {}) {
   d = Math.max(1, Math.round(d)); e.hp -= d; e.hit = 0.12;
   if (!e.boss && !e.thing && o.kn) { const k = o.kn * (e.elite === 'blindado' ? 0.1 : 1) / Math.sqrt(e.m.hp); e.kx += Math.cos(o.a) * k; e.ky += Math.sin(o.a) * k; }
   ev(r, 'dn', r1(e.x), r1(e.y - e.r * 1.6), d, o.kind || (crit ? 1 : 0), e.id);
-  if (r.mode === 'queda' && e.boss) e.hp = e.max; // desta vez não tem como vencer
+  if (r.kind) e.hp = Math.max(e.hp, Q.low(r, e)); if (r.mode === 'queda' && e.boss) e.hp = e.max; // desta vez não tem como vencer
   if (p?.st.live && !o.quiet) LV.onHit(r, e, p, crit, F);
+  if (V) { if (V.burn) { e.burn = 3; e.burnD = Math.max(e.burnD, pAtk(r, p) * V.burn); e.burnP = p.id; } if (V.ls && !(p.lsT > r.t)) { p.lsT = r.t + 0.12; heal(r, p, p.max * V.ls, true); } if (V.kill && e.hp <= 0) cool(p, T.i, V.kill); }
   if (e.hp <= 0) kill(r, e, p); return d;
 }
 // Golpe anunciado some junto com quem o preparava.
@@ -221,16 +238,17 @@ function freeze(r, e, t) { if (e.boss || e.thing) return; if (e.st === 1) { hush
 function kill(r, e, p) {
   e.dead = true; e.hp = 0; hush(r, e);
   ev(r, 'die', e.id, r1(e.x), r1(e.y), e.key, e.boss ? 2 : e.elite ? 1 : 0);
-  if (r.wx) Z.fallen(r, e, F);
+  if (r.wx) Z.fallen(r, e, F); if (r.kind) Q.fallen(r, e, F);
   const mult = lootMul(r), t = r.T, C = curve(D.RUN_CASH, t) * mult, X = curve(D.RUN_EXP, t) * mult * (r.mode === 'fuse' ? D.fuseK(r.tier) : 1), share = port(r) ? 1 : 0.15;
   let c = 0, x = 0, s = 0;
   const E = 14 * Math.pow(Math.max(0, t) + 1, 1.4) * mult;
   if (e.boss) { c = port(r) ? C * 0.45 : C * 0.3; if (duel(r)) c = 0; x = port(r) ? X * 0.4 : duel(r) ? 0 : X * 0.3; s = duel(r) ? 0 : E * (port(r) ? 0.6 : 0.4); if (r.duo) { c *= 0.5; x *= 0.5; s *= 0.5; } }
   else if (!e.add && !duel(r)) { const f = e.m.hp / (r.total || 1) * (e.elite ? 1.6 : 1); const w = land(r) ? 0.2 : r.mode === 'fuse' ? 1 / 3 : r.mode === 'portal' ? 0.2 : share; c = C * 0.55 * f * w; x = X * 0.6 * f * w; s = E * 0.4 * f * w; }
+  const mid = r.kind && (!e.boss || r.wave <= r.waves); if (mid) c = x = s = 0; // nas missões a paga vem por etapa
   for (const q of r.players) if (!q.gone) {
     const L = q.loot, old = r.mode === 'castle' && r.floor <= (q.cas || 0) ? D.CASTLE_AGAIN : 1; L.cash += c * old * q.st.cash * (1 + 0.3 * (q.bl.ganancia || 0)) * q.kCash; L.exp += x * old * q.st.exp * (1 + 0.2 * (q.bl.saber || 0)) * q.kExp; L.ess += s; if (!e.thing) L.kills[e.key] = (L.kills[e.key] || 0) + 1;
-    if (e.boss && !duel(r)) L.bosses.push(e.key);
-    if (!duel(r) && !e.add) drop(r, q, e);
+    if (e.boss && !duel(r) && !mid) L.bosses.push(e.key);
+    if (!duel(r) && !e.add && !(mid && e.boss && Math.random() < 0.6)) drop(r, q, e);
     if (!q.down) { const ls = q.st.ls + 0.025 * (q.bl.sangue || 0); if (ls && (!p || p === q || r.co)) heal(r, q, q.max * ls * (p === q ? 1 : 0.4), true); if (!q.ultT) q.ult = Math.min(100, q.ult + (e.boss ? 30 : p === q ? 4 : 2)); }
   }
   if (p?.st.live) LV.onKill(r, e, p, F); if (e.boss) return; if (p?.st.crown) Z.crownKill(r, e, p, F);
@@ -241,7 +259,7 @@ function kill(r, e, p) {
   }
   if (Math.random() < 0.09) { const o = { id: r.id++, x: r1(e.x), y: r1(e.y), t: 0 }; r.orbs.push(o); ev(r, 'orb', o); }
 }
-function lootMul(r) { return (r.mod ? D.UNSTABLE[r.mod][2] : 1) * (r.night ? 1.25 : 1) * (1 + 0.12 * (r.n - 1)); }
+function lootMul(r) { return (r.kind ? Q.mulOf(r) : 1) * (r.mod ? D.UNSTABLE[r.mod][2] : 1) * (r.night ? 1.25 : 1) * (1 + 0.12 * (r.n - 1)); }
 function drop(r, q, e) {
   let k = null, aff = 0, star = 0; const luck = (r.mod ? 1.5 : 1) * (r.night ? 1.5 : 1) * (1 + 0.1 * (r.n - 1)), t = clamp(Math.floor(r.T + 0.05), 0, land(r) ? r.tier : D.TOP);
   if (e.boss && port(r)) {
@@ -283,14 +301,14 @@ function hitPlayer(r, p, dmg, src) {
 // Contra-ataque: com o golpe aparado sai inteiro; se ninguém bateu, sai mais fraco.
 function counter(r, p, ok) {
   p.guard = 0; p.ifr = Math.max(p.ifr, ok ? 0.7 : 0); if (ok) { p.focus = 3; p.ult = Math.min(100, p.ult + 10); if (!r.co) r.slow = 0.25; }
-  addZone(r, { k: 'c', x: p.x, y: p.y, r: ok ? 165 : 110, tel: 0.05, dmg: p.guardD * (ok ? 1 : 0.5), own: p.id, col: '#ff8a5a', st: 'counter' }); ev(r, 'fx', ok ? 'counter' : 'stomp', r1(p.x), r1(p.y));
+  r.tag = p.guardK; addZone(r, { k: 'c', x: p.x, y: p.y, r: ok ? 165 : 110, tel: 0.05, dmg: p.guardD * (ok ? 1 : 0.5), own: p.id, col: '#ff8a5a', st: 'counter' }); r.tag = null; ev(r, 'fx', ok ? 'counter' : 'stomp', r1(p.x), r1(p.y));
 }
 function hitShadow(r, s, dmg) { if (s.down > 0) return; s.hp -= dmg * (s.life ? 0.3 : 0.55); if (s.hp <= 0) { s.down = s.mob ? 999 : 8; ev(r, 'fx', 'shade', r1(s.x), r1(s.y)); } }
 
 // ---------- projéteis e zonas ----------
 function shoot(r, x, y, a, sp, o) {
-  if (r.shots.length > 220) return;
-  const s = { id: r.id++, x: r1(x), y: r1(y), vx: r1(Math.cos(a) * sp), vy: r1(Math.sin(a) * sp), r: o.r || 6, life: o.life || 4, foe: o.foe ? 1 : 0, dmg: o.dmg, col: o.col || '#ff5238', st: o.st || 'orb', home: o.home || 0, own: o.own, src: o.src, sh: o.sh || 0, pier: o.pier || 0, hits: null, kind: o.kind, tg: o.tg || 0, spin: o.spin || 0 };
+  if (r.shots.length > 220) return; const mk = r.tag && o.own === r.tag.p.id && !o.foe ? r.tag : null; if (mk?.c) o.col = mk.c;
+  const s = { id: r.id++, x: r1(x), y: r1(y), vx: r1(Math.cos(a) * sp), vy: r1(Math.sin(a) * sp), r: o.r || 6, life: o.life || 4, foe: o.foe ? 1 : 0, dmg: o.dmg, col: o.col || '#ff5238', st: o.st || 'orb', home: o.home || 0, own: o.own, src: o.src, sh: o.sh || 0, pier: o.pier || 0, hits: null, kind: o.kind, tg: o.tg || 0, spin: o.spin || 0, mk };
   r.shots.push(s); ev(r, 'sh', s.id, s.x, s.y, s.vx, s.vy, s.r, s.life, s.foe, s.col, s.st, s.home, s.tg, s.spin); return s;
 }
 // Teleguiado: segue o alvo que recebeu; se ele cair, o mais perto.
@@ -301,6 +319,7 @@ export function moveShot(s, dt, tx, ty) {
   s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
 }
 function addZone(r, z) {
+  if (r.tag && z.own === r.tag.p.id && !z.foe && !z.sh) { z.mk = r.tag; if (r.tag.c && z.col) z.col = r.tag.c; }
   z = { id: r.id++, t: 0, tel: 0, dur: 0, a: 0, len: 0, w: 0, r: 0, va: 0, ...z, x: r1(z.x), y: r1(z.y) };
   r.zones.push(z);
   ev(r, 'z', { id: z.id, k: z.k, x: z.x, y: z.y, r: z.r, a: r1(z.a * 100) / 100, len: z.len, w: z.w, tel: z.tel, dur: z.dur, va: z.va, foe: z.foe || 0, col: z.col, st: z.st, f: z.f, v: z.v, gap: z.gap, src: z.srcId, ...(z.k === 'lv' ? { own: z.own, tg: z.tg } : z.st === 'lv:burp' || z.st === 'lv:ray' ? { own: z.own } : null) });
@@ -320,7 +339,7 @@ export const zoneLife = z => z.k === 'tide' ? z.tel + (TIDE.len - TIDE.from) / T
 export const halts = z => !!z.foe || z.k === 'warn' || z.k === 'pull';
 function stepZones(r, dt) {
   for (const z of r.zones) {
-    if (r.still > 0 && halts(z)) continue; const was = z.t; z.t += dt;
+    r.tag = z.mk || null; if (r.still > 0 && halts(z)) continue; const was = z.t; z.t += dt;
     if (z.k === 'beam' && z.t > z.tel) { z.a += z.va * dt; }
     if (z.srcId && z.k === 'beam') { const b = r.en.find(e => e.id === z.srcId); if (!b || b.dead) { z.t = 1e3; continue; } z.x = b.x; z.y = b.y; }
     const act = z.tel + (z.foe ? r.lag : 0); if (LV.step(r, z, dt, F) || Z.stepNew(r, z, dt, F)) continue;
@@ -364,7 +383,7 @@ function stepZones(r, dt) {
       if (z.n > 0 && z.tick <= 0) { z.tick = 0.13; z.n--; const R = z.R || 40, sky = z.st === 'sky', e = rain(r, z, p || z, R, z.est, 0.32, sky ? 900 : 460), x = e ? e.x + rnd(-6, 6) : z.x + rnd(-90, 90), y = e ? e.y + rnd(-6, 6) : z.y + rnd(-90, 90); addZone(r, { k: 'c', x, y, r: R, tel: 0.32, dmg: z.dmg, own: p?.id, col: sky ? '#ff5a3a' : '#fff0c9', st: sky ? 'skyrock' : 'sword' }); }
     }
   }
-  r.zones = r.zones.filter(z => z.t < zoneLife(z) + r.lag);
+  r.tag = null; r.zones = r.zones.filter(z => z.t < zoneLife(z) + r.lag);
 }
 
 // Golpes que caem do céu em série: cada um vê o que os anteriores já vão fazer e não cai em quem já está condenado.
@@ -374,7 +393,7 @@ function rain(r, o, p, R, dm, tel, reach) {
 }
 function stepShots(r, dt) {
   for (const s of r.shots) {
-    if (r.still > 0 && s.foe) continue; let tx = null, ty;
+    r.tag = s.mk || null; if (r.still > 0 && s.foe) continue; let tx = null, ty;
     if (s.home) { const e = homeOn(s, s.foe ? alive(r) : Aim.live(r)); if (e) { tx = e.x; ty = e.y; } }
     moveShot(s, dt, tx, ty);
     if (s.x < 0 || s.x > W || s.y < 0 || s.y > H + 20) s.life = 0;
@@ -388,7 +407,7 @@ function stepShots(r, dt) {
       if (s.pier) { (s.hits ||= new Set()).add(e.id); } else { s.dead = 1; ev(r, 'sx', s.id, r1(s.x), r1(s.y)); break; }
     }
   }
-  r.shots = r.shots.filter(s => !s.dead);
+  r.tag = null; r.shots = r.shots.filter(s => !s.dead);
 }
 
 // ---------- jogador ----------
@@ -406,12 +425,14 @@ function stepPlayer(r, p, dt) {
   if (p.storm > 0 && r.state === 'fight') {
     p.storm -= dt; if ((p.stormT -= dt) <= 0) {
       p.stormT = 0.5; const L = [rain(r, p.stormO ||= {}, p, 40, p.stormE, 0.05, 230), rain(r, p.stormO, p, 40, p.stormE, 0.05, 230)].filter((z, i, A) => z && hyp(z.x - p.x, z.y - p.y) < 260 && !(i && A[0] && hyp(z.x - A[0].x, z.y - A[0].y) < 12));
-      for (const e of L) addZone(r, { k: 'c', x: e.x, y: e.y, r: 40, tel: 0.05, dmg: p.stormD * (L.length > 1 ? 1 : 1.25), own: p.id, col: '#8fd0ff', st: 'storm', kind: 6 });
+      r.tag = p.stormK; for (const e of L) addZone(r, { k: 'c', x: e.x, y: e.y, r: 40, tel: 0.05, dmg: p.stormD * (L.length > 1 ? 1 : 1.25), own: p.id, col: '#8fd0ff', st: 'storm', kind: 6 }); r.tag = null;
     }
   }
   if (p.shield > 0 && (p.shT -= dt) <= 0) p.shield = 0;
   const md = p.st.dodge + (p.bl.passo || 0); if (p.dodge < md) p.dodge = Math.min(md, p.dodge + dt / MOVE.dodgeCd);
-  for (let i = 0; i < 3; i++) if (p.cds[i] > 0) p.cds[i] = Math.max(0, p.cds[i] - dt);
+  for (let i = 0; i < 3; i++) cool(p, i, dt);
+  if (p.echo?.length && r.state === 'fight') for (const q of p.echo) if ((q.t -= dt) <= 0 && !q.done) { q.done = 1; cast(r, p, q.i, q.k); }
+  if (p.echo?.length) p.echo = p.echo.filter(q => !q.done);
   if (p.st.regen) p.hp = Math.min(p.max, p.hp + p.max * p.st.regen * dt);
   if (p.comboT > 0 && (p.comboT -= dt) <= 0) p.combo = 0;
   if (p.bl.orbita) {
@@ -425,7 +446,7 @@ function stepPlayer(r, p, dt) {
 }
 
 // own: só vale quem estiver ao alcance dele também
-function near(r, x, y, max = 1e9, own = null) { let b = null, bd = max; for (const e of r.en) if (!e.dead && e.born <= 0 && (!own || hyp(e.x - own.x, e.y - own.y) < LEASH)) { const d = hyp(e.x - x, e.y - y) - e.r; if (d < bd) { bd = d; b = e; } } return b; }
+function near(r, x, y, max = 1e9, own = null) { let b = null, bd = max; for (const e of r.en) if (!e.dead && !e.shut && e.born <= 0 && (!own || hyp(e.x - own.x, e.y - own.y) < LEASH)) { const d = hyp(e.x - x, e.y - y) - e.r; if (d < bd) { bd = d; b = e; } } return b; }
 
 function autoAttack(r, p) {
   if (p.atkCd > 0 || p.dashT > 0) return;
@@ -439,7 +460,7 @@ function autoAttack(r, p) {
   if (hand && p.combo === 2) swing(r, p, a, c2, r2, (c.mult + 0.55 * c2.mult) / c2.mult, 5, p.st.w2.c1);
   else { swing(r, p, a, c, range, p.combo === 3 ? hand ? 1 : 1.5 : 1, p.combo, p.st.c1, hand && p.combo === 3 ? 1 : 0); if (hand && p.combo === 3) p.offQ = { t: Math.min(0.11, p.atkCd * 0.3), a, m: 0.5 * c.mult / c2.mult }; }
   if (p.bl.duplo && Math.random() < 0.2 * p.bl.duplo) { swing(r, p, a, c, range, 0.8, 4, p.st.c1); }
-  if (p.reign) Z.moons(r, p, a, p.combo, F); if (p.st.crown) Z.crownHit(r, p, a, p.combo, range, F);
+  if (p.st.aw && p.combo === 3) Q.awHit(r, p, a, e, c, F); if (p.reign) Z.moons(r, p, a, p.combo, F); if (p.st.crown) Z.crownHit(r, p, a, p.combo, range, F);
   if (p.bl.onda && p.combo === 3) shoot(r, p.x, p.y - 6, a, 330, { r: 22, life: 0.9, dmg: pAtk(r, p) * 0.9 * p.bl.onda, own: p.id, col: p.st.c1, st: 'wave', pier: 1 });
 }
 function swing(r, p, a, c, range, m, combo, col, two = 0) { // combo 5 e 6 são da mão esquerda; two avisa que as duas armas fecham a sequência
@@ -466,24 +487,34 @@ function swing(r, p, a, c, range, m, combo, col, two = 0) { // combo 5 e 6 são 
 
 // O relógio quebra: cada inimigo leva a pancada e metade do que apanhou parado, com teto.
 function shatter(r) {
-  const p = byId(r, r.stillBy), dm = r.stillD; r.still = 0; ev(r, 'still', 0, p ? r1(p.x) : W / 2, p ? r1(p.y) : H / 2); if (!p) return;
-  for (const e of [...r.en]) if (!e.dead && e.born <= 0) { const k = e.clk || 0; e.clk = 0; hitEnemy(r, e, dm * (e.boss ? 1.15 : 0.45) + Math.min(k * 0.5, dm), { p, nocrit: 1, kind: 1 }); }
+  const p = byId(r, r.stillBy), dm = r.stillD; r.still = 0; ev(r, 'still', 0, p ? r1(p.x) : W / 2, p ? r1(p.y) : H / 2); if (!p) return; r.tag = r.stillK;
+  for (const e of [...r.en]) if (!e.dead && e.born <= 0) { const k = e.clk || 0; e.clk = 0; hitEnemy(r, e, dm * (e.boss ? 1.15 : 0.45) + Math.min(k * 0.5, dm), { p, nocrit: 1, kind: 1 }); } r.tag = null;
 }
 // O alvo do Decreto: o que tem mais ameaça em volta de si, porque as sombras e a espada pegam área.
 const throned = (r, x, y, d, dm) => { const L = Aim.live(r), V = L.map(q => [q, Aim.worth(q, dm * 5, null)]); return L.filter(q => q.boss || hyp(q.x - x, q.y - y) < d).map(q => [q, V.reduce((s, [m, v]) => { const D = hyp(m.x - q.x, m.y - q.y); return s + (D < 105 + m.r ? v : D < 185 + m.r * 0.6 ? v * 0.5 : 0); }, 0) + Aim.threat(q)]).sort((a, b) => b[1] - a[1])[0]?.[0]; };
 const FREN = 1.8; // velocidade de ataque no Frenesi; o resto do ganho vem em dano
-export function castSkill(r, p, i) {
-  const s = p.st.skills[i];
-  if (!s || p.cds[i] > 0 || p.down || r.state !== 'fight') return false;
-  const K = SKILLS[s.k], e = near(r, p.x, p.y); let a = e ? atan(e.y - p.y, e.x - p.x) : p.face; const dm = pAtk(r, p) * K.m * D.skillMul(s.lv) * (s.q || 1), hit = dm * (1 + Math.min(1, p.st.crit / 100) * p.st.critd / 100), rg = 1 + 0.15 * (p.bl.alcance || 0);
+export function castSkill(r, p, i) { return p.cds[i] > 0 ? false : cast(r, p, i, 0); }
+// again: a repetição de uma evolução. Não gasta recarga e bate com essa fração da força.
+function cast(r, p, i, again) {
+  const s = p.st.skills[i]; if (!s || p.down || r.state !== 'fight') return false;
+  const v = s.ev || null; r.tag = v ? { p, i, v, c: v.c } : null; const ok = cast0(r, p, i, again, s, v || {}); r.tag = null; return ok;
+}
+function cast0(r, p, i, again, s, v) {
+  const K = SKILLS[s.k], e = near(r, p.x, p.y); let a = e ? atan(e.y - p.y, e.x - p.x) : p.face; const dm = pAtk(r, p) * K.m * D.skillMul(s.lv) * (s.q || 1) * (v.m || 1) * (again || 1), hit = dm * (1 + Math.min(1, p.st.crit / 100) * p.st.critd / 100), rg = (1 + 0.15 * (p.bl.alcance || 0)) * (v.rg || 1);
   if (!e && s.k !== 'frenesi' && s.k !== 'ecos' || s.k === 'tempo' && r.still > 0) return false;
   // Giro e Nova saem do corpo: se não pegariam ninguém, o caçador desliza até o bando antes.
   let gx = p.x, gy = p.y, late = 0;
   if (s.k === 'giro' || s.k === 'nova') { const Q = (s.k === 'giro' ? 88 : 150) * rg; if (!Aim.live(r).some(q => hyp(q.x - p.x, q.y - p.y) < Q + q.r * 0.6)) { const z = Aim.spot(r, p, Q, hit, { reach: Q + 130 }), d = hyp(z.x - p.x, z.y - p.y), go = Math.min(130, d - Q * 0.45), A = atan(z.y - p.y, z.x - p.x); if (d - Q < 130 && !Aim.danger(r, p.x + Math.cos(A) * go, p.y + Math.sin(A) * go)) { late = go / MOVE.dashV; p.dx = Math.cos(A); p.dy = Math.sin(A); p.dashT = late; p.slip = 1; p.ifr = Math.max(p.ifr, late + 0.1); gx += p.dx * go; gy += p.dy * go; ev(r, 'dash', p.id, r1(A * 100) / 100, r1(late * 100) / 100); } } }
   const line = s.k === 'estocada' ? Aim.ray(r, p, 185, 58, hit, { tel: 0.12, cost: q => Aim.danger(r, p.x + Math.cos(q) * 168, p.y + Math.sin(q) * 168) ? 0.8 : 0 }) : s.k === 'dragao' ? Aim.ray(r, p, 1000, 132 * rg, hit, { tel: 0.42, back: 240 }) : null;
   if (line) a = line.a; else if (s.k === 'mare') a = Aim.push(r, p, hit);
-  p.cds[i] = K.cd * (1 - p.st.cdr) * Math.pow(0.86, p.bl.foco || 0); p.cdm ||= []; p.cdm[i] = p.cds[i]; p.loot.skills++;
-  ev(r, 'skill', p.id, s.k, r1(p.x), r1(p.y), r1(a * 100) / 100);
+  if (!again) {
+    const full = cdFull(p, i); p.cdm[i] = full; p.loot.skills++;
+    if (chOf(s) > 1) { if (p.stk[i] >= chOf(s)) p.rc[i] = full; p.stk[i]--; (p.lk ||= [0, 0, 0])[i] = 0.45; cool(p, i, 0); } else p.cds[i] = full;
+    if (v.echo) (p.echo ||= []).push({ t: s.k === 'chuva' ? 1.5 : 0.6, i, k: v.echo });
+    if (v.heal) heal(r, p, p.max * v.heal); if (v.shield) { p.shield = Math.max(p.shield, p.max * v.shield); p.shT = Math.max(p.shT, 6); }
+    if (v.ult && !p.ultT) p.ult = Math.min(100, p.ult + v.ult); if (v.all) for (let q = 0; q < 3; q++) if (q !== i) cool(p, q, v.all);
+  }
+  ev(r, 'skill', p.id, s.k, r1(p.x), r1(p.y), r1(a * 100) / 100, v.c || 0, again ? 1 : 0);
   if (s.k === 'giro') for (let q = 0; q < 2; q++) addZone(r, { k: 'c', x: gx, y: gy, r: 88 * rg, tel: late + 0.06 + q * 0.2, dmg: dm / 1.6, own: p.id, col: p.st.c1, st: 'spin' });
   else if (s.k === 'estocada') { p.dx = Math.cos(a); p.dy = Math.sin(a); p.slip = 0; p.dashT = 0.3; p.ifr = Math.max(p.ifr, 0.45); addZone(r, { k: 'l', x: p.x, y: p.y, a, len: 185, w: 58, tel: 0.12, dmg: dm, own: p.id, col: '#62f0c4', st: 'thrust' }); ev(r, 'dash', p.id, r1(a * 100) / 100, 0.3); }
   else if (s.k === 'laminas') { const T = Aim.marks(r, p, 6, hit, 360, 1.5), A = T.map(z => atan(z.y - p.y, z.x - p.x)); a = A[0]; const O = T.map((z, q) => [z, angd(A[q], a)]).sort((u, v) => u[1] - v[1]); for (let q = 0; q < 6; q++) shoot(r, p.x, p.y - 10, a + O[q][1] * 0.5 + (q - 2.5) * 0.3, 260, { r: 8, life: 2.2, dmg: dm, own: p.id, col: '#7fd8ff', st: 'blade', home: 8, tg: O[q][0].id }); }
@@ -500,8 +531,8 @@ export function castSkill(r, p, i) {
     const t = Aim.beside(r, z, A, 24); p.x = t.x; p.y = t.y; bound(r, p, PR); ev(r, 'tp', p.id, r1(p.x), r1(p.y));
   }
   else if (s.k === 'buraco') { const z = Aim.spot(r, p, 74 * rg, hit * 12, { reach: 320, tel: 0.3, wide: 74 * rg * 1.6 }) || e; addZone(r, { k: 'hole', x: z.x, y: z.y, r: 74 * rg, dur: 3, dmg: dm, own: p.id, col: '#8a6bff' }); }
-  else if (s.k === 'tempestade') { p.storm = 5; p.stormT = 0.1; p.stormD = dm; p.stormE = hit; }
-  else if (s.k === 'contra') { p.guard = 1.1; p.guardD = dm; }
+  else if (s.k === 'tempestade') { p.storm = 5; p.stormT = 0.1; p.stormD = dm; p.stormE = hit; p.stormK = r.tag; }
+  else if (s.k === 'contra') { p.guard = 1.1; p.guardD = dm; p.guardK = r.tag; }
   else if (s.k === 'ecos') { r.sh = r.sh.filter(z => !(z.own === p.id && z.life)); const T = Aim.marks(r, p, 2, hit * 6, 300, 1); for (const q of [-1, 1]) { const g = T[q < 0 ? 0 : 1] || e, n = g && hyp(g.x - p.x, g.y - p.y) < 300 ? Aim.beside(r, g, q < 0 ? Math.PI : 0, 20) : { x: p.x + q * 34, y: p.y + 6 }, z = addShadow(r, p, { b: 'eco1', atk: dm / p.st.shadow, hp: p.max * 1.2, role: 'melee' }, 8 + q, { x: n.x, y: n.y, mob: 1, life: 9, cd: 0.2 }); ev(r, 'fx', 'rise', r1(z.x), r1(z.y)); } }
   else if (s.k === 'dragao') {
     const L = 1000, x = p.x - Math.cos(a) * 240, y = p.y - Math.sin(a) * 240; addZone(r, { k: 'l', x, y, a, len: L, w: 132 * rg, tel: 0.42, dmg: dm, own: p.id, col: '#5affc8', st: 'dragon' });
@@ -516,10 +547,11 @@ export function castSkill(r, p, i) {
   }
   else if (s.k === 'pacto') { const z = Aim.spot(r, p, 128 * rg, hit, { reach: 320, tel: 0.6, val: q => Aim.worth(q, hit * (2 - q.hp / q.max) * (q.boss ? 1.3 : 1), p) }) || e; addZone(r, { k: 'c', x: z.x, y: z.y, r: 128 * rg, tel: 0.6, dmg: dm, own: p.id, col: K.col, st: 'reap', exe: 1 }); }
   else if (s.k === 'mare') addZone(r, { k: 'tide', x: p.x, y: p.y, a, w: TIDE.w, tel: 0.25, dmg: dm, own: p.id, col: K.col, st: 'tide' });
-  else if (s.k === 'tempo') { r.still = 2.6; r.stillBy = p.id; r.stillD = dm; for (const q of r.en) q.clk = 0; ev(r, 'still', 2.6, r1(p.x), r1(p.y)); }
+  else if (s.k === 'tempo') { r.still = 2.6; r.stillBy = p.id; r.stillK = r.tag; r.stillD = dm; for (const q of r.en) q.clk = 0; ev(r, 'still', 2.6, r1(p.x), r1(p.y)); }
   else if (s.k === 'decreto') { const z = throned(r, p.x, p.y, 420, hit) || e; for (const q of r.sh) if (q.own === p.id && !q.mob) { q.down = 0; q.hp = q.max; q.cd = Math.max(q.cd, 0.9); } addZone(r, { k: 'decree', x: z.x, y: z.y, r: 185 * rg, tel: 0.8, dur: 1.4, dmg: dm, own: p.id, col: K.col, st: 'decree', n: 0, tg: z.id }); }
   else if (Z.cast5(r, p, { k: s.k, dm, hit, rg, e, a }, F)) { /* as da Ruína e da Origem */ }
-  else if (s.k === 'frenesi') { p.fren = 8; p.frenD = (1 + K.g * D.skillMul(s.lv)) / FREN; }
+  else if (s.k === 'frenesi') { p.fren = 8; p.frenD = (1 + K.g * D.skillMul(s.lv) * (v.m || 1)) / FREN; }
+  else if (Q.cast7(r, p, { k: s.k, dm, hit, rg, e, a }, F)) { /* as do Último Rank */ }
   return true;
 }
 export function castUlt(r, p) {
@@ -653,7 +685,7 @@ function* brain(r, b) {
     b.mv = (dt, f) => { const t = b.tg, d = hyp(t.x - b.x, t.y - b.y); if (d > (b.m.role === 'ranged' ? 170 : 74)) walk(r, b, t.x, t.y, b.spd * f, dt); else if (b.m.role === 'ranged' && d < 100) walk(r, b, 2 * b.x - t.x, 2 * b.y - t.y, b.spd * 0.7, dt); };
     b.stag = 0; yield rnd(0.9, 1.5) * (b.ph > 1 ? 0.75 : 1); b.mv = null;
     const L = b.ph === 3 ? [...b.m.p2, ...b.m.p3, ...b.m.p3] : b.ph === 2 ? [...b.m.p1, ...b.m.p2, ...b.m.p2] : b.m.p1; let i; do i = Math.floor(Math.random() * L.length); while (L.length > 1 && L[i] === last); last = L[i];
-    ev(r, 'esw', b.id); yield* ATK[last[0]] ? ATK[last[0]](r, b, ...last.slice(1)) : Z.MORE[last[0]](r, b, last[1] || 1, F);
+    ev(r, 'esw', b.id); yield* ATK[last[0]] ? ATK[last[0]](r, b, ...last.slice(1)) : (Z.MORE[last[0]] || Q.MOVES[last[0]])(r, b, last[1] || 1, F);
     if (Math.random() < 0.35) { b.stag = 1.3; b.lock = true; ev(r, 'fx', 'tired', b.id); yield 1.3; }
   }
 }
@@ -708,8 +740,8 @@ const ATK = {
 
 // ---------- bênçãos ----------
 export function rollBoons(r, p) {
-  const out = [], pool = Object.keys(D.BOONS).filter(k => (p.bl[k] || 0) < D.BOONS[k].max && !(k === 'cura' && p.hp > p.max * 0.8) && !(k === 'legiao' && !p.st.team.length) && !(k === 'fenix' && p.bl.fenix));
-  while (out.length < Math.min(3, pool.length)) { const x = Math.random(), rar = x < 0.07 ? 2 : x < 0.36 ? 1 : 0, L = pool.filter(k => D.BOONS[k].r === rar && !out.includes(k)); if (L.length) out.push(pick(L)); }
+  const out = [], rare = !!r.rare, pool = Object.keys(D.BOONS).filter(k => (p.bl[k] || 0) < D.BOONS[k].max && !(k === 'cura' && p.hp > p.max * 0.8) && !(k === 'legiao' && !p.st.team.length) && !(k === 'fenix' && p.bl.fenix));
+  while (out.length < Math.min(3, pool.length)) { const x = Math.random(), rar = rare ? x < 0.25 ? 2 : 1 : x < 0.07 ? 2 : x < 0.36 ? 1 : 0, L = pool.filter(k => D.BOONS[k].r === rar && !out.includes(k)); if (L.length) out.push(pick(L)); else if (rare && !pool.some(k => D.BOONS[k].r && !out.includes(k))) break; }
   return out;
 }
 export function giveBoon(r, p, k) {
@@ -722,7 +754,7 @@ export function chooseBoon(r, pid, i) {
   const o = r.offers[pid], p = byId(r, pid); if (!o || !p || !o[i]) return;
   giveBoon(r, p, o[i]); if (r.wx && Z.owes(r)) { if ((p.bl[o[i]] || 0) < D.BOONS[o[i]].max || o[i] === 'cura') { giveBoon(r, p, o[i]); ev(r, 'boon2', pid, o[i]); } Z.charge(r, p, i, F); } delete r.offers[pid]; ev(r, 'boon', pid, o[i]);
 }
-function boonDue(r) { if (port(r)) return true; if (r.mode === 'queda') return false; return r.wave % 2 === 0; }
+function boonDue(r) { if (r.kind) return Q.boon(r); if (port(r)) return true; if (r.mode === 'queda') return false; return r.wave % 2 === 0; }
 
 // ---------- fluxo ----------
 function fightStart(r) {
@@ -742,7 +774,7 @@ export function step(r, dt) {
     for (const e of r.en) if (r.still > 0 && e.born <= 0) { if (e.hit > 0) e.hit -= dt; } else { const x = e.x, y = e.y; stepEnemy(r, e, dt); const k = Math.min(1, dt * 9); e.vx = (e.vx || 0) * (1 - k) + (e.x - x) / dt * k; e.vy = (e.vy || 0) * (1 - k) + (e.y - y) / dt * k; } // velocidade média, para a mira antecipar
     if (!(r.still > 0)) for (let i = 0; i < r.en.length; i++) for (let j = i + 1; j < r.en.length; j++) { const a = r.en[i], b = r.en[j]; if (a.boss || b.boss) continue; const dx = a.x - b.x, dy = a.y - b.y, d = hyp(dx, dy) || 1, m = (a.r + b.r) * 0.9; if (d < m) { const k = (m - d) * 0.5 * Math.min(1, dt * 10); a.x += dx / d * k; a.y += dy / d * k; b.x -= dx / d * k; b.y -= dy / d * k; } }
     if (r.night && r.state === 'fight' && !(r.still > 0)) stepNight(r, dt);
-    if (r.wx && r.state === 'fight' && !(r.still > 0)) Z.stepWorld(r, dt, F);
+    if (r.wx && r.state === 'fight' && !(r.still > 0)) Z.stepWorld(r, dt, F); if (r.kind && r.state === 'fight' && !(r.still > 0)) Q.world(r, dt, F);
     stepShots(r, dt); stepZones(r, dt);
     if (r.en.some(e => e.dead)) r.en = r.en.filter(e => !e.dead);
   } else if (r.still > 0) { r.still = 0; ev(r, 'still', 0, 0, 0, 1); } else if (r.shots.length || r.zones.length) { if (r.state !== 'bossout') { r.shots = []; r.zones = []; ev(r, 'clr'); } }
@@ -755,6 +787,7 @@ export function step(r, dt) {
     case 'ready': if (r.stT <= 0) { if (r.bossKey) { r.state = 'bossin'; r.stT = 2; spawnBoss(r, r.bossKey); } else { fightStart(r); ev(r, 'wave', r.wave, r.floor); } } break;
     case 'bossin': if (r.stT <= 0) fightStart(r); break;
     case 'fight': {
+      if (r.kind && Q.fight(r, dt, F)) break;
       if (r.boss) { if (r.mode === 'queda' && r.fallT < 30 && r.boss.ph < 2) { r.boss.ph = 2; r.boss.rage = 1; ev(r, 'say', 'ruina', 1); ev(r, 'rage', 'ruina', r1(r.boss.x), r1(r.boss.y)); r.boss.atk *= 2; }
         if (r.boss2 && (r.boss.dead || r.boss2.dead)) { const L = r.boss.dead ? r.boss2.dead ? null : r.boss2 : r.boss; if (L) { (r.felled ||= []).push(L === r.boss ? r.boss2.key : r.boss.key); r.boss = L; r.boss2 = null; L.fast *= 1.15; L.atk *= 1.1; hush(r, L); L.co = brain(r, L); L.wait = 1.2; L.mv = null; L.z = 0; ev(r, 'rage', L.key, r1(L.x), r1(L.y)); ev(r, 'mourn', L.key); ev(r, 'shake', 8); } else r.boss2 = null; }
         if (r.boss.dead) { r.t1 = r.t; const b = r.boss; r.boss = null; r.lastBoss = b.key; if (r.back) r.back = []; if (r.wx) { r.wx.gv = 0; r.wx.sh = 0; r.wx.warn = 0; } for (const e of r.en) if (!e.dead) { e.dead = true; ev(r, 'die', e.id, r1(e.x), r1(e.y), e.key, 0); } r.en = []; r.shots = []; r.zones = []; ev(r, 'clr'); r.state = 'bossout'; r.stT = 2.2; if (!r.co) r.slow = 0.5; } break; }
@@ -769,13 +802,14 @@ export function step(r, dt) {
       else if (!r.queue.length && live === 0) endWave(r);
       break;
     }
-    case 'bossout': if (r.stT <= 0) { if (port(r) || duel(r)) { r.state = 'won'; ev(r, 'won', r.lastBoss); } else endWave(r); } break;
+    case 'bossout': if (r.stT <= 0) { if ((port(r) || duel(r)) && !(r.kind && r.wave <= r.waves)) { r.state = 'won'; ev(r, 'won', r.lastBoss); } else endWave(r); } break;
     case 'clear': if (r.stT <= 0) { if (boonDue(r)) { r.state = 'bless'; r.stT = 16; for (const p of r.players) if (!p.gone) { if (p.down) { p.down = false; p.hp = Math.round(p.max * 0.3); } const o = rollBoons(r, p); if (o.length) r.offers[p.id] = o; } ev(r, 'bless'); } else next(r); } break;
+    case 'path': if (!r.paths) go(r); else if (r.co && r.stT <= 0) { Q.choose(r, 0, F); go(r); } break;
     case 'bless': if (r.co && r.stT <= 0) for (const id in r.offers) chooseBoon(r, r.players.find(p => String(p.id) === id).id, 0); if (!Object.keys(r.offers).length) next(r); break;
   }
 }
 function endWave(r) {
-  r.state = 'clear'; r.stT = 0.9; ev(r, 'clear', r.wave, r.floor);
+  r.state = 'clear'; r.stT = 0.9; if (r.kind) Q.pay(r); ev(r, 'clear', r.wave, r.floor);
   for (const p of r.players) if (!p.gone) { if (!p.down) heal(r, p, p.max * (port(r) ? 0.1 : 0.07), true); if (!port(r) && r.mode !== 'queda') p.loot.floors++; if (p.shT > 500) p.shield = 0; }
   if (r.mode === 'castle' && r.floor >= D.CASTLES[r.castle].floors) { r.state = 'won'; ev(r, 'won', r.lastBoss); }
 }
@@ -783,6 +817,8 @@ const POT_FLOORS = 10;
 function sip(r, p) {
   p.loot.pots++; for (const k in p.pot) if (p.pot[k][1] < p.loot.pots) { if (k === 'forca') p.st.atk /= p.pot[k][0]; else p[k === 'exp' ? 'kExp' : 'kCash'] = 1; delete p.pot[k]; ev(r, 'pot', p.id, k); }
 }
-function next(r) { for (const p of r.players) if (!p.gone && p.loot.floors && p.loot.floors % POT_FLOORS === 0) sip(r, p); for (const o of r.orbs) ev(r, 'orbx', o.id, r.players[0].id); r.orbs = []; planWave(r); r.state = 'ready'; r.stT = r.bossKey ? 0.9 : 1.1; ev(r, 'next', r.wave, r.floor, r.bossKey); }
+function next(r) { for (const p of r.players) if (!p.gone && p.loot.floors && p.loot.floors % POT_FLOORS === 0) sip(r, p); if (r.kind && Q.fork(r)) { r.state = 'path'; r.stT = 14; ev(r, 'fork'); return; } go(r); }
+export function choosePath(r, i) { if (r.state === 'path') Q.choose(r, i, F); }
+function go(r) { for (const o of r.orbs) ev(r, 'orbx', o.id, r.players[0].id); r.orbs = []; planWave(r); r.state = 'ready'; r.stT = r.bossKey ? 0.9 : 1.1; ev(r, 'next', r.wave, r.floor, r.bossKey); }
 // O que o motor empresta para as regiões da Ruína e da Origem.
-const F = { ev, addZone, shoot, spawn: (r, k, o) => spawn(r, k, o), hitEnemy, hitPlayer, heal, bound, pAtk, hush, rest, bt, Zc, aim, bcol, bshot, face, addShadow, Aim, done: markDone };
+const F = { ev, cool, fill, kill, endWave, brain: (r, b) => brain(r, b), spawnBoss: (r, k, t) => { const a = r.duo; r.duo = null; const b = r.boss; spawnBoss(r, k, t); r.duo = a; r.boss = b; r.boss2.hp = r.boss2.max *= 0.45; ev(r, 'boss', k); }, addZone, shoot, spawn: (r, k, o) => spawn(r, k, o), hitEnemy, hitPlayer, heal, bound, pAtk, hush, rest, bt, Zc, aim, bcol, bshot, face, addShadow, Aim, done: markDone };

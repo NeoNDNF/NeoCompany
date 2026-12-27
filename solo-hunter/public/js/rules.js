@@ -1,5 +1,6 @@
 // Regras de progressão: tudo que mexe no save do jogador passa por aqui.
 import * as D from './data.js';
+import { EVO, EVO_COST, evoOf } from './evolve.js';
 
 const { ITEMS, BOSSES, SKILLS, CLASSES } = D;
 let uid = 0;
@@ -24,9 +25,9 @@ export function newSave(name = 'Caçador') {
     attr: { str: 0, vit: 0, def: 0, agi: 0, dom: 0 },
     inv: [{ id: 'w0', k: 'faca', star: 0, plus: 0, aff: [] }, { id: 'a0', k: 'trapos', star: 0, plus: 0, aff: [] }],
     eq: { w: 'w0', a: 'a0', s: null, r: null },
-    shadows: [], team: [], skills: { giro: 1 }, slots: ['giro', null, null],
+    shadows: [], team: [], skills: { giro: 1 }, evo: {}, slots: ['giro', null, null],
     pots: {}, portals: {}, castles: {}, abyss: 0, codex: {},
-    stats: { kills: 0, bosses: 0, awake: 0, perfect: 0, floors: 0, fuses: 0, coop: 0, revives: 0, runs: 0, time: 0, weeks: 0, night: 0, fused: 0 },
+    stats: { kills: 0, bosses: 0, awake: 0, perfect: 0, floors: 0, fuses: 0, coop: 0, revives: 0, runs: 0, time: 0, weeks: 0, night: 0, fused: 0, aw: 0, evo: 0, miss: 0 },
     daily: null, wk: null, ach: {}, looks: {}, flags: {},
     re: 0, past: null, col: { faca: 1, trapos: 1 }, sets: [null, null, null], ran: [], souls: [], crown: '', fw: 0, // Renascer (e o retrato da primeira vida), coleção, conjuntos salvos, partidas já pagas e almas esperando o "Desperte!"
     look: { skin: 2, hair: 1, hairc: 0, hood: 1, cape: 1, capec: 0, mark: 0, eye: 0, fit: 0, ws: 0, au: 0, gate: 0, shc: 0, tw: '', ta: '' },
@@ -42,13 +43,13 @@ const cleanLive = i => { if (!ITEMS[i.k].live) return {}; const o = {}, f = Arra
 export function cleanSave(raw, name) {
   const S = newSave(name || String(raw?.name || 'Caçador').slice(0, 14));
   if (!raw || typeof raw !== 'object') return S;
-  S.re = int(raw.re, 0, D.RE_MAX, 0); S.lvl = int(raw.lvl, 1, S.re > 2 ? D.ORI_LVL : S.re > 1 ? D.RUI_LVL : D.MAX_LVL); S.exp = int(raw.exp, 0, 1e9, 0);
+  S.re = int(raw.re, 0, D.RE_MAX, 0); S.lvl = int(raw.lvl, 1, S.re > 2 ? D.ULT_LVL : S.re > 1 ? D.RUI_LVL : D.MAX_LVL); S.exp = int(raw.exp, 0, 1e9, 0);
   const f = raw.flags || {}, F = S.flags; // marcas da história: cada uma só existe com a anterior
   if (S.re && (f.limiar || S.re > 1)) F.limiar = 1; S.rank = int(raw.rank, 0, topRank(S.re, f.queda || S.re > 2), 0); fitRank(S);
   if (S.re > 2 || S.re === 2 && S.rank >= D.OUT) F.lado = 1; if (S.re > 2 || F.lado && (S.rank >= D.RUI || f.trono && S.rank === D.LAST)) F.trono = 1;
-  if (S.re > 2 || F.trono && (S.rank >= D.RUI || f.coroa)) F.coroa = 1; if (S.re > 2 || S.rank >= D.RUI) F.queda = 1; if (S.re > 2 || S.rank === D.RUI_LAST && f.regente) F.regente = 1; if (S.re > 2 || F.regente && f.ruina) F.ruina = 1; if (S.re > 2 && S.rank === D.ORI_LAST && f.origem) F.origem = 1;
+  if (S.re > 2 || F.trono && (S.rank >= D.RUI || f.coroa)) F.coroa = 1; if (S.re > 2 || S.rank >= D.RUI) F.queda = 1; if (S.re > 2 || S.rank === D.RUI_LAST && f.regente) F.regente = 1; if (S.re > 2 || F.regente && f.ruina) F.ruina = 1; if (S.re > 2 && (S.rank >= D.ULT || S.rank === D.ORI_LAST && f.origem)) F.origem = 1; if (S.rank === D.ULT_LAST && f.lista) F.lista = 1;
   S.lvl = Math.min(S.lvl, maxLvl(S)); if (S.re > 2) { S.crown = Object.hasOwn(D.CROWNS, raw.crown) ? raw.crown : 'sombras'; S.fw = int(raw.fw, 0, 9, 0); }
-  for (const k of ['cash', 'gems', 'ess']) S[k] = int(raw[k], 0, 1e12, 0);
+  for (const k of ['cash', 'gems', 'ess']) S[k] = int(raw[k], 0, 1e15, 0);
   let left = ptsMax(S);
   for (const k in S.attr) { S.attr[k] = int(raw.attr?.[k], 0, left, 0); left -= S.attr[k]; }
   S.pts = left;
@@ -56,7 +57,7 @@ export function cleanSave(raw, name) {
     const seen = new Set();
     S.inv = raw.inv.filter(i => i && Object.hasOwn(ITEMS, i.k) && typeof i.id === 'string' && i.id.length < 24 && !seen.has(i.id) && seen.add(i.id)).slice(0, 200).map(i => ({
       id: i.id, k: i.k, star: int(i.star, 0, 2, 0), plus: int(i.plus, 0, 10, 0),
-      aff: Array.isArray(i.aff) ? i.aff.filter(a => Array.isArray(a) && Object.hasOwn(D.AFFIX, a[0])).slice(0, 3).map(a => [a[0], int(a[1], 1, D.AFFIX[a[0]][2] * 1.5)]) : [], ...(i.fv ? { fv: 1 } : {}), ...cleanLive(i)
+      aff: Array.isArray(i.aff) ? i.aff.filter(a => Array.isArray(a) && Object.hasOwn(D.AFFIX, a[0])).slice(0, 3).map(a => [a[0], int(a[1], 1, D.AFFIX[a[0]][2] * 1.5)]) : [], ...(i.fv ? { fv: 1 } : {}), ...(ITEMS[i.k].t === 'w' && int(i.aw, 0, AW_MAX, 0) ? { aw: int(i.aw, 0, AW_MAX, 0) } : {}), ...cleanLive(i)
     }));
   }
   if (!S.inv.some(i => ITEMS[i.k].t === 'w')) S.inv.push({ id: 'w0', k: 'faca', star: 0, plus: 0, aff: [] });
@@ -74,11 +75,14 @@ export function cleanSave(raw, name) {
   S.skills = {};
   const had = { ...raw.skills }; for (const o in D.SKILL_OLD) if (had[o] != null) { const n = D.SKILL_OLD[o]; had[n] = Math.max(int(had[o], 1, D.SKILL_MAX, 1), int(had[n], 1, D.SKILL_MAX, 1)); }
   for (const k in SKILLS) if (D.skillOpen(S, k)) { const lv = clamp(int(had[k], 1, D.SKILL_MAX, 1), 1, 1 + Math.max(0, sp)); S.skills[k] = lv; sp -= lv - 1; }
+  for (const k in EVO) { const z = raw.evo?.[k]; if (!S.skills[k] || !Array.isArray(z)) continue; let own = 0; for (const b of [1, 2]) if (int(z[1], 0, 3, 0) & b && sp >= EVO_COST) { own |= b; sp -= EVO_COST; } if (own) S.evo[k] = [own & int(z[0], 0, 2, 0) ? +z[0] : 0, own]; }
   S.sp = Math.max(0, sp);
   const used = new Set();
   S.slots = [0, 1, 2].map(i => { const q = raw.slots?.[i], k = Object.hasOwn(D.SKILL_OLD, q) ? D.SKILL_OLD[q] : q; return S.skills[k] && !used.has(k) && used.add(k) ? k : null; });
   if (!S.slots.some(Boolean)) S.slots[0] = 'giro';
-  for (const k in D.POTIONS) { const p = raw.pots?.[k]; if (Array.isArray(p) && p[1] > 0) { const m = D.POTIONS[k].opts.find(o => o[0] === +p[0]); if (m) S.pots[k] = [m[0], int(p[1], 1, 99)]; } }
+  for (const k in D.POTIONS) { const p = raw.pots?.[k]; if (!p) continue; let u, on = 0; // até a 6.1 era [força, usos] e só cabia uma, sempre ligada
+    if (Array.isArray(p)) { const m = D.POTIONS[k].opts.find(o => o[0] === +p[0]); if (!m || !(p[1] > 0)) continue; on = D.potLv(k, m[0]); u = [0, 0]; u[on - 1] = int(p[1], 1, POT_MAX); } else { u = [0, 1].map(j => int(p.u?.[j], 0, POT_MAX, 0)); on = int(p.on, 0, 2, 0); }
+    if (u[0] + u[1]) S.pots[k] = { u, on: on && u[on - 1] ? on : 0 }; }
   for (let i = 0; i <= D.END; i++) { const p = raw.portals?.[i]; if (p) S.portals[i] = { c: int(p.c, 0, 1e6, 0), n: int(p.n, 0, 1e6, 0), best: int(p.best, 0, 1e5, 0) }; }
   for (const k in D.CASTLES) if (raw.castles?.[k]) S.castles[k] = int(raw.castles[k], 0, D.CASTLES[k].floors, 0);
   S.abyss = int(raw.abyss, 0, 999, 0);
@@ -93,7 +97,7 @@ export function cleanSave(raw, name) {
   if (Array.isArray(raw.souls)) S.souls = raw.souls.filter(z => z && Object.hasOwn(BOSSES, z.b) && BOSSES[z.b].aura && !BOSSES[z.b].own).slice(0, 5).map(z => ({ b: z.b, n: int(z.n, 1, 3, 3) }));
   S.sets = [0, 1, 2].map(i => { const z = raw.sets?.[i]; if (!z || typeof z !== 'object') return null; const id = v => typeof v === 'string' && v.length < 24 ? v : null; return { n: String(z.n || '').replace(/[<>&"']/g, '').slice(0, 14), eq: Object.fromEntries(['w', 'a', 's', 'r'].map(k => [k, id(z.eq?.[k])])), team: (Array.isArray(z.team) ? z.team : []).map(id).filter(Boolean).slice(0, 6), slots: [0, 1, 2].map(j => Object.hasOwn(SKILLS, z.slots?.[j]) ? z.slots[j] : null), look: z.look ? cleanLook(z.look, S.col) : null }; });
   for (const k in raw.flags || {}) if (/^\w{1,12}$/.test(k)) if (!STORY_FLAGS.has(k)) S.flags[k] = 1;
-  const P = raw.past; if (S.re && P && typeof P === 'object') S.past = { look: cleanLook(P.look, S.col), wk: Object.hasOwn(ITEMS, P.wk) && ITEMS[P.wk].t === 'w' ? P.wk : 'faca', ak: Object.hasOwn(ITEMS, P.ak) && ITEMS[P.ak].t === 'a' ? P.ak : 'trapos', wstar: (v => v - v % 10 + Math.min(2, v % 10))(int(P.wstar, 0, 39, 0)) };
+  const P = raw.past; if (S.re && P && typeof P === 'object') S.past = { look: cleanLook(P.look, S.col), wk: Object.hasOwn(ITEMS, P.wk) && ITEMS[P.wk].t === 'w' ? P.wk : 'faca', ak: Object.hasOwn(ITEMS, P.ak) && ITEMS[P.ak].t === 'a' ? P.ak : 'trapos', wstar: (v => v - v % 10 + Math.min(2, v % 10))(int(P.wstar, 0, 539, 0)) };
   S.look = cleanLook(raw.look, S.col);
   S.prof = {
     title: titles(S).includes(raw.prof?.title) ? raw.prof.title : '', frame: int(raw.prof?.frame, 0, D.FRAMES.length - 1, 0),
@@ -113,13 +117,13 @@ export const QUOTES = ['Só mais um portal.', 'Comecei no rank E. E daí?', 'Min
 
 export const SECOND_LVL = 30;
 export const item = (S, id) => S.inv.find(i => i.id === id);
-export const maxLvl = S => S.re > 2 ? D.ORI_LVL : S.re > 1 ? S.flags?.coroa ? D.RUI_LVL : D.OUT_LVL : D.MAX_LVL;
-const STORY_FLAGS = new Set(['limiar', 'lado', 'trono', 'coroa', 'queda', 'regente', 'ruina', 'origem']);
+export const maxLvl = S => S.re > 2 ? S.rank >= D.ULT ? D.ULT_LVL : D.ORI_LVL : S.re > 1 ? S.flags?.coroa ? D.RUI_LVL : D.OUT_LVL : D.MAX_LVL;
+const STORY_FLAGS = new Set(['limiar', 'lado', 'trono', 'coroa', 'queda', 'regente', 'ruina', 'origem', 'lista']);
 // O maior rank de cada vida. Na quarta não existe Outro Lado: do rank N ela pula para a Origem.
 export const topRank = (re, fall) => re < 2 ? D.TOP : re === 2 ? fall ? D.RUI_LAST : D.LAST : D.END;
 export const fitRank = S => { if (S.re > 2) { if (S.rank > D.TOP && S.rank < D.ORI) S.rank = D.TOP; while (S.rank >= D.ORI && S.lvl < D.RANK_LVL[S.rank]) S.rank = S.rank === D.ORI ? D.TOP : S.rank - 1; } while (S.rank > 0 && S.lvl < D.RANK_LVL[S.rank]) S.rank--; return S; };
 // As sombras únicas: quando cada uma pode existir. A sombra "Você" se perde na Queda e não volta mais.
-export const ownOk = (S, b) => b === 'guardiao' ? S.re >= 2 : b === 'voce' ? !!S.flags.trono && !S.flags.queda : b === 'ruina' ? !!S.flags.ruina : b === 'origem' && !!S.flags.origem;
+export const ownOk = (S, b) => b === 'guardiao' ? S.re >= 2 : b === 'voce' ? !!S.flags.trono && !S.flags.queda : b === 'ruina' ? !!S.flags.ruina : b === 'origem' ? !!S.flags.origem : b === 'numeroum' && !!S.flags.lista;
 export const slotsOf = S => D.TEAM_SLOTS[S.rank] + (S.crown === 'sombras' ? 2 : 0);
 // Pedaços da coroa: 5 antes da Queda, nenhum logo depois, um por general.
 export const pieces = S => S.flags.ruina ? 5 : S.flags.queda ? Math.min(4, Math.max(0, S.rank - D.RUI)) + (S.flags.regente ? 1 : 0) : S.flags.coroa ? 5 : 0;
@@ -130,20 +134,20 @@ export const itemName = i => (i.star ? ['', 'Dourado: ', 'Prismático: '][i.star
 const rawPow = i => (ITEMS[i.k].atk || ITEMS[i.k].def || 0) * Math.pow(1.5, i.star) * (1 + 0.07 * i.plus);
 // Arma viva. f: [arma, estrela] do que ela comeu por último; n: refeições; tw: gêmeas engolidas.
 // A força dela é a do que comeu, com 15% a mais. O aprimoramento passa junto (plus) e continua de onde parou.
-export const LIVE_UP = 1.15, TWIN_MAX = 5;
-const fed = i => i.f ? { k: i.f[0], star: i.f[1], plus: i.plus } : i, twinK = i => 1 + 0.04 * (i.tw || 0);
+export const LIVE_UP = 1.15, TWIN_MAX = 5, AW_MAX = 5, AW_UP = 0.08, POT_MAX = 999;
+const fed = i => i.f ? { k: i.f[0], star: i.f[1], plus: i.plus } : i, twinK = i => (1 + 0.04 * (i.tw || 0)) * (1 + AW_UP * (i.aw || 0));
 export const itemPow = i => Math.round((i.f ? Math.max(rawPow(fed(i)) * LIVE_UP, rawPow(i)) : rawPow(i)) * twinK(i));
 export const itemRank = i => Math.max(ITEMS[i.k].r, i.f ? ITEMS[i.f[0]].r : 0);
 // Quanto ela já mudou por fora: 0 a 3.
 export const growth = i => !ITEMS[i.k].live ? 0 : (n => n > 5 ? 3 : n > 2 ? 2 : n ? 1 : 0)((i.n || 0) + (i.tw || 0));
-export const itemLook = i => i.star + 10 * growth(i); // estrela e crescimento num número só: é o que os desenhos recebem
+export const itemLook = i => i.star + 10 * growth(i) + 100 * (i.aw || 0); // estrela, crescimento e despertar num número só: é o que os desenhos recebem
 // A força do poder dela na luta.
 export const liveK = i => 1 + 0.1 * (i.tw || 0) + 0.15 * i.star;
 // O que ela pode comer: arma comum que a deixe mais forte, ou outra igual a ela.
 export const canEat = (S, i, o) => !!i && !!o && i !== o && ITEMS[i.k].live && ITEMS[o.k].t === 'w' && !o.fv && (o.k === i.k ? (i.tw || 0) < TWIN_MAX : !ITEMS[o.k].live && rawPow(o) * LIVE_UP > (i.f ? Math.max(rawPow(fed(i)) * LIVE_UP, rawPow(i)) : rawPow(i)));
 // Como ela fica depois de comer. A arma comida some para sempre; se estava em uso, a viva toma o lugar dela.
 export function ate(i, o) {
-  const z = { ...i, aff: i.aff.map(a => [...a]) };
+  const z = { ...i, aff: i.aff.map(a => [...a]) }; if ((o.aw || 0) > (i.aw || 0)) z.aw = o.aw;
   if (o.k === i.k) { z.tw = Math.min(TWIN_MAX, (i.tw || 0) + 1 + 2 * (o.star || 0) + (o.tw || 0)); if (itemPow({ ...o, tw: 0 }) > itemPow({ ...i, tw: 0 })) { z.plus = o.plus; delete z.f; if (o.f) { z.f = [...o.f]; z.n = Math.max(z.n || 0, o.n || 1); } } }
   else { z.f = [o.k, o.star]; z.plus = o.plus; z.n = Math.min(99, (i.n || 0) + 1); }
   return z;
@@ -158,6 +162,15 @@ export function devour(S, id, food) {
 }
 // Peça herdada da vida passada: fica selada até a Origem e, enquanto isso, acompanha o rank do dono.
 const REF = { w: [], a: [] }; for (let q = 0; q <= D.END; q++) for (const t of ['w', 'a']) REF[t][q] = Math.max(REF[t][q - 1] || 0, ...Object.values(ITEMS).filter(i => i.t === t && i.r === q && !i.live).map(i => i.atk || i.def));
+// ---------- Despertar ----------
+// A arma de que o caçador gosta muda de forma até cinco vezes. Cada estágio dá mais 8% de força. O quanto dá para despertar cresce com a história.
+export const awMax = S => S.re > 2 ? S.rank >= D.ULT ? 5 : 4 : S.re > 1 ? 3 : S.re ? 2 : S.rank >= 4 ? 1 : 0;
+export const AW_OPEN = ['Chegue ao rank A', 'Renasça uma vez', 'Renasça duas vezes', 'Renasça três vezes', 'Entre na Cidade Sem Portais'];
+export const awCost = (i, n = (i.aw || 0) + 1) => ({ cash: Math.round(D.curve(D.RUN_CASH, itemRank(i)) * [0.9, 1.8, 3.2, 6, 11][n - 1]), ess: (itemRank(i) + 1) * 22 * n });
+export function rouse(S, id) { const i = item(S, id), n = (i?.aw || 0) + 1; if (!i || ITEMS[i.k].t !== 'w' || n > awMax(S) || !spend(S, awCost(i, n))) return false; i.aw = n; S.stats.aw = Math.max(S.stats.aw, n); track(S, 'upgrade', 1); return true; }
+// Passar o despertar para outra arma: custa 40% do que ela custaria do zero, e a antiga volta ao normal.
+export const passCost = (i, o) => { const c = { cash: 0, ess: 0 }; for (let n = (o.aw || 0) + 1; n <= (i.aw || 0); n++) { const z = awCost(o, n); c.cash += Math.round(z.cash * 0.4); c.ess += Math.round(z.ess * 0.4); } return c; };
+export function passAw(S, from, to) { const i = item(S, from), o = item(S, to); if (!i || !o || i === o || ITEMS[o.k].t !== 'w' || (i.aw || 0) <= (o.aw || 0) || !spend(S, passCost(i, o))) return false; o.aw = i.aw; delete i.aw; return true; }
 export const sealed = (S, i) => S.re > 2 && S.rank < D.ORI && ITEMS[i.k].t !== 'r' && itemRank(i) > S.rank + 1;
 export const powOf = (S, i) => sealed(S, i) ? Math.round(REF[ITEMS[i.k].t][S.rank] * 1.3 * (1 + 0.03 * i.plus) * twinK(i)) : itemPow(i);
 export const itemPrice = i => Math.max(20, ITEMS[i.k].price) * Math.pow(3, i.star);
@@ -203,7 +216,7 @@ export function derive(S) {
     taken: 1 + x.taken / 100, regen: x.regen / 100, dodge: 1 + x.dodge, boon: x.boon,
     cls: cw.cls, wk: w.k, ak: a.k, c1: cw.c1, c2: cw.c2, wstar: itemLook(w), w2: s2 ? { k: s2.k, star: itemLook(s2), cls: ITEMS[s2.k].cls, c1: ITEMS[s2.k].c1, c2: ITEMS[s2.k].c2 } : null,
     ac1: ITEMS[a.k].c1, ac2: ITEMS[a.k].c2,
-    skills: S.slots.map(k => k && { k, lv: S.skills[k] || 1 }),
+    skills: S.slots.map(k => { if (!k) return null; const e = evoOf(S, k); return { k, lv: S.skills[k] || 1, ...(e ? { ev: { ...e.z, c: e.c } } : {}) }; }), aw: w.aw || 0,
     team: team.map(z => ({ b: z.b, star: z.star, ...shadowStats(S, z) }))
   };
   if (cw.live) st.live = { k: w.k, m: liveK(w) }; // o poder dela só acorda na mão principal
@@ -230,7 +243,7 @@ export const heirs = S => ['w', 'a', 'r'].map(k => S.eq[k] && item(S, S.eq[k])).
 export function reborn(S, crown = 'sombras') {
   if (!canRe(S)) return false; const st = derive(S), N = newSave(), H = S.re === 2 ? heirs(S).map(i => ({ ...i })) : [];
   if (!S.re) S.past = { look: { ...S.look }, wk: st.wk, ak: st.ak, wstar: st.wstar };
-  S.re++; for (const k of ['lvl', 'exp', 'rank', 'cash', 'ess', 'pts', 'sp', 'attr', 'inv', 'eq', 'skills', 'slots', 'portals', 'castles']) S[k] = N[k];
+  S.re++; for (const k of ['lvl', 'exp', 'rank', 'cash', 'ess', 'pts', 'sp', 'attr', 'inv', 'eq', 'skills', 'evo', 'slots', 'portals', 'castles']) S[k] = N[k];
   for (const z of S.shadows) z.lv = 1; for (const z of S.sets) if (z) z.eq = { w: null, a: null, s: null, r: null };
   if (S.re === 2) S.shadows.push({ id: newId(), b: 'guardiao', lv: 1, star: 0 }); if (S.re === 3) { S.crown = Object.hasOwn(D.CROWNS, crown) ? crown : 'sombras'; S.fw = 0; for (const i of H) { S.inv.push(i); S.eq[ITEMS[i.k].t] = i.id; } learn(S); equipBestSkills(S); }
   S.team = []; S.team = bestTeam(S); if (S.re === 2) S.team = [S.shadows.at(-1).id];
@@ -245,10 +258,14 @@ export function nextStep(S) {
   if (q === D.TOP) return S.re > 2 ? out({ k: 'cross', lvl: D.RANK_LVL[D.ORI], n: Math.min(D.FUSE_WINS(q), S.fw), of: D.FUSE_WINS(q) }) : out({ k: S.re === 2 ? 'cross' : S.re && !S.flags.limiar ? 'porta' : 're', lvl: D.RE_LVL[S.re === 2 ? 1 : S.re] });
   if (q === D.LAST) return !S.flags.trono ? out({ k: 'throne', lvl: D.OUT_LVL, n, of: N, b: 'voce' }) : S.flags.coroa ? { k: 'queda', lvl: D.OUT_LVL, ok: true } : { k: 'coroa', lvl: D.OUT_LVL, ok: true };
   if (q === D.RUI_LAST && S.flags.regente) return S.flags.ruina ? { k: 're', lvl: D.RE_LVL[2], ok: S.lvl >= D.RE_LVL[2] } : { k: 'ruina', lvl: D.RUI_LVL, b: 'ruina', ok: S.lvl >= D.RUI_LVL };
-  if (q === D.ORI_LAST) return S.flags.origem ? null : out({ k: 'origem', lvl: D.ORI_LVL, n, of: N, b: 'origem' });
+  if (q === D.ORI_LAST && S.flags.origem) return out({ k: 'bate', lvl: D.ORI_LVL }); // alguém bate do outro lado da última porta
+  if (q === D.ULT_LAST) return S.flags.lista ? null : out({ k: 'lord', lvl: D.ULT_LVL, n, of: N, b: 'numeroum' });
+  if (q === D.ORI_LAST) return out({ k: 'origem', lvl: D.ORI_LVL, n, of: N, b: 'origem' });
   return out({ k: 'lord', lvl: q === D.RUI_LAST ? 245 : D.RANK_LVL[q + 1], n, of: N, b: D.LORDS[q - D.OUT] });
 }
 export const cross = S => { const z = nextStep(S); if (z?.k !== 'cross' || !z.ok) return false; S.rank = S.re > 2 ? D.ORI : D.OUT; S.flags.lado = 1; if (S.re > 2) { S.fw = 0; learn(S); S.team = bestTeam(S); for (const t of ['w', 'a']) { const b = S.inv.filter(i => ITEMS[i.k].t === t).sort((a, b) => itemPow(b) - itemPow(a))[0]; if (b && S.eq.s !== b.id) S.eq[t] = b.id; } } return true; };
+// Abrir a última porta de novo: o caçador perde o rank e entra na Cidade Sem Portais.
+export function answer(S) { const z = nextStep(S); if (z?.k !== 'bate' || !z.ok) return false; S.rank = D.ULT; learn(S); if (S.team.length < slotsOf(S)) S.team = bestTeam(S); return true; }
 const ownShadow = (S, b) => { if (!S.shadows.some(z => z.b === b)) S.shadows.push({ id: newId(), b, lv: 1, star: 0 }); };
 // Vencer a primeira vida: ela para de esperar e passa a andar ao seu lado.
 export function crown(S) { if (S.flags.trono || S.rank !== D.LAST) return false; S.flags.trono = 1; ownShadow(S, 'voce'); return true; }
@@ -265,6 +282,7 @@ export function lordWin(S, b) {
   if (b === 'guardiao') { if (S.flags.limiar) return false; S.flags.limiar = 1; return true; } if (b === 'voce') { const k = crown(S); learn(S); return k; }
   const q = S.rank; if (D.lordOf(q, S) !== b || q < D.OUT) return false;
   if (b === 'ruina') { if (S.flags.ruina) return false; S.flags.ruina = 1; if (S.look.fit === 10) Object.assign(S.look, { fit: 11, hood: 7, cape: 12 }); ownShadow(S, b); gain(S, makeItem('coroacaida', 2)); } else if (b === 'origem') { if (S.flags.origem) return false; S.flags.origem = 1; ownShadow(S, b); gain(S, makeItem('primeiraluz', 2)); }
+  else if (b === 'numeroum') { if (S.flags.lista) return false; S.flags.lista = 1; ownShadow(S, b); gain(S, makeItem('ultimorank', 2)); }
   else if (b === 'regente') { if (S.flags.regente) return false; S.flags.regente = 1; } else S.rank++;
   learn(S); return true;
 }
@@ -323,7 +341,7 @@ export const equipBest = S => Object.assign(S.eq, bestGear(S));
 export function weakGear(S) {
   const keep = new Set(S.sets.flatMap(z => z ? Object.values(z.eq) : []));
   return S.inv.filter(i => {
-    const it = ITEMS[i.k]; if (it.t === 'r' || i.fv || it.live || equipped(S, i.id) || keep.has(i.id)) return false;
+    const it = ITEMS[i.k]; if (it.t === 'r' || i.fv || i.aw || it.live || equipped(S, i.id) || keep.has(i.id)) return false;
     const on = (it.t === 'w' ? [S.eq.w, S.eq.s] : [S.eq.a]).map(id => id && item(S, id)).filter(Boolean);
     return on.every(e => it.r <= ITEMS[e.k].r - 2 && powOf(S, i) < powOf(S, e));
   });
@@ -364,7 +382,7 @@ export function fuse(S, kind, key) {
     keep.lv = Math.max(...three.map(z => z.lv)); S.shadows = S.shadows.filter(z => !gone.has(z.id)); const had = S.team.length; S.team = S.team.filter(id => !gone.has(id));
     while (S.team.length < had) { const b = S.shadows.filter(z => !S.team.includes(z.id)).sort((x, y) => shadowStats(S, y).atk - shadowStats(S, x).atk)[0]; if (!b) break; S.team.push(b.id); } // a vaga que a fusão abriu não fica vazia
   } else {
-    keep.plus = Math.max(...three.map(z => z.plus)); if (!keep.aff.length) keep.aff = three.find(z => z.aff.length)?.aff || makeItem(keep.k, 1).aff;
+    keep.plus = Math.max(...three.map(z => z.plus)); const aw = Math.max(...three.map(z => z.aw || 0)); if (aw) keep.aw = aw; if (!keep.aff.length) keep.aff = three.find(z => z.aff.length)?.aff || makeItem(keep.k, 1).aff;
     S.inv = S.inv.filter(z => !gone.has(z.id)); for (const s of ['w', 'a', 's', 'r']) if (gone.has(S.eq[s])) S.eq[s] = null;
   }
   S.stats.fuses++; return keep;
@@ -418,16 +436,24 @@ export function awaken(S, b) {
   return s;
 }
 export const awakenChance = (S, b) => clamp(0.55 + 0.06 * (S.rank - Math.floor(BOSSES[b].t)) + 0.02 * S.rank, 0.3, 0.9);
+// As poções ficam guardadas. Cada tipo tem duas forças, e o jogador escolhe antes da luta qual fica ligada (on: 0 nenhuma, 1 fraca, 2 forte).
 export function buyPotion(S, kind, i) {
-  const [m, n, g] = D.POTIONS[kind].opts[i], cur = S.pots[kind];
-  if (cur && cur[0] > m) return 'Você já tem uma poção mais forte ativa';
+  const [m, n, g] = D.POTIONS[kind].opts[i], lv = D.potLv(kind, m), p = S.pots[kind];
+  if (p && p.u[lv - 1] + n > POT_MAX) return 'Você já guardou o máximo desta poção';
   if (!spend(S, { gems: g })) return 'Gems insuficientes';
-  S.pots[kind] = cur && cur[0] === m ? [m, Math.min(99, cur[1] + n)] : [m, n]; return null;
+  (S.pots[kind] ||= { u: [0, 0], on: 0 }).u[lv - 1] += n; return null;
 }
-export const potion = (S, k) => S.pots[k] ? S.pots[k][0] : 1;
+export const usePot = (S, k, lv) => { const p = S.pots[k]; if (!p || lv && !p.u[lv - 1]) return false; p.on = p.on === lv ? 0 : lv; return true; };
+export const potion = (S, k) => { const p = S.pots[k]; return p?.on ? D.potMul(k, p.on) : 1; };
+// Em luta única não existe cash nem EXP para multiplicar: só a de Força entra e só ela gasta.
+export const potKinds = mode => ['exam', 'lord', 'queda'].includes(mode) ? ['forca'] : mode === 'week' ? [] : Object.keys(D.POTIONS);
+export const potOn = (S, mode) => potKinds(mode).filter(k => S.pots[k]?.on);
 // Cada partida gasta um uso; em castelo e Abismo, mais um a cada 10 andares vencidos (engine.js, next).
-export function drink(S, p) { p.pot = structuredClone(S.pots); p.kCash = potion(S, 'cash'); p.kExp = potion(S, 'exp'); p.st.atk *= potion(S, 'forca'); return p; }
-export function usePotions(S, n = 1) { for (const k in S.pots) if ((S.pots[k][1] -= n) <= 0) delete S.pots[k]; }
+export function drink(S, p, mode) { p.pot = {}; for (const k of potOn(S, mode)) p.pot[k] = [potion(S, k), S.pots[k].u[S.pots[k].on - 1]]; const m = k => p.pot[k]?.[0] || 1; p.kCash = m('cash'); p.kExp = m('exp'); p.st.atk *= m('forca'); return p; }
+// Devolve o que foi gasto: [tipo, força, quanto sobrou].
+export function usePotions(S, n = 1, mode) {
+  return potOn(S, mode).map(k => { const p = S.pots[k], lv = p.on, left = p.u[lv - 1] = Math.max(0, p.u[lv - 1] - n); if (!left) p.on = 0; if (!p.u[0] && !p.u[1]) delete S.pots[k]; return [k, D.potMul(k, lv), left]; });
+}
 export const upSkill = (S, k) => { if (!S.skills[k] || S.skills[k] >= D.SKILL_MAX || S.sp < 1) return false; S.sp--; S.skills[k]++; return true; };
 // Força de cada habilidade: vem dos testes do motor (data.js, rt) e só sobe, na ordem em que elas liberam.
 export const skillPow = k => Math.round(SKILLS[k].rt[0] * 0.55 + SKILLS[k].rt[1] * 0.45);
@@ -440,7 +466,12 @@ export function equipBestSkills(S) { for (const k of bestSkills(S)) if (!S.slots
 export const weakSlot = S => { const f = S.slots.indexOf(null); return f >= 0 ? f : [0, 1, 2].sort((a, b) => skillPow(S.slots[a]) - skillPow(S.slots[b]))[0]; };
 export function spendSkill(S) { let n = 0; for (const k of rankSkills(S).filter(q => S.slots.includes(q))) while (upSkill(S, k)) n++; return n; }
 export function setSlot(S, i, k) { const j = S.slots.indexOf(k), q = S.slots[i]; if (j >= 0) S.slots[j] = q; else if (q) swapLv(S, q, k); S.slots[i] = k; }
-export function respec(S) { if (!spend(S, { gems: 50 })) return false; S.pts = ptsMax(S); for (const k in S.attr) S.attr[k] = 0; S.sp = S.lvl - 1; for (const k in S.skills) S.skills[k] = 1; return true; }
+export function respec(S) { if (!spend(S, { gems: 50 })) return false; S.pts = ptsMax(S); for (const k in S.attr) S.attr[k] = 0; S.sp = S.lvl - 1; for (const k in S.skills) S.skills[k] = 1; S.evo = {}; return true; }
+// Evoluções: abrem com a habilidade no nível 10. Cada caminho custa 30 pontos e fica comprado; trocar entre os dois é de graça.
+export const canEvo = (S, k) => S.skills[k] >= D.SKILL_MAX && S.sp >= EVO_COST;
+export function evolve(S, k, n) { const z = S.evo[k] || [0, 0]; if (z[1] & n) { S.evo[k] = [z[0] === n ? 0 : n, z[1]]; return true; } if (!canEvo(S, k)) return false; S.sp -= EVO_COST; S.evo[k] = [n, z[1] | n]; S.stats.evo++; return true; }
+// Há ponto para gastar de verdade nas que estão em uso? 'lv': subir de nível. 'evo': abrir um caminho.
+export const skillTodo = S => { const L = S.slots.filter(Boolean); return S.sp > 0 && L.some(k => S.skills[k] < D.SKILL_MAX) ? 'lv' : L.some(k => canEvo(S, k) && !S.evo[k]?.[1]) ? 'evo' : ''; };
 export const canRank = S => { const z = nextStep(S); return !!z?.ok && ['exam', 'lord', 'ruina', 'origem'].includes(z.k); };
 
 // ---------- Visual ----------
@@ -451,7 +482,7 @@ export function lookLock(S, kind, i) {
   if (q.r != null) return S.rank >= q.r || S.re > 0 ? null : { t: 'Rank ' + D.RANKS[q.r] };
   if (q.a) return S.ach[q.a] || achVal(S, D.ACHS.find(a => a[0] === q.a)) >= D.ACHS.find(a => a[0] === q.a)[4] ? null : { t: D.ACHS.find(a => a[0] === q.a)[2] };
   if (q.w) return S.stats.weeks >= q.w ? null : { t: 'Vença o boss da semana' };
-  if (q.fl) return q.fl === 'coroa' ? S.flags.coroa && pieces(S) >= 5 ? null : { t: S.flags.queda ? 'Recupere os cinco pedaços da coroa' : 'Seja coroado Imperador' } : S.flags[q.fl] ? null : { t: { queda: 'Sobreviva à Queda', ruina: 'Derrote a Ruína', origem: 'Vença a Origem' }[q.fl] };
+  if (q.fl) return q.fl === 'coroa' ? S.flags.coroa && pieces(S) >= 5 ? null : { t: S.flags.queda ? 'Recupere os cinco pedaços da coroa' : 'Seja coroado Imperador' } : S.flags[q.fl] ? null : { t: { queda: 'Sobreviva à Queda', ruina: 'Derrote a Ruína', origem: 'Vença a Origem', lista: 'Apague a lista' }[q.fl] };
   if (q.re) return S.re >= q.re ? null : { t: ['Primeiro', 'Segundo', 'Terceiro'][q.re - 1] + ' Renascer' };
   if (q.tr) return S.flags.trono ? null : { t: 'Vença a sua primeira vida' };
   if (q.x) return xmas() ? { t: 'Grátis', g: 0 } : { t: 'Volta em dezembro' };
@@ -508,7 +539,7 @@ export const hasLive = (S, i) => S.inv.some(z => z.k === D.NIGHT[i]);
 export const nightLeft = (S, i) => { const n = S.portals[i]?.n || 0; return n >= D.NIGHT_SURE && !S.col[D.NIGHT[i]] && !hasLive(S, i) ? 1 : D.NIGHT_SURE - n % D.NIGHT_SURE; }; // vitórias até a arma garantida
 export const nightOwe = (S, i) => nightLeft(S, i) === 1 && !hasLive(S, i);
 export const nights = S => Object.keys(S.portals).filter(i => canNight(S, i)).map(Number);
-export const achVal = (S, a) => a[3] === 'rank' ? S.re > 2 ? Math.max(D.LAST, S.rank) : S.re ? Math.max(D.TOP, S.rank) : S.rank : STORY_FLAGS.has(a[3]) ? S.flags[a[3]] ? 1 : 0 : a[3] === 'pieces' ? S.flags.queda ? pieces(S) : 0 : a[3] === 'ori' ? Math.max(0, S.rank - D.ORI + 1) : a[3] === 'abyss' ? S.abyss : a[3] === 're' ? S.re : a[3] === 'live' ? D.NIGHT.filter(k => S.col[k]).length : a[3] === 'col' ? Object.keys(S.col).length : S.stats[a[3]];
+export const achVal = (S, a) => a[3] === 'rank' ? S.re > 2 ? Math.max(D.LAST, S.rank) : S.re ? Math.max(D.TOP, S.rank) : S.rank : STORY_FLAGS.has(a[3]) ? S.flags[a[3]] ? 1 : 0 : a[3] === 'pieces' ? S.flags.queda ? pieces(S) : 0 : a[3] === 'ori' ? Math.max(0, S.rank - D.ORI + 1) : a[3] === 'ult' ? Math.max(0, S.rank - D.ULT + 1) : a[3] === 'abyss' ? S.abyss : a[3] === 're' ? S.re : a[3] === 'live' ? D.NIGHT.filter(k => S.col[k]).length : a[3] === 'col' ? Object.keys(S.col).length : S.stats[a[3]];
 export function claimAch(S, k) { const a = D.ACHS.find(z => z[0] === k); if (!a || S.ach[k] || achVal(S, a) < a[4]) return 0; S.ach[k] = 1; S.gems += a[5]; return a[5]; }
 export const pending = S => (S.daily?.q.filter(q => !q.done && q.n >= questGoal(q)).length || 0) + (S.wk?.q.filter(q => !q.done && q.n >= D.WEEKLY[q.k][1]).length || 0) + D.ACHS.filter(a => !S.ach[a[0]] && achVal(S, a) >= a[4]).length;
 

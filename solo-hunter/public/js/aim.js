@@ -4,7 +4,7 @@ import { SKILLS, skillMul } from './data.js';
 import { W, H, PR, inZone } from './engine.js';
 
 const { hypot: hyp, atan2, cos, sin, min, max, PI } = Math;
-export const live = r => r.en.filter(e => !e.dead && !(e.born > 0) && !(e.hp <= 0));
+export const live = r => r.en.filter(e => !e.dead && !e.shut && !(e.born > 0) && !(e.hp <= 0));
 const LOOM = { cura: 1.7, bomb: 1.35, cast: 1.3, shoot: 1.25, slam: 1.15 };
 export const threat = (e, p) => (e.boss ? 2.4 : e.elite ? 1.7 : 1) * (e.boss ? 1 : LOOM[e.ai || e.m?.ai] || 1) + (!e.boss && e.st === 1 ? 0.2 : 0) + (p && hyp(e.x - p.x, e.y - p.y) < 110 ? 0.15 : 0);
 // O quanto vale acertar este inimigo com este dano. pend: dano que já está a caminho dele.
@@ -47,13 +47,13 @@ export function marks(r, p, n, dm, reach, far = 0) {
 export function beside(r, e, a, gap) { let best = null; for (let i = 0; i < 8; i++) { const q = a + i * PI / 4, x = e.x + cos(q) * (e.r + gap), y = e.y + sin(q) * (e.r + gap), out = x < 40 || x > W - 40 || y < 50 || y > H - 40, s = (danger(r, x, y) ? 4 : 0) + (out ? 2 : 0) + (1 - cos(i * PI / 4)) * 0.5; if (!best || s < best.s) best = { x: min(W - 40, max(40, x)), y: min(H - 40, max(50, y)), s }; } return best; }
 
 // ---------- a hora certa: usado por tudo o que solta habilidade sozinho ----------
-const REACH = { giro: 80, nova: 140, estocada: 180, laminas: 280, solar: 300, tempestade: 190, chuva: 340, passo: 300, buraco: 300, ecos: 220, frenesi: 100, dragao: 420, almas: 330, pacto: 300, mare: 420, tempo: 260, decreto: 400, covas: 300, correntes: 300, ruinas: 420, floresta: 170, primluz: 420 };
+const REACH = { giro: 80, nova: 140, estocada: 180, laminas: 280, solar: 300, tempestade: 190, chuva: 340, passo: 300, buraco: 300, ecos: 220, frenesi: 100, dragao: 420, almas: 330, pacto: 300, mare: 420, tempo: 260, decreto: 400, covas: 300, correntes: 300, ruinas: 420, floresta: 170, primluz: 420, marca: 320, pagina: 380, posto: 400 };
 export const hot = (r, p) => r.zones.some(z => z.foe && z.tel - z.t > 0 && z.tel - z.t < 0.7 && inZone(z, p.x, p.y, PR)) || r.shots.some(s => s.foe && hyp(s.x - p.x, s.y - p.y) < 90);
 export function ready(r, p, i) {
   const s = p.st.skills[i]; if (!s || p.cds[i] > 0 || p.down || r.state !== 'fight') return false; if (s.k === 'contra') return hot(r, p); // guarda a postura para quando vier golpe
   const L = live(r), K = SKILLS[s.k], d = e => hyp(e.x - p.x, e.y - p.y) - e.r, In = L.filter(e => d(e) < REACH[s.k]); if (!In.length || s.k === 'tempo' && r.still > 0) return false;
-  if (In.some(e => e.boss)) return !In.every(e => e.ifr > 0); if (r.boss && K.cd >= 18) return false; // as grandes esperam o boss chegar perto
-  const left = L.reduce((q, e) => q + e.hp, 0); if (K.cd >= 12 && left < p.st.atk * 2.5) return false; // resto de onda: o ataque comum resolve
+  if (In.some(e => e.boss)) return !In.every(e => e.ifr > 0); if (r.boss && K.cd >= 16) return false; // as grandes esperam o boss chegar perto
+  const left = L.reduce((q, e) => q + e.hp, 0); if (K.cd >= 9 && left < p.st.atk * 2.5) return false; // resto de onda: o ataque comum resolve
   if ((s.k === 'giro' || s.k === 'nova') && In.length < 2 && !In[0].elite && L.filter(e => d(e) < REACH[s.k] + 110).length > 1) return false; // espera o bando chegar
   return true;
 }

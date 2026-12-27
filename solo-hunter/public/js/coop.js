@@ -4,6 +4,7 @@ import { makePlayer, movePlayer, moveShot, homeOn, startDodge, zoneLife, halts, 
 import { A, flush } from './app.js';
 import { NET } from './version.js';
 import { ruled, world, unpack } from './ruin.js';
+import * as Q from './quest.js';
 
 const def = k => D.MOBS[k] || D.BOSSES[k], hyp = Math.hypot;
 export const net = { ws: null, ready: false, room: null, rooms: [], pop: {}, id: null, err: '', run: null, lost: 0, tries: 0, on: {} };
@@ -55,23 +56,23 @@ const H_ = {
 
 function mirror(m) {
   const bio = m.mode === 'castle' ? D.CASTLES[m.castle].biome : m.mode === 'abyss' ? 8 : m.tier;
-  const wx = ruled({ mode: m.mode, biome: bio }) ? { wx: world(), fld: [] } : {};
-  return {
+  const wx = !m.k && ruled({ mode: m.mode, biome: bio }) ? { wx: world(), fld: [] } : {};
+  const r = {
     ...wx, rid: m.rid, mode: m.mode, tier: m.tier, castle: m.castle, mod: null, night: m.night || 0, co: true, n: m.players.length, biome: bio, ob: m.ob, waves: m.waves, floor: m.floor, wave: 0, state: 'ready', stT: 1, t: 0, me: m.me, n0: 0,
     players: m.players.map(p => Object.assign(makePlayer(p.id, p.name, p.look, p.st, p.slot), { x: p.x, y: p.y, tx: p.x, ty: p.y, bl: p.bl, gone: p.gone, remote: p.id !== m.me })),
-    en: [], sh: [], shots: [], zones: [], orbs: [], ev: [], obj: null, offers: {}, boss: null, bossKey: null, off: 0
-  };
+    en: [], sh: [], shots: [], zones: [], orbs: [], ev: [], obj: null, offers: {}, boss: null, bossKey: null, off: 0, arena: m.arena || 0
+  }; Q.unpack(r, m.k); r.host = net.room?.hostId; return r;
 }
 
 function snap(r, m) {
-  if (m.n < r.n0) return; r.n0 = m.n; r.state = m.st; r.stT = m.sT; r.wave = m.w; r.floor = m.f; r.bossKey = m.bk; const o = m.o; r.obj = o ? { k: o[0], x: o[1], y: o[2], r: o[3], p: o[4], hot: o[5], n: o[6] || 0, of: o[7] || 0, at: o[8] || 0 } : null; unpack(r, m.q);
+  if (m.n < r.n0) return; r.n0 = m.n; r.state = m.st; r.stT = m.sT; r.wave = m.w; r.floor = m.f; r.bossKey = m.bk; const o = m.o; r.obj = o ? { k: o[0], x: o[1], y: o[2], r: o[3], p: o[4], hot: o[5], n: o[6] || 0, of: o[7] || 0, at: o[8] || 0 } : null; unpack(r, m.q); Q.unpack(r, m.k);
   const E = new Map(r.en.map(e => [e.id, e])); r.en = m.e.map(a => {
     const [id, key, x, y, hp, max, fl, st, born, elite, z, fz, burn, ph, sc] = a; let e = E.get(id); if (!e) { const d = def(key); e = { id, key, m: d, x, y, r: d.r * sc, sc, boss: !!D.BOSSES[key], z }; }
     return Object.assign(e, { tx: x, ty: y, hp, max, fl, st, born, elite: elite || null, tz: z, fz, burn, ph });
   }); r.boss = m.b ? r.en.find(e => e.id === m.b) || null : null; r.boss2 = m.b2 ? r.en.find(e => e.id === m.b2) || null : null; for (const e of r.en) e.thing = e.m.ai === 'still' ? 1 : 0;
   for (const a of m.p) { const p = r.players.find(q => q.id === a[0]); if (!p) continue; const mine = p.id === r.me, [, x, y, fl, hp, max, shield, down, rev, gone, ultT, fren, focus, ifr, dmg, reign] = a; p.reign = reign || 0; p.tx = x; p.ty = y; Object.assign(p, { hp, max, shield, down: !!down, rev, gone: !!gone, ultT, fren, focus, ifr: Math.max(ifr, mine ? p.ifr : 0), dmg }); if (!mine) p.fl = fl; else if (down) { p.x = x; p.y = y; } }
   const Z = new Map(r.sh.map(s => [s.id, s])); r.sh = m.h.map(a => { const [id, own, b, x, y, hp, fl, down, star, mob] = a, s = Z.get(id) || { id, own, b, x, y, star, mob }; return Object.assign(s, { tx: x, ty: y, hp, max: 1, fl, down }); });
-  const me = r.players.find(p => p.id === r.me); if (m.me && me) { me.dodge = m.me.d; me.ult = m.me.u; me.cds = m.me.c; me.cdm = m.me.m; } if (m.l && me) me.loot = m.l;
+  const me = r.players.find(p => p.id === r.me); if (m.me && me) { me.dodge = m.me.d; me.ult = m.me.u; me.cds = m.me.c; me.cdm = m.me.m; me.stk = m.me.k || null; } if (m.l && me) me.loot = m.l;
   for (const e of m.v) event(r, e, me);
 }
 function event(r, e, me) {
@@ -84,6 +85,8 @@ function event(r, e, me) {
     case 'orbx': r.orbs = r.orbs.filter(o => o.id !== e[1]); break;
     case 'clr': r.shots = []; r.zones = []; return;
     case 'boon': { const p = r.players.find(q => q.id === e[1]); if (p) { p.bl[e[2]] = (p.bl[e[2]] || 0) + 1; if (e[2] === 'cura') delete p.bl.cura; } delete r.offers[e[1]]; break; }
+    case 'arena': r.ob = e[1]; r.arena = e[2]; r.base = null; break;
+    case 'path': r.paths = null; break;
     case 'still': r.still = e[1]; break;
     case 'next': r.orbs = []; break;
     case 'dodge': if (e[1] === r.me) return; { const p = r.players.find(q => q.id === e[1]); if (p) p.dashT = MOVE.dashT; } break;
@@ -107,6 +110,7 @@ net.step = (r, dt) => {
     const d = hyp(me.x - me.tx, me.y - me.ty); r.off = d > 90 ? r.off + dt : Math.min(0, r.off + dt); if (r.off > 0.6 || d > 320) { me.x = me.tx; me.y = me.ty; r.off = 0; }
     if ((sendT -= dt) <= 0) { sendT = 0.05; if (!me.down) net.send({ t: 'i', v: [Math.round(me.x * 10) / 10, Math.round(me.y * 10) / 10, Math.round(me.mx * 100) / 100, Math.round(me.my * 100) / 100, me.fl] }); }
   }
+  if (r.kind && !cold && !(r.still > 0)) Q.scroll(r, dt);
   for (const e of r.en) { e.x += (e.tx - e.x) * k; e.y += (e.ty - e.y) * k; e.z += ((e.tz || 0) - (e.z || 0)) * k; if (e.born > 0) e.born = Math.max(0, e.born - dt); }
   for (const s of r.sh) { s.x += (s.tx - s.x) * k; s.y += (s.ty - s.y) * k; }
   if (r.still > 0) r.still = Math.max(0, r.still - dt);

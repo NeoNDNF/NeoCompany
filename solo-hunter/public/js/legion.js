@@ -28,7 +28,12 @@ export const POWER = {
   legiaor: K('Os Que Queimaram', 'rain', 'fire', '#ff7a3a'), carrascor: K('Machado sem Dono', 'cross', 'fire', '#ff9a5a'), regente: K('Mesmo Sem Coroa', 'beam', 'fire', '#ffb347'), ruina: K('O Que Sobra', 'slam', 'void', '#ff5a3a'),
   cervoz: K('Galhada', 'dash', 'thorn', '#8dffb0'), micelio: K('Nuvem de Esporos', 'pool', 'thorn', '#d8ffb0'), maeraiz: K('Primeira Colheita', 'mend', 'thorn', '#8dffb0'),
   baleia: K('Canto da Noite', 'ring', 'star', '#c8d8ff'), gemeos: K('Um Aponta, Outro Acerta', 'cuts', 'star', '#ffd8f0'), naonascido: K('Sonho Pesado', 'hole', 'star', '#ffffff'),
-  porteiro: K('Porta na Cara', 'guard', 'holy', '#c9b6ff'), rascunho: K('Rabisco', 'fan', 'void', '#a98aff'), origem: K('Antes de Tudo', 'cross', 'star', '#fff0b0')
+  porteiro: K('Porta na Cara', 'guard', 'holy', '#c9b6ff'), rascunho: K('Rabisco', 'fan', 'void', '#a98aff'), origem: K('Antes de Tudo', 'cross', 'star', '#fff0b0'),
+  carteirao: K('Entrega Urgente', 'seek', 'holy', '#fff2d8'), matilha: K('A Rua Inteira Late', 'dash', 'bolt', '#ffd86a'), recrutador: K('Proposta Irrecusável', 'fan', 'gold', '#7de0ff'),
+  comboio: K('Sem Freio na Descida', 'dash', 'rock', '#ff8a4a'), encruzilhada: K('Vire à Esquerda', 'cross', 'bolt', '#ffb04a'), fomeestrada: K('Engarrafamento', 'hole', 'rock', '#ff6a3a'),
+  estante: K('Mil Páginas', 'rain', 'holy', '#ffe0a0'), tracarainha: K('Buraco no Papel', 'pool', 'sand', '#f0e0c0'), arquivista: K('Linha Riscada', 'spikes', 'void', '#ff5a7a'),
+  campfogo: K('Mundo em Chamas', 'ring', 'fire', '#ff7a3a'), camplanca: K('Mar Vencido', 'spikes', 'water', '#6fc8ff'), campsombra: K('Sem Nome, Sem Som', 'cuts', 'void', '#8a6aff'), campcoroa: K('Decreto do Exilado', 'beam', 'gold', '#ffd24a'),
+  campeaz: K('Aplausos', 'slam', 'gold', '#ff3a5a'), juizpedra: K('Martelo do Tribunal', 'slam', 'rock', '#b0a8e0'), juizferro: K('Culpado', 'rain', 'blade', '#ff5a72'), numeroum: K('Primeiro da Fila', 'beam', 'star', '#f4f0ff')
 };
 // O que o jogador lê na ficha.
 export const HOW = {

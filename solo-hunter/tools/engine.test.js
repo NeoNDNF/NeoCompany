@@ -6,6 +6,7 @@ import * as R from '../public/js/rules.js';
 import { createRun, makePlayer, step, chooseBoon, castSkill, castUlt, startDodge, rollBoons, hitEnemy, inZone, W, H } from '../public/js/engine.js';
 import * as Aim from '../public/js/aim.js';
 import * as Lg from '../public/js/legion.js';
+import * as Q from '../public/js/quest.js';
 import { drive } from '../public/js/bot.js';
 
 const hero = (S, i = 0) => makePlayer(i, 'p' + i, S.look, R.derive(S), i);
@@ -19,15 +20,19 @@ function sim(o, n, boost, max = 240, see) {
   }
   return { r, ps, t };
 }
-const B = [40, 90, 200, 420, 900, 2e3, 5e3, 1e4, 3e4, 6e4, 1.2e5, 2.2e5, 4e5, 7e5, 1e6, 1.5e6, 2.4e6, 4e6, 7e6, 9e6, 1.6e7, 2.8e7];
+const B = [40, 90, 200, 420, 900, 2e3, 5e3, 1e4, 3e4, 6e4, 1.2e5, 2.2e5, 4e5, 7e5, 1e6, 1.5e6, 2.4e6, 4e6, 7e6, 9e6, 1.6e7, 2.8e7, 4.6e7, 7.6e7, 1.3e8, 2.1e8, 3.4e8];
 for (let tier = 0; tier <= D.TOP; tier++) test(`portal ${D.RANKS[tier]} até o boss cair`, () => { const x = sim({ mode: 'portal', tier }, 1, B[tier] * 3); assert.equal(x.r.state, 'won'); assert.ok(x.ps[0].loot.bosses.length >= 1); assert.ok(x.ps[0].loot.exp > 0 && x.ps[0].loot.cash > 0); });
 for (let tier = D.OUT; tier <= D.LAST; tier++) test(`região ${D.RANKS[tier]}: três marcos e o boss`, () => {
   const S = D.PORTAL_BOSS[tier], marks = [], x = sim({ mode: 'portal', tier }, 1, B[tier], 400, e => { if (e[0] === 'mark') marks.push(e[1]); }), L = x.ps[0].loot; assert.equal(x.r.state, 'won'); assert.equal(x.r.waves, 3); assert.deepEqual(marks, Array(3).fill(tier - D.OUT)); assert.equal(x.r.obj, null);
   assert.equal(L.bosses.length, 1); assert.ok(S.includes(L.bosses[0]) && S.includes(x.r.lastBoss)); assert.ok(L.exp > D.RUN_EXP[tier] * 0.5 && L.cash > D.RUN_CASH[tier] * 0.4 && L.ess > 0, `${L.exp} ${L.cash}`); for (const i of L.items) assert.ok(D.ITEMS[i.k].r <= tier);
 });
-for (let tier = D.RUI; tier <= D.END; tier++) test(`região ${D.RANKS[tier]}: a regra do lugar, três objetivos e o boss`, () => {
+for (let tier = D.RUI; tier <= D.ORI_LAST; tier++) test(`região ${D.RANKS[tier]}: a regra do lugar, três objetivos e o boss`, () => {
   const seen = new Set(), go = () => sim({ mode: 'portal', tier }, 1, B[tier], 600, (e, r) => { seen.add(e[0]); assert.ok(r.wx && r.fld); }); let x = go(); for (let i = 0; i < 3 && x.r.state !== 'won'; i++) x = go(); const L = x.ps[0].loot; assert.equal(x.r.state, 'won'); assert.equal(x.r.waves, 3); assert.equal(L.bosses.length, 1); assert.ok(D.PORTAL_BOSS[tier].includes(L.bosses[0])); assert.ok(L.exp > D.RUN_EXP[tier] * 0.5 && L.cash > D.RUN_CASH[tier] * 0.4, `${L.exp} ${L.cash}`); for (const i of L.items) assert.ok(D.ITEMS[i.k].r <= tier); assert.ok(!L.kills.relogio1 && !L.kills.coracao1); assert.ok(seen.has('mark'));
 });
+for (const tier of Object.keys(D.MIS).map(Number)) for (const [mi, M] of D.MIS[tier].entries()) test(`missão ${D.RANKS[tier]}.${mi + 1} ${M.n} (${M.k}): chega ao fim, um boss no saque`, () => {
+  let x; for (let i = 0; i < 4 && x?.r.state !== 'won'; i++) x = sim({ mode: 'portal', tier, kind: M.k, mi }, 1, B[tier] * 1.4, 500); const L = x.ps[0].loot; assert.equal(x.r.state, 'won'); assert.deepEqual([...L.bosses].sort(), [M.boss, ...(M.rival ? [M.rival] : [])].sort()); assert.ok(L.exp > D.RUN_EXP[tier] * 0.6 && L.cash > D.RUN_CASH[tier] * 0.5, `${L.exp} ${L.cash}`); for (const i of L.items) assert.ok(D.ITEMS[i.k].r <= tier, i.k);
+});
+for (const kind of ['onda', 'caca', 'fuga', 'exped']) for (const tier of [0, 4, 10, 17]) test(`${Q.KIND[kind].n} no rank ${D.RANKS[tier]}, sozinho e em grupo`, () => { for (const n of [1, 3]) { let x; for (let i = 0; i < 4 && x?.r.state !== 'won'; i++) x = sim({ mode: 'portal', tier, kind }, n, B[tier] * 1.4, 500); assert.equal(x.r.state, 'won', String(n)); assert.equal(x.ps[0].loot.bosses.length, 1); } });
 for (let tier = 0; tier <= D.TOP; tier++) test(`portal fundido ${D.RANKS[tier]}: dois bosses de regiões diferentes, um saque de cada`, () => {
   const x = sim({ mode: 'fuse', tier }, 1, B[tier] * 4), L = x.ps[0].loot; assert.equal(x.r.state, 'won'); assert.equal(L.bosses.length, 2); const g = D.FUSE_BOSS[D.fuseOf(tier)].map(l => L.bosses.filter(b => l.includes(b)).length); assert.equal(Math.max(...g), 1, String(L.bosses)); assert.ok(L.exp > 0 && L.cash > 0);
 });
@@ -108,12 +113,12 @@ test('inimigo congelado ou abatido não completa o golpe', () => {
   }
 });
 test('poção gasta um uso a cada 10 andares e o efeito acaba junto', () => {
-  const S = R.newSave('t'); S.pots = { exp: [3, 2], cash: [2, 9], forca: [1.6, 1] }; const base = R.derive(S).atk, p = R.drink(S, hero(S)); p.st.atk = 3e6; p.hp = p.max = p.st.hp = 1e9;
+  const S = R.newSave('t'); S.pots = { exp: { u: [4, 2], on: 2 }, cash: { u: [9, 0], on: 1 }, forca: { u: [0, 1], on: 2 } }; const base = R.derive(S).atk, p = R.drink(S, hero(S), 'castle'); p.st.atk = 3e6; p.hp = p.max = p.st.hp = 1e9;
   const r = createRun({ mode: 'castle', castle: 'sombrio', floor: 1, players: [p] }); let t = 0; const at = {};
   while (r.floor < 22 && r.state !== 'won' && t < 600) { drive(r, p, 1 / 30, 0.8); step(r, 1 / 30); t += 1 / 30; r.ev.length = 0; if (r.offers[0]) chooseBoon(r, 0, 0); at[r.floor] = [p.kExp, p.kCash, p.loot.pots, Math.round(p.st.atk)]; }
   assert.deepEqual(at[10], [3, 2, 1, 3e6]); assert.deepEqual(at[11], [3, 2, 2, 1875000]); assert.deepEqual(at[21], [1, 2, 3, 1875000]);
-  R.usePotions(S, p.loot.pots); assert.deepEqual(S.pots, { cash: [2, 6] }); assert.ok(base > 0);
-  const Q = R.newSave('t'); Q.pots = { exp: [3, 5] }; R.usePotions(Q); assert.deepEqual(Q.pots, { exp: [3, 4] });
+  assert.deepEqual(R.usePotions(S, p.loot.pots, 'castle'), [['cash', 2, 6], ['exp', 3, 0], ['forca', 1.6, 0]]); assert.deepEqual(S.pots, { exp: { u: [4, 0], on: 0 }, cash: { u: [6, 0], on: 1 } }); assert.ok(base > 0);
+  const Q = R.newSave('t'); Q.pots = { exp: { u: [0, 5], on: 2 }, forca: { u: [3, 0], on: 1 } }; R.usePotions(Q, 1, 'exam'); assert.deepEqual(Q.pots, { exp: { u: [0, 5], on: 2 }, forca: { u: [2, 0], on: 1 } }, 'duelo só gasta Força');
 });
 test('o Abismo continua depois do andar 55', () => {
   for (const floor of [54, 55, 60, 100, 250]) { const p = hero(R.newSave('t')); p.hp = p.max = 1e12; const r = createRun({ mode: 'abyss', floor, players: [p] }); for (let i = 0; i < 400; i++) { p.hp = p.max; step(r, 1 / 60); } assert.ok(r.en.length || r.boss, 'andar ' + floor); }
@@ -137,7 +142,7 @@ const RG = Object.keys(D.SKILLS).filter(k => D.SKILLS[k].rg), arena = (k, o = { 
   const big = () => { p.hp = p.max; for (const e of r.en) if (e.max !== 1e12) e.hp = e.max = 1e12; }; for (let i = 0; i < 900 && !(r.state === 'fight' && r.en.length > 1 && r.en.every(e => e.born <= 0)); i++) { big(); step(r, 1 / 30); } p.atkCd = 1e9; r.ev.length = 0; return { r, p, big };
 };
 test('cada habilidade do Outro Lado acerta, fere e termina sem deixar resto', () => {
-  assert.deepEqual(RG.map(k => D.SKILLS[k].rg), [9, 10, 11, 12, 13, 14, 16, 18, 19, 21]); const L = Object.keys(D.SKILLS), at = k => D.SKILLS[k].rg ? 1000 + D.SKILLS[k].rg : D.SKILLS[k].lvl; L.forEach((k, i) => { if (i) { assert.ok(at(k) > at(L[i - 1]), k + ' fora de ordem'); assert.ok(R.skillPow(k) > R.skillPow(L[i - 1]), k + ' não é mais forte que a anterior'); } });
+  assert.deepEqual(RG.map(k => D.SKILLS[k].rg), [9, 10, 11, 12, 13, 14, 16, 18, 19, 21, 22, 24, 26]); const L = Object.keys(D.SKILLS), at = k => D.SKILLS[k].rg ? 1000 + D.SKILLS[k].rg : D.SKILLS[k].lvl; L.forEach((k, i) => { if (i) { assert.ok(at(k) > at(L[i - 1]), k + ' fora de ordem'); assert.ok(R.skillPow(k) > R.skillPow(L[i - 1]), k + ' não é mais forte que a anterior'); } });
   for (const k of RG) { const { r, p } = arena(k); const e = r.en[0]; p.x = 340; p.y = 480; for (const q of r.en) { q.x = 400; q.y = 460; } assert.ok(castSkill(r, p, 0), k); const hp = e.hp; for (let i = 0; i < 210; i++) { p.hp = p.max; step(r, 1 / 30); JSON.stringify(r.ev); assert.ok(Number.isFinite(p.x + e.x + e.hp)); } assert.ok(r.en.every(q => q.hp < q.max), k + ' não feriu todos'); assert.ok(e.hp < hp); assert.ok(!r.zones.some(z => z.own === p.id), k + ' deixou zona'); assert.ok(!(r.still > 0)); }
 });
 test('Parar o Tempo segura inimigos, tiros e golpes, e solta tudo depois', () => {
