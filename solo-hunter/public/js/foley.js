@@ -169,7 +169,8 @@ const SWING = {
   katana: (s, n) => s.air([1700, 6200, 2400], 0.13, 0.9, { q: 1.8, arch: 1, pk: 0.28 }).ring(1180 + n * 90, 0.42, 0.11, STEEL, { t: 0.025, dt: 0.004 }),
   foice: (s, n) => s.air([240, 1250 + n * 120, 300], 0.36, 1, { q: 1.7, arch: 1, pk: 0.55 }).air([1800, 3600, 1500], 0.2, 0.3, { t: 0.12, arch: 1 }).ring(430 + n * 30, 0.4, 0.06, STEEL, { t: 0.16 }),
   lanca: (s, n) => s.air([600, 3400, 5200], 0.13, 1, { q: 1.4, arch: 1, pk: 0.75 }).ring(300 + n * 24, 0.09, 0.3, WOOD, { t: 0.09, hit: 0.8 }),
-  marreta: (s, n) => s.air([130, 620 + n * 50, 150], 0.32, 1.2, { q: 0.9, arch: 1, pk: 0.62 }).osc([70, 110, 60], 0.3, 0.45, { arch: 1, pk: 0.6 })
+  marreta: (s, n) => s.air([130, 620 + n * 50, 150], 0.32, 1.2, { q: 0.9, arch: 1, pk: 0.62 }).osc([70, 110, 60], 0.3, 0.45, { arch: 1, pk: 0.6 }),
+  manopla: (s, n) => { s.air([420, 1900 + n * 240, 500], 0.09, 1, { q: 1, arch: 1, pk: 0.5 }); thud(s, 120 + n * 14, 0.09, 0.5, 0.03); }
 };
 const FINISH = {
   espada: s => { SWING.espada(s, 5); s.air([1200, 4200, 700], 0.26, 0.9, { t: 0.03, arch: 1, pk: 0.3 }).ring(620, 0.7, 0.16, STEEL, { t: 0.07, hit: 0.6 }).osc([210, 70], 0.2, 0.3, { t: 0.05 }); },
@@ -177,12 +178,13 @@ const FINISH = {
   katana: s => s.air([900, 7000, 1700], 0.2, 1, { q: 1.6, arch: 1, pk: 0.22 }).ring(980, 1.1, 0.2, STEEL, { t: 0.05, dt: 0.003, hit: 0.5 }).air([5000, 9000], 0.4, 0.14, { t: 0.05 }),
   foice: s => s.air([180, 1700, 240], 0.5, 1.1, { q: 1.6, arch: 1, pk: 0.5 }).ring(330, 0.9, 0.17, STEEL, { t: 0.2 }).vox([190, 120], 0.45, 0.3, { t: 0.14, m: ['u', 'o'], br: 0.7, gr: 0.2, arch: 1 }),
   lanca: s => s.air([500, 4400, 7000], 0.18, 1.1, { q: 1.2, arch: 1, pk: 0.8 }).ring(720, 0.5, 0.2, STEEL, { t: 0.14, hit: 1.4 }).osc([260, 80], 0.16, 0.5, { t: 0.13 }),
-  marreta: s => { SWING.marreta(s, 4); s.ring(170, 0.5, 0.4, STEEL, { t: 0.1, hit: 1 }); thud(s, 46, 0.6, 1.2, 0.1); MAT.rock(s, { t: 0.11, v: 0.6, big: 1 }); }
+  marreta: s => { SWING.marreta(s, 4); s.ring(170, 0.5, 0.4, STEEL, { t: 0.1, hit: 1 }); thud(s, 46, 0.6, 1.2, 0.1); MAT.rock(s, { t: 0.11, v: 0.6, big: 1 }); },
+  manopla: s => { for (let i = 0; i < 3; i++) { s.air([420, 2300 + i * 300, 500], 0.08, 0.8, { t: i * 0.05, q: 1, arch: 1 }); thud(s, 110 - i * 14, 0.14, 0.7 + i * 0.25, i * 0.05 + 0.03); } s.ring(240, 0.3, 0.2, STEEL, { t: 0.14, hit: 1.6 }); }
 };
 // o que a lâmina faz ao encontrar o corpo; o material do inimigo soa junto
 const CONTACT = {
   espada: s => s.air([5200, 1500], 0.06, 1, { q: 0.8 }).ring(940, 0.12, 0.12, STEEL), adaga: s => s.air([7000, 3200], 0.035, 1, { q: 1 }).ring(1700, 0.08, 0.14, STEEL), katana: s => s.air([8200, 2000], 0.075, 1, { q: 0.7 }).ring(1250, 0.3, 0.14, STEEL, { dt: 0.003 }),
-  foice: s => s.air([3200, 600], 0.13, 1, { q: 0.9 }).ring(520, 0.22, 0.12, STEEL).osc([150, 60], 0.12, 0.5), lanca: s => s.air([6000, 900], 0.05, 1).osc([320, 80], 0.09, 0.7, { w: 'tri' }).ring(260, 0.08, 0.3, WOOD), marreta: s => { thud(s, 58, 0.24, 1); s.ring(430, 0.14, 0.7, STONE, { hit: 2.4 }).air([3000, 600], 0.09, 1, { q: 0.7 }); }
+  foice: s => s.air([3200, 600], 0.13, 1, { q: 0.9 }).ring(520, 0.22, 0.12, STEEL).osc([150, 60], 0.12, 0.5), lanca: s => s.air([6000, 900], 0.05, 1).osc([320, 80], 0.09, 0.7, { w: 'tri' }).ring(260, 0.08, 0.3, WOOD), marreta: s => { thud(s, 58, 0.24, 1); s.ring(430, 0.14, 0.7, STONE, { hit: 2.4 }).air([3000, 600], 0.09, 1, { q: 0.7 }); }, manopla: s => { thud(s, 92, 0.12, 1); s.air([2600, 500], 0.05, 1, { q: 0.8 }).ring(540, 0.07, 0.3, STONE, { hit: 1.6 }); }
 };
 
 // ---------- habilidades: lançar (sk) e acertar (ki) ----------

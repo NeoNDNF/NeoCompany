@@ -166,7 +166,7 @@ const REF = { w: [], a: [] }; for (let q = 0; q <= D.END; q++) for (const t of [
 // A arma de que o caçador gosta muda de forma até cinco vezes. Cada estágio dá mais 8% de força. O quanto dá para despertar cresce com a história.
 export const awMax = S => S.re > 2 ? S.rank >= D.ULT ? 5 : 4 : S.re > 1 ? 3 : S.re ? 2 : S.rank >= 4 ? 1 : 0;
 export const AW_OPEN = ['Chegue ao rank A', 'Renasça uma vez', 'Renasça duas vezes', 'Renasça três vezes', 'Entre na Cidade Sem Portais'];
-export const awCost = (i, n = (i.aw || 0) + 1) => ({ cash: Math.round(D.curve(D.RUN_CASH, itemRank(i)) * [0.9, 1.8, 3.2, 6, 11][n - 1]), ess: (itemRank(i) + 1) * 22 * n });
+export const awCost = (i, n = (i.aw || 0) + 1) => ({ cash: Math.round(D.curve(D.RUN_CASH, itemRank(i)) * [1.5, 4, 10, 25, 60][n - 1]), ess: (itemRank(i) + 1) * 22 * n });
 export function rouse(S, id) { const i = item(S, id), n = (i?.aw || 0) + 1; if (!i || ITEMS[i.k].t !== 'w' || n > awMax(S) || !spend(S, awCost(i, n))) return false; i.aw = n; S.stats.aw = Math.max(S.stats.aw, n); track(S, 'upgrade', 1); return true; }
 // Passar o despertar para outra arma: custa 40% do que ela custaria do zero, e a antiga volta ao normal.
 export const passCost = (i, o) => { const c = { cash: 0, ess: 0 }; for (let n = (o.aw || 0) + 1; n <= (i.aw || 0); n++) { const z = awCost(o, n); c.cash += Math.round(z.cash * 0.4); c.ess += Math.round(z.ess * 0.4); } return c; };

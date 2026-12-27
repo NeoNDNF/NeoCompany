@@ -52,7 +52,7 @@ export function plan(r, f) {
   const w = r.wave, last = w > r.waves, q = r.q, k = r.kind, M = mission(r), roster = D.PORTAL_MOBS[r.tier]; q.trail = 0; q.v = 0; q.t = 0; r.things = 0;
   if (r.risk) r.T += 0; const boss = b => { r.bossKey = b; r.total = 0; };
   if (k === 'caca') { if (w > 1) scene(r, f); q.pk = 5; boss(r.target); }
-  else if (k === 'fuga') { if (last) { scene(r, f); return boss(r.target); } q.dist = q.dist || 0; q.from = q.dist; q.need = 2300 + 500 * (w - 1); q.v = 84 + 14 * w; q.sp = 1; q.sl = 3; r.total = 16; r.base ||= r.ob.map(b => ({ ...b })); }
+  else if (k === 'fuga') { if (last) { scene(r, f); return boss(r.target); } q.dist = q.dist || 0; q.from = q.dist; q.need = 2700 + 600 * (w - 1); q.v = 84 + 14 * w; q.sp = 1; q.sl = 3; r.total = 16; r.base ||= r.ob.map(b => ({ ...b })); }
   else if (k === 'exped') { if (w > 1) scene(r, f); if (last) { r.room = 'covil'; return boss(r.target); } room(r, f, roster); }
   else if (k === 'coliseu') { const C = M?.duels || ['campfogo', 'camplanca', 'campsombra', 'campcoroa']; if (w === 1) boss(C[0]); else if (w === 2) { boss(C[1]); r.duo = C[2]; } else boss(r.target || C[3]); q.fav ??= 20; }
   else if (k === 'colosso') { if (last) { scene(r, f); return boss(r.target); } f.fill(r, roster, 12); }

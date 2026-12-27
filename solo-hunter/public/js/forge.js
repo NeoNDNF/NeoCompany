@@ -1,6 +1,7 @@
 // Forja do Outro Lado: armas, armaduras e relíquias das cinco regiões. Usa os mesmos pincéis de gear.js.
 import { metal, flat, line, halo, gem, runes, aura, grip, pommel, al, dk, lt, mix, INK } from './gear.js';
 import { RUIN_CHEST, RUIN_SHOULDER, RUIN_BACK } from './ruinforge.js';
+import { LAST_CHEST, LAST_SHOULDER, LAST_BACK } from './lastforge.js';
 const TAU = Math.PI * 2, { sin, cos, abs, max, PI } = Math, GOLD = '#f2b84b', n = v => v.toFixed(1);
 const memo = new Map(), P = d => { let p = memo.get(d); if (!p) memo.set(d, p = new Path2D(d)); return p; };
 const both = (c, fn) => { for (const d of [1, -1]) { c.save(); c.scale(1, d); fn(d); c.restore(); } };
@@ -92,7 +93,7 @@ export const SHOULDER = {
   trono: (c, m, a, b, tr, A, t) => { for (const [r, l, k] of [[-1.42, 27, 0.6], [-1.08, 29, 0.35], [-0.72, 24, 0.15], [-0.34, 17, 0]]) { c.save(); c.translate(1, -2); c.rotate(r + sin(t * TAU) * 0.025); m(`M0 -3L${l * 0.45} -4.6L${l * 0.5} -2.6L${l} 0L${l * 0.5} 2.4L${l * 0.42} 4L0 3z`, mix(a, '#8a1a2c', k), { lw: 1.3, y0: -4, y1: 4 }); line(c, `M3 -0.6L${l - 5} -0.2`, al('#ff5a6e', 0.9), 1); c.restore(); } m('M-5 -5C4 -11 12 -5 11 4L-2 3z', a); line(c, 'M-2 2L10.4 3.2M-3 -3C3 -7.6 8 -5 9.6 -1', tr, 1.8); gem(c, 4, -2, 2.6, A.gem); }
 };
 // detalhes de corpo inteiro: cachecol, brasão, cacos em órbita, encosto do trono
-Object.assign(CHEST, RUIN_CHEST); Object.assign(SHOULDER, RUIN_SHOULDER);
+Object.assign(CHEST, RUIN_CHEST, LAST_CHEST); Object.assign(SHOULDER, RUIN_SHOULDER, LAST_SHOULDER); Object.assign(RUIN_BACK, LAST_BACK);
 export function backFx(c, A, a, b, t) {
   if (A.bk) RUIN_BACK[A.bk](c, A, a, b, t);
   if (A.throne) { for (let i = 0; i < 9; i++) { c.save(); c.translate(0, -27); c.rotate(PI + 0.28 + i * (PI - 0.56) / 8); const l = i % 2 ? 24 : 31 + sin(t * TAU + i) * 0.8; metal(c, `M12 -2.6L${l * 0.7} -2.2L${l} 0L${l * 0.7} 2.2L12 2.6z`, i % 2 ? GOLD : '#4a1420', { y0: -3, y1: 3, lw: 1.1 }); c.restore(); } }
