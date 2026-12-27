@@ -1,6 +1,7 @@
 // Regras de progressão: tudo que mexe no save do jogador passa por aqui.
 import * as D from './data.js';
 import { EVO, EVO_COST, evoOf } from './evolve.js';
+export { evoOf };
 
 const { ITEMS, BOSSES, SKILLS, CLASSES } = D;
 let uid = 0;

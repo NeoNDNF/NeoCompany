@@ -13,8 +13,8 @@ const ell = (c, x, y, a, b, col) => { c.fillStyle = col; c.beginPath(); c.ellips
 
 // ---------- o cartão de cada tipo ----------
 // kd:tipo:bioma:boss — uma cena pequena que conta como a missão é jogada
-K.painters.kd = (c, w, h, a, t) => {
-  const [k, b, bs] = a.split(':'), B = D.BIOMES[+b], boss = bs || (D.PORTAL_BOSS[+b] || D.PORTAL_BOSS[0])[0], col = Q.KIND[k].c, u = h / 100; c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip();
+K.painters.kd = (c, w, h, k, t, b, bs) => {
+  const B = D.BIOMES[+b], boss = bs || (D.PORTAL_BOSS[+b] || D.PORTAL_BOSS[0])[0], col = Q.KIND[k].c, u = h / 100; c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip();
   vgrad(c, w, 0, h, [[0, dark(B.edge, 0.35)], [0.6, mix(B.edge, col, 0.34)], [1, dark(B.f2, 0.35)]]); lum(c, w * 0.62, h * 0.42, h * 0.95, col, 0.75, 0.9);
   if (k === 'onda') { const x = w * 0.62, y = h * 0.5; for (const [r, q] of [[36, 0.25], [28, -0.4], [20, 0.7]]) { c.save(); c.translate(x, y); c.rotate(t * q); c.strokeStyle = alpha(r === 28 ? '#ffffff' : col, 0.9); c.lineWidth = 2.4 * u; c.setLineDash([r * 0.9 * u, r * 0.35 * u]); c.beginPath(); c.arc(0, 0, r * u, 0, TAU); c.stroke(); c.restore(); } lum(c, x, y, 34 * u, '#ffffff', 0.7); for (const [i, m] of D.PORTAL_MOBS[+b].slice(0, 3).entries()) sil(c, m, x + (i - 1) * 27 * u, h * 0.97 + (i === 1 ? 3 : 0) * u, 1.05 * u, '#0a0c12', i ? -1 : 1, Math.floor(t * 4 + i) % 8); }
   else if (k === 'caca') { for (let i = 0; i < 7; i++) { const x = w * (0.02 + i * 0.09), y = h * (0.9 - i * 0.028 + (i % 2 ? 0.035 : 0)); F(c, el(x, y, (4.6 - i * 0.3) * u, (2 - i * 0.12) * u), alpha(col, 0.35 + 0.09 * i)); } const j = abs(sin(t * 5)) * 4 * u; sil(c, boss, w * 0.7, h * 0.95 - j, 1.35 * u / max(1, S.reach(S.sprite(boss, 0, '', 1)) / 44), '#08090f', 1, Math.floor(t * 8) % 8, 0.12); for (let i = 0; i < 4; i++) { const y = h * (0.34 + i * 0.14), o = (t * 90 + i * 37) % 40; L(c, `M${n1(w * 0.3 - o)} ${n1(y)}L${n1(w * 0.46 - o)} ${n1(y)}`, alpha('#ffffff', 0.4), 1.6 * u); } }
@@ -22,7 +22,7 @@ K.painters.kd = (c, w, h, a, t) => {
   else if (k === 'exped') { for (const [i, q] of ['tesouro', 'luta', 'descanso'].entries()) { const x = w * (0.4 + i * 0.235), s = i === 1 ? 1.12 : 0.92; door(c, x, h * 0.94, s * u * 0.86, q, t, i); } }
   else if (k === 'coliseu') { for (let r = 0; r < 3; r++) for (let i = 0; i < 15; i++) { const x = w * (0.16 + i * 0.062) + (r % 2) * w * 0.03, y = h * (0.2 + r * 0.1) - abs(sin(t * 4 + i * 1.7 + r)) * 2.4 * u; ell(c, x, y, 2.6 * u, 2.8 * u, alpha(mix('#ffd0a0', '#4a1a22', 0.5 + r * 0.16), 0.95)); } F(c, `M0 ${h * 0.46}L${w} ${h * 0.46}L${w} ${h * 0.53}L0 ${h * 0.53}z`, '#1a0a10'); F(c, el(w * 0.58, h * 0.92, w * 0.46, h * 0.18), mix('#e0a860', '#4a1a22', 0.4)); sil(c, 'camplanca', w * 0.76, h * 0.98, 1.05 * u, '#0a0508', -1, Math.floor(t * 4) % 8); sil(c, 'campfogo', w * 0.42, h * 0.98, 1.05 * u, '#0a0508', 1, Math.floor(t * 4 + 3) % 8); F(c, `M${w * 0.59} ${h * 0.5}l${3 * u} ${9 * u}l${9 * u} ${2 * u}l${-9 * u} ${3 * u}l${-3 * u} ${9 * u}l${-3 * u} ${-9 * u}l${-9 * u} ${-3 * u}l${9 * u} ${-2 * u}z`, '#fff3c8'); }
   else { const x = w * 0.62, y = h * 0.9, o = sin(t * 1.4) * 2 * u, key = D.BOSSES[bs]?.spr?.f === 'colossusj' || D.BOSSES[bs]?.alt ? bs : 'juizpedra'; sil(c, key, x, y + 16 * u + o, 1.85 * u / max(1, D.BOSSES[key]?.s || 1) * 1.4, '#0a0b14', 1, Math.floor(t * 3) % 8); lum(c, x, h * 0.44 + o, 16 * u, '#ffd24a', 0.6 + 0.4 * sin(t * 3)); for (const s of [-1, 1]) { const b2 = max(0, sin(t * 2 + s)) * 9 * u; at(c, x + s * 40 * u, h * 0.98 - b2, 0, u * 0.62, () => { F(c, 'M-27 -44C-31 -30 -30 -12 -25 0L25 0C31 -14 31 -32 26 -45C12 -51 -14 -51 -27 -44z', '#0f111c'); L(c, 'M-15 0L-15 -18M0 0L0 -20M15 0L15 -18', alpha(col, 0.7), 2.4); }); } }
-  const g = c.createLinearGradient(0, 0, w * 0.6, 0); g.addColorStop(0, 'rgba(5,8,12,.92)'); g.addColorStop(1, 'rgba(5,8,12,0)'); c.fillStyle = g; c.fillRect(0, 0, w * 0.6, h); c.restore();
+  const g = c.createLinearGradient(0, 0, w * 0.6, 0); g.addColorStop(0, 'rgba(5,8,12,.92)'); g.addColorStop(1, 'rgba(5,8,12,0)'); c.fillStyle = g; if (w > h * 1.3) c.fillRect(0, 0, w * 0.6, h); c.restore();
 };
 
 // ---------- portas ----------
@@ -38,7 +38,7 @@ function door(c, x, y, s, k, t, i = 0) {
     else { for (const [q, y2, d] of [[-11, -52, 0], [9, -38, 1.3], [-6, -20, 2.4], [13, -60, 3.1]]) { if (sin(t * 1.6 + d) < -0.75) continue; for (const e of [-2.4, 2.4]) ell(c, q + e, y2, 1.4, 1.8, '#c8c0ff'); } lum(c, 0, -10, 20, z.c, 0.7, 0.6); } c.restore(); L(c, open.replace('z', ''), mix(z.c, '#ffffff', 0.3), 1.8);
   });
 }
-K.painters.door = (c, w, h, a, t) => { const [k, b] = a.split(':'), B = D.BIOMES[+b]; vgrad(c, w, 0, h, [[0, dark(B.edge, 0.55)], [1, mix(B.edge, B.f1, 0.25)]]); const s = min(h / 106, w / 82); door(c, w / 2, h * 0.96, s, k, t, k.length); };
+K.painters.door = (c, w, h, k, t, b) => { const B = D.BIOMES[+b]; vgrad(c, w, 0, h, [[0, dark(B.edge, 0.55)], [1, mix(B.edge, B.f1, 0.25)]]); const s = min(h / 106, w / 82); door(c, w / 2, h * 0.96, s, k, t, k.length); };
 
 // ---------- a escolha dentro da ficha de um portal ----------
 const pay = k => ({ caca: 20, fuga: 20, exped: 50 })[k];

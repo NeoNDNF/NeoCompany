@@ -7,19 +7,19 @@ import { PIECE, emperorCrown } from './ruinstyle.js';
 import { F, L, at, lum, el, vgrad, cl, ease, f1, fire, person, fireworks, confetti, garlands, doorArt, cloudSea, crownShape, ruinCamp, dawnCamp } from './ruintale.js';
 import { t as tx } from './i18n.js';
 const TAU = Math.PI * 2, { sin, cos, min, max, abs, PI } = Math, { mix, lite, dark, alpha, INK } = S, seg = (t, a, b) => ease((t - a) / (b - a)), lin = (t, a, b) => cl((t - a) / (b - a)), out = k => 1 - (1 - cl(k)) ** 3;
-const fill = (c, w, h, col, a) => { if (a <= 0) return; c.globalAlpha = min(1, a); c.fillStyle = col; c.fillRect(0, 0, w, h); c.globalAlpha = 1; };
+export const fill = (c, w, h, col, a) => { if (a <= 0) return; c.globalAlpha = min(1, a); c.fillStyle = col; c.fillRect(0, 0, w, h); c.globalAlpha = 1; };
 // Tomadas: [início, fim, pintor(u de 0 a 1, tempo local)], com um corte suave entre elas
-function shots(c, w, h, t, list, cut = 0.35) {
+export function shots(c, w, h, t, list, cut = 0.35) {
   const i = max(0, list.findIndex(s => t < s[1])), j = t >= list.at(-1)[1] ? list.length - 1 : i, [a, b, fn, col = '#050304'] = list[j]; c.save(); fn(cl((t - a) / (b - a)), t - a); c.restore(); if (j) fill(c, w, h, col, 1 - (t - a) / cut); const nx = list[j + 1]; if (nx) fill(c, w, h, nx[3] || '#050304', 1 - (b - t) / cut);
 }
 // Faixas de cinema e legenda curta
-function frame(c, w, h, caps, t) {
+export function frame(c, w, h, caps, t) {
   const b = h * (w > h ? 0.09 : 0.085), q = min(1.15, max(0.8, min(w / 400, h / 460))); c.fillStyle = '#040203'; c.fillRect(0, 0, w, b); c.fillRect(0, h - b, w, b); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
   for (const [a, z, s, big] of caps) { const k = min(lin(t, a, a + 0.5), 1 - lin(t, z - 0.4, z)); if (k <= 0) continue; const fs = (big ? 46 : 25) * q; c.font = `700 ${fs}px "Grenze Gotisch",serif`; const words = tx(s).split(' '), R = ['']; for (const p of words) { const n = R.at(-1) ? R.at(-1) + ' ' + p : p; if (c.measureText(n).width > w * 0.86 && R.at(-1)) R.push(p); else R[R.length - 1] = n; } R.forEach((l, i) => { const y = (big ? h * 0.24 : h - b - 26 * q) - (R.length - 1 - i) * fs * 1.08; c.globalAlpha = k; c.strokeStyle = 'rgba(4,2,3,.9)'; c.lineWidth = fs * 0.2; c.strokeText(l, w / 2, y + 1); c.fillStyle = big ? '#ffe39a' : '#fff1dc'; c.fillText(l, w / 2, y); }); } c.globalAlpha = 1;
 }
-const walk = (c, card, x, y, s, t, fl = 1, spd = 9) => { const L0 = card.look, o = { look: L0, ak: S.shown(L0, card).ak }, id = 'fm' + JSON.stringify(L0) + o.ak, sp = S.heroSprite(id, { ...o, noArm: false }, Math.floor(t * spd) % 8, false); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(x, y + 1, 19 * s, 5 * s, 0, 0, TAU); c.fill(); S.blit(c, sp, x, y - abs(sin(t * spd * 0.78)) * 1.6 * s, fl, s, s); };
+export const walk = (c, card, x, y, s, t, fl = 1, spd = 9) => { const L0 = card.look, o = { look: L0, ak: S.shown(L0, card).ak }, id = 'fm' + JSON.stringify(L0) + o.ak, sp = S.heroSprite(id, { ...o, noArm: false }, Math.floor(t * spd) % 8, false); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(x, y + 1, 19 * s, 5 * s, 0, 0, TAU); c.fill(); S.blit(c, sp, x, y - abs(sin(t * spd * 0.78)) * 1.6 * s, fl, s, s); };
 // Sombra que se ajoelha: k de 0 (de pé) a 1 (de joelhos)
-const bow = (c, b, x, y, s, fl, t, k, card, star = 1) => { const m = S.def(b), sp = S.sprite(b, 1, S.shVar(star, card.look.shc), 2), z = s * min(1, 1.5 / m.s), br = 0.014 * sin(t * 2.1 + x); c.save(); c.translate(x, y); c.rotate(fl * 0.16 * k); S.blit(c, sp, 0, 0, fl, z * (1 + 0.05 * k - br), z * (1 - 0.24 * k + br)); c.restore(); };
+export const bow = (c, b, x, y, s, fl, t, k, card, star = 1) => { const m = S.def(b), sp = S.sprite(b, 1, S.shVar(star, card.look.shc), 2), z = s * min(1, 1.5 / m.s), br = 0.014 * sin(t * 2.1 + x); c.save(); c.translate(x, y); c.rotate(fl * 0.16 * k); S.blit(c, sp, 0, 0, fl, z * (1 + 0.05 * k - br), z * (1 - 0.24 * k + br)); c.restore(); };
 const shade = (c, card, x, y, k, t, a = 1, col = '#12060e', eye = '#ff2f4a', o = {}) => { // o dono do trono: o seu corpo da primeira vida, feito de sombra
   const n = Math.ceil(110 * k), cv = S.mk(n * 2, n * 2), d = cv.getContext('2d'); d.translate(n * 0.9, n * 1.62); hunterBig(d, 0, 0, k, { ...card, look: { ...card.look, au: 0 } }, t, 1, o); d.setTransform(1, 0, 0, 1, 0, 0); d.globalCompositeOperation = 'source-atop'; d.globalAlpha = 0.9; d.fillStyle = col; d.fillRect(0, 0, n * 2, n * 2); const fl = o.fl || 1; c.save(); c.translate(x, y); c.scale(fl, 1); lum(c, 0, -26 * k, 46 * k, eye, 0.8, 0.5 * a); c.globalAlpha = a; for (let i = 0; i < 7; i++) { const u = (t * 0.5 + i / 7) % 1; c.globalAlpha = a * (1 - u) * 0.6; F(c, el(+f1((-16 + i * 5.3) * k), +f1((-8 - u * 44) * k), +f1((1 - u) * 5 * k + 0.6), +f1((1 - u) * 7 * k + 0.6)), '#2a0c1c'); } c.globalAlpha = a; c.drawImage(cv, -n * 0.9, -n * 1.62); for (const ex of [4.5, 10.5]) { lum(c, ex * k, -35 * k, 6 * k, eye, 1, a); c.globalAlpha = a; F(c, el(+f1(ex * k), +f1(-35 * k), +f1(1.5 * k), +f1(1.9 * k)), '#ffe0e0'); } c.restore(); c.globalAlpha = 1;
 };
@@ -28,7 +28,7 @@ function sitter(c, x, y, k, card, t) {
   c.save(); c.translate(x, y); c.scale(k, k); c.save(); c.beginPath(); c.rect(-60, -110, 120, 98.5); c.clip(); hunterBig(c, 0, 0, 1, card, t, 1, { bare: 1 }); c.restore();
   S.S(c, 'M-9 -13L-11 -7L-9 6L-3 6L-1 -7L2 -7L4 6L11 6L12 -8L9 -13z', '#1a1218', { ox: -2, lw: 1.6 }); S.S(c, 'M-10.500 3L-11.500 10L-1.500 10L-2.500 3zM3 3L2.500 10L14 10L11.500 3z', '#c9962e', { lw: 1.4 }); S.S(c, 'M-10 -14L10 -14L14 -6L6 -4L1 -9L-4 -4L-12 -6z', '#2a1a22', { lw: 1.5 }); L(c, 'M-11 -6.500L-4.200 -4.600L1 -9.600L6 -4.600L13.200 -6.500', '#ffd86a', 1.3); c.restore();
 }
-const CROWD = (c, w, y, q, t, n, row, pose, seed = 0, dim = 0, gap = 0) => { for (let i = 0; i < n; i++) { const x = (i + 0.5 + 0.3 * sin(i * 7 + seed)) / n * w; if (gap && abs(x - w / 2) < gap) continue; person(c, x, y + sin(i * 3.1 + seed) * 5 * q, row * q, i + seed, t, pose, dim); } };
+export const CROWD = (c, w, y, q, t, n, row, pose, seed = 0, dim = 0, gap = 0) => { for (let i = 0; i < n; i++) { const x = (i + 0.5 + 0.3 * sin(i * 7 + seed)) / n * w; if (gap && abs(x - w / 2) < gap) continue; person(c, x, y + sin(i * 3.1 + seed) * 5 * q, row * q, i + seed, t, pose, dim); } };
 // O salão: chão, tapete, colunas e o sol; usado na coroação e na queda
 function hall(c, w, h, t, gy, q, o = {}) {
   const k = o.night || 0; vgrad(c, w, 0, gy + 4, [[0, mix('#1a0a24', '#06040e', k)], [0.45, mix('#6a1e3a', '#1a0e26', k)], [0.8, mix('#d86a3a', '#4a1a30', k)], [1, mix('#ffc878', '#a8442a', k)]]); const R = S.rng(12); for (let i = 0; i < 50; i++) { c.globalAlpha = 0.2 + 0.5 * abs(sin(t + i)); c.fillStyle = '#ffe9d0'; c.fillRect(R() * w, R() * gy * 0.6, 1.4, 1.4); } c.globalAlpha = 1;
@@ -166,3 +166,4 @@ export const FILM = {
   re3: { T: 20, music: 'rebirth3', paint: re3, cues: [[0.2, 'chant'], [3.2, 'gate6'], [5.3, 'fuse', [40, 40, 160]], [8.2, 'soulup'], [11, 'ki:crown'], [14, 'awake', [40, 60, 220]], [17, 'ki:chain'], [17.4, 'rank']] },
   final: { T: 31, music: 'ending', paint: final, cues: [[0.3, 'ki:door'], [8.2, 'stoneslide'], [9, 'kneel'], [13.15, 'doorshut', [80, 40, 300]], [14.7, 'ki:peace'], [18.4, 'cheer'], [25.2, 'rank']] }
 };
+export { seg, lin, out };

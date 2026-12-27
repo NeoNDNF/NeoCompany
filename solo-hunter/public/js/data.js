@@ -1015,6 +1015,12 @@ export const STORY = {
   queda: { t: 'A Queda', film: 'queda', art: [18, 'ruina'], L: [] },
   re3: { t: 'O terceiro Renascer', film: 're3', art: [21, 'hero'], L: [] },
   final: { t: 'A última porta', film: 'final', art: [21, 'origem'], L: [] },
+  batida: { t: 'Alguém bateu', film: 'batida', art: [22, 'recrutador'], L: [] },
+  o23: { t: 'A Estrada que Anda', art: [23, 'fomeestrada'], L: ['“Você podia só ter aceitado”, diz o Recrutador, juntando os papéis.', 'Na pasta dele há milhares de fichas. Um mundo em cada uma.', 'Todos os carimbos apontam para a mesma estrada.', 'Ela já está andando quando você chega.'] },
+  o24: { t: 'O Arquivo dos Ranks', art: [24, 'arquivista'], L: ['A estrada termina numa porta de biblioteca.', 'Aqui guardam todo caçador que já existiu, em ordem de letra.', 'A gaveta do E tem a sua foto. Você era tão pequeno.', 'E alguém está escrevendo a sua página agora.'] },
+  o25: { t: 'O Coliseu dos Ω', art: [25, 'campeaz'], L: ['“Eu só anoto”, diz o Arquivista. “Quem decide assiste.”', 'Debaixo do Arquivo há aplausos.', 'Os mais fortes de cada mundo lutam lá, todo dia, até esquecerem por quê.', 'O portão abre. O seu nome já está no placar.'] },
+  o26: { t: 'O Trono dos Juízes', art: [26, 'numeroum'], L: ['A Campeã larga a espada. “Me lembrei. Tinha um rio perto de casa.”', 'A plateia fica em silêncio pela primeira vez.', 'Lá em cima, três cadeiras. Duas ocupadas.', 'Na do meio, alguém conta em voz alta. Só sabe um número.'] },
+  lista: { t: 'O fim da lista', film: 'lista', art: [26, 'numeroum'], L: [] },
   fim: { t: 'Dono do Trono', art: [13, 'hero'], L: ['Ele baixa a arma primeiro. Sorri com o seu sorriso.', 'As portas das casas se abrem, devagar. Ninguém corre.', 'O trono está livre. Os portais também.', 'Pela primeira vez, só existe um de você.'] }
 };
 

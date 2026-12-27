@@ -69,7 +69,7 @@ globalThis.addEventListener?.('storage', e => { if (e.key === 'sh.' + key()) { i
 export const farOpen = s => !!s?.flags.lado && (s.re < 3 || s.rank > 18);
 export const beyond = () => farOpen(A.S) && A.set.side !== 0;
 // a música da base conta em que momento da história o caçador está
-export const tune = () => { const s = A.S, f = s?.flags; return !beyond() ? 'menu' : s.re > 2 ? 'dawn' : f.ruina ? 'throne' : f.queda ? 'ashes' : f.coroa ? 'party' : 'throne'; };
+export const tune = () => { const s = A.S, f = s?.flags; return !beyond() ? 'menu' : s.re > 2 ? s.rank >= 22 && !f.lista ? 'last0' : 'dawn' : f.ruina ? 'throne' : f.queda ? 'ashes' : f.coroa ? 'party' : 'throne'; };
 export const card = () => publicCard(A.S), power = () => derive(A.S).power;
 
 let tm = null, busy = false, again = false;
