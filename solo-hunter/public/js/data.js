@@ -861,6 +861,10 @@ export const FUSE_BOSS = FUSE.map(f => f.of.map(q => PORTAL_BOSS[q]));
 export const PORTAL_DROPS = [...SETS.slice(0, 9), ...SETS.slice(11, 16), ...SETS.slice(16, 24), ...SETS.slice(25, 30)].map(z => z.p);
 // Pesadelo: a arma viva de cada região, a chance por boss e em quantas vitórias ela é garantida para quem não a tem
 // O poder de cada arma viva na luta (living.js): nome e o que faz.
+// Arma viva ocupa as duas mãos: a pegada compensa a segunda arma que ela não deixa usar.
+export const GRIP = { adaga: 1, espada: 1, katana: 1, foice: 2, marreta: 2, lanca: 2, manopla: 2 };
+export const GRIP_FX = { 1: { n: 'De uma mão', d: '+12% de velocidade de ataque e +1 esquiva', aspd: 1.12, dodge: 1, atk: 1 }, 2: { n: 'De duas mãos', d: '+15% de dano', aspd: 1, dodge: 0, atk: 1.15 } };
+export const gripOf = k => ITEMS[k]?.live ? GRIP_FX[GRIP[ITEMS[k].cls]] : null;
 export const LIVE_POW = {
   mordida: ['Veneno da Rainha', 'A cada 4 críticos no mesmo inimigo, o veneno estoura e pega quem está em volta.'],
   lingua: ['Linguada', 'De tempos em tempos, a língua puxa quem está longe até você e cura 2% da sua vida.'],
@@ -921,10 +925,10 @@ export const UNSTABLE = {
 export const LOOK = {
   hair: ['Raspado', 'Curto', 'Moicano', 'Longo', 'Franja', 'Rabo de cavalo', 'Cacheado', 'Tranças'],
   hood: ['Sem capuz', 'Capuz', 'Meia máscara', 'Coroa de ossos', 'Chifres', 'Elmo', 'Coroa do trono', 'Coroa do Imperador'],
-  cape: ['Sem capa', 'Capa rasgada', 'Cachecol', 'Manto longo', 'Asas partidas', 'Manto do monarca', 'Asas de serafim', 'Véu de estrelas', 'Manto em brasas', 'Asas de dragão', 'Asas do eclipse', 'Asas do Limiar', 'Manto do Imperador', 'Asas da Aurora', 'Manto dos Nomes'],
-  fit: ['Só a armadura', 'Terno de gala', 'Quimono da lua', 'Lobo fantasma', 'Arauto do gelo', 'Dragão carmesim', 'Natal sombrio', 'Rei das sombras', 'Senhor do Limiar', 'Imperador', 'Imperador em Farrapos', 'Imperador em Chamas', 'Filho da Origem', 'Sem Rank'],
-  ws: ['A própria arma', 'Gelo eterno', 'Cerejeira', 'Trovão', 'Néon', 'Realeza', 'Eclipse', 'Chave do Limiar', 'Primeira luz', 'Rank riscado'],
-  au: ['Nenhuma', 'Selo do monarca', 'Tempestade', 'Jardim noturno', 'Eclipse', 'Círculo do Limiar', 'Chão em brasa', 'Aurora', 'Relógio dos ranks'],
+  cape: ['Sem capa', 'Capa rasgada', 'Cachecol', 'Manto longo', 'Asas partidas', 'Manto do monarca', 'Asas de serafim', 'Véu de estrelas', 'Manto em brasas', 'Asas de dragão', 'Asas do eclipse', 'Asas do Limiar', 'Manto do Imperador', 'Asas da Aurora', 'Manto dos Nomes', 'Asas de Espadas', 'Manto de Olhos', 'Asas do Sem Fim'],
+  fit: ['Só a armadura', 'Terno de gala', 'Quimono da lua', 'Lobo fantasma', 'Arauto do gelo', 'Dragão carmesim', 'Natal sombrio', 'Rei das sombras', 'Senhor do Limiar', 'Imperador', 'Imperador em Farrapos', 'Imperador em Chamas', 'Filho da Origem', 'Sem Rank', 'Rei Reencarnado', 'Pele da Fera'],
+  ws: ['A própria arma', 'Gelo eterno', 'Cerejeira', 'Trovão', 'Néon', 'Realeza', 'Eclipse', 'Chave do Limiar', 'Primeira luz', 'Rank riscado', 'Osso vivo', 'Linha vermelha', 'Vidro do Sem Fim'],
+  au: ['Nenhuma', 'Selo do monarca', 'Tempestade', 'Jardim noturno', 'Eclipse', 'Círculo do Limiar', 'Chão em brasa', 'Aurora', 'Relógio dos ranks', 'Espadas em órbita', 'Olhos no chão', 'Coroa partida'],
   gate: ['Passo do portal', 'Queda do céu', 'Relâmpago', 'Revoada', 'Pétalas', 'Trono de sombras', 'Rasgo do Limiar', 'Amanhecer'],
   shc: ['Alma', 'Violeta', 'Carmesim', 'Ouro velho', 'Gelo', 'Rosa', 'Eclipse', 'Aurora'],
   mark: ['Nenhuma', 'Cicatriz', 'Pintura de guerra', 'Runas'],
@@ -934,14 +938,14 @@ export const LOOK = {
   eye: ['#62f0c4', '#ff5238', '#ffc24d', '#7fc8ff', '#c79bff', '#ffffff', '#ff8ac0', '#a8f04a']
 };
 export const SHC = ['#62f0c4', '#b58cff', '#ff5a5a', '#ffd35a', '#a9ecff', '#ff9ad0', '#ff8a3a', '#fff0b0'];
-// Requisito de cada visual: r = rank mínimo, g = preço em gems, a = conquista, w = boss da semana, re = quantas vezes renasceu, tr = venceu a primeira vida, fl = marca da história (flags do save), x = época do ano
+// Requisito de cada visual: r = rank mínimo, g = preço em gems, a = conquista, w = boss da semana, re = quantas vezes renasceu, tr = venceu a primeira vida, fl = marca da história (flags do save), neo = só no mundo novo, nk = rank do mundo novo, x = época do ano
 export const LOOK_REQ = {
   hood: { 2: { g: 60 }, 3: { r: 2 }, 4: { r: 4 }, 5: { g: 150 }, 6: { tr: 1 }, 7: { fl: 'coroa' } },
-  cape: { 3: { g: 120 }, 4: { r: 6 }, 5: { r: 8 }, 6: { g: 1200 }, 7: { g: 700 }, 8: { r: 5 }, 9: { w: 1 }, 10: { re: 1 }, 11: { re: 2 }, 12: { fl: 'coroa' }, 13: { re: 3 }, 14: { fl: 'lista' } },
+  cape: { 3: { g: 120 }, 4: { r: 6 }, 5: { r: 8 }, 6: { g: 1200 }, 7: { g: 700 }, 8: { r: 5 }, 9: { w: 1 }, 10: { re: 1 }, 11: { re: 2 }, 12: { fl: 'coroa' }, 13: { re: 3 }, 14: { fl: 'lista' }, 15: { g: 1600, neo: 1 }, 16: { g: 1100, neo: 1 }, 17: { nk: 29 } },
   mark: { 2: { g: 40 }, 3: { r: 3 } },
-  fit: { 1: { g: 400 }, 2: { g: 500 }, 3: { g: 600 }, 4: { g: 600 }, 5: { g: 900 }, 6: { x: 'natal' }, 7: { re: 1 }, 8: { re: 2 }, 9: { fl: 'coroa' }, 10: { fl: 'queda' }, 11: { fl: 'ruina' }, 12: { fl: 'origem' }, 13: { fl: 'lista' } },
-  ws: { 1: { g: 450 }, 2: { g: 450 }, 3: { g: 600 }, 4: { g: 600 }, 5: { g: 800 }, 6: { re: 1 }, 7: { re: 2 }, 8: { re: 3 }, 9: { a: 'h2' } },
-  au: { 1: { r: 7 }, 2: { g: 700 }, 3: { g: 600 }, 4: { re: 1 }, 5: { re: 2 }, 6: { fl: 'ruina' }, 7: { re: 3 }, 8: { a: 'q2' } },
+  fit: { 1: { g: 400 }, 2: { g: 500 }, 3: { g: 600 }, 4: { g: 600 }, 5: { g: 900 }, 6: { x: 'natal' }, 7: { re: 1 }, 8: { re: 2 }, 9: { fl: 'coroa' }, 10: { fl: 'queda' }, 11: { fl: 'ruina' }, 12: { fl: 'origem' }, 13: { fl: 'lista' }, 14: { g: 1800, neo: 1 }, 15: { g: 1300, neo: 1 } },
+  ws: { 1: { g: 450 }, 2: { g: 450 }, 3: { g: 600 }, 4: { g: 600 }, 5: { g: 800 }, 6: { re: 1 }, 7: { re: 2 }, 8: { re: 3 }, 9: { a: 'h2' }, 10: { g: 900, neo: 1 }, 11: { g: 1200, neo: 1 }, 12: { nk: 19 } },
+  au: { 1: { r: 7 }, 2: { g: 700 }, 3: { g: 600 }, 4: { re: 1 }, 5: { re: 2 }, 6: { fl: 'ruina' }, 7: { re: 3 }, 8: { a: 'q2' }, 9: { g: 1500, neo: 1 }, 10: { nk: 9 }, 11: { nk: 24 } },
   gate: { 1: { g: 250 }, 2: { g: 350 }, 3: { a: 's2' }, 4: { g: 300 }, 5: { re: 1 }, 6: { re: 2 }, 7: { re: 3 } },
   shc: { 1: { g: 200 }, 2: { g: 200 }, 3: { a: 'b2' }, 4: { g: 200 }, 5: { g: 200 }, 6: { re: 1 }, 7: { re: 3 } },
   banner: { 3: { r: 2 }, 4: { r: 1 }, 5: { r: 4 }, 6: { g: 80 }, 7: { r: 8 }, 8: { re: 1 }, 9: { re: 2 }, 10: { fl: 'ruina' }, 11: { re: 3 } },

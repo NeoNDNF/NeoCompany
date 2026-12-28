@@ -170,7 +170,7 @@ test('relíquias do Último Rank: cada uma dá mais poder que a anterior, e a pr
 });
 test('arma viva: conta pela força real, tem teto e o Equipar melhores sabe disso', () => {
   const S = R.newSave('x'); S.rank = 10; S.lvl = R.SECOND_LVL; const k = Object.keys(D.ITEMS).find(q => D.ITEMS[q].live), f = Object.keys(D.ITEMS).filter(q => D.ITEMS[q].t === 'w' && !D.ITEMS[q].live && D.ITEMS[q].r <= 10).sort((a, b) => D.ITEMS[b].atk - D.ITEMS[a].atk)[0];
-  const v = R.gain(S, R.makeItem(k)), o = R.gain(S, R.makeItem(f)); R.devour(S, v.id, o.id); const n = R.gain(S, R.makeItem(f)); assert.ok(R.mainPow(S, v) > R.mainPow(S, n)); assert.equal(R.bestGear(S).w, v.id); assert.equal(R.bestGear(S).s, n.id);
+  const v = R.gain(S, R.makeItem(k)), o = R.gain(S, R.makeItem(f)); R.devour(S, v.id, o.id); const n = R.gain(S, R.makeItem(f)); assert.ok(R.mainPow(S, v) > R.mainPow(S, n)); assert.equal(R.bestGear(S).w, v.id); assert.equal(R.bestGear(S).s, null);
   assert.ok(R.liveCap(S, v) > R.itemPow(v)); Object.assign(v, { f: [f, 2], plus: 10, tw: R.TWIN_MAX, aw: R.awMax(S) }); assert.equal(R.liveCap(S, v), R.itemPow(v)); assert.equal(R.canEat(S, v, n), false);
 });
 test('das repetidas, entra a de nível mais alto; dourada ganha da comum', () => {
@@ -218,4 +218,16 @@ test('despertar: abre com a história, custa caro, dá força e passa para outra
 });
 test('o texto de cada relíquia diz os mesmos números do efeito', () => {
   for (const k in D.ITEMS) { const i = D.ITEMS[k]; if (i.t === 'r') for (const f in i.fx) if (f !== 'boon') assert.ok(i.desc.includes(String(i.fx[f]).replace('.', ',')), `${k}: ${f} ${i.fx[f]}`); }
+});
+
+test('arma viva: ocupa as duas mãos, não come arma dos últimos ranks e cresce com o rank', () => {
+  const S = R.newSave('x'); S.re = 3; S.rank = 26; S.lvl = 300; const v = R.gain(S, R.makeItem('pesadelo')), a = R.gain(S, R.makeItem('primeiraluz')), b = R.gain(S, R.makeItem('ultimorank')), n = R.gain(S, R.makeItem('convite'));
+  assert.equal(R.canEat(S, v, b), false); assert.equal(R.canEat(S, v, n), false); assert.ok(R.canEat(S, v, a)); assert.equal(R.devour(S, v.id, b.id), null);
+  S.eq.w = a.id; S.eq.s = b.id; R.equip(S, v.id); assert.deepEqual([S.eq.w, S.eq.s], [v.id, null]); R.equip(S, a.id, 's'); assert.equal(S.eq.s, null, 'nada entra ao lado dela'); assert.equal(R.derive(S).w2, null);
+  R.equip(S, a.id); R.equip(S, b.id, 's'); assert.equal(S.eq.s, b.id); R.equip(S, v.id, 's'); assert.deepEqual([S.eq.w, S.eq.s], [v.id, null], 'ela sempre vai para a mão principal');
+  S.eq.s = a.id; assert.equal(R.derive(S).w2, null, 'save torto não soma a segunda'); assert.equal(R.cleanSave(S, 'x').eq.s, null); assert.ok(R.powOf(S, v) > R.itemPow(v)); S.rank = 21; assert.equal(R.powOf(S, v), R.itemPow(v));
+});
+test('arma viva que já tinha comido uma das novas: a comida volta e nada se perde ao salvar de novo', () => {
+  const S = R.newSave('x'); S.re = 3; S.rank = 26; S.lvl = 300; S.inv.push({ id: 'v1', k: 'pesadelo', star: 1, plus: 10, aff: [], f: ['ultimorank', 2], n: 4, tw: 3, aw: 5 }); S.eq.w = 'v1';
+  const c = R.cleanSave(S, 'x'), v = R.item(c, 'v1'), z = c.inv.find(i => i.k === 'ultimorank'); assert.equal(D.ITEMS[v.f[0]].r, D.ULT - 1); assert.deepEqual([v.f[1], v.tw, v.plus, v.aw], [2, 3, 10, 5]); assert.equal(z.star, 2); assert.deepEqual(R.cleanSave(c, 'x'), c); assert.deepEqual(R.cleanSave(S, 'x'), c, 'sempre igual, no aparelho e no servidor');
 });

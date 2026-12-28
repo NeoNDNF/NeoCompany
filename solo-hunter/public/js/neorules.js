@@ -30,7 +30,7 @@ export function cleanNeo(raw, S) {
   if (Array.isArray(raw.inv)) { const seen = new Set(); Z.inv = raw.inv.filter(i => i && okItem(i.k) && typeof i.id === 'string' && i.id.length < 24 && !seen.has(i.id) && seen.add(i.id)).slice(0, INV).map(cleanItem); }
   if (!Z.inv.some(i => typeOf(i.k) === 'w')) Z.inv.push(newNeo().inv[0]); if (!Z.inv.some(i => typeOf(i.k) === 'p')) Z.inv.push(newNeo().inv[1]);
   const own = (id, t) => Z.inv.find(i => i.id === id && typeOf(i.k) === t)?.id || null, any = t => Z.inv.find(i => typeOf(i.k) === t).id, E = raw.eq || {};
-  Z.rs = int(raw.rs, 3, 5, 3); Z.eq = { w: own(E.w, 'w') || any('w'), s: own(E.s, 'w'), e: own(E.e, 'e'), p: own(E.p, 'p') || any('p'), m: own(E.m, 'm'), r: [] }; if (Z.eq.s === Z.eq.w || Z.lvl < DUAL) Z.eq.s = null;
+  Z.rs = int(raw.rs, 3, 5, 3); Z.eq = { w: own(E.w, 'w') || any('w'), s: own(E.s, 'w'), e: own(E.e, 'e'), p: own(E.p, 'p') || any('p'), m: own(E.m, 'm'), r: [] }; if (Z.eq.s === Z.eq.w || Z.lvl < DUAL) Z.eq.s = null; hands(Z);
   for (let i = 0; i < Z.rs; i++) { const id = own(E.r?.[i], 'r'); Z.eq.r.push(id && !Z.eq.r.includes(id) && !Z.eq.r.some(o => o && ITEMS[gear(Z, o).k].k === gear(Z, id).k) ? id : null); }
   for (const k in raw.pw || {}) if (Object.hasOwn(BOSSES, k) && BOSSES[k].aura) Z.pw[k] = { n: int(raw.pw[k]?.n, 1, 1e6), lv: int(raw.pw[k]?.lv, 1, 1e5) };
   Z.act = (Array.isArray(raw.act) ? [...new Set(raw.act)] : []).filter(b => Object.hasOwn(Z.pw, b)).slice(0, N.slotsAt(Z.rk));
@@ -55,6 +55,10 @@ export function reincarnate(S) {
 }
 
 // ---------- habilidades ----------
+// Arma viva ocupa as duas mãos, como no mundo antigo.
+const isLive = (Z, id) => { const i = id && gear(Z, id); return !!i && !!ITEMS[i.k].live; };
+export const alone = Z => isLive(Z, Z.eq.w); const hands = (Z, e = Z.eq) => { if (e.s && (isLive(Z, e.w) || isLive(Z, e.s))) { if (isLive(Z, e.s) && !isLive(Z, e.w)) e.w = e.s; e.s = null; } return e; };
+const LIVE7 = 1.15;
 export const DUAL = 40, EVO_AT = 10;
 const SKO = Object.keys(SKILLS).filter(k => k !== 'decreto'); // a ordem em que voltam: uma nova a cada poucos níveis
 export const skillAt = k => { const i = SKO.indexOf(k); return i < 1 ? 1 : i < 3 ? 1 + i * 3 : 7 + (i - 2) * 5; };
@@ -84,10 +88,12 @@ export const setsOn = (Z, eq = Z.eq) => { const c = {}; for (const id of [eq.w, 
 
 // Tudo o que a luta precisa saber: o mesmo formato de derive(), para o motor não perceber a diferença.
 export function derive7(S, Z = S.neo, eq = Z.eq, act = Z.act) {
+  if (eq.s && (isLive(Z, eq.w) || isLive(Z, eq.s))) eq = { ...eq, s: null };
   const G = id => id && gear(Z, id), w = G(eq.w), s = G(eq.s), P = ['e', 'p', 'm'].map(k => G(eq[k])).filter(Boolean), R = eq.r.map(G).filter(Boolean), L = Z.lvl, t = Z.at;
   const x = { atk: 0, crit: 0, critd: 0, aspd: 0, hp: 0, cdr: 0, spd: 0, cash: 0, exp: 0, ls: 0, def: 0, taken: 0, regen: 0, dodge: 0, boss: 0, multi: 0, pot: 0, pcd: 0, ult: 0, luck: 0, shadow: 0, boon: 0 }, bl = {};
   const put = o => { for (const k in o) x[k] = (x[k] || 0) + o[k]; };
-  for (const i of [w, s, ...P, ...R]) if (i) { const h = i === s ? 0.5 : 1; for (const [k, v] of i.a) x[k] += N.affVal(k, v, i.q) * h; if (i !== s) for (const [k, v] of Object.entries(blOf(i))) bl[k] = min(5, (bl[k] || 0) + v); }
+  for (const i of [w, s, ...P, ...R]) if (i) { const h = i === s ? 0.5 : i === w && ITEMS[w.k].live ? 1.6 : 1; // a viva faz sozinha o papel das duas
+     for (const [k, v] of i.a) x[k] += N.affVal(k, v, i.q) * h; if (i !== s) for (const [k, v] of Object.entries(blOf(i))) bl[k] = min(5, (bl[k] || 0) + v); }
   for (const i of R) put(relFx(i)); if (w && ITEMS[w.k].live) put(Object.fromEntries(Object.entries(ITEMS[w.k].fx || {}).map(([k, v]) => [k, v * N.QS[w.q] * 0.5])));
   const sets = setsOn(Z, eq); for (const z of sets) for (const n of z.on) put(z.z[n]);
   const live = act.filter(b => Z.pw[b]); for (const b of live) { const [k, v] = BOSSES[b].aura; if (k in x) x[k] += (k === 'shadow' ? 0 : v * (k === 'ls' || k === 'cdr' || k === 'crit' || k === 'aspd' ? 0.4 : 0.55) * (1 + 0.12 * N.starOf(Z.pw[b].n))); if (k === 'shadow') x.pot += v * 0.5; }
@@ -105,11 +111,11 @@ export function derive7(S, Z = S.neo, eq = Z.eq, act = Z.act) {
     bm: 1 + x.boss / 100, mm: 1 + x.multi / 100, pot: 1 + x.pot / 100 + 0.006 * t.dom, pcd: min(45, x.pcd) / 100, um: 1 + min(150, x.ult) / 100, luck: 1 + min(400, x.luck) / 100, form: 0,
     pw: live.map(b => ({ b, k: N.pwK(Z.pw[b]), star: min(5, N.starOf(Z.pw[b].n)), el: N.elemOf(b) })), mix: mix.map(m => [m[0], m[1], m[3], m[4]]), rc: N.rankCol(Z.rk), hk: G(eq.e)?.k || '', gk: G(eq.m)?.k || ''
   };
-  if (cw.live) st.live = { k: w.k, m: 1 + 0.12 * w.q };
+  if (cw.live) { const g = D.gripOf(w.k); st.live = { k: w.k, m: 1 + 0.12 * w.q }; st.atk *= g.atk * LIVE7; st.aspd *= g.aspd; st.dodge += g.dodge; }
   const cr = 1 + st.crit * st.critd / 1e4, bv = 1 + Object.values(bl).reduce((a, b) => a + b, 0) * 0.05, more = st.cdr * 0.8 + (x.spd + (st.dodge - 1) * 3) * 1e-2 * 0.4 + st.ls * 1.5 + st.regen * 3;
   const pw = st.pw.reduce((a, p) => a + 0.22 * p.k, 0) * st.pot * (1 + st.pcd) * (1 + 0.1 * st.mix.length);
   // ataque e resistência pesam juntos: quem só bate forte cai antes de terminar a luta
-  st.off = atk * cr * st.aspd * 7 * bv * (1 + more) * (1 + (st.bm - 1) * 0.5 + (st.mm - 1) * 0.4) * (1 + pw) * (st.live ? 1 + 0.12 * st.live.m : 1);
+  st.off = st.atk * cr * st.aspd * 7 * bv * (1 + more) * (1 + (st.bm - 1) * 0.5 + (st.mm - 1) * 0.4) * (1 + pw) * (st.live ? 1 + 0.12 * st.live.m : 1);
   st.surv = 8 * pow(st.hp, 0.62) * pow(st.def * 12, 0.38) / st.taken * (1 + st.ls * 6 + st.regen * 8 + (st.dodge - 1) * 0.06 + (bl.escudo || 0) * 0.1 + (bl.pele || 0) * 0.1 + (bl.fenix ? 0.2 : 0) + (bl.vigor || 0) * 0.12);
   st.power = Math.round(pow(st.off, 0.55) * pow(st.surv, 0.45)); return st;
 }
@@ -127,7 +133,7 @@ export const reach7 = Z => N.reachOf(topOf(Z));
 // O que vale uma peça: quanto o poder sobe com ela no lugar da que está em uso.
 export const whereT = t => ({ w: 'portal', r: 'castelo' })[t] || 'colosso';
 export const slotOf = i => typeOf(i.k);
-const withIt = (Z, i, at) => { const t = slotOf(i), eq = { ...Z.eq, r: [...Z.eq.r] }; if (t === 'r') { const same = eq.r.findIndex(id => id && gear(Z, id)?.k === i.k), j = at ?? (same >= 0 ? same : eq.r.indexOf(null) >= 0 ? eq.r.indexOf(null) : -1); if (j < 0) return null; eq.r[j] = i.id; } else { const k = at || t; if (k === 's' && eq.w === i.id) return null; if (k === 'w' && eq.s === i.id) eq.s = null; eq[k] = i.id; } return eq; };
+const withIt = (Z, i, at) => { const t = slotOf(i), eq = { ...Z.eq, r: [...Z.eq.r] }; if (t === 'r') { const same = eq.r.findIndex(id => id && gear(Z, id)?.k === i.k), j = at ?? (same >= 0 ? same : eq.r.indexOf(null) >= 0 ? eq.r.indexOf(null) : -1); if (j < 0) return null; eq.r[j] = i.id; } else { const k = at || t; if (k === 's' && (eq.w === i.id || isLive(Z, i.id) || isLive(Z, eq.w))) return null; if (ITEMS[i.k].live) eq.s = null; if (k === 'w' && eq.s === i.id) eq.s = null; eq[k] = i.id; } return eq; };
 export function gainOf(S, i) {
   const Z = S.neo, P = derive7(S).power; if (worn(Z, i.id)) return 0; const t = slotOf(i), tries = t === 'r' ? (Z.eq.r.some(id => id && gear(Z, id)?.k === i.k) ? [undefined] : Z.eq.r.map((_, j) => j)) : t === 'w' ? Z.lvl >= DUAL ? ['w', 's'] : ['w'] : [t];
   let b = -Infinity; for (const a of tries) { const e = withIt(Z, i, a); if (e) b = max(b, derive7(S, Z, e).power - P); } return b;
@@ -135,14 +141,20 @@ export function gainOf(S, i) {
 export function wear(Z, id, at) {
   const i = gear(Z, id); if (!i) return false; const t = slotOf(i);
   if (t === 'r') { const j = Z.eq.r.indexOf(id); if (j >= 0) { Z.eq.r[j] = null; return true; } let k = Z.eq.r.findIndex(q => q && gear(Z, q)?.k === i.k); if (k < 0) k = at ?? Z.eq.r.indexOf(null); if (k < 0) return 'full'; Z.eq.r[k] = id; return true; }
+  if (at === 's' && ITEMS[i.k].live) at = undefined; else if (at === 's' && alone(Z)) return false;
   if (at === 's') { if (Z.lvl < DUAL) return false; if (Z.eq.s === id) { Z.eq.s = null; return true; } if (Z.eq.w === id) { if (!Z.eq.s) return false; Z.eq.w = Z.eq.s; } Z.eq.s = id; return true; }
-  if (Z.eq[t] === id) { if (t === 'e' || t === 'm') { Z.eq[t] = null; return true; } return false; } if (t === 'w' && Z.eq.s === id) Z.eq.s = Z.eq.w; Z.eq[t] = id; return true;
+  if (Z.eq[t] === id) { if (t === 'e' || t === 'm') { Z.eq[t] = null; return true; } return false; } if (t === 'w' && Z.eq.s === id) Z.eq.s = Z.eq.w; Z.eq[t] = id; hands(Z); return true;
 }
 // Troca uma peça por vez pelo que mais sobe o poder, até nada melhorar.
 export function wearBest(S, dry) {
   const Z = dry ? structuredClone(S.neo) : S.neo; let P = derive7(S, Z).power, ch = 0; const P0 = P, C = {};
   for (const t of ['w', 'e', 'p', 'm', 'r']) C[t] = Z.inv.filter(i => slotOf(i) === t).sort((a, b) => itemK(b) * (1 + b.a.length * 0.12) - itemK(a) * (1 + a.a.length * 0.12)).slice(0, 14);
-  for (let g = 0; g < 14; g++) { let b = null, bp = P * 1.0005; for (const t of ['w', 'e', 'p', 'm', 'r']) for (const i of C[t]) { if (worn(Z, i.id) && !(t === 'w' && Z.eq.s === i.id)) continue; const at = t === 'r' ? (Z.eq.r.some(id => id && gear(Z, id)?.k === i.k) ? [undefined] : Z.eq.r.map((_, j) => j)) : t === 'w' ? Z.lvl >= DUAL ? ['w', 's'] : ['w'] : [t]; for (const a of at) { if (a === 's' && Z.eq.s === i.id) continue; const e = withIt(Z, i, a); if (!e) continue; const p = derive7(S, Z, e).power; if (p > bp) { bp = p; b = e; } } } if (!b) break; Z.eq = b; P = bp; ch++; }
+  const climb = no => {
+    for (let g = 0; g < 14; g++) { let b = null, bp = P * 1.0005; for (const t of ['w', 'e', 'p', 'm', 'r']) for (const i of C[t]) { if (t === 'w' && no?.(i)) continue; if (worn(Z, i.id) && !(t === 'w' && Z.eq.s === i.id)) continue; const at = t === 'r' ? (Z.eq.r.some(id => id && gear(Z, id)?.k === i.k) ? [undefined] : Z.eq.r.map((_, j) => j)) : t === 'w' ? Z.lvl >= DUAL ? ['w', 's'] : ['w'] : [t]; for (const a of at) { if (a === 's' && Z.eq.s === i.id) continue; const e = withIt(Z, i, a); if (!e) continue; const p = derive7(S, Z, e).power; if (p > bp) { bp = p; b = e; } } } if (!b) break; Z.eq = b; P = bp; ch++; }
+  };
+  climb();
+  // Com arma viva na bolsa há dois caminhos, ela sozinha ou duas comuns, e um não se chega pelo outro trocando peça por peça.
+  const V = C.w.filter(i => ITEMS[i.k].live), M = C.w.filter(i => !ITEMS[i.k].live); if (V.length && M.length) { const keep = structuredClone(Z.eq), kp = P, kc = ch, live = alone(Z); Z.eq = { ...Z.eq, w: (live ? M : V)[0].id, s: null }; P = derive7(S, Z).power; climb(i => !!ITEMS[i.k].live === live); if (P > kp * 1.0005) ch = kc + 1; else { Z.eq = keep; P = kp; ch = kc; } }
   return dry ? P / P0 : ch;
 }
 export const pay7 = (S, c) => { const Z = S.neo; for (const k in c) if ((k === 'gems' ? S.gems : Z[k]) < c[k]) return false; for (const k in c) if (k === 'gems') S.gems -= c[k]; else Z[k] -= c[k]; return true; };
@@ -233,5 +245,5 @@ export const spend7 = (Z, k, n = 1) => { n = min(n, Z.pts); if (n < 1) return fa
 export function autoPts(Z) { while (Z.pts > 0) for (const [k, w] of [['str', 3], ['vit', 2], ['def', 1], ['agi', 1], ['dom', 2]]) { const n = min(w, Z.pts); Z.at[k] += n; Z.pts -= n; } }
 export const respec7 = S => { if (!pay7(S, { gems: 40 })) return false; const Z = S.neo; Z.pts = 3 * (Z.lvl - 1); for (const k in Z.at) Z.at[k] = 0; Z.sp = Z.lvl - 1; for (const k in Z.sk) Z.sk[k] = 1; Z.evo = {}; return true; };
 export const saveSet7 = (Z, i, n) => { Z.sets[i] = { n: n || Z.sets[i]?.n || 'Conjunto ' + (i + 1), eq: structuredClone(Z.eq), act: [...Z.act], slots: [...Z.slots] }; };
-export function useSet7(Z, i) { const z = Z.sets[i]; if (!z) return false; for (const k of ['w', 's', 'e', 'p', 'm']) if (z.eq[k] === null && k !== 'w' && k !== 'p') Z.eq[k] = null; else if (gear(Z, z.eq[k])) Z.eq[k] = z.eq[k]; if (Z.eq.s === Z.eq.w) Z.eq.s = null; Z.eq.r = Z.eq.r.map((o, j) => z.eq.r[j] && gear(Z, z.eq.r[j]) ? z.eq.r[j] : null); Z.act = z.act.filter(b => Z.pw[b]).slice(0, N.slotsAt(Z.rk)); z.slots.forEach((k, j) => { if (k && Z.sk[k]) setSlot7(Z, j, k); }); return true; }
+export function useSet7(Z, i) { const z = Z.sets[i]; if (!z) return false; for (const k of ['w', 's', 'e', 'p', 'm']) if (z.eq[k] === null && k !== 'w' && k !== 'p') Z.eq[k] = null; else if (gear(Z, z.eq[k])) Z.eq[k] = z.eq[k]; if (Z.eq.s === Z.eq.w) Z.eq.s = null; hands(Z); Z.eq.r = Z.eq.r.map((o, j) => z.eq.r[j] && gear(Z, z.eq.r[j]) ? z.eq.r[j] : null); Z.act = z.act.filter(b => Z.pw[b]).slice(0, N.slotsAt(Z.rk)); z.slots.forEach((k, j) => { if (k && Z.sk[k]) setSlot7(Z, j, k); }); return true; }
 export const todo7 = S => { const Z = S.neo; return (Z.jobs.some(j => j.n >= j.g) ? 1 : 0) + (nextRank(Z).ok ? 1 : 0); };
