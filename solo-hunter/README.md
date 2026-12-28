@@ -88,3 +88,7 @@ Desenhos animados dos menus passam por `tickLive` em `kit.js`. Ele aceita relóg
 ## O mundo novo (8.0)
 
 O progresso de quem reencarna fica em `save.neo`, à parte do antigo. As contas estão em `neo.js` e `neorules.js`, as lutas em `neofight.js` e a conferência do servidor em `neoguard.js`. Para medir o ritmo: `node tools/neosim.js 40 0.7 5` (minutos de jogo, habilidade, intervalo dos relatos).
+
+## Luta automática
+
+`public/js/bot.js` tem dois jogadores: `drive` é a régua dos testes de balanceamento e `pilot` é o AUTO do jogador, que repara tarde nos golpes, hesita, recua e erra como gente. Mexer no `pilot` não muda as medições de ritmo.
