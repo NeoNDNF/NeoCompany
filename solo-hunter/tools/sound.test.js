@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import * as F from '../public/js/foley.js';
 import { MOBS, BOSSES, SKILLS, BIOMES } from '../public/js/data.js';
 import { POWER } from '../public/js/legion.js';
+import { NEW } from '../public/js/neo.js';
 
 const dir = new URL('../public/js/', import.meta.url), ok = n => assert.ok(F.make(n), 'som que não existe: ' + n);
 test('todo nome escrito no código tem som', () => {
@@ -13,7 +14,7 @@ test('todo nome escrito no código tem som', () => {
 });
 test('cada habilidade, sombra, chefe, monstro e lugar tem o seu', () => {
   for (const k in SKILLS) ok('sk:' + k); for (const k in POWER) { ok('sh:' + k); ok('si:' + POWER[k].f); ok(`si:${POWER[k].f}:1`); ok('el:' + POWER[k].f); }
-  for (const k in BOSSES) for (const h of 'brk') ok(`${h}:${k}`); for (const k of [...Object.keys(MOBS), ...Object.keys(BOSSES)]) { ok('v:' + k); ok('m:' + F.body(k)[0]); ok('d:' + F.body(k)[0]); }
+  for (const k of [...Object.keys(BOSSES), ...NEW.BOSSES]) for (const h of 'brk') ok(`${h}:${k}`); for (const k of [...Object.keys(MOBS), ...Object.keys(BOSSES), ...NEW.MOBS, ...NEW.BOSSES]) { ok('v:' + k); ok('m:' + F.body(k)[0]); ok('d:' + F.body(k)[0]); }
   for (let i = 0; i < BIOMES.length; i++) { ok('amb:' + i); ok('el:' + F.LAND[i]); } for (const h of Object.values(F.HOTM)) ok('el:' + h); for (const c of ['espada', 'adaga', 'katana', 'foice', 'lanca', 'marreta']) for (const n of ['1', '2', '3', 'f']) ok(`w:${c}:${n}`);
 });
 test('nenhum som estoura, falha ou é igual a outro', () => {

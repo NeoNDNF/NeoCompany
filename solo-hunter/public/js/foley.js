@@ -4,6 +4,8 @@ import { MOBS, BOSSES } from './data.js';
 import { POWER } from './legion.js';
 import { ruinSounds } from './foley-ruin.js';
 import { lastSounds } from './foley-last.js';
+import { neoSounds } from './foley-neo.js';
+import { NEW } from './neo.js';
 
 export const RATE = 32000;
 const TAU = Math.PI * 2, { sin, cos, exp, min, max, floor, abs, pow, tanh } = Math;
@@ -290,7 +292,9 @@ const X6 = ruinSounds({ MAT, VOICE, STEEL, BELL, GLASS, WOOD, STONE, BONE, COIN,
 Object.assign(VOICE, X6.voices); Object.assign(FAM, X6.fam); Object.assign(SK, X6.sk); Object.assign(KI, X6.ki); Object.assign(UI, X6.ui); GATE[7] = X6.gate; AIR.splice(14, 0, ...X6.air); LAND.splice(14, 0, ...X6.land);
 const X7 = lastSounds({ MAT, VOICE, STEEL, BELL, GLASS, WOOD, STONE, BONE, COIN, chord, thud, pluck, brass }), QS = X7.q;
 Object.assign(VOICE, X7.voices); Object.assign(FAM, X7.fam); Object.assign(SK, X7.sk); AIR.splice(22, 0, ...X7.air); LAND.splice(22, 0, ...X7.land);
+const X8 = neoSounds({ MAT, VOICE, STEEL, BELL, GLASS, WOOD, STONE, BONE, COIN, chord, thud, pluck, brass });
+Object.assign(VOICE, X8.voices); Object.assign(FAM, X8.fam); Object.assign(UI, X8.ui); AIR.splice(28, 0, ...X8.air); LAND.splice(28, 0, ...X8.land);
 // quantas versões cada família tem: o que toca o tempo todo nunca soa igual duas vezes
 export const takes = n => /^(w|i|m):/.test(n) ? 3 : /^(d|si|el|foe):/.test(n) || n === 'crit' || n === 'hurt' || n === 'dodge' ? 2 : 1;
 export function make(name, take = 0) { const s = new Snd(hash(name) + take * 7919), k = build(s, name); return k ? s.done() : null; }
-export const NAMES = () => [...Object.keys(UI), ...Object.keys(SWING).flatMap(c => [1, 2, 3, 'f'].map(n => `w:${c}:${n}`).concat('i:' + c)), ...MATTERS.flatMap(m => ['m:' + m, 'd:' + m, 'si:' + m, `si:${m}:1`]), ...Object.keys(SK).map(k => 'sk:' + k), ...Object.keys(KI).map(k => 'ki:' + k), ...Object.keys(QS).map(k => 'q:' + k), ...Object.keys(FOE).map(k => 'foe:' + k), ...Object.keys(POWER).map(k => 'sh:' + k), ...Object.keys(BOSSES).flatMap(k => ['b:' + k, 'r:' + k, 'k:' + k]), ...Object.keys(MOBS).map(k => 'v:' + k), ...GATE.map((_, i) => 'gt:' + i), ...AIR.map((_, i) => 'amb:' + i)];
+export const NAMES = () => [...Object.keys(UI), ...Object.keys(SWING).flatMap(c => [1, 2, 3, 'f'].map(n => `w:${c}:${n}`).concat('i:' + c)), ...MATTERS.flatMap(m => ['m:' + m, 'd:' + m, 'si:' + m, `si:${m}:1`]), ...Object.keys(SK).map(k => 'sk:' + k), ...Object.keys(KI).map(k => 'ki:' + k), ...Object.keys(QS).map(k => 'q:' + k), ...Object.keys(FOE).map(k => 'foe:' + k), ...Object.keys(POWER).map(k => 'sh:' + k), ...[...Object.keys(BOSSES), ...NEW.BOSSES].flatMap(k => ['b:' + k, 'r:' + k, 'k:' + k]), ...[...Object.keys(MOBS), ...NEW.MOBS].map(k => 'v:' + k), ...GATE.map((_, i) => 'gt:' + i), ...AIR.map((_, i) => 'amb:' + i)];

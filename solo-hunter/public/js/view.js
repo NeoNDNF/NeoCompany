@@ -14,6 +14,7 @@ import { riseBack, riseFront } from './laststyle.js';
 import { FLOORS, WALLS, TILED, MARK_COL, markGround, markProp } from './lands.js';
 import * as QV from './lastview.js';
 import * as LV from './livingfx.js';
+import * as NV from './neoview.js';
 import * as RV from './ruinview.js';
 import { sfx, buzz, ear, warmSfx } from './audio.js';
 import { LAND, HOTM, body } from './foley.js';
@@ -24,7 +25,7 @@ export const opts = { shake: 1, nums: 1, q: 2, cut: 1 };
 const CUTS = [1, 0.8, 0.64, 0.5];
 
 const foe0 = (r, x) => { let b = r.players[0]; for (const p of r.players) if (abs(p.x - x) < abs(b.x - x)) b = p; return b.x < x ? 1 : -1; };
-const HOT = { fogo: ['asfalto', 'milha', 'brasas', 'meteoros', 'flamejante', 'hidra', 'caosete', 'caos', 'fim', 'cinzas', 'tridente'], luz: ['poste', 'penaw', 'gloria', 'campea', 'veredito', 'podio', 'ultimorank', 'sinetes', 'arcanjo', 'juizo', 'genesis', 'nome', 'celestial', 'apocalipse'], raio: ['soqueira', 'trovoes', 'tormenta', 'leviata', 'infinito'], vazio: ['sentenca', 'nulidade', 'vazio', 'horizonte'], petala: ['rosa', 'raiz'] };
+const HOT = { fogo: ['turibulo', 'garraf', 'galhada', 'mandibulao', 'asfalto', 'milha', 'brasas', 'meteoros', 'flamejante', 'hidra', 'caosete', 'caos', 'fim', 'cinzas', 'tridente'], luz: ['espia', 'gazua', 'cirio', 'jura', 'poste', 'penaw', 'gloria', 'campea', 'veredito', 'podio', 'ultimorank', 'sinetes', 'arcanjo', 'juizo', 'genesis', 'nome', 'celestial', 'apocalipse'], raio: ['merlao', 'cetro7', 'soqueira', 'trovoes', 'tormenta', 'leviata', 'infinito'], vazio: ['tronovazio', 'regicida', 'sentenca', 'nulidade', 'vazio', 'horizonte'], petala: ['tesourao', 'agulhao', 'bainha', 'rosa', 'raiz'] };
 const out3 = k => 1 - (1 - k) ** 3, wrap = a => Math.atan2(sin(a), cos(a)), lerp = (a, b, k) => a + (b - a) * k;
 
 const OFFT = 0.24, BLADE = { espada: 1, katana: 1, adaga: 1 }; // fim do golpe da mão esquerda; lâminas que se cruzam
@@ -86,7 +87,7 @@ export class View {
   skip(evs) { for (const e of evs) if (e[0] === 'die') { this.pos.delete(e[1]); this.last.delete(e[1]); } else if (e[0] === 'still' && !e[1]) this.still = null; }
   consume(r, evs, me) {
     const pl = id => r.players.find(p => p.id === id), mine = id => id === me;
-    for (const e of evs) if (!LV.event(this, r, e) && !RV.event(this, r, e, me) && !QV.event(this, r, e, me)) switch (e[0]) {
+    for (const e of evs) if (!NV.event(this, r, e, me) && !LV.event(this, r, e) && !RV.event(this, r, e, me) && !QV.event(this, r, e, me)) switch (e[0]) {
       case 'sw': {
         const p = pl(e[1]); if (!p) break; const [, , a, cls, n, range, arc] = e, W0 = this.wpn(p), L = n > 4 && W0.off, hot = L ? L.hot : W0.hot, col = (L ? L.col : W0.col) || e[7], v = this.vis[p.id] ||= {}, fin = n === 3 || n === 6, d = n === 2 || L && cls !== 'marreta' ? -1 : 1, wd = d * (p.fl || 1), rk = L ? L.rk : W0.rk, two = L && n === 6 ? 2 : e[8];
         if (p.fren > 0 && n !== 4) this.p({ k: 'art', f: 'claw', x: p.x + cos(a) * range * 0.62, y: p.y - 14 + sin(a) * range * 0.62, a: a + 1.2 * d, s: 34 + range * 0.3, l: 0.26 });
@@ -163,16 +164,16 @@ export class View {
     QV.backdrop(c, this, r); if (!QV.floorOf(c, this, r)) c.drawImage(this.floor, -this.fM, -this.fM, W + this.fM * 2, H + this.fM * 2); if (r.base && this.props.length === r.ob.length) r.ob.forEach((b, i) => { this.props[i].x = b.x; this.props[i].y = b.y; });
     ear.x = this.cam.x; ear.y = this.cam.y; ear.w = vw; if (!P.down && P.hp > 0 && P.hp < P.max * 0.25 && this.t > (this.lowT || 0)) { this.lowT = this.t + 1.1; sfx('lowhp'); }
     this.vb = [this.cam.x - vw / 2 - 90, this.cam.y - vh / 2 - 90, this.cam.x + vw / 2 + 90, this.cam.y + vh / 2 + 130];
-    if (r.night) centerEye(c, W, H, r, P, this.t); this.decals(c, dt); if (this.still) { const q = this.still; q.t += dt; if (Math.floor(q.t / 0.52) > q.k) { q.k++; sfx('ki:clock'); } if (q.t > q.T + 0.6) this.still = null; } if (this.seat) { const q = this.seat; q.t += dt; if (q.t > 1.7) this.seat = null; else { c.save(); c.translate(q.x, q.y); shadowThrone(c, min(1, q.t / 0.3), 1 - max(0, (q.t - 1.3) / 0.4), this.t, 2.1); c.restore(); } } RV.ground(c, this, r); QV.ground(c, this, r); if (r.obj && r.obj.k < 5) markGround(c, r.obj, this.t); for (const z of r.zones) this.zone(c, r, z);
+    if (r.night) centerEye(c, W, H, r, P, this.t); this.decals(c, dt); if (this.still) { const q = this.still; q.t += dt; if (Math.floor(q.t / 0.52) > q.k) { q.k++; sfx('ki:clock'); } if (q.t > q.T + 0.6) this.still = null; } if (this.seat) { const q = this.seat; q.t += dt; if (q.t > 1.7) this.seat = null; else { c.save(); c.translate(q.x, q.y); shadowThrone(c, min(1, q.t / 0.3), 1 - max(0, (q.t - 1.3) / 0.4), this.t, 2.1); c.restore(); } } RV.ground(c, this, r); QV.ground(c, this, r); NV.ground(c, this, r); if (r.obj && r.obj.k < 5) markGround(c, r.obj, this.t); for (const z of r.zones) this.zone(c, r, z);
     // sombras no chão
     c.fillStyle = RV.bright(r.biome) ? 'rgba(20,24,28,.22)' : 'rgba(0,0,0,.34)'; const sha = (x, y, w) => { c.beginPath(); c.ellipse(x + 2, y + 1, w, w * 0.36, 0, 0, TAU); c.fill(); };
     for (const e of r.en) if (e.born <= 0.5 && !(big && e.boss)) sha(e.x, e.y, e.r * (e.m.fly ? 0.8 : 1.15) * (e.z ? 0.8 : 1)); for (const s of r.sh) if (!(s.down > 0)) sha(s.x, s.y, 12); for (const p of r.players) if (!p.gone) sha(p.x, p.y, 13);
     for (const o of r.orbs) { const y = o.y - 10 + sin(this.t * 4 + o.id) * 3; c.drawImage(S.glow('#ff6a7a', 0.9), o.x - 18, y - 18, 36, 36); S.S(c, `M${o.x} ${Math.round(y + 7)}C${o.x - 13} ${Math.round(y - 2)} ${o.x - 7} ${Math.round(y - 11)} ${o.x} ${Math.round(y - 4)}C${o.x + 7} ${Math.round(y - 11)} ${o.x + 13} ${Math.round(y - 2)} ${o.x} ${Math.round(y + 7)}z`, '#ff5a6a', { lw: 1.5 }); }
-    const L = []; for (const p of this.props) L.push([p.y, 0, p]); for (const e of r.en) L.push([e.y, 1, e]); for (const s of r.sh) if (!(s.down > 0)) L.push([s.y, 2, s]); for (const p of r.players) if (!p.gone) L.push([p.y, 3, p]); if (r.obj && r.obj.k < 5) L.push([r.obj.y, 4, r.obj]); if (r.wx) for (const q of r.fld || []) L.push([q.y, 5, q]); L.push(...QV.things(r)); L.sort((a, b) => a[0] - b[0]);
-    for (const [, t, o] of L) if (o.bar || big && o.boss || o.x > this.vb[0] - 60 && o.x < this.vb[2] + 60 && o.y > this.vb[1] - 60 && o.y < this.vb[3] + 60) { if (t === 6) QV.stand(c, this, o, r); else if (t === 0) { const hide = r.players.some(p => abs(p.x - o.x) < 22 && p.y < o.y && p.y > o.y - 56); c.globalAlpha = hide ? 0.55 : 1; c.drawImage(o.cv, o.x - 60, o.y - 96, 120, 120); c.globalAlpha = 1; } else if (t === 1) this.enemy(c, r, o, dt); else if (t === 5) RV.stand(c, this, o, r); else if (t === 4) { c.globalAlpha = r.players.some(p => abs(p.x - o.x) < 26 && p.y < o.y && p.y > o.y - 80) ? 0.5 : 1; markProp(c, o, this.t); c.globalAlpha = 1; } else if (t === 2) this.shadow(c, r, o, dt); else this.player(c, r, o, dt, me); }
+    const L = []; for (const p of this.props) L.push([p.y, 0, p]); for (const e of r.en) L.push([e.y, 1, e]); for (const s of r.sh) if (!(s.down > 0)) L.push([s.y, 2, s]); for (const p of r.players) if (!p.gone) L.push([p.y, 3, p]); if (r.obj && r.obj.k < 5) L.push([r.obj.y, 4, r.obj]); if (r.wx) for (const q of r.fld || []) L.push([q.y, 5, q]); L.push(...QV.things(r), ...NV.things(r)); L.sort((a, b) => a[0] - b[0]);
+    for (const [, t, o] of L) if (o.bar || big && o.boss || o.x > this.vb[0] - 60 && o.x < this.vb[2] + 60 && o.y > this.vb[1] - 60 && o.y < this.vb[3] + 60) { if (t === 6) { if (!NV.stand(c, this, o, r)) QV.stand(c, this, o, r); } else if (t === 0) { const hide = r.players.some(p => abs(p.x - o.x) < 22 && p.y < o.y && p.y > o.y - 56); c.globalAlpha = hide ? 0.55 : 1; c.drawImage(o.cv, o.x - 60, o.y - 96, 120, 120); c.globalAlpha = 1; } else if (t === 1) this.enemy(c, r, o, dt); else if (t === 5) RV.stand(c, this, o, r); else if (t === 4) { c.globalAlpha = r.players.some(p => abs(p.x - o.x) < 26 && p.y < o.y && p.y > o.y - 80) ? 0.5 : 1; markProp(c, o, this.t); c.globalAlpha = 1; } else if (t === 2) this.shadow(c, r, o, dt); else this.player(c, r, o, dt, me); }
     if (this.still) { Z.grey(c, this); Z.clockFloor(c, this); for (const [, t, o] of L) if (t === 2) this.shadow(c, r, o, 0); else if (t === 3) this.player(c, r, o, 0, me); }
     for (let i = this.trails.length - 1; i >= 0; i--) { const q = this.trails[i]; q.t += dt; if (q.t > q.l) this.trails.splice(i, 1); else this.slash(c, q); }
-    for (const s of r.shots) this.shot(c, s, r); this.parts(c, dt, P); this.dust(c, r, dt); this.overlay(c, r, dt); RV.sky(c, this, r); QV.sky(c, this, r, dt); this.numbers(c, dt); this.arrows(c, r, P);
+    for (const s of r.shots) this.shot(c, s, r); this.parts(c, dt, P); this.dust(c, r, dt); this.overlay(c, r, dt); RV.sky(c, this, r); QV.sky(c, this, r, dt); NV.sky(c, this, r, dt); this.numbers(c, dt); this.arrows(c, r, P);
     c.setTransform(1, 0, 0, 1, 0, 0); this.vignette(c, r, P);
     if (this.flash > 0) { c.globalAlpha = min(1, this.flash) * 0.6; c.fillStyle = this.flashC; c.fillRect(0, 0, this.cv.width, this.cv.height); c.globalAlpha = 1; this.flash -= dt * 1.8; }
   }
@@ -282,7 +283,7 @@ export class View {
     const arm = () => {
       c.lineCap = 'round'; c.strokeStyle = S.INK; c.lineWidth = 9; const ex = (sh[0] + hx) / 2 - 1.4, ey = (sh[1] + hy) / 2 + 2.4; c.beginPath(); c.moveTo(sh[0], sh[1]); c.quadraticCurveTo(ex, ey, hx, hy); c.stroke(); c.strokeStyle = slv; c.lineWidth = 5.8; c.stroke();
       c.save(); c.translate(hx, hy);
-      held(key, p.st.wstar, w0.col || p.st.c1, z.wa, z.ey, z.smear, v.s?.cls === 'lanca' || v.s?.cls === 'manopla' ? 0 : v.spin > 0 ? 1 : v.s?.d || 1); c.restore(); if (fist) return;
+      held(key, p.st.wstar, w0.col || p.st.c1, z.wa, z.ey, z.smear, v.s?.cls === 'lanca' || v.s?.cls === 'manopla' ? 0 : v.spin > 0 ? 1 : v.s?.d || 1); c.restore(); if (fist) return; if (w0.lk.gk || w0.lk.pw) { NV.hand(c, w0.lk, hx, hy, atk ? z.wa * 0.6 : 0, f / 8); if (w0.lk.gk) return; }
       c.fillStyle = S.INK; c.beginPath(); c.arc(hx, hy, 4.1, 0, TAU); c.fill(); c.fillStyle = skin; c.beginPath(); c.arc(hx, hy, 2.8, 0, TAU); c.fill();
     };
     const flick = p.ifr > 0 && !(p.dashT > 0) && !(v.ghosts > 0) && Math.floor(this.t * 20) % 2; v.al = in_ ? in_[1] : flick ? 0.45 : 1; c.save(); c.translate(X, Y); c.scale(fl, 1); c.rotate(z.rot); c.scale(z.sx, z.sy); c.globalAlpha = v.al;
@@ -311,7 +312,7 @@ export class View {
     if (a1 - a0 > 0.1 && k < 0.5) { c.globalAlpha = 1 - k * 2; c.drawImage(S.glow('#ffffff', 1), cos(a1) * R * 0.95 - 13, sin(a1) * R * 0.95 - 13, 26, 26); } c.restore();
   }
   zone(c, r, z) {
-    if (z.st === 'lg') return LF.zone(c, this, z); if (LV.zone(c, this, z, r)) return; if (RV.zone(c, this, z, r) || QV.zone(c, this, z, r)) return;
+    if (z.st === 'lg') return LF.zone(c, this, z); if (NV.zone(c, this, z) || LV.zone(c, this, z, r)) return; if (RV.zone(c, this, z, r) || QV.zone(c, this, z, r)) return;
     if (z.st === 'eye') { if (eyeZone(c, z, this, r.players.find(p => p.id === this.me) || r.players[0])) sfx('eyeboom', z.x, z.y); if (!z.up) { z.up = 1; sfx('eyes', z.x, z.y); } return; }
     if (z.k === 'tide') return Z.tideFloor(c, z, this); if (z.k === 'decree') return Z.decreeFloor(c, z, this); if (z.x < this.vb[0] - z.r - 900 || z.k === 'swords') return; const k = z.tel ? min(1, z.t / z.tel) : 1, post = z.t - z.tel, foe = z.foe || z.k === 'warn', col = z.col || '#ff5238'; c.save();
     if (z.k === 'c') {
@@ -377,7 +378,7 @@ export class View {
   parts(c, dt, P) {
     for (let i = this.fx.length - 1; i >= 0; i--) {
       const p = this.fx[i]; p.t += dt; if (p.t >= p.l) { this.fx.splice(i, 1); continue; } const k = p.t / p.l, a = 1 - k; p.vy += p.g * dt; if (p.to && k > 0.45) { const dx = P.x - p.x, dy = P.y - 16 - p.y; p.vx = dx * 7; p.vy = dy * 7; p.g = 0; } p.x += p.vx * dt; p.y += p.vy * dt; if (!p.to) { p.vx *= 1 - 3 * dt; p.vy *= 1 - 3 * dt; }
-      if (LV.part(c, this, p, k) || QV.particle(c, this, p, k)) continue;
+      if (NV.part(c, this, p, k) || LV.part(c, this, p, k) || QV.particle(c, this, p, k)) continue;
       if (p.k === 'dot') { c.globalAlpha = a; c.fillStyle = p.c; c.beginPath(); c.arc(p.x, p.y, p.s * a + 0.4, 0, TAU); c.fill(); }
       else if (p.k === 'spark') { c.globalAlpha = a; c.strokeStyle = p.c; c.lineWidth = 2.2 * a; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * 0.07, p.y - p.vy * 0.07); c.stroke(); }
       else if (p.k === 'shard') { c.globalAlpha = a; c.save(); c.translate(p.x, p.y); c.rotate(p.t * 9 + p.s); c.fillStyle = p.c; c.fillRect(-p.s, -p.s * 0.6, p.s * 2, p.s * 1.2); c.restore(); }

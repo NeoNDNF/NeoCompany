@@ -258,7 +258,7 @@ export function hero(c, o) {
   // braço da frente (a arma é desenhada pelo jogo, girando na mão)
   if (!o.noArm) { S(c, `M6 -27C11.6 -26 ${n1(13.6 + st * 0.4)} -20 ${n1(12.6 + st * 0.6)} -15L${n1(8.4 + st * 0.6)} -14.4C7.6 -18 6 -21 5 -24z`, tunic); S(c, el(n1(10.8 + st * 0.6), -13.4, 3, 3), fit?.glove || (k.hood === 5 && !fit ? a1 : dark(sk, 0.05)), { lw: 1.5 }); }
   if (!o.noArm) sh(1);
-  if (!V) { const hx = 10.8 + st * 0.6, hy = -13.4; if (k.gk && !o.noArm) mitt(c, k.gk, hx, hy, f); if (pw) for (const e of pw) MARKS[e]?.front?.(c, f, hx, hy); }
+  if (!V) { const hx = 10.8 + st * 0.6, hy = -13.4; if (k.gk && !o.noArm) mitt(c, k.gk, hx, hy, f); if (pw) for (const e of pw) if (!o.noArm || e !== 'fogo' && e !== 'terra') MARKS[e]?.front?.(c, f, hx, hy); }
   c.restore();
 }
 function head(c, k, { sk, hc, cc, ec, V, w, f = 0 }) {
@@ -359,7 +359,7 @@ export function sprite(key, frame, variant = '', s = 1) {
   cache.set(id, r); return r;
 }
 // As asas dos renascidos passam da caixa comum: o quadro delas é maior.
-const WING = [96, 112, 16], boxOf = o => o.look?.cape >= 10 ? WING : null;
+const WING = [96, 112, 16], boxOf = o => o.look?.cape >= 10 || o.look?.hk || o.look?.pw?.length || ITEMS[o.ak]?.neo ? WING : null;
 export function heroSprite(id, o, frame, idle, variant = '') {
   const k = id + '|' + frame + '|' + (idle ? 1 : 0) + '|' + variant; let r = cache.get(k); if (r) return r;
   const b = boxOf(o), [X, U, V] = b || [BW, BU, BD], q = Q * 1.05, w = Math.ceil(X * 2 * q), h = Math.ceil((U + V) * q);
@@ -382,7 +382,7 @@ export function blit(c, spr, x, y, fl = 1, sx = 1, sy = 1, rot = 0) {
 // espada com aura: 6 quadros em cache
 export const WX = 62, WY = 64, WW = 176, WH = 128;
 // O que aparece no corpo: aparência copiada de item já conquistado, senão o equipamento de verdade.
-export const shown = (look, st) => ({ wk: look?.tw && ITEMS[look.tw]?.cls === ITEMS[st.wk]?.cls ? look.tw : st.wk, ak: look?.ta && ITEMS[look.ta]?.t === 'a' ? look.ta : st.ak });
+export const shown = (look, st) => ({ wk: look?.tw && ITEMS[look.tw]?.cls === ITEMS[st.wk]?.cls ? look.tw : st.wk, ak: look?.ta && 'ap'.includes(ITEMS[look.ta]?.t || '-') ? look.ta : st.ak });
 export const shVar = (star, col) => star ? 's' + star : col ? 'h' + col : 's';
 // Tema de arma: troca o desenho inteiro, mas mantém a classe e o brilho das estrelas.
 const armed = (c, key, star, t, skin) => { if (!skin) return drawWeapon(c, key, star, t); c.save(); c.scale(1.22, 1.22); skinWeapon(c, WS[skin], ITEMS[key].cls, t); c.restore(); };
@@ -443,3 +443,6 @@ export function landscape(c, w, h, tier, t = 0, boss = null) {
 }
 export function silhouette(sp, col, id) { const k = 'SIL' + id + col; let r = cache.get(k); if (r) return r; r = mk(sp.cv.width, sp.cv.height); const c = r.getContext('2d'); c.drawImage(sp.cv, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, r.width, r.height); cache.set(k, r); return r; }
 export { BW, BU, BD, mk, rng };
+
+// ícone de item já desenhado, para soltar no meio da luta
+const ICO = new Map(); export function icon7(key, s, star = 0) { const id = key + '|' + s + '|' + star; let v = ICO.get(id); if (!v) { v = mk(s * 2, s * 2); const c = v.getContext('2d'); c.scale(2, 2); drawItem(c, key, s, star, 0.6); ICO.set(id, v); if (ICO.size > 90) ICO.delete(ICO.keys().next().value); } return v; }
