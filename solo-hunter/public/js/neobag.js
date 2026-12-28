@@ -53,8 +53,8 @@ actions.n7lock = v => v === 's' ? toast(`A segunda arma abre no nível ${X.DUAL}
 actions.n7rs = () => { const Z = Zz(), g = N.SLOT[Z.rs]; if (!g) return; ask('Abrir mais uma vaga', `Você passa a usar ${Z.rs + 1} relíquias ao mesmo tempo, para sempre. Custa ${g} gems.`, 'Abrir', () => { if (X.openSlot(A.S)) { save('rank'); toast('Vaga aberta', 'gold'); } else toast('Gems insuficientes', 'bad'); }, { c: 'gold' }); };
 actions.n7set = i => { if (X.useSet7(Zz(), +i)) { save('eqw'); toast('Combinação pronta'); } };
 actions.n7setS = i => { actions.n7setOk = () => { X.saveSet7(Zz(), +i, $('#s7n').value.replace(/[<>&"']/g, '').trim().slice(0, 14)); shut(true); save('claim'); }; sheet(`<h2>Guardar combinação</h2><p class="lead">Guarda as peças, os poderes acesos e as habilidades de agora.</p><input class="in" id="s7n" maxlength="14" value="${esc(Zz().sets[i]?.n || `Conjunto ${+i + 1}`)}" aria-label="Nome">${btn('Guardar', 'n7setOk', { c: 'mint big', k: 'w100' })}`, { c: 'small' }); };
-actions.n7at = v => { const [k, n] = v.split(':'); if (X.spend7(Zz(), k, +n)) save('up'); };
-actions.n7auto = () => { X.autoPts(Zz()); save('up'); toast('Pontos divididos'); };
+actions.n7at = v => { const [k, n] = v.split(':'); if (X.spend7(Zz(), k, +n)) save('claim'); };
+actions.n7auto = () => { X.autoPts(Zz()); save('claim'); toast('Pontos divididos'); };
 actions.n7resp = () => ask('Refazer tudo?', 'Os pontos de atributo e de habilidade voltam inteiros para você gastar de novo. Custa 40 gems.', 'Refazer', () => { if (X.respec7(A.S)) { save('rank'); } else toast('Gems insuficientes', 'bad'); }, { c: 'gold' });
 
 // ---------- escolher a peça de uma vaga ----------

@@ -166,7 +166,7 @@ test('equipar as melhores sombras: enche as vagas, não repete, nenhuma troca da
 test('relíquias do Último Rank: cada uma dá mais poder que a anterior, e a primeira nova passa até a antiga no +10', () => {
   const S = R.newSave('x'); S.rank = 26; S.re = 3; S.lvl = 380; S.attr.str = 500; S.attr.agi = 200; const at = (k, plus = 0) => { const i = R.makeItem(k); i.plus = plus; return R.derive({ ...S, inv: [...S.inv, i], eq: { ...S.eq, r: i.id } }).power; };
   const N = ['bilhete', 'hodometro', 'carimboz', 'louro', 'zero']; N.reduce((p, k) => { const v = at(k); assert.ok(v > p, k); return v; }, 0); for (const k in D.ITEMS) if (D.ITEMS[k].t === 'r' && D.ITEMS[k].r < 22) assert.ok(at(k, 10) < at('bilhete'), k);
-  for (const k in D.ITEMS) if (D.ITEMS[k].t === 'r') { const i = R.makeItem(k), r = D.ITEMS[k].r; assert.ok(R.enhanceCost(i).cash >= D.RUN_CASH[r] * 0.6 - 1, k); }
+  for (const k in D.ITEMS) if (D.ITEMS[k].t === 'r') { const i = R.makeItem(k), r = D.ITEMS[k].r; assert.ok(R.enhanceCost(i).cash >= D.PRICE[r] * 0.6 - 1, k); }
 });
 test('arma viva: conta pela força real, tem teto e o Equipar melhores sabe disso', () => {
   const S = R.newSave('x'); S.rank = 10; S.lvl = R.SECOND_LVL; const k = Object.keys(D.ITEMS).find(q => D.ITEMS[q].live), f = Object.keys(D.ITEMS).filter(q => D.ITEMS[q].t === 'w' && !D.ITEMS[q].live && D.ITEMS[q].r <= 10).sort((a, b) => D.ITEMS[b].atk - D.ITEMS[a].atk)[0];

@@ -169,7 +169,7 @@ const REF = { w: [], a: [] }; for (let q = 0; q <= D.END; q++) for (const t of [
 // A arma de que o caçador gosta muda de forma até cinco vezes. Cada estágio dá mais 8% de força. O quanto dá para despertar cresce com a história.
 export const awMax = S => S.re > 2 ? S.rank >= D.ULT ? 5 : 4 : S.re > 1 ? 3 : S.re ? 2 : S.rank >= 4 ? 1 : 0;
 export const AW_OPEN = ['Chegue ao rank A', 'Renasça uma vez', 'Renasça duas vezes', 'Renasça três vezes', 'Entre na Cidade Sem Portais'];
-export const awCost = (i, n = (i.aw || 0) + 1) => ({ cash: Math.round(D.curve(D.RUN_CASH, itemRank(i)) * [1.5, 4, 10, 25, 60][n - 1]), ess: (itemRank(i) + 1) * 22 * n });
+export const awCost = (i, n = (i.aw || 0) + 1) => ({ cash: Math.round(D.curve(D.PRICE, itemRank(i)) * [1.5, 4, 10, 25, 60][n - 1]), ess: (itemRank(i) + 1) * 22 * n });
 export function rouse(S, id) { const i = item(S, id), n = (i?.aw || 0) + 1; if (!i || ITEMS[i.k].t !== 'w' || n > awMax(S) || !spend(S, awCost(i, n))) return false; i.aw = n; S.stats.aw = Math.max(S.stats.aw, n); track(S, 'upgrade', 1); return true; }
 // Passar o despertar para outra arma: custa 40% do que ela custaria do zero, e a antiga volta ao normal.
 export const passCost = (i, o) => { const c = { cash: 0, ess: 0 }; for (let n = (o.aw || 0) + 1; n <= (i.aw || 0); n++) { const z = awCost(o, n); c.cash += Math.round(z.cash * 0.4); c.ess += Math.round(z.ess * 0.4); } return c; };
@@ -183,7 +183,7 @@ export const liveCap = (S, i) => Math.max(itemPow(i), Math.round(REF.w[Math.max(
 export const itemPrice = i => Math.max(20, ITEMS[i.k].price) * Math.pow(3, i.star);
 export const sellPrice = i => Math.round(itemPrice(i) * 0.25);
 // Relíquia não se vende na loja, então o aprimoramento dela segue o que uma partida do rank rende, como nas armas.
-export const enhanceCost = i => ({ cash: Math.round(Math.max(60, itemPrice(i), ITEMS[i.k].t === 'r' ? 6 * D.RUN_CASH[ITEMS[i.k].r] : 0, i.f ? itemPrice(fed(i)) : 0) * 0.1 * Math.pow(i.plus + 1, 1.2)), ess: i.plus >= 5 ? (itemRank(i) + 1) * 6 * (i.plus - 4) : 0 });
+export const enhanceCost = i => ({ cash: Math.round(Math.max(60, itemPrice(i), ITEMS[i.k].t === 'r' ? 6 * D.PRICE[ITEMS[i.k].r] : 0, i.f ? itemPrice(fed(i)) : 0) * 0.1 * Math.pow(i.plus + 1, 1.2)), ess: i.plus >= 5 ? (itemRank(i) + 1) * 6 * (i.plus - 4) : 0 });
 export const shadowMax = S => 10 + 5 * S.rank;
 export const shadowCost = s => Math.round(6 * Math.pow(Math.floor(BOSSES[s.b].t) + 1, 1.25) * Math.pow(s.lv, 1.15));
 export const shadowName = s => 'Sombra: ' + BOSSES[s.b].n;

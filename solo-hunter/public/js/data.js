@@ -14,11 +14,14 @@ export const world = q => q < OUT ? 0 : q < RUI ? 1 : q < ORI ? 2 : q < ULT ? 3 
 export const WORLDS = ['Mundo antigo', 'O Outro Lado', 'O Império em Ruína', 'A Origem', 'O Último Rank'];
 
 // Curvas por tier (E..N, I..V). O motor interpola entre elas para castelos e abismo.
-export const MOB_HP = [62, 320, 900, 2150, 4600, 9600, 20000, 40000, 76000, 150000, 305000, 590000, 1120000, 2060000, 3.2e6, 4.9e6, 7.6e6, 1.25e7, 2.2e7, 2.8e7, 4.8e7, 8.6e7, 5.2e8, 9.4e8, 1.44e9, 1.75e9, 3.1e9];
+export const MOB_HP = [62, 320, 900, 2150, 4600, 9600, 20000, 40000, 76000, 150000, 305000, 590000, 1120000, 2060000, 3.2e6, 4.9e6, 7.6e6, 1.25e7, 2.2e7, 2.8e7, 4.8e7, 8.6e7, 5.2e8, 9.4e8, 1.44e9, 1.75e9, 3.1e9].map((v, t) => t > 21 ? v * 0.4 : t > 18 ? v * 0.6 : t > 8 ? v * 0.75 : v);
 export const MOB_ATK = [17, 52, 104, 178, 300, 500, 860, 1450, 2350, 4600, 8100, 13600, 23000, 38500, 5.6e4, 8e4, 1.12e5, 1.52e5, 2.15e5, 3.2e5, 5.2e5, 8.2e5, 1.18e6, 1.68e6, 2.3e6, 2.8e6, 4.1e6];
 export const DEF_K = [22, 42, 74, 120, 195, 315, 510, 830, 1350, 2250, 3900, 6700, 11300, 19000, 2.64e4, 3.68e4, 5.1e4, 7e4, 9.6e4, 1.28e5, 1.8e5, 2.54e5, 3.6e5, 5.1e5, 7.2e5, 1.02e6, 1.44e6];
-export const RUN_CASH = [90, 420, 1400, 4200, 12500, 36000, 100000, 280000, 780000, 2e6, 5e6, 12.5e6, 31e6, 78e6, 1.6e8, 3.2e8, 6.2e8, 1.2e9, 2.3e9, 3.6e9, 6e9, 1e10, 1.7e10, 2.9e10, 5e10, 8.5e10, 1.45e11];
-export const RUNS_PER_RANK = [5, 8, 10, 11, 12, 13, 14, 15, 15, 4, 3.8, 3.7, 3.6, 3.2, 1.75, 1.7, 1.65, 1.6, 1.55, 4.5, 3.4, 2.6, 1.6, 1.6, 1.6, 1.6, 1.6];
+const CASH0 = [90, 420, 1400, 4200, 12500, 36000, 100000, 280000, 780000, 2e6, 5e6, 12.5e6, 31e6, 78e6, 1.6e8, 3.2e8, 6.2e8, 1.2e9, 2.3e9, 3.6e9, 6e9, 1e10, 1.7e10, 2.9e10, 5e10, 8.5e10, 1.45e11];
+// Desde a 8.0 a história antiga passa quase duas vezes mais rápido: o jogo sem fim começa depois dela.
+export const RUSH = 0.55, HASTE = 1.8;
+export const RUNS_PER_RANK = [5, 8, 10, 11, 12, 13, 14, 15, 15, 4, 3.8, 3.7, 3.6, 3.2, 1.75, 1.7, 1.65, 1.6, 1.55, 4.5, 3.4, 2.6, 1.6, 1.6, 1.6, 1.6, 1.6].map(v => v * RUSH);
+export const RUN_CASH = CASH0.map(v => Math.round(v * HASTE)), PRICE = CASH0; // PRICE: a tabela que as melhorias cobram não subiu junto
 export const SHADOW_ATK = [7, 19, 34, 60, 104, 180, 310, 540, 900, 1450, 2300, 3650, 5800, 9200, 1.32e4, 1.85e4, 2.6e4, 3.6e4, 5e4, 6.6e4, 9.4e4, 1.34e5, 1.9e5, 2.7e5, 3.8e5, 5.4e5, 7.6e5];
 
 export const curve = (arr, t) => {
