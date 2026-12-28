@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf8"><style>@font-face{font-family:"Grenze Gotisch";src:url(../public/fonts/grenze-gotisch-latin-800-normal.woff2);font-weight:800}@font-face{font-family:Barlow;src:url(../public/fonts/barlow-semi-condensed-latin-700-normal.woff2)}body{margin:0;background:#000}</style><canvas id="c" style="width:390px;height:800px"></canvas>
+<script type="module">
+import * as D from '../public/js/data.js';import * as R from '../public/js/rules.js';import * as E from '../public/js/engine.js';import{View}from'../public/js/view.js';import{drive}from'../public/js/bot.js';
+const q=new URLSearchParams(location.search),t=+(q.get('t')||0),w=q.get('w')||'ferro',a=q.get('a')||'trapos';await document.fonts.load('800 20px "Grenze Gotisch"');await document.fonts.load('700 20px Barlow');
+const mk=(n,i)=>{const S=R.newSave(n);S.lvl=D.RANK_LVL[t]+4;S.rank=t;S.look.hood=[1,0,3,5][i];S.look.hair=1;S.look.cape=1+i%4;const x=R.makeItem(i?['caos','arcanjo','leviata'][i-1]:w),y=R.makeItem(i?['trevas','cosmos','celeste'][i-1]:a);S.inv.push(x,y);S.eq.w=x.id;S.eq.a=y.id;for(const k in S.attr)S.attr[k]=S.lvl/2|0;return E.makePlayer('p'+i,n,S.look,R.derive(S),i)};
+const n=+(q.get('n')||1),run=E.createRun({mode:'portal',tier:t,players:Array.from({length:n},(_,i)=>mk(['Kael','Bia','Duda','Theo'][i],i)),co:n>1});
+const v=new View(document.getElementById('c'));v.resize(390,800);window.run=run;window.v=v;window.D=D;
+window.adv=(s,dt=1/60)=>{for(let i=0;i<s/dt;i++){for(const p of run.players){if(p.hp<p.max*.5&&q.get('god'))p.hp=p.max;drive(run,p,dt,1)}E.step(run,dt);if(run.state==='bless')for(const p of run.players)E.chooseBoon(run,p.id,0);v.consume(run,run.ev,'p0');run.ev=[];v.draw(run,dt,'p0')}return[run.state,run.wave,run.en.length]};
+window.perf=()=>{const a=performance.now();adv(4);return(performance.now()-a)/240};document.title='ok'</script>

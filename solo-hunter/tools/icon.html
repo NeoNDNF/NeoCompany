@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset=utf8><title>x</title><style>body{margin:0;background:transparent}canvas{display:block}</style><canvas id=a></canvas><script type=module>
+// ?w=512&r=0.22&k=1  tamanho, canto arredondado e escala do desenho (a versão maskable usa r=0 e k=0.84)
+import { emblem } from '../public/js/scenes.js'; import * as S from '../public/js/sprites.js';
+const q = new URLSearchParams(location.search), w = +q.get('w') || 512, r = +(q.get('r') ?? 0.22), a = document.getElementById('a'), c = a.getContext('2d'); a.width = a.height = w; S.setQuality(2);
+if (r) { c.beginPath(); c.roundRect(0, 0, w, w, w * r); c.clip(); } emblem(c, w, +(q.get('k') || 1)); document.title = 'ok';
+</script>

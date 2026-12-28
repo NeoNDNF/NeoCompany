@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset=utf8><body style="margin:0;background:#2a343c;color:#fff;font:11px sans-serif"><canvas id=a></canvas><script type=module>
+import * as S from '../public/js/sprites.js';import * as D from '../public/js/data.js';import{AURAS,AU}from '../public/js/style.js';
+const a=document.getElementById('a'),c=a.getContext('2d');a.width=1500;a.height=1000;
+const L=[[{fit:9,cape:12,au:0},'coroacaida'],[{fit:10,cape:1},'badalada'],[{fit:11,cape:12,au:6},'brasaregia'],[{fit:12,cape:13,au:7},'primeiraluz'],[{fit:9,cape:0},'coroacaida'],[{hood:7,cape:12},'semnomew'],[{fit:0,cape:13,ws:8},'marepart'],[{fit:11,cape:10},'chavem']];
+L.forEach(([l,w],i)=>{const x=i%4*375+190,y=440+Math.floor(i/4)*500;c.save();c.translate(x,y);c.scale(4.2,4.2);const look={hood:0,hair:3,cape:0,skin:1,hairc:1,mark:0,eye:0,capec:1,...l},A=AURAS[AU[look.au]];A&&A.g(c,.8);S.hero(c,{look,ak:'cinzaa',f:.12,idle:1});c.save();c.translate(11,-14);c.rotate(-.75);c.scale(.86,.86);c.drawImage(S.weaponSprite(w,0,.8,look.ws||0),-S.WX,-S.WY,S.WW,S.WH);c.restore();A&&A.v(c,.8);c.restore()});document.title='ok'</script>

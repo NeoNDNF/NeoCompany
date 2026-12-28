@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset=utf8><body style="margin:0;background:#2a343c;color:#fff;font:12px sans-serif"><canvas id=a></canvas><script type=module>
+// armas vivas: as quatro fases de crescimento, uma linha por arma.  ?a=0&n=7
+import * as S from '../public/js/sprites.js';import * as D from '../public/js/data.js';
+const Q=new URLSearchParams(location.search),A=+(Q.get('a')||0),N=+(Q.get('n')||7),a=document.getElementById('a'),c=a.getContext('2d');a.width=1500;a.height=N*215;
+D.NIGHT.slice(A,A+N).forEach((k,j)=>{for(let g=0;g<4;g++){c.save();c.translate(g*300+20,j*215+4);S.drawItem(c,k,205,g*10,.8);c.restore();c.save();c.translate(1250+(g%2)*130,j*215+70+(g>1?100:0));c.drawImage(S.weaponSprite(k,g*10,.8),-S.WX*.92,-S.WY*.92,S.WW*.92,S.WH*.92);c.restore()}c.fillText(D.ITEMS[k].n,6,j*215+14)});document.title='ok'</script>

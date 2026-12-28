@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset=utf8><body style="margin:0;background:#3a4650;color:#fff"><canvas id=a></canvas><script type=module>
+import * as S from '../public/js/sprites.js';import * as D from '../public/js/data.js';import{View}from '../public/js/view.js';
+const q=new URLSearchParams(location.search),a=document.getElementById('a'),c=a.getContext('2d'),p=q.get('p')||'land',i0=+q.get('i')||14;a.width=1500;a.height=1100;
+if(p=='land')for(let i=0;i<9;i++){c.save();c.translate(10+i%3*495,10+Math.floor(i/3)*290);c.beginPath();c.rect(0,0,480,275);c.clip();S.landscape(c,480,275,i0+i,1.3,Object.keys(D.BOSSES).find(b=>D.LORDS[5+i]===b)||null);c.restore()}
+if(p=='prop')for(let i=0;i<8;i++)for(let v=0;v<3;v++){c.save();c.translate(90+i*185,150+v*230);c.fillStyle=D.BIOMES[14+i].f1;c.fillRect(-88,-135,176,180);c.scale(1.9,1.9);S.prop(c,D.BIOMES[14+i].prop,20,v,D.BIOMES[14+i]);c.restore()}
+if(p=='floor')for(let i=0;i<4;i++){const V=Object.create(View.prototype);V.fM=0;const r={biome:i0+i,ob:[{x:150,y:200,r:20,v:0},{x:500,y:300,r:20,v:1},{x:240,y:600,r:20,v:2}]};V.buildFloor(r);c.drawImage(V.floor,i*375,0,370,370*V.floor.height/V.floor.width);const k=370/(V.floor.width/1.5);for(const o of V.props)c.drawImage(o.cv,i*375+(o.x+90-60)*k,(o.y+90-96)*k,120*k,120*k)}
+document.title='ok'</script>

@@ -1,0 +1,6 @@
+<!doctype html><body style="margin:0;background:#222"><canvas id=q width=1500></canvas><script type=module>
+import * as S from '../public/js/sprites.js';import {FILM} from '../public/js/ruinfilm.js';import {downArt} from '../public/js/ruintale.js';FILM.desce={T:6.6,paint:(c,w,h,t,o)=>downArt(c,w,h,t,o.me),cues:[]};
+const Q=new URLSearchParams(location.search),a=document.getElementById('q'),c=a.getContext('2d'),w=+(Q.get('w')||375),h=+(Q.get('h')||700),F=FILM[Q.get('f')],T=Q.get('at').split(',');
+const mk=(o,x={})=>({look:{...S.DEFAULT_LOOK,...o},wk:'trono',ak:'cinzaa',wcls:'espada',wstar:1,w2:null,name:'Neo',...x});
+const o={was:mk(Q.get('f')=='re3'?{fit:9,cape:12,hood:0}:{fit:8,cape:11}),me:mk(Q.get('f')=='re3'||Q.get('f')=='final'?{fit:0,cape:13,au:7}:{fit:9,cape:12,hood:7}),rag:mk({fit:10,cape:1,hood:0}),past:mk({fit:0,cape:1,hood:1}),crown:Q.get('crown')||'lamina',team:['capita','rainhar','mercador','arqverd','guardiao','sineiro']};
+const per=Math.floor(1500/w);a.height=Math.ceil(T.length/per)*h;document.fonts.load('700 30px "Grenze Gotisch"').then(()=>{T.forEach((t,i)=>{c.save();c.translate(i%per*w,Math.floor(i/per)*h);c.beginPath();c.rect(0,0,w,h);c.clip();const n=performance.now();try{F.paint(c,w,h,+t,o)}catch(e){console.log(t,e.stack)}c.restore();const d=performance.now()-n;if(d>60)console.log(t,Math.round(d)+'ms')});document.title='ok'})</script>

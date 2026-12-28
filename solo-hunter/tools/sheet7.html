@@ -1,0 +1,10 @@
+<!doctype html><body style="margin:0;background:#222"><canvas id=q width=1500></canvas><script type=module>
+import * as S from '../public/js/sprites.js';import * as D from '../public/js/data.js';import * as U from '../public/js/ruintale.js';import * as T from '../public/js/throne.js';
+const Q=new URLSearchParams(location.search),a=document.getElementById('q'),c=a.getContext('2d'),K=(Q.get('p')||'ruin:0').split(','),w=+(Q.get('w')||375),h=+(Q.get('h')||760),t=+(Q.get('t')||2);
+const look={...S.DEFAULT_LOOK,fit:+(Q.get('fit')||10),cape:+(Q.get('cape')||1),hood:0},card={look,wk:'trono',ak:'cinzaa',wcls:'espada',wstar:1,w2:null,crown:Q.get('crown')||'sombras',name:'Neo'};
+const team=['colossor','coveira','rainhar2','sineiro','ruina','capitar'].map(b=>({b,star:1}));const per=Math.floor(1500/w);a.height=Math.ceil(K.length/per)*h;
+const st=n=>({rank:n,flags:{ruina:n>18?1:0,trono:1,origem:n>21?1:0},portals:{}});
+const go=()=>{K.forEach((k,i)=>{const [p,x,y]=k.split(':');c.save();c.translate(i%per*w,Math.floor(i/per)*h);c.beginPath();c.rect(0,0,w,h);c.clip();try{
+if(p=='ruin')U.ruinCamp(c,w,h,t,card,team.slice(0,2+ +x/2),+x,y==1);if(p=='dawn')U.dawnCamp(c,w,h,t,card,team,+x);if(p=='party'){T.throneCamp(c,w,h,t,card,team,5);U.garlands(c,w,h,t);U.confetti(c,w,h,t)}
+if(p=='map1')U.mapArt(c,w,h,t,st(+x),1);if(p=='map2')U.mapArt(c,w,h,t,st(+x),2);if(p=='crown')U.crownArt(c,w,h,+x,t);if(p=='pick')U.crownPick(c,w,h,x,t);if(p=='gift')U.gift3(c,w,h,t,card,x);if(p=='fuse')U.fuseArt(c,w,h,+x,t);
+}catch(e){console.log(k,e.stack)}c.restore()});document.title='ok'};document.fonts.ready.then(go)</script>
