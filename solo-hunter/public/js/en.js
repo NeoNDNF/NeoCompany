@@ -2572,7 +2572,7 @@ Tem outra igual a ela na mochila|There is another one like it in your bag
 Com {}, vai a {} de dano|With {}, goes to {} damage
 Nada na mochila deixa ela mais forte|Nothing in your bag makes it stronger
 Dar de comer|Feed
-Alimentar|Feeding
+Alimentar|Feed
 Igual a ela: +4% de dano e poder mais forte|Same as it: +4% damage and a stronger power
 Em uso agora|In use now
 Dar|Give
@@ -3230,4 +3230,848 @@ O poder agora conta recarga, cura, esquiva, vida e defesa a mais, que antes fica
 Recarga 30% mais rápida e +175% de dano|30% faster cooldowns and +175% damage
 +80% de dano crítico, +12% de chance crítica e +200% de dano|+80% critical damage, +12% critical chance and +200% damage
 +280% de dano, recarga 15% mais rápida, +60% de vida e +1 carga de esquiva|+280% damage, 15% faster cooldowns, +60% health and +1 dodge charge
+Asas de Espadas|Wings of Swords
+Manto de Olhos|Mantle of Eyes
+Asas do Sem Fim|Wings of the Endless
+Rei Reencarnado|Reborn King
+Pele da Fera|Beast's Hide
+Osso vivo|Living Bone
+Linha vermelha|Red Thread
+Vidro do Sem Fim|Glass of the Endless
+Espadas em órbita|Orbiting Swords
+Olhos no chão|Eyes in the Ground
+Coroa partida|Broken Crown
+De uma mão|One-handed
+De duas mãos|Two-handed
++12% de velocidade de ataque e +1 esquiva|+12% attack speed and +1 dodge
+O tempo passa|Time passes
+A traição|The betrayal
+A cadeira|The chair
+Dano em chefes|Boss damage
+Dano em comuns|Damage to common enemies
+Dano dos poderes|Power damage
+Recarga das habilidades|Skill cooldown
+Recarga dos poderes|Power cooldown
+Carga da fúria|Fury charge
+Sorte|Luck
+Moedas|Coins
+Fogo|Fire
+braço em chamas|burning arm
+ombro de gelo|ice shoulder
+olhos de raio|lightning eyes
+Vento|Wind
+asas rasgadas|torn wings
+Terra|Earth
+punho de pedra|stone fist
+Mar|Sea
+capa de água|water cape
+Sangue|Blood
+veias acesas|glowing veins
+fumaça de almas|soul smoke
+Luz|Light
+auréola partida|broken halo
+Errante|Wanderer
+Ninguém sabe o seu nome|No one knows your name
+Desperto|Awakened
+O corpo lembra o que a cabeça esqueceu|The body remembers what the mind forgot
+Algoz|Tormentor
+Os reinos já trancam a porta|The kingdoms already lock their doors
+Flagelo|Scourge
+Rezam para que você passe longe|They pray you pass them by
+Soberano|Sovereign
+Sem trono, sem exército, sem igual|No throne, no army, no equal
+Divino|Divine
+Os falsos deuses têm medo do escuro|The false gods fear the dark
+Eterno|Eternal
+Não existe um fim para você|There is no end for you
+Dano recebido|Damage taken
+Esquivas|Dodges
+Passeio|Stroll
+Justo|Fair
+Difícil|Hard
+Brutal|Brutal
+Impiedoso|Merciless
+Cidade que Espia|The Watching City
+Era os seus olhos. Contava para você o que havia depois da curva.|She was your eyes. She told you what waited around the bend.
+Agora vigia uma cidade inteira e ninguém fecha a cortina.|Now she watches a whole city, and no one closes the curtains.
+Muralha Sem Porta|The Doorless Wall
+Era o seu escudo. Nunca deixou uma flecha passar.|He was your shield. He never let an arrow through.
+Ergueu um muro em volta de tudo. Ninguém entra. Ninguém sai.|He raised a wall around everything. No one gets in. No one gets out.
+Vale das Mortalhas|Vale of Shrouds
+Era quem costurava as suas feridas.|He was the one who stitched your wounds.
+Ainda costura. Os mortos daqui não têm permissão para descansar.|He still sews. The dead here are not allowed to rest.
+Catedral Calada|The Silent Cathedral
+Era a sua voz. Falava com os exércitos quando você cansava.|He was your voice. He spoke to the armies when you grew tired.
+Proibiu o seu nome. Depois proibiu todos os outros.|He banned your name. Then he banned all the others.
+Mata de Ossos|Bonewood
+Era quem caçava para você nas noites de fome.|She was the one who hunted for you on hungry nights.
+A fome dela não passou. A floresta é o que sobrou da mesa.|Her hunger never went away. The forest is what was left on the table.
+Trono Herdado|The Inherited Throne
+Era a primeira. A que se levantou quando você ainda tinha medo do escuro.|It was the first. The one that rose when you were still afraid of the dark.
+Senta na sua cadeira. A espada ainda está suja.|It sits in your chair. The sword is still dirty.
+Tempestade de Fogo|Firestorm
+Vulcão|Volcano
+Mar Elétrico|Electric Sea
+Banquete|Banquet
+Nevasca|Blizzard
+Pântano|Swamp
+Sol Menor|Lesser Sun
+Colheita|Harvest
+Maré Branca|White Tide
+Juízo|Judgment
+Inverno dos Mortos|Winter of the Dead
+Febre|Fever
+Coro|Choir
+Martírio|Martyrdom
+Tromba|Waterspout
+Peito|Chest
+Mãos|Hands
+EXP e armas|EXP and weapons
+Atravesse, limpe as ondas e derrube quem guarda o outro lado.|Cross over, clear the waves and take down whoever guards the other side.
+Caçadas|Hunts
+Poderes para devorar|Powers to devour
+Escolha um procurado, siga o rastro e arranque o poder dele.|Pick a wanted target, follow the trail and tear out its power.
+Minas Reais|Royal Mines
+Encha o saco e saia antes de o teto cair. Quem morre deixa metade lá dentro.|Fill your sack and get out before the roof falls. Die and you leave half behind.
+Cinco salas, três portas em cada uma e o capitão no fim.|Five rooms, three doors in each, and the captain at the end.
+Colossos|Colossi
+Elmos, armaduras e manoplas|Helms, armor and gauntlets
+Escolha a parte do gigante. A peça sai de onde você quebrar.|Choose a part of the giant. The piece comes from wherever you break it.
+Essência e éter|Essence and ether
+Cada andar é pior que o de cima. Desça até não aguentar mais.|Every floor is worse than the last. Go down until you can't take any more.
+Armas vivas|Living weapons
+O mesmo reino, só que ele sonha com você. O chão abre os olhos.|The same kingdom, except it dreams of you. The ground opens its eyes.
+Túmulo do Rei|The King's Tomb
+O Túmulo do Rei|The King's Tomb
+O que era seu|What was yours
+As três sombras que não traíram ainda guardam a porta. Elas não sabem quem você é.|The three shadows that never betrayed you still guard the door. They don't know who you are.
+Raro|Rare
+Épico|Epic
+Lendário|Legendary
+Mítico|Mythic
+Mil Olhos|Thousand Eyes
+Nada Passa|Nothing Passes
+Ponto a Ponto|Stitch by Stitch
+Voto de Silêncio|Vow of Silence
+Fome Velha|Old Hunger
+Usurpador|Usurper
+Vença {} Portais|Beat {} Portals
+Vença {} Caçadas|Beat {} Hunts
+Volte vivo de {} Minas|Come back alive from {} Mines
+Tome {} Castelos|Take {} Castles
+Quebre {} Colossos|Break {} Colossi
+Desça {} andares do Abismo|Go down {} Abyss floors
+Vença o Túmulo {} vezes|Beat the Tomb {} times
+Derrube {} elites|Take down {} elites
+Derrube {} inimigos|Take down {} enemies
+Quebre {} veios de ouro|Break {} gold veins
+Devore {} poderes|Devour {} powers
+Derreta {} peças|Melt {} pieces
+Aprimore {} vezes|Upgrade {} times
+Vença {} lutas brutais|Win {} brutal fights
+Vença {n} Portais|Beat {n} Portals
+Vença {n} Caçadas|Beat {n} Hunts
+Volte vivo de {n} Minas|Come back alive from {n} Mines
+Tome {n} Castelos|Take {n} Castles
+Quebre {n} Colossos|Break {n} Colossi
+Desça {n} andares do Abismo|Go down {n} Abyss floors
+Vença o Túmulo {n} vezes|Beat the Tomb {n} times
+Derrube {n} elites|Take down {n} elites
+Derrube {n} inimigos|Take down {n} enemies
+Quebre {n} veios de ouro|Break {n} gold veins
+Devore {n} poderes|Devour {n} powers
+Derreta {n} peças|Melt {n} pieces
+Aprimore {n} vezes|Upgrade {n} times
+Vença {n} lutas brutais|Win {n} brutal fights
+Olho Mágico|Peephole
+Vê o ponto fraco antes de você|It sees the weak spot before you do
+Molho de Chaves|Ring of Keys
+Uma delas sempre serve|One of them always fits
+Gazua|Lockpick
+Abre porta, janela e gente|Opens doors, windows and people
+Merlão|Merlon
+Um pedaço do muro com cabo|A piece of the wall with a handle
+Seteira|Arrow Slit
+Só cabe uma lança por essa fresta|Only a spear fits through this gap
+Jura Quebrada|Broken Oath
+O juramento ainda está gravado. A lâmina, partida|The oath is still engraved. The blade is broken
+Tesourão|Great Shears
+Metade de uma tesoura. A outra metade está com o Alfaiate|Half a pair of scissors. The Tailor has the other half
+Agulhão|Great Needle
+O fio vermelho nunca acaba|The red thread never runs out
+Ponto Cego|Blind Stitch
+Corta onde ninguém costura|Cuts where no one sews
+Turíbulo|Censer
+A fumaça fala por ele|The smoke speaks for it
+Círio|Altar Candle
+Queima há cem anos sem encurtar|It has burned for a hundred years without getting shorter
+Mudez|Muteness
+Não faz barulho nem quando acerta|Makes no sound, even when it hits
+Queixada|Jawbone
+Veste a boca de quem você matou|Wear the mouth of what you killed
+Nasceu da cabeça de alguma coisa grande|It grew from the head of something big
+Garras da Fera|Beast Claws
+Ainda se mexem à noite|They still move at night
+Regicida|Regicide
+A espada que ficou no seu peito|The sword that stayed in your chest
+Cetro Herdado|Inherited Scepter
+Pesa mais do que parecia na sua mão|Heavier than it looked in your hand
+A lâmina é o que falta na cadeira|The blade is what's missing from the chair
+Galho Torto|Crooked Branch
+Foi o que havia no chão quando você acordou|It was what lay on the ground when you woke up
+Elmo de Mil Olhos|Helm of a Thousand Eyes
+Casaco de Vigia|Watchman's Coat
+Luvas de Vidraceiro|Glazier's Gloves
+Elmo da Muralha|Helm of the Wall
+Couraça Sem Porta|Doorless Cuirass
+Manoplas de Rebite|Riveted Gauntlets
+Capuz de Mortalha|Shroud Hood
+Mortalha de Gala|Gala Shroud
+Luvas Costuradas|Stitched Gloves
+Mitra Calada|Silent Mitre
+Batina de Bronze|Bronze Cassock
+Mãos de Cera|Wax Hands
+Crânio de Cervo|Stag Skull
+Couraça de Costelas|Ribcage Cuirass
+Garras de Osso|Bone Claws
+Coroa de Sombra|Crown of Shadow
+Manto do Herdeiro|Heir's Mantle
+Punhos do Herdeiro|Heir's Fists
+Trapos de Beira de Estrada|Roadside Rags
+Olho de Vidro|Glass Eye
+Pisca quando você não está olhando|It blinks when you aren't looking
+Persiana Fechada|Closed Shutter
+Atrás dela ninguém vê você|Behind it, no one sees you
+Chave de Todas as Casas|Key to Every House
+O prêmio nunca está trancado|The prize is never locked away
+Luneta Trincada|Cracked Spyglass
+Só foca em coisa grande|It only focuses on big things
+Rebite do Primeiro Escudo|Rivet of the First Shield
+Segurou a primeira flecha|It stopped the first arrow
+Dobradiça Sem Porta|Doorless Hinge
+Range quando você esquiva|It creaks when you dodge
+Estilhaço de Muralha|Wall Shard
+Quem encosta se corta|Whoever touches it gets cut
+Juramento Rasgado|Torn Oath
+A assinatura dele ainda está legível|His signature is still legible
+Agulha de Costurar Gente|People-Sewing Needle
+Fecha você enquanto abre os outros|It closes you up while it opens the others
+Novelo Vermelho|Red Yarn
+Puxa a sua mão de volta para mais um golpe|It pulls your hand back for one more strike
+Dedal de Ferro|Iron Thimble
+O dedo aprende rápido|The finger learns fast
+Véu da Noiva Morta|Dead Bride's Veil
+Ela esperou. Você também pode esperar um pouco mais|She waited. You can wait a little longer too
+Badalo Arrancado|Torn-Out Clapper
+O som sai pela sua espada|The sound comes out through your sword
+Toco de Vela|Candle Stub
+Falta um dedo para acabar. Falta há um século|There's an inch left. There has been for a century
+Missal em Branco|Blank Missal
+As orações foram proibidas. A força, não|The prayers were banned. The strength was not
+Mordaça de Seda|Silk Gag
+Tudo o que você não disse sai de uma vez|Everything you never said comes out at once
+Dente de Leite|Milk Tooth
+Já era afiado|It was already sharp
+Berrante|War Horn
+Chama todos. Todos vêm|It calls everyone. Everyone comes
+Couro que Respira|Breathing Leather
+Sobe e desce devagar|It rises and falls slowly
+Pegada Fresca|Fresh Footprint
+É do seu tamanho|It's your size
+Caco da Espada|Sword Shard
+Ficou dentro de você|It stayed inside you
+Anel que Era Seu|The Ring That Was Yours
+Ainda serve|It still fits
+Retrato Virado|Turned Portrait
+Ninguém teve coragem de jogar fora|No one dared to throw it away
+Cinza da Primeira Noite|Ash of the First Night
+Foi aqui que ele se levantou|This is where he rose
+Pepita Gorda|Fat Nugget
+O dono morreu abraçado nela|Its owner died hugging it
+Gota do Fundo|Drop from the Deep
+Caiu para cima|It fell upward
+Calo de Gigante|Giant's Callus
+Do tamanho da sua mão|The size of your hand
+Moeda dos Olhos|Coin for the Eyes
+Colocaram sobre os seus olhos. Você não pagou a travessia|They laid it on your eyes. You never paid for the crossing
+Vesga|The Squinter
+Os olhos do rei|The king's eyes
+Eu vi você chegando faz três dias. Só não vi quem você era.|I saw you coming three days ago. I just didn't see who you were.
+Esse jeito de esquivar... Eu já olhei para isso antes.|That way of dodging... I've looked at it before.
+Bastião|Bastion
+O escudo do rei|The king's shield
+Volte. Nada passa por aqui. Eu prometi isso a alguém.|Turn back. Nothing gets through here. I promised that to someone.
+Só uma pessoa quebrava a minha guarda assim.|Only one person ever broke my guard like that.
+Linho|Linen
+A mão que costurava|The hand that sewed
+Fique parado. Eu costuro melhor quando não grita.|Hold still. I sew better when there's no screaming.
+Essa cicatriz... fui eu que fechei?|That scar... was I the one who closed it?
+Mudo|The Mute
+A voz do rei|The king's voice
+Fera|The Beast
+A caçadora do rei|The king's huntress
+Carne nova. Cheira a coisa antiga.|Fresh meat. It smells like something old.
+Eu conheço esse cheiro. Eu dormia do lado dele.|I know that smell. I used to sleep beside it.
+Caim|Cain
+A primeira sombra|The first shadow
+Eu esperei você ficar velho. Você sabe o que é esperar?|I waited for you to grow old. Do you know what waiting is?
+De novo. Quantas vezes eu preciso matar você?|Again. How many times do I have to kill you?
+Por que você não me deixou morrer com você?|Why didn't you let me die with you?
+O Zelador|The Caretaker
+Ele tem a chave de todas as casas|He has the key to every house
+Porta Sete|Door Seven
+A única porta da muralha. Ela não abre|The only door in the wall. It doesn't open
+O Alfaiate dos Mortos|The Tailor of the Dead
+Tira as medidas antes|He takes your measurements first
+O Sacristão|The Sexton
+Apaga uma vela por visitante|He puts out one candle per visitor
+Mãe da Matilha|Mother of the Pack
+Conta os filhotes toda noite|She counts her pups every night
+O Mordomo|The Butler
+Serviu ao rei velho. Serve ao novo|He served the old king. He serves the new one
+O Capataz|The Foreman
+Ninguém sai antes do sino|No one leaves before the bell
+Titã de Musgo|Moss Titan
+Dormiu debaixo de uma cidade|It slept beneath a city
+Titã da Tormenta|Storm Titan
+Quando ele respira, chove|When it breathes, it rains
+Titã de Forja|Forge Titan
+Alguém o construiu e fugiu|Someone built it and ran
+Acendedor|Lamplighter
+Gatuno de Telhado|Rooftop Thief
+Lanceiro do Muro|Wall Spearman
+Escudo Andante|Walking Shield
+Aríete Vivo|Living Ram
+Carretel|Spool
+Agulheira|Needler
+Mortalha|Shroud
+Coroinha|Altar Boy
+Vela Viva|Living Candle
+Sino sem Língua|Tongueless Bell
+Lobo de Osso|Bone Wolf
+Galhudo|Antlered One
+Costelão|Great Ribs
+Guarda do Herdeiro|Heir's Guard
+Pequeno Herdeiro|Little Heir
+Bajulador|Flatterer
+Mineiro Esquecido|Forgotten Miner
+Carrinho Desgovernado|Runaway Cart
+Veio de Ouro|Gold Vein
+Veio Real|Royal Vein
+Planície dos Colossos|Plain of the Colossi
+Mil Olhos Abertos|A Thousand Open Eyes
+Ponto Final|Final Stitch
+Silêncio|Silence
+Espada no Peito|Sword in the Chest
+Chaveiro Inteiro|The Whole Keyring
+Porta que Cai|Falling Door
+Tesourada|Scissor Snap
+Vela Apagada|Snuffed Candle
+Correria|Stampede
+Baixela de Prata|Silver Service
+Desmoronar|Cave-In
+Floresta Inteira|The Whole Forest
+Tempestade Presa|Caged Storm
+Fornalha Aberta|Open Furnace
+Devore {} poderes diferentes|Devour {} different powers
+Tenha um item {}|Own a {} item
+Derrube {}|Take down {}
+{}: vença a ameaça {}|{}: beat threat {}
+O teto aguenta|The roof is holding
+O teto está caindo!|The roof is coming down!
+s · saco ×{}|s · sack ×{}
+Corra para a saída|Run for the exit
+A última luta do rei|The king's last fight
+Castelo de {}|Castle of {}
+Pesadelo de {}|Nightmare of {}
+O traidor|The traitor
+Uns jovens vieram buscar a coroa|Some youngsters came for the crown
+Ameaça {}|Threat {}
+ameaça {}|threat {}
+Você saiu vivo|You got out alive
+Castelo tomado|Castle taken
+O gigante caiu|The giant has fallen
+De joelhos|On its knees
+Você acordou|You woke up
+A tampa se abriu|The lid opened
+Ele sabe que você voltou|He knows you're back
+Falta para {}|Needed for {}
+Você ainda está sem {}|You still have no {}
+Tem lugar para mais uma relíquia|There's room for one more relic
+Tem lugar para mais um poder|There's room for one more power
+Fique mais forte|Get stronger
+Falta nível para {}|More levels needed for {}
+Está pronto|Ready
+Próximo rank|Next rank
+Ameaça {} · {}|Threat {} · {}
+Ranks|Ranks
+{}Notas|{}Notes
+de éter|ether
+de essência|essence
+Ir|Go
+Encomenda|Order
+Paga {}|Pays {}
+. Não tem prazo: ela espera por você.|. No deadline: it waits for you.
+Você está aqui|You are here
+{}+1 poder|{}+1 power
+Subir para {}|Rise to {}
++{}% de ataque pelo rank|+{}% attack from rank
+Os ranks antigos morreram com o rei. Estes foram inventados por quem tem medo de você. Depois do Divino vem o Eterno, e o Eterno não termina.|The old ranks died with the king. These were invented by those who fear you. After Divine comes Eternal, and Eternal never ends.
+{}Mais um poder aceso|{}One more active power
+{}+6% de ataque|{}+6% attack
+{} espera você|{} is waiting for you
+Reino de {}|Kingdom of {}
+{}Prêmio recebido|{}Reward received
+{} ainda está de pé|{} still stands
+Abre no nível {}|Opens at level {}
+Começar na ameaça|Start at threat
+Ameaça|Threat
++{}% de prêmio e sorte pelo risco.|+{}% rewards and luck for the risk.
+Seu recorde aqui: {}.|Your record here: {}.
+Menos|Less
+Mais|More
+O mundo espera|The world expects
+de poder. Você tem|power. You have
+Você tem {}|You have {}
+Poder novo|New power
+Procurado|Wanted
+· a sua é nível {}|· yours is level {}
+· você não tem|· you don't have it
+Ainda há|There are still
+peças suas enterradas aqui. Cada vitória devolve uma, já na força da ameaça que você venceu.|of your pieces buried here. Each win gives one back, already at the strength of the threat you beat.
+Você já levou tudo o que era seu. Agora ele devolve cópias mais fortes.|You already took everything that was yours. Now it gives back stronger copies.
+Relíquia rara daqui|Rare relic found here
+Você já venceu esta ameaça. Toque em AUTO na luta.|You already beat this threat. Tap AUTO in the fight.
+{} O automático libera aqui depois que você vencer esta ameaça uma vez.|{} Auto unlocks here after you beat this threat once.
+O automático libera aqui depois que você vencer esta ameaça uma vez.|Auto unlocks here after you beat this threat once.
+Máximo|Max
+Aparece quando você for {} no nível {}|Appears when you are {} at level {}
+{}A estrada para {}|{}The road to {}
+{}O que ficou na sua cadeira|{}What was left in your chair
+. O mundo espera|. The world expects
+{}O poder dele: {}|{}Its power: {}
+{}Duas peças Lendárias ou melhores|{}Two Legendary or better pieces
+{}Os ranks da família {}|{}The ranks of the {} family
+Só você contra ele. Ninguém mais luta esta.|Just you against him. No one else fights this one.
+Outra vez não|Not again
+Ele não vai se levantar de novo|He won't get up again
+{} · ameaça {}|{} · threat {}
+Mais fundo do que nunca|Deeper than ever
+Sua maior ameaça aqui|Your highest threat here
+éter|ether
+{} habilidades voltaram à sua memória:|{} skills came back to you:
+Voltou à sua memória:|It came back to you:
+Isto era seu|This was yours
+O túmulo devolveu|The tomb gave it back
+Cópia {}, a próxima estrela pede {}|Copy {}, the next star needs {}
+Devorado|Devoured
+peças viraram|pieces became
+peça virou|piece became
+Bolsa cheia: {} {} {} fragmentos.|Bag full: {} {} {} fragments.
+O contrato rendeu|The contract paid off
+Contrato por {}: faltam {} {}.|Contract for {}: {} {} left.
+{}Você está com o melhor que tem|{}You're using the best you have
+Você está com o melhor que tem|You're using the best you have
+peças trocadas|pieces swapped
+peça trocada|piece swapped
+Você já usa o melhor|You already use the best
+Só para quem não reencarnou|Only for those who haven't been reborn
+Ameaça alta demais para você|Threat too high for you
+Esse reino ainda está fechado para você|That kingdom is still closed to you
+Usar o melhor|Use the best
+Ataque|Attack
+Cada ponto: +0,7% de ataque|Each point: +0.7% attack
+Cada ponto: +0,7% de vida|Each point: +0.7% health
+Couro|Hide
+Cada ponto: +0,8% de defesa|Each point: +0.8% defense
+Crítico, velocidade e passo|Crit, speed and movement
+Fome|Hunger
+Cada ponto: +0,6% no dano dos poderes|Each point: +0.6% power damage
+Peças do mesmo reino formam conjunto: duas, quatro e seis dão bônus.|Pieces from the same kingdom form a set: two, four and six give bonuses.
+Mostrar o elmo|Show helm
+Mostrar as marcas dos poderes|Show power marks
+Peças, poderes e habilidades|Pieces, powers and skills
+Guarde o que você está usando agora|Save what you're using now
+Regravar|Overwrite
+Guardar|Save
+Ficha|Stats
+Aparência|Appearance
+Combinações guardadas|Saved loadouts
+Pontos para gastar|Points to spend
+Tudo gasto|All spent
+Dividir|Spread
+Cada nível traz 3 pontos. Não há limite em nenhum atributo.|Each level brings 3 points. No attribute has a limit.
+Ocupada|In use
+Arma viva não aceita outra arma junto|A living weapon won't share your hands
+A segunda arma abre no nível {}|The second weapon opens at level {}
+Abrir mais uma vaga|Open another slot
+Você passa a usar {} relíquias ao mesmo tempo, para sempre. Custa {} gems.|You can use {} relics at once, forever. Costs {} gems.
+Vaga aberta|Slot opened
+Combinação pronta|Loadout ready
+Guardar combinação|Save loadout
+Guarda as peças, os poderes acesos e as habilidades de agora.|Saves your current pieces, active powers and skills.
+Pontos divididos|Points spread
+Os pontos de atributo e de habilidade voltam inteiros para você gastar de novo. Custa 40 gems.|All attribute and skill points come back for you to spend again. Costs 40 gems.
+Segunda arma|Second weapon
+Você não tem outra.|You don't have another one.
+Você ainda não tem nenhuma.|You don't have any yet.
+Achar em {}|Find in {}
+Volta no nível {}|Returns at level {}
+Um ponto por nível do caçador. Aqui a habilidade não para no 10.|One point per hunter level. Here skills don't stop at 10.
+Todos os poderes acesos saem juntos e você bate mais forte por alguns segundos|All active powers fire at once and you hit harder for a few seconds
+grátis, troque quando quiser|free, switch anytime
+{}Em uso|{}In use
+de força|strength
+{}Volta à sua memória no nível {}|{}Comes back to you at level {}
+Poderes|Powers
+Melhores|Best
+{} · {}. A mistura também ataca sozinha.|{} · {}. The mix also attacks on its own.
+. A mistura também ataca sozinha.|. The mix also attacks on its own.
+Estes elementos não se misturam.|These elements don't mix.
+Dois elementos acesos podem se misturar.|Two active elements can mix.
+Ver misturas|See mixes
+Ver todas as misturas|See all mixes
+Mais um poder aceso no rank|One more active power at rank
+Ir caçar|Go hunt
+As Caçadas abrem no nível {}.|Hunts open at level {}.
+Ninguém vai lutar por você de novo|No one will fight for you again
+O que os outros têm de forte, você arranca. Derrube um boss numa Caçada e o poder dele passa a ser seu.|Whatever makes others strong, you tear out. Take down a boss in a Hunt and its power becomes yours.
+Mostrar os {}|Show all {}
+Devorados|Devoured
+{} de {} · +{}% no dano de todos|{} of {} · +{}% damage for all
+Ainda de pé|Still standing
+Abre em ranks mais altos|Opens at higher ranks
+Toque num poder da lista para acender|Tap a power in the list to activate it
+Os melhores estão acesos|The best ones are active
+{} {} de poder|{} {} power
+Misturas|Mixes
+Acenda dois poderes de elementos diferentes. A mistura dá um bônus e ganha um golpe próprio.|Activate two powers of different elements. The mix gives a bonus and gains its own attack.
+Rito do traidor|Traitor's rite
+{} e Caçadas|{} and Hunts
+de você|from you
+Os três procurados mudam a cada boss que você derruba.|The three wanted targets change with every boss you take down.
+Onde está:|Where it is:
+Sem estrela|No star
+, área e golpes maiores|, larger area and hits
+Aceso, também dá|While active, also gives
+Acender|Activate
+Arrancado de {}|Torn from {}
+{} de {} cópias|{} of {} copies
+Devore {} de novo para subir a estrela. Cada uma vale +18% de força{}.|Devour {} again to raise the star. Each one is worth +18% strength{}.
+{} no lugar de {}|{} replaces {}
+Tudo|All
+Elmos|Helms
+peças viram|pieces become
+peça vira|piece becomes
+Nada para derreter agora|Nothing to melt right now
+Até {}|Up to {}
+até {}|up to {}
+Derreter|Melt
+Derreter o que não serve|Melt what you don't need
+{} de {} espaços. Com a bolsa cheia, a pior peça vira fragmento sozinha.|{} of {} slots. When the bag is full, the worst piece turns into fragments on its own.
+Armas dos reinos|Weapons of the kingdoms
+faltam {} lutas|{} fights left
+Contrato em vigor|Active contract
+Contrato|Contract
+Toque numa peça e pague {} gems: ela cai {} vezes mais nas próximas {} lutas do lugar dela.|Tap a piece and pay {} gems: it drops {} times more often in the next {} fights where it's found.
+Você já achou|You've found
+de {}. Toque em qualquer uma para ver onde ela cai.|of {}. Tap any of them to see where it drops.
+{}Feito|{}Done
+{}ª vaga de relíquia|Relic slot {}
+Cinco relíquias|Five relics
+Fica aberta para sempre|Stays open forever
+Todas as vagas estão abertas|All slots are open
+Vêm de níveis, ranks, encomendas, missões e conquistas|They come from levels, ranks, orders, missions and achievements
+Para ficar mais forte|To get stronger
+Contrato por uma peça|Contract for a piece
+Ela cai {} vezes mais por {} lutas · {} gems|It drops {} times more often for {} fights · {} gems
+Ela cai {} vezes mais por {} lutas|It drops {} times more often for {} fights
+Trocar um atributo ruim|Swap a bad attribute
+Abra a peça e toque no atributo · a partir de 12 gems|Open the piece and tap the attribute · from 12 gems
+Abra a peça e toque no atributo|Open the piece and tap the attribute
+a partir de 12 gems|from 12 gems
+Atributos e habilidades voltam inteiros · 40 gems|Attributes and skills come back in full · 40 gems
+Atributos e habilidades voltam inteiros|Attributes and skills come back in full
+Para ser visto|To be seen
+Capas, trajes, temas de arma, presenças e entradas|Capes, outfits, weapon themes, auras and entrances
+Cartão de caçador|Hunter card
+Molduras, faixas e títulos|Frames, banners and titles
+Bolsa|Bag
+Coleção|Collection
++{} fragmentos|+{} fragments
+{}. Usada sozinha: os atributos dela valem 60% mais, no lugar da segunda arma.|{}. Used alone: its attributes count 60% more, in place of the second weapon.
+. Usada sozinha: os atributos dela valem 60% mais, no lugar da segunda arma.|. Used alone: its attributes count 60% more, in place of the second weapon.
+{}{}{}% de poder se usar agora|{}{}{}% power if used now
+toque para trocar com gems|tap to swap with gems
+· visual novo no +{}|· new look at +{}
+Subir para o nível {}|Raise to level {}
+Traz a peça para a sua maior ameaça. +{}%|Brings the piece up to your highest threat. +{}%
+Só em ameaças mais altas|Only at higher threats
+e mais um atributo|and one more attribute
+Virar {}|Become {}
+Onde achar outra|Where to find another
+Atributos{}|Attributes{}
++5% na força base{}|+5% base strength{}
+{} agora é {}|{} is now {}
+Trocar atributo|Swap attribute
+Este atributo sai e outro entra no lugar, sorteado na hora.|This attribute leaves and a random one takes its place.
+Pelas gems, o novo nunca vem fraco. Pode sair o mesmo tipo com outro valor. O preço sobe um pouco a cada troca nesta peça, até 60.|Because you pay gems, the new one is never weak. It may be the same type with another value. The price goes up a little with each swap on this piece, up to 60.
+Perfeito!|Perfect!
+Saiu|You got
+Ficar com este|Keep this one
+Favorita: não pode ser derretida|Favorite: can't be melted
+Derreter esta peça?|Melt this piece?
+{} é {}. Ela vira {} fragmentos e não volta.|{} is {}. It turns into {} fragments and won't come back.
+A melhor que você já teve foi|The best you've had was
+Você ainda não achou nenhuma.|You haven't found one yet.
+{} Contrato em vigor: faltam {} lutas.|{} Active contract: {} fights left.
+Contrato em vigor: faltam {} lutas.|Active contract: {} fights left.
+Contrato {}|Contract {}
+Onde cai|Where it drops
+Não cai em lugar nenhum. É só sua.|It doesn't drop anywhere. It's yours alone.
+Contrato por {}|Contract for {}
+Trocar o contrato?|Replace the contract?
+O contrato por {} ainda vale {} lutas e será perdido.|The contract for {} still has {} fights and will be lost.
+Foram anos bons.|Those were good years.
+Depois foram muitos.|Then there were many.
+A mão começou a tremer.|Your hand began to shake.
+A das sombras, não.|The shadows' hands did not.
+Toda força que saía de você ia para algum lugar.|All the strength that left you went somewhere.
+E elas pararam de se ajoelhar tão rápido.|And they stopped kneeling so quickly.
+Você venceu. Como sempre.|You won. As always.
+Levou o dobro do tempo.|It took twice as long.
+A primeira sombra que você levantou chegou perto para ajudar.|The first shadow you ever raised came close to help.
+“Você demorou demais para morrer.”|“You took too long to die.”
+Dividiram a sua força como quem divide comida.|They split your strength like people splitting food.
+Cem anos.|A hundred years.
+Trezentos.|Three hundred.
+O seu nome virou uma palavra que ninguém usa.|Your name became a word no one uses.
+E aí você abriu os olhos.|And then you opened your eyes.
+Sem coroa. Sem arma. Sem sombra.|No crown. No weapon. No shadow.
+Desta vez, sozinho.|This time, alone.
+Reencarnação|Reincarnation
+“Eu vi você voltar. Vi antes de todo mundo. Me deixa vigiar para você outra vez?”|“I saw you come back. I saw it before anyone. Will you let me watch for you again?”
+“Eu fiz o muro para ninguém mais te ferir. Manda abrir, meu rei. Eu abro.”|“I built the wall so no one would hurt you again. Order it open, my king. I'll open it.”
+“Guardei a sua camisa. Costurei o buraco da espada. Olha. Quase não aparece.”|“I kept your shirt. I sewed up the hole from the sword. Look. You can hardly see it.”
+Ele abre a boca pela primeira vez em séculos. Não sai nada.|He opens his mouth for the first time in centuries. Nothing comes out.
+“Fica com a minha fome. Só não me deixa sozinha com ela.”|“Take my hunger. Just don't leave me alone with it.”
+“Eu só não queria que você morresse de velho. Rei não morre de velho.”|“I just didn't want you to die of old age. Kings don't die of old age.”
+O que era dele agora é seu.|What was his is now yours.
+Você nem diminuiu o passo.|You didn't even slow down.
+A sua cadeira ainda estava quente.|Your chair was still warm.
+Você reinou nela uma vida inteira.|You reigned from it for a whole life.
+Atrás de você, um exército inteiro esperava uma ordem.|Behind you, an entire army waited for an order.
+Você só tinha uma.|You only had one.
+“Vão embora.”|“Leave.”
+Ninguém mais se ajoelha.|No one kneels anymore.
+Nem para você.|Not even to you.
+E o caminho continua.|And the road goes on.
+Desta vez, solo de verdade.|This time, truly solo.
+Devorar|Devour
+O poder dele entra três vezes mais forte|His power comes in three times stronger
+Passar reto|Walk past
+Ele larga a coroa no chão: 60 gems e {} de éter|He drops his crown on the ground: 60 gems and {} ether
+as suas {} sombras|your {} shadows
+as suas sombras|your shadows
+Todos os mundos estão em paz e não sobrou ninguém para enfrentar. Só o tempo.|Every world is at peace and there's no one left to face. Only time.
+Um jogo inteiro começa aqui|A whole game begins here
+Nível sem limite, 30 ranks novos e depois deles o Eterno, seis reinos, minas, colossos, caçadas e um Abismo sem fundo. Em meia hora você passa do poder que tem hoje.|No level cap, 30 new ranks and then Eternal, six kingdoms, mines, colossi, hunts and a bottomless Abyss. In half an hour you'll surpass the power you have today.
+{} O que muda para sempre|{} What changes forever
+O que muda para sempre|What changes forever
+Você perde {} e não vai ter outras. As armas, as armaduras e as moedas de hoje ficam num túmulo que você pode abrir mais tarde. O nível volta a 1.|You lose {} and won't get others. Today's weapons, armor and coins stay in a tomb you can open later. Your level goes back to 1.
+Ficam com você:|You keep:
+gems, visuais, títulos, conquistas e o cartão de caçador.|gems, looks, titles, achievements and your hunter card.
+Não tem pressa. O mundo de hoje continua aqui enquanto você não começar.|There's no rush. Today's world stays here until you begin.
+Deixar o tempo passar|Let time pass
+Tem certeza?|Are you sure?
+Depois desta noite as suas sombras não voltam. Este é o último momento em que dá para parar.|After tonight your shadows won't come back. This is the last moment you can stop.
+“É o que tinha na vala.”|“It's what was in the ditch.”
+O mundo não lembra de você, e as sombras que te mataram agora são reis. Os ranks de antes não valem mais nada.|The world doesn't remember you, and the shadows that killed you are now kings. The old ranks are worth nothing.
+O botão grande da fogueira sempre mostra o melhor lugar para ir agora. O resto está no Mapa.|The big button at the campfire always shows the best place to go now. The rest is on the Map.
+Já fui mais rápido.|I used to be faster.
+Podem ajudar, se quiserem.|You can help, if you like.
+Caim? Está me ouvindo?|Cain? Can you hear me?
+Só mais um pouco.|Just a little more.
+Antes eu fazia isso dormindo.|I used to do this in my sleep.
+Cansei.|I'm tired.
+Ainda não.|Not yet.
+FÚRIA|FURY
+Saco ×{}|Sack ×{}
+Só do mundo novo|New world only
+Hunter|Hunter
+{} de {} vitórias{}. Sem prova: você sobe na hora|{} of {} wins{}. No exam: you rank up right away
+{}Pesadelo|{}Nightmare
+{}. Não divide espaço com outra arma.|{}. It won't share your hands with another weapon.
+. Não divide espaço com outra arma.|. It won't share your hands with another weapon.
+{} não aceita outra arma junto|{} won't share your hands with another weapon
+Nos últimos ranks ela cresce sozinha com o seu rank: x{} agora.|In the last ranks it grows on its own with your rank: x{} now.
+Ela fica com a força da arma que comer, aprimoramento e fusão junto, e mais 15%. A arma comida some para sempre. Armas da Cidade Sem Portais em diante ela não come: ali ela cresce com o seu rank.|It takes on the strength of the weapon it eats, upgrades and fusion included, plus 15%. The eaten weapon is gone forever. It won't eat weapons from the City Without Portals onward: from there it grows with your rank.
+Fica a melhor {}. As outras {} viram {} de essência.{}|The best {} stays. The other {} become {} essence.{}
+Escolher no mapa|Choose on the map
+Um mundo inteiro novo|A whole new world
+Nível sem limite, ranks novos, seis reinos|No level cap, new ranks, six kingdoms
+{} na Forma de Imperador{}|{} in Emperor Form{}
+{}Você vive a quarta vida|{}You live the fourth life
+{}Exige nível {} {}|{}Requires level {} {}
+{} Luta automática no Pesadelo|{} Auto-battle in the Nightmare
+Levantem-se!|Rise!
+Nenhuma se moveu|None of them moved
+As suas sombras só olham|Your shadows just watch
+Tem alguém esperando aqui|Someone is waiting here
+Encha o saco|Fill your sack
+Saia pelo elevador antes de o teto cair|Leave by the elevator before the roof falls
+moedas pagas{} · cobrança em|coins paid{} · collection in
+Solo|Solo
+Reencarne|Be reborn
+Errante {}|Wanderer {}
+Desperto {}|Awakened {}
+Algoz {}|Tormentor {}
+Flagelo {}|Scourge {}
+Soberano {}|Sovereign {}
+Divino {}|Divine {}
+Eterno {}|Eternal {}
+{} caiu|{} has fallen
+Paga|Pays
+Explode em volta de você e atordoa os comuns.|Explodes around you and stuns common enemies.
+Até Comum|Up to Common
+Até Raro|Up to Rare
+Até Épico|Up to Epic
+Até Lendário|Up to Legendary
+Até Mítico|Up to Mythic
+Até Divino|Up to Divine
+até Comum|up to Common
+até Raro|up to Rare
+até Épico|up to Epic
+até Lendário|up to Legendary
+até Mítico|up to Mythic
+até Divino|up to Divine
+{} peças viram {} fragmentos|{} pieces become {} fragments
+{} peça vira {} fragmentos|{} piece becomes {} fragments
+conjunto {}|{} set
+vida base|base health
+defesa base|base defense
+dano base|base damage
+a sua é nível {}|yours is level {}
+você não tem|you don't have it
+Ameaça {} · EXP e armas|Threat {} · EXP and weapons
+Refazer atributos e habilidades (|Reset attributes and skills (
+atributos e habilidades (|attributes and skills (
+Seu|Yours
+O último dia do rei|The king's last day
+Depois de vencer, no trono|After winning, on the throne
+O fim do caminho de volta|The end of the road back
+Primeiro passo|First step
+Chegue ao nível {} no mundo novo|Reach level {} in the new world
+Zé Ninguém|Nobody
+Eles aprenderam o seu nome|They learned your name
+Nome Proibido|Forbidden Name
+Quatro dígitos|Four digits
+Milenar|Millennial
+Ninguém contou até aqui|No one ever counted this far
+Sem Limite|Limitless
+De novo no topo|On top again
+Alcance o rank {}|Reach rank {}
+Algoz de Reis|Kings' Tormentor
+Sem trono e sem igual|No throne and no equal
+Soberano de Nada|Sovereign of Nothing
+Depois do Divino|Beyond Divine
+Não termina|It never ends
+O Que Não Termina|The One Without End
+Um a menos|One less
+Vença o primeiro traidor|Beat the first traitor
+O Que Voltou|The One Who Returned
+Todos de joelhos|All on their knees
+Vença os seis traidores|Beat the six traitors
+Você nem olhou|You didn't even look
+Passe reto por três traidores|Walk past three traitors
+Sem Rancor|No Grudges
+Boca cheia|Mouth full
+Boca Cheia|Mouth Full
+Fome sem nome|Nameless hunger
+Fome sem Nome|Nameless Hunger
+Não sobrou nenhum|None left
+Fim da Cadeia|End of the Food Chain
+Cinco estrelas no estômago|Five stars in the stomach
+Leve 5 poderes até cinco estrelas|Raise 5 powers to five stars
+Estômago de Estrelas|Stomach of Stars
+Lá embaixo|Down there
+Vença a ameaça {} no Abismo|Beat threat {} in the Abyss
+Pé no Fundo|Touching the Bottom
+Mais fundo que o fundo|Deeper than the bottom
+Sem Fundo|Bottomless
+Patrão do Capataz|The Foreman's boss
+Mão de Ouro|Golden Hand
+A mina é sua|The mine is yours
+Dono da Mina|Mine Owner
+Pedreira|Quarry
+Vença a ameaça {} nos Colossos|Beat threat {} against the Colossi
+Quebra-Titãs|Titan Breaker
+Lista de procurados|Wanted list
+Vença a ameaça {} nas Caçadas|Beat threat {} in the Hunts
+O Procurado|The Wanted
+Dorme com ele|Sleep with it
+Vença a ameaça {} no Pesadelo|Beat threat {} in the Nightmare
+Sonho Ruim|Bad Dream
+Metade do museu|Half the museum
+Ache {} peças diferentes do mundo novo|Find {} different new world pieces
+Antiquário|Antiquarian
+Museu inteiro|The whole museum
+Ache todas as {} peças do mundo novo|Find all {} new world pieces
+O Acervo|The Archive
+Mão divina|Divine hand
+Mão Divina|Divine Hand
+Ache uma peça Divina|Find a Divine piece
+Armário dos deuses|Wardrobe of the gods
+Armário dos Deuses|Wardrobe of the Gods
+Tenha {} peças diferentes em Divino|Own {} different pieces at Divine
+Pau para toda obra|Jack of all trades
+Pau para Toda Obra|Jack of All Trades
+Entregue {} encomendas|Deliver {} orders
+Quinhentas entregas|Five hundred deliveries
+Incontornável|Unavoidable
+Rotina|Routine
+Vença {} lutas no mundo novo|Win {} fights in the new world
+Veterano|Veteran
+Ainda aqui|Still here
+Ainda Aqui|Still Here
+Vença {} salas de castelo ou andares do Abismo|Clear {} castle rooms or Abyss floors
+Vença {} lutas em qualquer lugar|Win {} fights anywhere
+Você venceu tudo. Só faltava o tempo.|You beat everything. Only time was left.
+Cada lugar dá uma coisa|Each place gives one thing
+Quer relíquia? Castelo. Quer cash? Mina. Quer armadura? Quebre um colosso. Você escolhe o que farmar.|Want a relic? Castle. Want cash? Mine. Want armor? Break a colossus. You choose what to farm.
+Seis reinos novos|Six new realms
+O mundo que você conhecia acabou faz tempo. Outros mandam nele agora.|The world you knew ended long ago. Others rule it now.
+Nível sem limite|No level cap
+30 ranks novos em seis famílias. Depois deles vem o Eterno, e o Eterno não acaba.|30 new ranks in six families. After them comes Eternal, and Eternal never ends.
+Devore o boss|Devour the boss
+Vença, coma o poder dele e lute com ele. São cem poderes, e cada um evolui.|Win, eat its power and fight with it. There are a hundred powers, and each one evolves.
+78 peças novas|78 new pieces
+Do Comum ao Eterno, com atributos que você troca. Agora também tem elmo e manopla.|From Common to Eternal, with stats you can reroll. Helmets and gauntlets are here too.
+Desta vez, sozinho|This time, alone
+Você começa com um galho na mão. Em meia hora já está mais forte do que antes.|You start with a branch in your hand. In half an hour you are stronger than ever.
+Nível infinito|Endless levels
+30 ranks e o Eterno|30 ranks and Eternal
+Oito lugares|Eight places
+Cada um dá uma coisa|Each gives one thing
+Poderes de boss|Boss powers
+Cem para comer|A hundred to eat
+Gems úteis|Useful gems
+Contrato, reforja e visuais|Contract, reforge and looks
+Dano em boss|Boss damage
+Roubo de vida|Life steal
+Reencarnação: quem venceu o Número Um pode deixar o tempo passar e começar uma vida nova em um mundo diferente. É opcional, e quem ainda não chegou lá continua a história normalmente.|Reincarnation: whoever beat Number One can let time pass and start a new life in a different world. It is optional, and anyone not there yet continues the story as usual.
+Não existe mais nível máximo no mundo novo. São 30 ranks (Errante, Desperto, Algoz, Flagelo, Soberano e Divino) e depois deles o Eterno, que não tem fim.|There is no maximum level in the new world. There are 30 ranks (Wanderer, Awakened, Tormentor, Scourge, Sovereign and Divine), then Eternal, which has no end.
+Oito lugares para farmar: Portais (EXP e armas), Caçadas (poderes), Minas Reais (cash), Castelos (relíquias), Colossos (elmos, armaduras e manoplas), Abismo (essência e éter), Pesadelo (armas vivas) e Túmulo do Rei (o que era seu).|Eight places to farm: Portals (EXP and weapons), Hunts (powers), Royal Mines (cash), Castles (relics), Colossi (helmets, armor and gauntlets), Abyss (essence and ether), Nightmare (living weapons) and the King's Tomb (what was yours).
+Você escolhe a ameaça de cada luta. Quanto maior, melhor o que cai.|You choose the threat of every fight. The higher it is, the better the drops.
+Poderes devorados: cada boss vencido em Caçada vira um poder seu, que aparece no seu corpo e na luta.|Devoured powers: each boss beaten in a Hunt becomes your power, shown on your body and in the fight.
+78 peças novas, com sete raridades e atributos próprios. Dá para trocar um atributo, subir a raridade e trazer uma peça antiga para o seu nível.|78 new pieces with seven rarities and their own stats. You can reroll a stat, raise the rarity and bring an old piece up to your level.
+Contrato: gaste gems para escolher qual peça você quer que caia.|Contract: spend gems to choose which piece you want to drop.
+Visuais animados para comprar com gems: capas, trajes, temas de arma e auras. Outros vêm com o rank.|Animated looks to buy with gems: capes, outfits, weapon themes and auras. Others come with rank.
+Encomendas, conquistas e títulos do mundo novo, para farmar por muito tempo.|New world orders, achievements and titles, to farm for a long time.
+Cenas animadas, músicas e sons novos.|New animated scenes, music and sounds.
+O mundo novo também funciona em grupo, com até quatro caçadores.|The new world also works in a group, with up to four hunters.
+As armas vivas do Pesadelo agora lutam sozinhas: cada uma é de uma mão (mais rápida, com uma esquiva a mais) ou de duas mãos (bate mais forte). Não dá para usar outra arma junto.|Nightmare living weapons now fight alone: each one is one-handed (faster, with one extra dodge) or two-handed (hits harder). You can't use another weapon with it.
+Armas da Cidade Sem Portais em diante não servem mais de comida para as armas vivas. De lá para a frente a arma viva cresce com o seu rank. Se a sua comeu uma dessas, a arma comida voltou para a mochila.|Weapons from the City Without Portals onward no longer feed living weapons. From there on the living weapon grows with your rank. If yours ate one of those, the eaten weapon is back in your bag.
+O caminho até o final da história ficou mais rápido.|The road to the end of the story is faster.
+O jogo se atualiza sozinho antes de mostrar o seu caçador.|The game updates itself before showing your hunter.
 `;

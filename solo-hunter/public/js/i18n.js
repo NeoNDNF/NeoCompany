@@ -32,7 +32,7 @@ function find(s, deep) {
   m = /^(.*\S) ·$/.exec(s) || /^(.+[^.])\.$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return e + s.slice(m[1].length);
   m = /^([+−×-]?\d[\d.,]*%?(?: (?:mil|mi|bi|tri|qua|qui|sex|sep|oct|non|dec)(?= ))?) (?:de )?(\D.*)$/.exec(s); if (m && !/ e [+c]/.test(s) && (e = find(m[2], deep + 1)) != null) return m[1].replace(NUM, num) + ' ' + e;
   m = /^(\D.*?) ([+(]?\d[\d.,)]*)$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return e + ' ' + m[2];
-  for (const c of [' · ', '. ', ', ', ': ', ' e ']) if (s.includes(c)) { const a = s.split(c), b = a.map(q => WORD.test(q.replace(NUM, '')) ? find(q.trim(), deep + 1) : q.replace(NUM, num)); if (b.every(q => q != null)) return b.join(c === ' e ' ? ' and ' : c); }
+  for (const c of [' · ', ' + ', '. ', ', ', ': ', ' e ']) if (s.includes(c)) { const a = s.split(c), b = a.map(q => WORD.test(q.replace(NUM, '')) ? find(q.trim(), deep + 1) : q.replace(NUM, num)); if (b.every(q => q != null)) return b.join(c === ' e ' ? ' and ' : c); }
   if (/^[A-ZÀ-Ú]/.test(s) && (e = exact.get(s[0].toLowerCase() + s.slice(1))) != null) return e[0].toUpperCase() + e.slice(1);
   if ((e = exact.get(s[0].toUpperCase() + s.slice(1))) != null && /^[a-zà-ú]/.test(s)) return e[0].toLowerCase() + e.slice(1);
   return null;

@@ -23,7 +23,7 @@ const LADDER = RAR.map(([n, g, min], i) => [n, g, D.ACHS.filter(a => a[6] && RAR
 const done = (s, a) => R.achVal(s, a) >= a[4];
 export const titlesDue = s => D.ACHS.some(a => a[6] && !s.ach[a[0]] && done(s, a));
 function titles(s) {
-  const own = R.titles(s), now = s.prof.title, all = D.ACHS.filter(a => a[6]).length + D.TITLES.length;
+  const own = R.titles(s), now = s.prof.title, all = D.ACHS.filter(a => a[6] && R.achOn(s, a)).length + D.TITLES.length;
   const meas = a => !['rank', 're', 'trono'].includes(a[3]), G = new Map(LADDER.flatMap(([, g, L]) => L.map(a => [a, g]))), mine = LADDER.flatMap(q => q[2]).filter(a => s.ach[a[0]] || done(s, a));
   const row = a => {
     const t = a[6], has = s.ach[a[0]], v = R.achVal(s, a), ok = done(s, a), on = has && now === t;
@@ -31,7 +31,7 @@ function titles(s) {
     return `<button class="tr ${has ? '' : 'off'} ${on ? 'on' : ''}" data-a="${has ? 'ttUse' : 'ttHow'}" data-v="${has ? esc(t) : a[0]}" style="--g:${G.get(a)}"><span class="grow"><b>${titleTag(t)}</b><small>${a[2]}</small>${has || !meas(a) ? '' : bar(v, a[4], 't')}</span>${on ? `<em>${ic('check')}Em uso</em>` : has ? '<em class="use">Usar</em>' : `<em class="lk">${ic('lock')}${a[4] > 1 && meas(a) ? `${Math.floor(Math.min(99, v / a[4] * 100))}%` : ''}</em>`}</button>`;
   };
   const shop = D.TITLES.map((t, i) => { const l = R.lookLock(s, 'title', i), on = now === t; return `<button class="tr ${on ? 'on' : ''}" data-a="${l ? 'buyP' : 'ttUse'}" data-v="${l ? `title:${i}` : esc(t)}"><span class="grow"><b>${titleTag(t)}</b><small>${l ? 'À venda' : 'Comprado'}</small></span>${l ? `<em class="gm">${ic('gems')}${l.g}</em>` : on ? `<em>${ic('check')}Em uso</em>` : '<em class="use">Usar</em>'}</button>`; }).join('');
-  return `<div class="tcount"><b>${own.length}</b><span>de ${all} títulos</span>${bar(own.length, all, 't gold')}${now ? btn('Tirar título', 'ttUse', { v: '', k: 'sm' }) : ''}</div>${mine.length ? `<section class="tsec" style="--g:#ffd98a"><h3><i></i>Seus títulos<i></i></h3>${mine.map(row).join('')}</section>` : ''}${LADDER.map(([n, g, L]) => { const M = L.filter(a => !mine.includes(a)); return M.length ? `<section class="tsec" style="--g:${g}"><h3><i></i>${n}<small>${M.length > 1 ? `faltam ${M.length}` : 'falta 1'}</small><i></i></h3>${M.map(row).join('')}</section>` : ''; }).join('')}<section class="tsec" style="--g:#62f0c4"><h3><i></i>Da vitrine<i></i></h3>${shop}</section>`;
+  return `<div class="tcount"><b>${own.length}</b><span>de ${all} títulos</span>${bar(own.length, all, 't gold')}${now ? btn('Tirar título', 'ttUse', { v: '', k: 'sm' }) : ''}</div>${mine.length ? `<section class="tsec" style="--g:#ffd98a"><h3><i></i>Seus títulos<i></i></h3>${mine.map(row).join('')}</section>` : ''}${LADDER.map(([n, g, L]) => { const M = L.filter(a => !mine.includes(a) && R.achOn(s, a)); return M.length ? `<section class="tsec" style="--g:${g}"><h3><i></i>${n}<small>${M.length > 1 ? `faltam ${M.length}` : 'falta 1'}</small><i></i></h3>${M.map(row).join('')}</section>` : ''; }).join('')}<section class="tsec" style="--g:#62f0c4"><h3><i></i>Da vitrine<i></i></h3>${shop}</section>`;
 }
 actions.ttUse = t => { A.S.prof.title = t; save('look'); net.card(); toast(t ? 'Título em uso' : 'Título retirado'); };
 actions.ttHow = k => { const a = D.ACHS.find(q => q[0] === k), v = R.achVal(A.S, a); toast(a[4] > 1 && !['rank', 're', 'time'].includes(a[3]) ? `${a[2]}: ${fmt(v)} de ${fmt(a[4])}` : a[2]); };

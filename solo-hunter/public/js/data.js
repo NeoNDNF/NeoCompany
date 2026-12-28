@@ -1011,8 +1011,21 @@ export const ACHS = [
   ['u3', 'Ninguém mais mede você', 'Vença o Número Um', 'lista', 1, 5000, 'Sem Rank'],
   ['h1', 'Ela abriu os olhos', 'Desperte uma arma', 'aw', 1, 150, 'Despertador'], ['h2', 'A forma verdadeira', 'Leve uma arma até a quinta forma', 'aw', 5, 900, 'Forjado Junto'],
   ['v1', 'Do meu jeito', 'Evolua uma habilidade', 'evo', 1, 150, ''], ['v2', 'Escola própria', 'Evolua 6 habilidades', 'evo', 6, 600, 'Mestre de Estilo'],
-  ['q1', 'Não era só um portal', 'Vença 10 Caçadas, Fugas ou Expedições', 'miss', 10, 200, 'Aventureiro'], ['q2', 'Mapa sem canto escuro', 'Vença 80 Caçadas, Fugas ou Expedições', 'miss', 80, 800, 'Desbravador']
+  ['q1', 'Não era só um portal', 'Vença 10 Caçadas, Fugas ou Expedições', 'miss', 10, 200, 'Aventureiro'], ['q2', 'Mapa sem canto escuro', 'Vença 80 Caçadas, Fugas ou Expedições', 'miss', 80, 800, 'Desbravador'],
+  // Só do mundo novo: aparecem depois da reencarnação. O tipo começa com 7: (achVal em rules.js).
+  ['z1', 'Primeiro passo', 'Chegue ao nível 25 no mundo novo', '7:lvl', 25, 100, 'Zé Ninguém'], ['z2', 'Eles aprenderam o seu nome', 'Chegue ao nível 100 no mundo novo', '7:lvl', 100, 300, 'Nome Proibido'],
+  ['z3', 'Quatro dígitos', 'Chegue ao nível 1.000 no mundo novo', '7:lvl', 1000, 1500, 'Milenar'], ['z4', 'Ninguém contou até aqui', 'Chegue ao nível 5.000 no mundo novo', '7:lvl', 5000, 5000, 'Sem Limite'],
+  ['z5', 'De novo no topo', 'Alcance o rank Algoz I', '7:rk', 10, 400, 'Algoz de Reis'], ['z6', 'Sem trono e sem igual', 'Alcance o rank Soberano I', '7:rk', 20, 1000, 'Soberano de Nada'], ['z7', 'Depois do Divino', 'Alcance o rank Eterno I', '7:rk', 30, 2500, 'Eterno'], ['z8', 'Não termina', 'Alcance o rank Eterno L', '7:rk', 79, 8000, 'O Que Não Termina'],
+  ['z9', 'Um a menos', 'Vença o primeiro traidor', '7:king', 1, 200, 'O Que Voltou'], ['za', 'Todos de joelhos', 'Vença os seis traidores', '7:king', 6, 1500, 'Regicida'], ['zb', 'Você nem olhou', 'Passe reto por três traidores', '7:pass', 3, 600, 'Sem Rancor'],
+  ['zc', 'Boca cheia', 'Devore 10 poderes diferentes', '7:pw', 10, 200, 'Boca Cheia'], ['zd', 'Fome sem nome', 'Devore 50 poderes diferentes', '7:pw', 50, 900, 'Fome sem Nome'], ['ze', 'Não sobrou nenhum', 'Devore 100 poderes diferentes', '7:pw', 100, 3000, 'Fim da Cadeia'], ['zf', 'Cinco estrelas no estômago', 'Leve 5 poderes até cinco estrelas', '7:star', 5, 1200, 'Estômago de Estrelas'],
+  ['zg', 'Lá embaixo', 'Vença a ameaça 100 no Abismo', '7:abismo', 100, 400, 'Pé no Fundo'], ['zh', 'Mais fundo que o fundo', 'Vença a ameaça 1.000 no Abismo', '7:abismo', 1000, 3000, 'Sem Fundo'],
+  ['zi', 'Patrão do Capataz', 'Quebre 200 veios de ouro', '7:veins', 200, 250, 'Mão de Ouro'], ['zj', 'A mina é sua', 'Quebre 3.000 veios de ouro', '7:veins', 3000, 1200, 'Dono da Mina'],
+  ['zk', 'Pedreira', 'Vença a ameaça 150 nos Colossos', '7:colosso', 150, 500, 'Quebra-Titãs'], ['zl', 'Lista de procurados', 'Vença a ameaça 300 nas Caçadas', '7:caca', 300, 900, 'O Procurado'], ['zm', 'Dorme com ele', 'Vença a ameaça 500 no Pesadelo', '7:pesadelo', 500, 1500, 'Sonho Ruim'],
+  ['zn', 'Metade do museu', 'Ache 40 peças diferentes do mundo novo', '7:col', 40, 500, 'Antiquário'], ['zo', 'Museu inteiro', 'Ache todas as 78 peças do mundo novo', '7:col', 78, 3000, 'O Acervo'], ['zp', 'Mão divina', 'Ache uma peça Divina', '7:div', 1, 800, 'Mão Divina'], ['zq', 'Armário dos deuses', 'Tenha 20 peças diferentes em Divino', '7:div', 20, 5000, 'Armário dos Deuses'],
+  ['zr', 'Pau para toda obra', 'Entregue 50 encomendas', '7:jobs', 50, 300, 'Pau para Toda Obra'], ['zs', 'Quinhentas entregas', 'Entregue 500 encomendas', '7:jobs', 500, 2000, 'Incontornável'],
+  ['zt', 'Rotina', 'Vença 200 lutas no mundo novo', '7:wins', 200, 400, 'Veterano'], ['zu', 'Ainda aqui', 'Vença 3.000 lutas no mundo novo', '7:wins', 3000, 4000, 'Ainda Aqui']
 ];
+export const NEO_ETER = { daily: 8, quest: 30, boss: 80 }; // no mundo novo as missões pagam éter no lugar da essência antiga
 
 // ---------- História ----------
 // Cenas curtas: art = [bioma, figura]. Aparecem uma vez cada (flags do save) e podem ser revistas na tela de Memórias.
@@ -1035,9 +1048,9 @@ export const STORY = {
   o25: { t: 'O Coliseu dos Ω', art: [25, 'campeaz'], L: ['“Eu só anoto”, diz o Arquivista. “Quem decide assiste.”', 'Debaixo do Arquivo há aplausos.', 'Os mais fortes de cada mundo lutam lá, todo dia, até esquecerem por quê.', 'O portão abre. O seu nome já está no placar.'] },
   o26: { t: 'O Trono dos Juízes', art: [26, 'numeroum'], L: ['A Campeã larga a espada. “Me lembrei. Tinha um rio perto de casa.”', 'A plateia fica em silêncio pela primeira vez.', 'Lá em cima, três cadeiras. Duas ocupadas.', 'Na do meio, alguém conta em voz alta. Só sabe um número.'] },
   lista: { t: 'O fim da lista', film: 'lista', art: [26, 'numeroum'], L: [] },
-  velho: { t: 'O tempo passa', film: 'velho', art: [13, 'hero'], L: [] },
-  traicao: { t: 'A traição', film: 'traicao', art: [28, 'vesga'], L: [] },
-  trono7: { t: 'A cadeira', film: 'trono7', art: [33, 'caim'], L: [] },
+  velho: { t: 'O tempo passa', film: 'velho', art: [13, 'hero'], sub: 'O último dia do rei', L: [] },
+  traicao: { t: 'A traição', film: 'traicao', art: [28, 'vesga'], sub: 'Depois de vencer, no trono', L: [] },
+  trono7: { t: 'A cadeira', film: 'trono7', art: [33, 'caim'], sub: 'O fim do caminho de volta', L: [] },
   fim: { t: 'Dono do Trono', art: [13, 'hero'], L: ['Ele baixa a arma primeiro. Sorri com o seu sorriso.', 'As portas das casas se abrem, devagar. Ninguém corre.', 'O trono está livre. Os portais também.', 'Pela primeira vez, só existe um de você.'] }
 };
 

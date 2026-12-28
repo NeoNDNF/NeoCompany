@@ -3,6 +3,34 @@
 // Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
 export const NEWS = [
   {
+    v: '8.0.0', d: '28/12/2026', t: 'Reencarnação', big: 1,
+    pg: [['rei', 'Reencarnação', 'Você venceu tudo. Só faltava o tempo.'],
+      ['mapa', 'Cada lugar dá uma coisa', 'Quer relíquia? Castelo. Quer cash? Mina. Quer armadura? Quebre um colosso. Você escolhe o que farmar.'],
+      ['traidores', 'Seis reinos novos', 'O mundo que você conhecia acabou faz tempo. Outros mandam nele agora.'],
+      ['ranks', 'Nível sem limite', '30 ranks novos em seis famílias. Depois deles vem o Eterno, e o Eterno não acaba.'],
+      ['poderes8', 'Devore o boss', 'Vença, coma o poder dele e lute com ele. São cem poderes, e cada um evolui.'],
+      ['pecas', '78 peças novas', 'Do Comum ao Eterno, com atributos que você troca. Agora também tem elmo e manopla.'],
+      ['sozinho', 'Desta vez, sozinho', 'Você começa com um galho na mão. Em meia hora já está mais forte do que antes.']],
+    hi: [['up', 'Nível infinito', '30 ranks e o Eterno'], ['portal', 'Oito lugares', 'Cada um dá uma coisa'], ['claw', 'Poderes de boss', 'Cem para comer'], ['gems', 'Gems úteis', 'Contrato, reforja e visuais']],
+    l: [
+      ['Novo', 'Reencarnação: quem venceu o Número Um pode deixar o tempo passar e começar uma vida nova em um mundo diferente. É opcional, e quem ainda não chegou lá continua a história normalmente.'],
+      ['Novo', 'Não existe mais nível máximo no mundo novo. São 30 ranks (Errante, Desperto, Algoz, Flagelo, Soberano e Divino) e depois deles o Eterno, que não tem fim.'],
+      ['Novo', 'Oito lugares para farmar: Portais (EXP e armas), Caçadas (poderes), Minas Reais (cash), Castelos (relíquias), Colossos (elmos, armaduras e manoplas), Abismo (essência e éter), Pesadelo (armas vivas) e Túmulo do Rei (o que era seu).'],
+      ['Novo', 'Você escolhe a ameaça de cada luta. Quanto maior, melhor o que cai.'],
+      ['Novo', 'Poderes devorados: cada boss vencido em Caçada vira um poder seu, que aparece no seu corpo e na luta.'],
+      ['Novo', '78 peças novas, com sete raridades e atributos próprios. Dá para trocar um atributo, subir a raridade e trazer uma peça antiga para o seu nível.'],
+      ['Novo', 'Contrato: gaste gems para escolher qual peça você quer que caia.'],
+      ['Novo', 'Visuais animados para comprar com gems: capas, trajes, temas de arma e auras. Outros vêm com o rank.'],
+      ['Novo', 'Encomendas, conquistas e títulos do mundo novo, para farmar por muito tempo.'],
+      ['Novo', 'Cenas animadas, músicas e sons novos.'],
+      ['Novo', 'O mundo novo também funciona em grupo, com até quatro caçadores.'],
+      ['Mudou', 'As armas vivas do Pesadelo agora lutam sozinhas: cada uma é de uma mão (mais rápida, com uma esquiva a mais) ou de duas mãos (bate mais forte). Não dá para usar outra arma junto.'],
+      ['Mudou', 'Armas da Cidade Sem Portais em diante não servem mais de comida para as armas vivas. De lá para a frente a arma viva cresce com o seu rank. Se a sua comeu uma dessas, a arma comida voltou para a mochila.'],
+      ['Melhor', 'O caminho até o final da história ficou mais rápido.'],
+      ['Melhor', 'O jogo se atualiza sozinho antes de mostrar o seu caçador.']
+    ]
+  },
+  {
     v: '7.0.1', d: '27/12/2026', t: 'Força que aparece',
     l: [
       ['Corrigido', 'As armas vivas do Pesadelo ficavam no fim da mochila mesmo sendo mais fortes. Agora armas e armaduras aparecem da mais forte para a mais fraca.'],
@@ -206,4 +234,4 @@ export const NEWS = [
   }
 ];
 // Sem nota: suba só o último número aqui. Com nota: a entrada nova no topo e VERSION iguais.
-export const VERSION = '7.0.1', NET = 7;
+export const VERSION = '8.0.0', NET = 8;

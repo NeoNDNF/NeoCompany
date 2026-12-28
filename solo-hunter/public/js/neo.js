@@ -58,7 +58,7 @@ export const PARTS = { e: { n: 'Cabeça', g: 'Elmo' }, p: { n: 'Peito', g: 'Arma
 // Quanto se pode subir de uma vez: a maior ameaça já vencida, mais um passo.
 export const reachOf = top => max(6, top + 6 + floor(top * 0.09));
 // O quanto a luta combina com a força do caçador.
-export const HEAT = [{ n: 'Passeio', c: '#8fb0a8' }, { n: 'Justo', c: '#62f0c4' }, { n: 'Difícil', c: '#ffd24a' }, { n: 'Brutal', c: '#ff8a3a' }, { n: 'Suicídio', c: '#ff3a4a' }];
+export const HEAT = [{ n: 'Passeio', c: '#8fb0a8' }, { n: 'Justo', c: '#62f0c4' }, { n: 'Difícil', c: '#ffd24a' }, { n: 'Brutal', c: '#ff8a3a' }, { n: 'Impiedoso', c: '#ff3a4a' }];
 export const heatOf = (L, fair) => { const k = grow(L) * mult(L) / (grow(fair) * mult(fair)); return k < 0.72 ? 0 : k < 1.2 ? 1 : k < 1.7 ? 2 : k < 2.6 ? 3 : 4; };
 export const heatPay = [0, 0, 0.15, 0.35, 0.7]; // sorte e paga a mais por aceitar uma luta pior
 
@@ -81,7 +81,7 @@ export const KING = [
   { b: 'bastiao', cap: 'portasete', n: 'Muralha Sem Porta', c: '#8fbcff', was: 'Era o seu escudo. Nunca deixou uma flecha passar.', now: 'Ergueu um muro em volta de tudo. Ninguém entra. Ninguém sai.', mobs: ['lanceirom', 'escudao', 'ariete', 'lanceirom', 'ariete'] },
   { b: 'linho', cap: 'alfaiate', n: 'Vale das Mortalhas', c: '#ff9ab8', was: 'Era quem costurava as suas feridas.', now: 'Ainda costura. Os mortos daqui não têm permissão para descansar.', mobs: ['carretel', 'agulheira', 'mortalha', 'carretel', 'agulheira'] },
   { b: 'mudo', cap: 'sacristao', n: 'Catedral Calada', c: '#9affc0', was: 'Era a sua voz. Falava com os exércitos quando você cansava.', now: 'Proibiu o seu nome. Depois proibiu todos os outros.', mobs: ['coroinha', 'velaviva', 'sinomudo', 'coroinha', 'velaviva'] },
-  { b: 'fera', cap: 'matilhao', n: 'Mata de Ossos', c: '#ff6a4a', was: 'Era quem caçava para você nas noites de fome.', now: 'A fome dele não passou. A floresta é o que sobrou da mesa.', mobs: ['lobosso', 'galhudo', 'costelao', 'lobosso', 'galhudo'] },
+  { b: 'fera', cap: 'matilhao', n: 'Mata de Ossos', c: '#ff6a4a', was: 'Era quem caçava para você nas noites de fome.', now: 'A fome dela não passou. A floresta é o que sobrou da mesa.', mobs: ['lobosso', 'galhudo', 'costelao', 'lobosso', 'galhudo'] },
   { b: 'caim', cap: 'mordomo', n: 'Trono Herdado', c: '#c79bff', was: 'Era a primeira. A que se levantou quando você ainda tinha medo do escuro.', now: 'Senta na sua cadeira. A espada ainda está suja.', mobs: ['guardareal', 'herdeiro', 'bajulador', 'guardareal', 'herdeiro'] }
 ];
 const sp = (f, c, c2, o) => ({ f, c, c2, ...o }), M = (n, ai, spr, o = {}) => ({ n, ai, spr, hp: 1, atk: 1, spd: 62, r: 13, s: 1, neo: 1, ...o });

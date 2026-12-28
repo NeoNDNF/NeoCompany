@@ -15,6 +15,7 @@ import { homeCamp } from './lastfilm.js';
 import { purge } from './sprites.js';
 import { telling } from './lives.js';
 import { pauseAudio, unlock, music, warmSfx } from './audio.js';
+import './neonote.js';
 
 const { $, painters } = K, st = $('#stage'), scene = $('#scene'), c = scene.getContext('2d', { alpha: false });
 scene.addEventListener('contextrestored', () => { const d = scene.width / w; c.setTransform(d, 0, 0, d, 0, 0); purge(); }); // o aparelho apagou os desenhos: refaz

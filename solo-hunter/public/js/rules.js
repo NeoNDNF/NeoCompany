@@ -1,7 +1,7 @@
 // Regras de progressão: tudo que mexe no save do jogador passa por aqui.
 import * as D from './data.js';
-import { cleanNeo, card7 } from './neorules.js';
-import { rankName as rankName7 } from './neo.js';
+import { cleanNeo, card7, derive7 } from './neorules.js';
+import { rankName as rankName7, starOf as starOf7 } from './neo.js';
 import { EVO, EVO_COST, evoOf } from './evolve.js';
 export { evoOf };
 
@@ -311,9 +311,9 @@ export function swapCrown(S, k) { if (S.re < 3 || !Object.hasOwn(D.CROWNS, k) ||
 // Boss da semana: todo mundo entra com os mesmos números. Só a classe da arma e as habilidades são suas.
 // As do Outro Lado entram na força das melhores comuns (q), senão quem já passou por lá sairia na frente.
 export function weekStats(S) {
-  const st = derive(S), N = newSave(), c = CLASSES[st.cls]; N.lvl = 40; N.rank = D.WEEK_TIER; for (const k in N.attr) N.attr[k] = 23;
+  const st = S.neo ? derive7(S) : derive(S), N = newSave(), c = CLASSES[st.cls], Q = S.neo ? S.neo.slots : S.slots; N.lvl = 40; N.rank = D.WEEK_TIER; for (const k in N.attr) N.attr[k] = 23;
   N.inv = [{ id: 'w', k: 'espectral', star: 0, plus: 3, aff: [] }, { id: 'a', k: 'flamejantea', star: 0, plus: 3, aff: [] }]; N.eq = { w: 'w', a: 'a', s: null, r: null };
-  const b = derive(N); return { ...b, crit: b.crit + (c.crit || 0), critd: b.critd + (c.critd || 0), cls: st.cls, wk: st.wk, ak: st.ak, c1: st.c1, c2: st.c2, wstar: st.wstar, ac1: st.ac1, ac2: st.ac2, w2: null, skills: S.slots.map(k => k && { k, lv: 5, ...(SKILLS[k].rg ? { q: SKILLS.dragao.rt[1] / Math.max(SKILLS.dragao.rt[1], SKILLS[k].rt[1]) } : {}) }), team: [], lvl: S.lvl, rank: S.rank };
+  const b = derive(N); return { ...b, crit: b.crit + (c.crit || 0), critd: b.critd + (c.critd || 0), cls: st.cls, wk: st.wk, ak: st.ak, c1: st.c1, c2: st.c2, wstar: st.wstar, ac1: st.ac1, ac2: st.ac2, w2: null, ...(S.neo ? { hk: st.hk, gk: st.gk, lvl: Math.min(400, st.lvl) } : {}), skills: Q.map(k => k && { k, lv: 5, ...(SKILLS[k].rg ? { q: SKILLS.dragao.rt[1] / Math.max(SKILLS.dragao.rt[1], SKILLS[k].rt[1]) } : {}) }), team: [], lvl: S.neo ? S.neo.lvl : S.lvl, rank: S.rank };
 }
 
 // Entrega as habilidades que o nível e as regiões vencidas já liberaram.
@@ -507,7 +507,7 @@ export function lookLock(S, kind, i) {
   if (q.a) return S.ach[q.a] || achVal(S, D.ACHS.find(a => a[0] === q.a)) >= D.ACHS.find(a => a[0] === q.a)[4] ? null : { t: D.ACHS.find(a => a[0] === q.a)[2] };
   if (q.w) return S.stats.weeks >= q.w ? null : { t: 'Vença o boss da semana' };
   if (q.fl) return q.fl === 'coroa' ? S.flags.coroa && pieces(S) >= 5 ? null : { t: S.flags.queda ? 'Recupere os cinco pedaços da coroa' : 'Seja coroado Imperador' } : S.flags[q.fl] ? null : { t: { queda: 'Sobreviva à Queda', ruina: 'Derrote a Ruína', origem: 'Vença a Origem', lista: 'Apague a lista' }[q.fl] };
-  if (q.nk) return S.neo?.rk >= q.nk ? null : { t: S.neo ? rankName7(q.nk) : 'Reencarne' }; // o nome do rank vem do mundo novo
+  if (q.nk) return S.neo?.rk >= q.nk ? null : { t: S.neo ? 'Rank ' + rankName7(q.nk) : 'Reencarne' }; // o nome do rank vem do mundo novo
   if (q.neo && !S.neo) return { t: 'Reencarne' };
   if (q.re) return S.re >= q.re ? null : { t: ['Primeiro', 'Segundo', 'Terceiro'][q.re - 1] + ' Renascer' };
   if (q.tr) return S.flags.trono ? null : { t: 'Vença a sua primeira vida' };
@@ -542,17 +542,18 @@ export function rollWeek(S, coop = true) {
   const r = seeded(w * 13 + 5), L = Object.keys(D.WEEKLY), q = []; while (q.length < 3) q.push({ k: L.splice(Math.floor(r() * L.length), 1)[0], n: 0, done: 0 });
   S.wk = { w, q, bonus: 0, ms: 0, pay: 0 };
 }
+const payEss = (S, n, k) => { if (S.neo) S.neo.eter += D.NEO_ETER[k]; else S.ess += n * (S.rank + 1); };
 export function claimWeek(S, i) {
   const q = S.wk?.q[i]; if (!q || q.done || q.n < D.WEEKLY[q.k][1]) return 0;
-  q.done = 1; S.gems += D.WEEK_PAY.quest; S.ess += 80 * (S.rank + 1); if (!S.wk.bonus && S.wk.q.every(z => z.done)) { S.wk.bonus = 1; S.gems += D.WEEK_PAY.bonus; } return D.WEEK_PAY.quest;
+  q.done = 1; S.gems += D.WEEK_PAY.quest; payEss(S, 80, 'quest'); if (!S.wk.bonus && S.wk.q.every(z => z.done)) { S.wk.bonus = 1; S.gems += D.WEEK_PAY.bonus; } return D.WEEK_PAY.quest;
 }
 // Primeira vitória da semana paga; as outras só melhoram o tempo.
-export function weekWin(S, ms) { rollWeek(S); const first = !S.wk.pay, best = !S.wk.ms || ms < S.wk.ms; if (first) { S.wk.pay = 1; S.gems += D.WEEK_PAY.boss; S.ess += 150 * (S.rank + 1); S.stats.weeks++; } if (best) S.wk.ms = Math.round(ms); return { first, best }; }
+export function weekWin(S, ms) { rollWeek(S); const first = !S.wk.pay, best = !S.wk.ms || ms < S.wk.ms; if (first) { S.wk.pay = 1; S.gems += D.WEEK_PAY.boss; payEss(S, 150, 'boss'); S.stats.weeks++; } if (best) S.wk.ms = Math.round(ms); return { first, best }; }
 export function track(S, k, n) { for (const L of [S.daily, S.wk]) if (L) for (const q of L.q) if (q.k === k) q.n += n; }
 export const questGoal = q => D.QUESTS[q.k][1][q.i];
 export function claimQuest(S, i) {
   const q = S.daily?.q[i]; if (!q || q.done || q.n < questGoal(q)) return 0;
-  q.done = 1; const g = D.QUESTS[q.k][2] + 5 * q.i; S.gems += g; S.ess += 20 * (S.rank + 1);
+  q.done = 1; const g = D.QUESTS[q.k][2] + 5 * q.i; S.gems += g; payEss(S, 20, 'daily');
   if (!S.daily.bonus && S.daily.q.every(z => z.done)) { S.daily.bonus = 1; S.gems += 30; }
   return g;
 }
@@ -565,7 +566,11 @@ export const hasLive = (S, i) => S.inv.some(z => z.k === D.NIGHT[i]);
 export const nightLeft = (S, i) => { const n = S.portals[i]?.n || 0; return n >= D.NIGHT_SURE && !S.col[D.NIGHT[i]] && !hasLive(S, i) ? 1 : D.NIGHT_SURE - n % D.NIGHT_SURE; }; // vitórias até a arma garantida
 export const nightOwe = (S, i) => nightLeft(S, i) === 1 && !hasLive(S, i);
 export const nights = S => Object.keys(S.portals).filter(i => canNight(S, i)).map(Number);
-export const achVal = (S, a) => a[3] === 'rank' ? S.re > 2 ? Math.max(D.LAST, S.rank) : S.re ? Math.max(D.TOP, S.rank) : S.rank : STORY_FLAGS.has(a[3]) ? S.flags[a[3]] ? 1 : 0 : a[3] === 'pieces' ? S.flags.queda ? pieces(S) : 0 : a[3] === 'ori' ? Math.max(0, S.rank - D.ORI + 1) : a[3] === 'ult' ? Math.max(0, S.rank - D.ULT + 1) : a[3] === 'abyss' ? S.abyss : a[3] === 're' ? S.re : a[3] === 'live' ? D.NIGHT.filter(k => S.col[k]).length : a[3] === 'col' ? Object.keys(S.col).length : S.stats[a[3]];
+// Conquistas do mundo novo. Fora dele, todas valem zero e não aparecem.
+const ach7 = (S, k) => { const Z = S.neo; if (!Z) return 0; switch (k) { case 'pw': return Object.keys(Z.pw).length; case 'star': return Object.values(Z.pw).filter(p => starOf7(p.n) >= 5).length; case 'pass': return [0, 1, 2, 3, 4, 5].filter(i => Z.fl['pass' + i]).length; case 'col': return Object.keys(Z.col).length; case 'div': return Object.values(Z.col).filter(v => v > 5).length; case 'veins': case 'jobs': case 'wins': return Z.st[k]; case 'lvl': case 'rk': case 'king': return Z[k]; default: return Z.best[k] || 0; } };
+const OLD_ONLY = new Set(['awake', 'floors', 'fuses', 'abyss', 'night', 'live', 'col', 'fused', 'aw', 'evo', 'miss']);
+export const achOn = (S, a) => a[3][0] === '7' ? !!S.neo : !S.neo || !!S.ach[a[0]] || !OLD_ONLY.has(a[3]) || achVal(S, a) >= a[4]; // o que não dá mais para fazer some da lista
+export const achVal = (S, a) => a[3][0] === '7' ? ach7(S, a[3].slice(2)) : a[3] === 'rank' ? S.re > 2 ? Math.max(D.LAST, S.rank) : S.re ? Math.max(D.TOP, S.rank) : S.rank : STORY_FLAGS.has(a[3]) ? S.flags[a[3]] ? 1 : 0 : a[3] === 'pieces' ? S.flags.queda ? pieces(S) : 0 : a[3] === 'ori' ? Math.max(0, S.rank - D.ORI + 1) : a[3] === 'ult' ? Math.max(0, S.rank - D.ULT + 1) : a[3] === 'abyss' ? S.abyss : a[3] === 're' ? S.re : a[3] === 'live' ? D.NIGHT.filter(k => S.col[k]).length : a[3] === 'col' ? Object.keys(S.col).length : S.stats[a[3]];
 export function claimAch(S, k) { const a = D.ACHS.find(z => z[0] === k); if (!a || S.ach[k] || achVal(S, a) < a[4]) return 0; S.ach[k] = 1; S.gems += a[5]; return a[5]; }
 export const pending = S => (S.daily?.q.filter(q => !q.done && q.n >= questGoal(q)).length || 0) + (S.wk?.q.filter(q => !q.done && q.n >= D.WEEKLY[q.k][1]).length || 0) + D.ACHS.filter(a => !S.ach[a[0]] && achVal(S, a) >= a[4]).length;
 
