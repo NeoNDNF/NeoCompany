@@ -3,12 +3,6 @@
 // Novidade que entra depois do lançamento sem mudar a versão: ponha rev: 1 na versão e 1 no fim da linha nova (['Novo', '...', 1]).
 export const NEWS = [
   {
-    v: '8.0.1', d: '28/12/2026', t: 'AUTO de volta',
-    l: [
-      ['Corrigido', 'No mundo novo, o AUTO sumia porque a ameaça sugerida sobe a cada vitória. Agora basta vencer uma vez em um lugar para ele ficar liberado ali em qualquer ameaça. A luta contra quem manda em cada reino continua na sua mão.']
-    ]
-  },
-  {
     v: '8.0.0', d: '28/12/2026', t: 'Reencarnação', big: 1,
     pg: [['rei', 'Reencarnação', 'Você venceu tudo. Só faltava o tempo.'],
       ['mapa', 'Cada lugar dá uma coisa', 'Quer relíquia? Castelo. Quer cash? Mina. Quer armadura? Quebre um colosso. Você escolhe o que farmar.'],
