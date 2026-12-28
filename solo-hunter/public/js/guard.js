@@ -2,6 +2,7 @@
 // Só corta o que nenhuma partida honesta alcança. Função pura: roda no servidor e nos testes.
 import * as D from './data.js';
 import * as R from './rules.js';
+import { limits7 } from './neoguard.js';
 
 const { ITEMS, BOSSES, CASTLES, curve } = D, { clamp } = R, MIN = 60, DAY = 864e5;
 export const WEEK_MIN = 12000;        // ms: abaixo disto ninguém vence o boss da semana
@@ -41,7 +42,7 @@ const wins = p => p ? p.c + p.n : 0;
 const fresh = P => ({ ...P, cash: 0, ess: 0, inv: [...R.newSave().inv, ...(P.re === 2 ? P.inv.filter(i => R.equipped(P, i.id)) : [])], castles: {}, portals: {}, shadows: P.shadows.map(z => ({ ...z, lv: 1 })) });
 const LIFE = ['re', 'lvl', 'exp', 'rank', 'cash', 'ess', 'attr', 'inv', 'eq', 'skills', 'evo', 'slots', 'portals', 'castles', 'shadows', 'team', 'souls', 'sets', 'look', 'prof', 'past', 'crown', 'fw'];
 export const dayN = d => { const m = /^(\d{4})-(\d\d?)-(\d\d?)$/.exec(d || ''); return m ? Math.floor(Date.UTC(+m[1], m[2] - 1, +m[3]) / DAY) : null; };
-export const NOTE = { nivel: 'nível', rank: 'rank', cash: 'cash', gems: 'gems', ess: 'essência', itens: 'itens', sombras: 'sombras', abismo: 'Abismo', castelos: 'castelos', conta: 'contadores', conquistas: 'conquistas', visual: 'visuais', data: 'data das missões' };
+export const NOTE = { nivel: 'nível', rank: 'rank', cash: 'cash', gems: 'gems', ess: 'essência', itens: 'itens', sombras: 'sombras', abismo: 'Abismo', castelos: 'castelos', conta: 'contadores', conquistas: 'conquistas', visual: 'visuais', data: 'data das missões', neo: 'mundo novo', eter: 'éter', poderes: 'poderes' };
 export const noteText = n => n?.length ? 'Ajustamos um valor que não bateu com o tempo de jogo: ' + n.map(k => NOTE[k] || k).join(', ') : '';
 
 // Teto do bônus de EXP ou cash que este caçador consegue vestir, fora o do Renascer.
@@ -85,6 +86,7 @@ const STOP = Symbol('corte');
 // Confere (e corta) tudo contra `t` segundos. `cut(motivo)` é chamado sempre antes de mexer em S.
 function limits(P, S, t, x, cut) {
   const { co, dt } = x, m = t / MIN, st = S.stats, p0 = P.stats, over = (o, k, max, n) => { if (o[k] > max) { cut(n); o[k] = Math.max(0, max); } };
+  const g7 = limits7(P, S, t, x, cut);
   // contadores: só sobem dentro do tempo
   for (const [k, c] of [['kills', co.kills], ['bosses', co.bosses.length + (co.won || 0)], ['floors', co.floors], ['perfect', co.perfect], ['revives', co.revives], ['time', co.secs], ['runs', co.n], ['coop', co.n], ['fuses', 0]]) if (k !== 'time' || !x.loose) over(st, k, p0[k] + Math.floor(LIM[k] * m) + c, 'conta');
   over(st, 'night', p0.night + Math.floor(LIM.portals * m) + co.n, 'conta'); over(st, 'weeks', p0.weeks + dt.pays, 'conta');
@@ -195,7 +197,7 @@ function limits(P, S, t, x, cut) {
   let ach = 0; for (const a of D.ACHS) if (S.ach[a[0]] && !P.ach[a[0]]) { const v = a[3] === 'rank' ? Math.max(S.re > 2 ? D.LAST : S.re || P.re ? D.TOP : 0, RM) : R.achVal(S, a); if (v < a[4]) { cut('conquistas'); delete S.ach[a[0]]; } else ach += a[5]; }
 
   // gems: entradas conhecidas menos o que dá para ver que foi gasto
-  let gems = P.gems + up * 3 + dt.gems + ach + Math.floor(bossF * absorb.gems) + soulPay('gems') + co.gems, looks = 0;
+  let gems = P.gems + up * 3 + dt.gems + ach + Math.floor(bossF * absorb.gems) + soulPay('gems') + co.gems + g7, looks = 0;
   for (const k in S.looks) if (!P.looks[k]) { const [, a, b] = /^([a-z]+)(\d+)$/.exec(k), q = D.LOOK_REQ[a][b]; if (q.g) looks += q.g >= 200 ? Math.round(q.g * 0.07) * 10 : q.g; else if (!(q.x && x.xmas) && R.lookLock({ ...S, looks: {} }, a, +b)) { cut('visual'); delete S.looks[k]; } }
   let pots = 0; for (const k in S.pots) for (const j of [0, 1]) { const d = S.pots[k].u[j] - (P.pots[k]?.u[j] || 0); if (d > 0) pots += Math.floor(d * Math.min(...D.POTIONS[k].opts.slice(j * 2, j * 2 + 2).map(q => q[2] / q[1]))); }
   if (S.gems + looks + pots > gems) {
@@ -209,8 +211,9 @@ function limits(P, S, t, x, cut) {
 }
 
 const EMPTY = { n: 0, exp: 0, cash: 0, ess: 0, gems: 0, items: 0, kills: 0, bosses: [], floors: 0, depth: 0, perfect: 0, revives: 0, secs: 0, won: 0 };
+const sum7 = (a, z) => ({ n: a.n + 1, L: Math.max(a.L, z.L), exp: a.exp + z.exp, cash: a.cash + z.cash, ess: a.ess + z.ess, king: a.king + (z.king || 0) });
 // Soma o saque que o próprio servidor entregou no co-op: vale por inteiro, qualquer que seja o rank.
-export function coSum(L) { const o = structuredClone(EMPTY); for (const z of L) { o.n++; for (const k in EMPTY) if (k === 'bosses') o.bosses.push(...z.bosses || []); else if (k === 'depth') o.depth = Math.max(o.depth, z.depth || 0); else if (k !== 'n') o[k] += z[k] || 0; } return o; }
+export function coSum(L) { const o = structuredClone(EMPTY); for (const z of L) { if (z.n7) { o.n7 = sum7(o.n7 || { n: 0, L: 0, exp: 0, cash: 0, ess: 0, king: 0 }, z.n7); continue; } o.n++; for (const k in EMPTY) if (k === 'bosses') o.bosses.push(...z.bosses || []); else if (k === 'depth') o.depth = Math.max(o.depth, z.depth || 0); else if (k !== 'n') o[k] += z[k] || 0; } return o; }
 
 // prev: último save aceito. next: save novo, já limpo. secs: crédito de tempo.
 // o.now/o.at: hora do servidor agora e no save anterior. o.co: saques de co-op (coSum). o.days: dias de visitante sem certificado. o.loose: sem conferir o tempo de jogo declarado.

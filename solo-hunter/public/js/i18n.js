@@ -7,7 +7,7 @@ export const LANGS = { pt: ['Português', 'BR'], en: ['English', 'EN'] };
 export const loc = () => lang === 'en' ? 'en-US' : 'pt-BR';
 let exact = new Map(), rules = [], cache = new Map(), eye = null;
 export const missing = new Set(); // textos sem tradução, para os testes
-const NUM = /\d+(?:\.\d{3})+(?:,\d+)?(?: (?:mil|mi|bi|tri)(?![\wà-ú]))?|\d+(?:,\d+)?(?: (?:mil|mi|bi|tri)(?![\wà-ú]))?/g, UNIT = { mil: 'K', mi: 'M', bi: 'B', tri: 'T' };
+const NUM = /\d+(?:\.\d{3})+(?:,\d+)?(?: (?:mil|mi|bi|tri|qua|qui|sex|sep|oct|non|dec)(?![\wà-ú]))?|\d+(?:,\d+)?(?: (?:mil|mi|bi|tri|qua|qui|sex|sep|oct|non|dec)(?![\wà-ú]))?/g, UNIT = { mil: 'K', mi: 'M', bi: 'B', tri: 'T', qua: 'Qa', qui: 'Qi', sex: 'Sx', sep: 'Sp', oct: 'Oc', non: 'No', dec: 'Dc' };
 const num = s => { const [n, u] = s.split(' '); return n.replace(/[.,]/g, c => c === '.' ? ',' : '.') + (u ? UNIT[u] : ''); };
 const DATE = /\b(\d\d)\/(\d\d)\/(\d{4})\b/g, date = (_, d, m, y) => `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${+d}, ${y}`;
 const ONE = /(^|[^\d.,])1 (wins|floors|uses|kills|levels|hunters|points|bosses|hits|enemies|hours|days|pieces)\b/g, one = (_, a, w) => `${a}1 ${w === 'enemies' ? 'enemy' : w === 'bosses' ? 'boss' : w.slice(0, -1)}`;
@@ -30,7 +30,7 @@ function find(s, deep) {
   m = /^(.+) \((\d+) gems\)$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return `${e} (${m[2]} gems)`;
   m = /^· (.+)$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return '· ' + e;
   m = /^(.*\S) ·$/.exec(s) || /^(.+[^.])\.$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return e + s.slice(m[1].length);
-  m = /^([+−×-]?\d[\d.,]*%?(?: (?:mil|mi|bi|tri)(?= ))?) (?:de )?(\D.*)$/.exec(s); if (m && !/ e [+c]/.test(s) && (e = find(m[2], deep + 1)) != null) return m[1].replace(NUM, num) + ' ' + e;
+  m = /^([+−×-]?\d[\d.,]*%?(?: (?:mil|mi|bi|tri|qua|qui|sex|sep|oct|non|dec)(?= ))?) (?:de )?(\D.*)$/.exec(s); if (m && !/ e [+c]/.test(s) && (e = find(m[2], deep + 1)) != null) return m[1].replace(NUM, num) + ' ' + e;
   m = /^(\D.*?) ([+(]?\d[\d.,)]*)$/.exec(s); if (m && (e = find(m[1], deep + 1)) != null) return e + ' ' + m[2];
   for (const c of [' · ', '. ', ', ', ': ', ' e ']) if (s.includes(c)) { const a = s.split(c), b = a.map(q => WORD.test(q.replace(NUM, '')) ? find(q.trim(), deep + 1) : q.replace(NUM, num)); if (b.every(q => q != null)) return b.join(c === ' e ' ? ' and ' : c); }
   if (/^[A-ZÀ-Ú]/.test(s) && (e = exact.get(s[0].toLowerCase() + s.slice(1))) != null) return e[0].toUpperCase() + e.slice(1);

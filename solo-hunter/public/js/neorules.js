@@ -13,7 +13,7 @@ export function newNeo() {
   return {
     v: 1, lvl: 1, exp: 0, rk: 0, cash: 0, ess: 0, eter: 0, frag: 0, pts: 0, sp: 0, at: { str: 0, vit: 0, def: 0, agi: 0, dom: 0 },
     inv: [{ id: 'g0', k: 'galho', L: 1, q: 0, plus: 0, a: [] }, { id: 'g1', k: 'trapo7', L: 1, q: 0, plus: 0, a: [] }],
-    eq: { w: 'g0', s: null, e: null, p: 'g1', m: null, r: [null, null, null] }, rs: 2, // rs: vagas de relíquia abertas
+    eq: { w: 'g0', s: null, e: null, p: 'g1', m: null, r: [null, null, null] }, rs: 3, // rs: vagas de relíquia abertas
     pw: {}, act: [], sk: { giro: 1 }, slots: ['giro', null, null], evo: {},
     best: {}, king: 0, ct: null, tomb: {}, jobs: [], col: {}, st: { ...NST }, fl: {}, heat: 0, sets: [null, null, null]
   };
@@ -25,12 +25,12 @@ const cleanItem = i => ({ id: i.id, k: i.k, L: int(i.L, 1, 1e6), q: int(i.q, 0, 
 // Aceita qualquer coisa e devolve um mundo novo válido. O servidor também passa por aqui.
 export function cleanNeo(raw, S) {
   if (!raw || typeof raw !== 'object' || S.re < 3) return null; const Z = newNeo(); Z.lvl = int(raw.lvl, 1, 1e6); Z.exp = num(raw.exp, 0, N.expNeed(Z.lvl), 0); Z.rk = int(raw.rk, 0, 1e4, 0); Z.king = int(raw.king, 0, 6, 0);
-  while (Z.rk > 0 && Z.lvl < N.rankLvl(Z.rk)) Z.rk--; for (const k of ['cash', 'ess', 'eter', 'frag']) Z[k] = Math.round(num(raw[k], 0, BIG, 0));
+  while (Z.rk > 0 && (Z.lvl < N.rankLvl(Z.rk) || Z.king < min(6, floor(Z.rk / 5)))) Z.rk--; for (const k of ['cash', 'ess', 'eter', 'frag']) Z[k] = Math.round(num(raw[k], 0, BIG, 0));
   let left = 3 * (Z.lvl - 1); for (const k in Z.at) { Z.at[k] = int(raw.at?.[k], 0, left, 0); left -= Z.at[k]; } Z.pts = left;
   if (Array.isArray(raw.inv)) { const seen = new Set(); Z.inv = raw.inv.filter(i => i && okItem(i.k) && typeof i.id === 'string' && i.id.length < 24 && !seen.has(i.id) && seen.add(i.id)).slice(0, INV).map(cleanItem); }
   if (!Z.inv.some(i => typeOf(i.k) === 'w')) Z.inv.push(newNeo().inv[0]); if (!Z.inv.some(i => typeOf(i.k) === 'p')) Z.inv.push(newNeo().inv[1]);
   const own = (id, t) => Z.inv.find(i => i.id === id && typeOf(i.k) === t)?.id || null, any = t => Z.inv.find(i => typeOf(i.k) === t).id, E = raw.eq || {};
-  Z.rs = int(raw.rs, 2, 4, 2); Z.eq = { w: own(E.w, 'w') || any('w'), s: own(E.s, 'w'), e: own(E.e, 'e'), p: own(E.p, 'p') || any('p'), m: own(E.m, 'm'), r: [] }; if (Z.eq.s === Z.eq.w || Z.lvl < DUAL) Z.eq.s = null;
+  Z.rs = int(raw.rs, 3, 5, 3); Z.eq = { w: own(E.w, 'w') || any('w'), s: own(E.s, 'w'), e: own(E.e, 'e'), p: own(E.p, 'p') || any('p'), m: own(E.m, 'm'), r: [] }; if (Z.eq.s === Z.eq.w || Z.lvl < DUAL) Z.eq.s = null;
   for (let i = 0; i < Z.rs; i++) { const id = own(E.r?.[i], 'r'); Z.eq.r.push(id && !Z.eq.r.includes(id) && !Z.eq.r.some(o => o && ITEMS[gear(Z, o).k].k === gear(Z, id).k) ? id : null); }
   for (const k in raw.pw || {}) if (Object.hasOwn(BOSSES, k) && BOSSES[k].aura) Z.pw[k] = { n: int(raw.pw[k]?.n, 1, 1e6), lv: int(raw.pw[k]?.lv, 1, 1e5) };
   Z.act = (Array.isArray(raw.act) ? [...new Set(raw.act)] : []).filter(b => Object.hasOwn(Z.pw, b)).slice(0, N.slotsAt(Z.rk));
@@ -39,18 +39,18 @@ export function cleanNeo(raw, S) {
   for (const k in raw.evo || {}) if (Z.sk[k] >= EVO_AT && [1, 2].includes(raw.evo[k])) Z.evo[k] = raw.evo[k];
   for (const p of N.PK) Z.best[p] = int(raw.best?.[p], 0, 1e6, 0); for (const k of ['rito']) Z.best[k] = Z.king ? N.RITE[Z.king - 1] : 0;
   if (raw.ct && okItem(raw.ct.k)) Z.ct = { k: raw.ct.k, n: int(raw.ct.n, 0, N.CT.n, 0) }; if (!Z.ct?.n) Z.ct = null;
-  for (const id in raw.tomb || {}) if (typeof id === 'string' && id.length < 24 && S.inv.some(i => i.id === id)) Z.tomb[id] = 1;
+  for (const id in raw.tomb || {}) if (S.inv.some(i => i.id === id)) Z.tomb[id] = 1;
   if (Array.isArray(raw.jobs)) Z.jobs = raw.jobs.filter(j => j && Object.hasOwn(JOBS, j.k)).slice(0, 3).map(j => ({ k: j.k, n: num(j.n, 0, BIG, 0), g: num(j.g, 1, BIG), L: int(j.L, 1, 1e6), r: ['gems', 'eter', 'frag', 'ess'].includes(j.r) ? j.r : 'gems', v: int(j.v, 1, 1e9) }));
   for (const k in raw.col || {}) if (okItem(k)) Z.col[k] = int(raw.col[k], 0, 7, 0); for (const i of Z.inv) Z.col[i.k] = max(Z.col[i.k] || 0, i.q + 1);
   for (const k in NST) Z.st[k] = num(raw.st?.[k], 0, 1e15, 0); for (const k in raw.fl || {}) if (/^\w{1,12}$/.test(k)) Z.fl[k] = 1; Z.heat = int(raw.heat, 0, 1e6, 0);
-  Z.sets = [0, 1, 2].map(i => { const z = raw.sets?.[i], id = v => typeof v === 'string' && v.length < 24 ? v : null; return z && typeof z === 'object' ? { n: String(z.n || '').replace(/[<>&"']/g, '').slice(0, 14), eq: { ...Object.fromEntries(['w', 's', 'e', 'p', 'm'].map(k => [k, id(z.eq?.[k])])), r: [0, 1, 2, 3].map(j => id(z.eq?.r?.[j])) }, act: (Array.isArray(z.act) ? z.act : []).filter(b => Object.hasOwn(BOSSES, b)).slice(0, 5), slots: [0, 1, 2].map(j => Object.hasOwn(SKILLS, z.slots?.[j]) ? z.slots[j] : null) } : null; });
+  Z.sets = [0, 1, 2].map(i => { const z = raw.sets?.[i], id = v => typeof v === 'string' && v.length < 24 ? v : null; return z && typeof z === 'object' ? { n: String(z.n || '').replace(/[<>&"']/g, '').slice(0, 14), eq: { ...Object.fromEntries(['w', 's', 'e', 'p', 'm'].map(k => [k, id(z.eq?.[k])])), r: [0, 1, 2, 3, 4].map(j => id(z.eq?.r?.[j])) }, act: (Array.isArray(z.act) ? z.act : []).filter(b => Object.hasOwn(BOSSES, b)).slice(0, 5), slots: [0, 1, 2].map(j => Object.hasOwn(SKILLS, z.slots?.[j]) ? z.slots[j] : null) } : null; });
   return Z;
 }
 
 // ---------- reencarnar ----------
 // Cash, essência, nível e armas do mundo antigo ficam no save, congelados: é deles que o Túmulo do Rei tira o que devolve.
 export function reincarnate(S) {
-  if (!canFall(S)) return false; S.neo = newNeo(); S.neo.past = 0; S.team = []; S.shadows = []; S.souls = []; S.prof.fav = null; if (S.crown === 'sombras') S.crown = 'lamina';
+  if (!canFall(S)) return false; S.neo = cleanNeo({}, S); S.team = []; S.shadows = []; S.souls = []; S.prof.fav = null; if (S.crown === 'sombras') S.crown = 'lamina';
   for (const z of S.sets) if (z) z.team = []; S.look = { ...S.look, tw: '', ta: '', hood: 0, cape: 0, fit: 0 }; S.flags.neo = 1; fillJobs(S.neo); return true;
 }
 
@@ -154,7 +154,7 @@ export const trash = (S, qmax = 6) => { const Z = S.neo, K = i => itemK(i) * (1 
 export const meltAll = (S, qmax) => { const L = trash(S, qmax); let f = 0, c = 0; for (const i of L) { const g = meltOne(S, i.id); f += g.frag; c += g.cash; } return { n: L.length, frag: f, cash: c }; };
 export function take(Z, i) { Z.inv.push(i); const first = !Z.col[i.k]; Z.col[i.k] = max(Z.col[i.k] || 0, i.q + 1); return first; }
 export function contract(S, k) { if (!okItem(k) || !N.whereOf(k) || !pay7(S, { gems: N.CT.gems })) return false; S.neo.ct = { k, n: N.CT.n }; return true; }
-export function openSlot(S) { const Z = S.neo; if (Z.rs > 3 || !pay7(S, { gems: Z.rs < 3 ? N.SLOT.r3 : N.SLOT.r4 })) return false; Z.rs++; Z.eq.r.push(null); return true; }
+export function openSlot(S) { const Z = S.neo; if (Z.rs > 4 || !pay7(S, { gems: N.SLOT[Z.rs] })) return false; Z.rs++; Z.eq.r.push(null); return true; }
 
 // ---------- poderes ----------
 export function eat(S, b) { const Z = S.neo, p = Z.pw[b]; if (p) p.n++; else { Z.pw[b] = { n: 1, lv: 1 }; if (Z.act.length < N.slotsAt(Z.rk)) Z.act.push(b); } Z.st.eaten++; job(S, 'eat', 1); return !p; }
@@ -219,7 +219,8 @@ export function bank7(S, o, won, L) {
 export const buried = S => S.inv.filter(i => ITEMS[i.k].t !== 'r' && !S.neo.tomb[i.id]).sort((a, b) => (ITEMS[b.k].r - ITEMS[a.k].r) || b.plus - a.plus);
 export function exhume(S, L, heat = 0) { const Z = S.neo, all = S.inv.filter(i => ITEMS[i.k].t !== 'r'), left = buried(S), o = left[0] || pick(all); if (!o) return null; if (left[0]) Z.tomb[o.id] = 1; const i = forge(o.k, L, max(min(3, N.QCAP(L)), N.rarity(L, 3 * (1 + N.heatPay[heat])))); i.plus = left[0] ? o.plus : 0; if (Z.inv.length >= INV) { const w = trash(S)[0]; if (w) meltOne(S, w.id); } take(Z, i); return { ...i, king: !!left[0] }; }
 export const wanted = Z => { const n = Z.st.bosses + Z.st.eaten, R = [], pool = N.HUNT.filter((_, i) => i < 14 + Z.lvl * 0.5); for (let i = 0; R.length < 3 && i < 60; i++) { const h = Math.imul(n * 7 + i * 31 + 11, 2654435761) >>> 0, b = pool[h % pool.length]; if (!R.includes(b)) R.push(b); } return R; }; // três procurados por vez; muda a cada caçada
-export const card7 = S => { const Z = S.neo, st = derive7(S); return { lvl: Z.lvl, rk: Z.rk, power: st.power, king: Z.king, pw: Z.act.slice(0, 5) }; };
+// O cartão que os outros veem. `z` diz que ele vive no mundo novo; o resto tem o mesmo formato de publicCard.
+export const card7 = S => { const Z = S.neo, st = derive7(S), w = gear(Z, Z.eq.w); return { name: S.name, lvl: Z.lvl, rank: S.rank, re: S.re, power: st.power, look: S.look, prof: { ...S.prof, fav: undefined }, w: nameOf(w), a: nameOf(gear(Z, Z.eq.p)), wk: st.wk, wstar: st.wstar, w2: st.w2 && { k: st.w2.k, star: st.w2.star }, ak: st.ak, hk: st.hk, gk: st.gk, wcls: st.cls, fav: null, stats: { kills: S.stats.kills + Z.st.kills, bosses: S.stats.bosses + Z.st.bosses, awake: S.stats.awake, coop: S.stats.coop + Z.st.coop }, abyss: Z.best.abismo || 0, z: { rk: Z.rk, king: Z.king, top: topOf(Z), pw: st.pw.map(p => p.b), els: st.pw.map(p => p.el) } }; };
 export const spend7 = (Z, k, n = 1) => { n = min(n, Z.pts); if (n < 1) return false; Z.at[k] += n; Z.pts -= n; return true; };
 export function autoPts(Z) { while (Z.pts > 0) for (const [k, w] of [['str', 3], ['vit', 2], ['def', 1], ['agi', 1], ['dom', 2]]) { const n = min(w, Z.pts); Z.at[k] += n; Z.pts -= n; } }
 export const respec7 = S => { if (!pay7(S, { gems: 40 })) return false; const Z = S.neo; Z.pts = 3 * (Z.lvl - 1); for (const k in Z.at) Z.at[k] = 0; Z.sp = Z.lvl - 1; for (const k in Z.sk) Z.sk[k] = 1; Z.evo = {}; return true; };

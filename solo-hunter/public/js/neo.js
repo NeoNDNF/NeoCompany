@@ -1,7 +1,7 @@
 // O mundo de depois da traição: dados e contas. Aqui nada tem teto: a ameaça, o nível, o rank e os itens sobem para sempre.
 // Este arquivo só acrescenta coisas às tabelas de data.js; o mundo antigo continua igual.
 import * as D from './data.js';
-import { POWER } from './legion.js';
+import { POWER } from './power.js';
 
 const { min, max, floor, round, pow } = Math;
 export const NB = 28; // primeiro bioma do mundo novo
@@ -77,7 +77,7 @@ D.BIOMES.push(
 );
 export const LAND = { mina: NB + 6, colosso: NB + 7, tumulo: NB + 8 };
 export const KING = [
-  { b: 'vesga', cap: 'zelador', n: 'Cidade que Espia', c: '#ffb84a', was: 'Era os seus olhos. Contava para você o que havia depois da curva.', now: 'Agora vigia uma cidade inteira e ninguém fecha a cortina.', mobs: ['janela', 'lampiao', 'gatuno', 'janela', 'lampiao'] },
+  { b: 'vesga', cap: 'zelador', n: 'Cidade que Espia', c: '#ffb84a', was: 'Era os seus olhos. Contava para você o que havia depois da curva.', now: 'Agora vigia uma cidade inteira e ninguém fecha a cortina.', mobs: ['janela7', 'lampiao7', 'gatuno', 'janela7', 'lampiao7'] },
   { b: 'bastiao', cap: 'portasete', n: 'Muralha Sem Porta', c: '#8fbcff', was: 'Era o seu escudo. Nunca deixou uma flecha passar.', now: 'Ergueu um muro em volta de tudo. Ninguém entra. Ninguém sai.', mobs: ['lanceirom', 'escudao', 'ariete', 'lanceirom', 'ariete'] },
   { b: 'linho', cap: 'alfaiate', n: 'Vale das Mortalhas', c: '#ff9ab8', was: 'Era quem costurava as suas feridas.', now: 'Ainda costura. Os mortos daqui não têm permissão para descansar.', mobs: ['carretel', 'agulheira', 'mortalha', 'carretel', 'agulheira'] },
   { b: 'mudo', cap: 'sacristao', n: 'Catedral Calada', c: '#9affc0', was: 'Era a sua voz. Falava com os exércitos quando você cansava.', now: 'Proibiu o seu nome. Depois proibiu todos os outros.', mobs: ['coroinha', 'velaviva', 'sinomudo', 'coroinha', 'velaviva'] },
@@ -86,8 +86,8 @@ export const KING = [
 ];
 const sp = (f, c, c2, o) => ({ f, c, c2, ...o }), M = (n, ai, spr, o = {}) => ({ n, ai, spr, hp: 1, atk: 1, spd: 62, r: 13, s: 1, neo: 1, ...o });
 Object.assign(D.MOBS, {
-  janela: M('Janela que Olha', 'shoot', sp('n:window', '#6a4a5a', '#ffb84a'), { hp: 1.1, spd: 70, r: 15, s: 1.15, fly: 1 }),
-  lampiao: M('Acendedor', 'chase', sp('n:lamper', '#3a2a44', '#ffb84a'), { hp: 1.3, atk: 1.1, spd: 84, r: 13, s: 1.1 }),
+  janela7: M('Janela que Olha', 'shoot', sp('n:window', '#6a4a5a', '#ffb84a'), { hp: 1.1, spd: 70, r: 15, s: 1.15, fly: 1 }),
+  lampiao7: M('Acendedor', 'chase', sp('n:lamper', '#3a2a44', '#ffb84a'), { hp: 1.3, atk: 1.1, spd: 84, r: 13, s: 1.1 }),
   gatuno: M('Gatuno de Telhado', 'charge', sp('n:roofcat', '#2a2038', '#ffd84a'), { hp: 1.2, atk: 1.2, spd: 118, r: 14, s: 1.1 }),
   lanceirom: M('Lanceiro do Muro', 'duel', sp('n:pikeman', '#5a6f8a', '#cfe0ff'), { hp: 1.5, atk: 1.2, spd: 88, r: 13, s: 1.15 }),
   escudao: M('Escudo Andante', 'slam', sp('n:shieldman', '#6a7f9a', '#8fbcff'), { hp: 3.4, atk: 1.7, spd: 46, r: 22, s: 1.4, armor: .25 }),
@@ -130,16 +130,16 @@ Object.assign(D.BOSSES, {
   matilhao: Z('Mãe da Matilha', 4, sp('n:matilhao', '#d8ccb0', '#ff4a3a'), { ttl: 'Conta os filhotes toda noite', hp: 1.6, r: 34, s: 2.8, spd: 116, role: 'melee', aura: ['aspd', 14], p1: [['dash', 4], ['leap', 2], ['summon', 'lobosso', 2]], p2: [['dash', 6], ['roots', 5], ['leap', 3]] }),
   mordomo: Z('O Mordomo', 5, sp('n:mordomo', '#1a1626', '#ffd24a'), { ttl: 'Serviu ao rei velho. Serve ao novo', hp: 1.7, spd: 98, role: 'ranged', aura: ['atk', 52], p1: [['blades', 9], ['blink', 2], ['pages', 4]], p2: [['pages', 5], ['blades', 13], ['clock', 1]] }),
   capataz: Z('O Capataz', 6, sp('n:capataz', '#7a5a34', '#ffc83d'), { ttl: 'Ninguém sai antes do sino', hp: 1.5, r: 34, s: 2.8, spd: 80, role: 'tank', aura: ['cash', 60], p1: [['slam'], ['fissure', 3], ['dash', 3]], p2: [['fissure', 4], ['slam'], ['rain', 9]] }),
-  tita: Z('Titã de Musgo', 7, sp('n:tita', '#5a7a5a', '#bfe88a', { big: 1 }), { ttl: 'Dormiu debaixo de uma cidade', hp: 1.8, r: 42, s: 2.9, spd: 40, role: 'tank', aura: ['hp', 70], p1: [['roots', 5], ['ring', 14], ['rain', 7]], p2: [['roots', 7], ['ring', 18], ['cones', 4]] }),
+  titanico: Z('Titã de Musgo', 7, sp('n:tita', '#5a7a5a', '#bfe88a', { big: 1 }), { ttl: 'Dormiu debaixo de uma cidade', hp: 1.8, r: 42, s: 2.9, spd: 40, role: 'tank', aura: ['hp', 70], p1: [['roots', 5], ['ring', 14], ['rain', 7]], p2: [['roots', 7], ['ring', 18], ['cones', 4]] }),
   tormenta: Z('Titã da Tormenta', 7, sp('n:tormenta', '#4a5a7a', '#9fe8ff', { big: 1 }), { ttl: 'Quando ele respira, chove', hp: 1.8, r: 42, s: 2.9, spd: 40, role: 'ranged', aura: ['atk', 60], p1: [['laser', 3], ['rain', 9], ['spiral', 26]], p2: [['laser', 5], ['rain', 12], ['burst', 4]] }),
   forja: Z('Titã de Forja', 7, sp('n:forja', '#5a3a30', '#ff8a3a', { big: 1 }), { ttl: 'Alguém o construiu e fugiu', hp: 1.9, r: 42, s: 2.9, spd: 40, role: 'melee', aura: ['critd', 50], p1: [['pools', 5], ['volley', 7], ['ring', 14]], p2: [['pools', 7], ['volley', 9], ['fan', 9]] })
 });
-export const TITANS = ['tita', 'tormenta', 'forja', 'golem', 'torre', 'colosso', 'baleia'];
+export const TITANS = ['titanico', 'tormenta', 'forja', 'golem', 'torre', 'colosso', 'baleia'];
 const K = (n, k, f, col) => ({ n, k, f, col });
 Object.assign(POWER, {
   vesga: K('Mil Olhos Abertos', 'beam', 'eye', '#ffb84a'), bastiao: K('Nada Passa', 'guard', 'rock', '#8fbcff'), linho: K('Ponto Final', 'cross', 'rose', '#ff6a8a'), mudo: K('Silêncio', 'ring', 'soul', '#9affc0'), fera: K('Fome Velha', 'cuts', 'rose', '#ff5a3a'), caim: K('Espada no Peito', 'cross', 'void', '#c79bff'),
   zelador: K('Chaveiro Inteiro', 'fan', 'gold', '#ffd84a'), portasete: K('Porta que Cai', 'slam', 'rock', '#a8c8ff'), alfaiate: K('Tesourada', 'cuts', 'blade', '#ff9ab8'), sacristao: K('Vela Apagada', 'pool', 'soul', '#ffd86a'), matilhao: K('Correria', 'dash', 'bone', '#ffe0c0'), mordomo: K('Baixela de Prata', 'rain', 'blade', '#e0e0ff'),
-  capataz: K('Desmoronar', 'spikes', 'rock', '#ffc83d'), tita: K('Floresta Inteira', 'spikes', 'thorn', '#bfe88a'), tormenta: K('Tempestade Presa', 'rain', 'bolt', '#9fe8ff'), forja: K('Fornalha Aberta', 'pool', 'fire', '#ff8a3a')
+  capataz: K('Desmoronar', 'spikes', 'rock', '#ffc83d'), titanico: K('Floresta Inteira', 'spikes', 'thorn', '#bfe88a'), tormenta: K('Tempestade Presa', 'rain', 'bolt', '#9fe8ff'), forja: K('Fornalha Aberta', 'pool', 'fire', '#ff8a3a')
 });
 
 // ---------- itens ----------
@@ -160,14 +160,14 @@ export const AFX = {
 };
 export const PERF = 970; // de 0 a 1000: daqui para cima o atributo é perfeito
 export const affVal = (k, roll, q) => { const a = AFX[k], v = (a[1] + (a[2] - a[1]) * roll / 1000) * (a[3] ? QS : QF)[q]; return v < 10 ? round(v * 10) / 10 : round(v); };
-const add = i => { D.ITEMS[i.k] = { r: 6, price: 0, neo: 1, ...i }; };
+const add = i => { if (D.ITEMS[i.k]) throw Error('nome repetido: ' + i.k); D.ITEMS[i.k] = { r: 6, price: 0, neo: 1, ...i }; };
 const W = (k, n, cls, c1, c2, kg, bl, d) => add({ k, t: 'w', n, cls, atk: 1, c1, c2, kg, bl, d, r: 7 });
 W('espia', 'Olho Mágico', 'espada', '#ffb84a', '#4a2c58', 0, { olho: 1 }, 'Vê o ponto fraco antes de você'); W('chaveiros', 'Molho de Chaves', 'adaga', '#ffd84a', '#5a3a4a', 0, { duplo: 1 }, 'Uma delas sempre serve'); W('gazua', 'Gazua', 'lanca', '#ffcf7a', '#3a2448', 0, { alcance: 1 }, 'Abre porta, janela e gente');
 W('merlao', 'Merlão', 'marreta', '#a8c8ff', '#46556a', 1, { escudo: 1 }, 'Um pedaço do muro com cabo'); W('seteira', 'Seteira', 'lanca', '#cfe4ff', '#3c4c66', 1, { gigante: 1 }, 'Só cabe uma lança por essa fresta'); W('jura', 'Jura Quebrada', 'espada', '#dfeaff', '#5a7090', 1, { pele: 1 }, 'O juramento ainda está gravado. A lâmina, partida');
 W('tesourao', 'Tesourão', 'foice', '#ff9ab8', '#5a2a3c', 2, { sangue: 1 }, 'Metade de uma tesoura. A outra metade está com o Alfaiate'); W('agulhao', 'Agulhão', 'adaga', '#ffd0dc', '#b83a58', 2, { pressa: 1 }, 'O fio vermelho nunca acaba'); W('bainha', 'Ponto Cego', 'katana', '#ff7a96', '#3a1a28', 2, { letal: 1 }, 'Corta onde ninguém costura');
 W('turibulo', 'Turíbulo', 'marreta', '#9affc0', '#5a4a24', 3, { chamas: 1 }, 'A fumaça fala por ele'); W('cirio', 'Círio', 'lanca', '#e8ffd8', '#2a4a3e', 3, { onda: 1 }, 'Queima há cem anos sem encurtar'); W('mudez', 'Mudez', 'katana', '#c8ffe0', '#142a22', 3, { foco: 1 }, 'Não faz barulho nem quando acerta');
 W('mandibulao', 'Queixada', 'manopla', '#ffe0c0', '#7a2a20', 4, { carrasco: 1 }, 'Veste a boca de quem você matou'); W('galhada', 'Galhada', 'foice', '#ffb08a', '#4a2a1c', 4, { explosao: 1 }, 'Nasceu da cabeça de alguma coisa grande'); W('garraf', 'Garras da Fera', 'adaga', '#ff6a4a', '#3a120e', 4, { rastro: 1 }, 'Ainda se mexem à noite');
-W('regicida', 'Regicida', 'espada', '#c79bff', '#1a1028', 5, { furia: 1 }, 'A espada que ficou no seu peito'); W('cetro', 'Cetro Herdado', 'marreta', '#ffd86a', '#3a2a5a', 5, { raio: 1 }, 'Pesa mais do que parecia na sua mão'); W('vazio', 'Trono Vazio', 'foice', '#e0c8ff', '#0e0a18', 5, { gelo: 1 }, 'A lâmina é o que falta na cadeira');
+W('regicida', 'Regicida', 'espada', '#c79bff', '#1a1028', 5, { furia: 1 }, 'A espada que ficou no seu peito'); W('cetro7', 'Cetro Herdado', 'marreta', '#ffd86a', '#3a2a5a', 5, { raio: 1 }, 'Pesa mais do que parecia na sua mão'); W('tronovazio', 'Trono Vazio', 'foice', '#e0c8ff', '#0e0a18', 5, { gelo: 1 }, 'A lâmina é o que falta na cadeira');
 W('galho', 'Galho Torto', 'espada', '#a88a60', '#4a3a28', -1, {}, 'Foi o que havia no chão quando você acordou');
 const P = (k, t, n, c1, c2, kg, d) => add({ k, t, n, c1, c2, kg, d, def: 1, r: 7 });
 for (const [i, L] of [
@@ -177,11 +177,11 @@ for (const [i, L] of [
 P('trapo7', 'p', 'Trapos de Beira de Estrada', '#6a6258', '#3d3832', -1);
 const R = (k, n, kg, c1, c2, fx, bl, d) => add({ k, t: 'r', n, kg, c1, c2, fx, bl, d, r: 7 });
 R('olhovidro', 'Olho de Vidro', 0, '#ffb84a', '#fff4d8', { crit: 8 }, { olho: 1 }, 'Pisca quando você não está olhando'); R('persiana', 'Persiana Fechada', 0, '#8a5a6a', '#ffb84a', { def: 26 }, { pele: 1 }, 'Atrás dela ninguém vê você'); R('chavemestra', 'Chave de Todas as Casas', 0, '#ffd84a', '#7a4a1a', { luck: 14, cash: 20 }, {}, 'O prêmio nunca está trancado'); R('luneta', 'Luneta Trincada', 0, '#c89a5a', '#9fe8ff', { boss: 26 }, { gigante: 1 }, 'Só foca em coisa grande');
-R('rebite', 'Rebite do Primeiro Escudo', 1, '#a8bcd8', '#4a5a74', { hp: 22 }, { escudo: 1 }, 'Segurou a primeira flecha'); R('dobradica', 'Dobradiça Sem Porta', 1, '#8a96a8', '#cfe4ff', { spd: 5 }, { passo: 1 }, 'Range quando você esquiva'); R('estilhaco', 'Estilhaço de Muralha', 1, '#7a8aa0', '#dfeaff', { def: 22 }, { espinhos: 1 }, 'Quem encosta se corta'); R('juramento', 'Juramento Rasgado', 1, '#f0e4c8', '#4a6aa0', { atk: 16 }, { furia: 1 }, 'A assinatura dele ainda está legível');
+R('rebite', 'Rebite do Primeiro Escudo', 1, '#a8bcd8', '#4a5a74', { hp: 22 }, { escudo: 1 }, 'Segurou a primeira flecha'); R('dobradica', 'Dobradiça Sem Porta', 1, '#8a96a8', '#cfe4ff', { spd: 5 }, { passo: 1 }, 'Range quando você esquiva'); R('estilhaco', 'Estilhaço de Muralha', 1, '#7a8aa0', '#dfeaff', { def: 22 }, { espinhos: 1 }, 'Quem encosta se corta'); R('jura7', 'Juramento Rasgado', 1, '#f0e4c8', '#4a6aa0', { atk: 16 }, { furia: 1 }, 'A assinatura dele ainda está legível');
 R('agulha', 'Agulha de Costurar Gente', 2, '#ffd0dc', '#d83a5a', { ls: 0.8, hp: 10 }, { sangue: 1 }, 'Fecha você enquanto abre os outros'); R('novelo', 'Novelo Vermelho', 2, '#d83a5a', '#ff9ab8', { aspd: 6 }, { duplo: 1 }, 'Puxa a sua mão de volta para mais um golpe'); R('dedal', 'Dedal de Ferro', 2, '#c8c0c8', '#7a6a78', { cdr: 5 }, { foco: 1 }, 'O dedo aprende rápido'); R('veu', 'Véu da Noiva Morta', 2, '#fff0f4', '#ffb0c8', { hp: 14 }, { fenix: 1 }, 'Ela esperou. Você também pode esperar um pouco mais');
-R('badalo', 'Badalo Arrancado', 3, '#c8a84a', '#9affc0', { atk: 12 }, { onda: 1 }, 'O som sai pela sua espada'); R('tocovela', 'Toco de Vela', 3, '#f4ecd0', '#9affc0', { multi: 20 }, { chamas: 1 }, 'Falta um dedo para acabar. Falta há um século'); R('missal', 'Missal em Branco', 3, '#2a4a3e', '#e8d08a', { pot: 32 }, {}, 'As orações foram proibidas. A força, não'); R('mordaca', 'Mordaça de Seda', 3, '#1f3a32', '#d8ffe4', { ult: 18, critd: 16 }, {}, 'Tudo o que você não disse sai de uma vez');
+R('badalo7', 'Badalo Arrancado', 3, '#c8a84a', '#9affc0', { atk: 12 }, { onda: 1 }, 'O som sai pela sua espada'); R('tocovela', 'Toco de Vela', 3, '#f4ecd0', '#9affc0', { multi: 20 }, { chamas: 1 }, 'Falta um dedo para acabar. Falta há um século'); R('missal', 'Missal em Branco', 3, '#2a4a3e', '#e8d08a', { pot: 32 }, {}, 'As orações foram proibidas. A força, não'); R('mordaca', 'Mordaça de Seda', 3, '#1f3a32', '#d8ffe4', { ult: 18, critd: 16 }, {}, 'Tudo o que você não disse sai de uma vez');
 R('dentel', 'Dente de Leite', 4, '#fff4dc', '#ff6a4a', { critd: 26 }, { letal: 1 }, 'Já era afiado'); R('berrante', 'Berrante', 4, '#8a5a34', '#ffe0c0', { multi: 26 }, { explosao: 1 }, 'Chama todos. Todos vêm'); R('couro', 'Couro que Respira', 4, '#7a3a2c', '#ffb08a', { regen: 0.5, hp: 12 }, {}, 'Sobe e desce devagar'); R('pegada', 'Pegada Fresca', 4, '#5a3a2a', '#ff6a4a', { spd: 4, atk: 8 }, { rastro: 1 }, 'É do seu tamanho');
-R('caco', 'Caco da Espada', 5, '#c79bff', '#ff4a6a', { atk: 26 }, { carrasco: 1 }, 'Ficou dentro de você'); R('anelrei', 'Anel que Era Seu', 5, '#ffd24a', '#c79bff', { atk: 12, hp: 12, critd: 12 }, {}, 'Ainda serve'); R('retrato', 'Retrato Virado', 5, '#8a6a3a', '#5a3a8a', { exp: 10 }, { saber: 1 }, 'Ninguém teve coragem de jogar fora'); R('cinzas7', 'Cinza da Primeira Noite', 5, '#5a5068', '#e0c8ff', { pot: 20, atk: 10 }, { raio: 1 }, 'Foi aqui que ele se levantou');
+R('caco7', 'Caco da Espada', 5, '#c79bff', '#ff4a6a', { atk: 26 }, { carrasco: 1 }, 'Ficou dentro de você'); R('anelrei', 'Anel que Era Seu', 5, '#ffd24a', '#c79bff', { atk: 12, hp: 12, critd: 12 }, {}, 'Ainda serve'); R('retrato', 'Retrato Virado', 5, '#8a6a3a', '#5a3a8a', { exp: 10 }, { saber: 1 }, 'Ninguém teve coragem de jogar fora'); R('cinzas7', 'Cinza da Primeira Noite', 5, '#5a5068', '#e0c8ff', { pot: 20, atk: 10 }, { raio: 1 }, 'Foi aqui que ele se levantou');
 R('pepita', 'Pepita Gorda', -2, '#ffc83d', '#fff0b0', { cash: 60 }, { ganancia: 1 }, 'O dono morreu abraçado nela'); R('gotafundo', 'Gota do Fundo', -3, '#8f7aff', '#e0d8ff', { pot: 22, pcd: 6 }, {}, 'Caiu para cima'); R('calo', 'Calo de Gigante', -4, '#8fd8ff', '#6a8a90', { hp: 20, atk: 12 }, { vigor: 1 }, 'Do tamanho da sua mão'); R('moedaolho', 'Moeda dos Olhos', -5, '#cfe8d8', '#c8a84a', { luck: 22, boss: 14 }, {}, 'Colocaram sobre os seus olhos. Você não pagou a travessia');
 export const LIVES = D.NIGHT.slice(); // as armas vivas que o Pesadelo já conhecia
 export const keysOf = f => Object.values(D.ITEMS).filter(i => i.neo && f(i)).map(i => i.k);
@@ -223,7 +223,11 @@ export const riseCost = i => ({ frag: SHARD[i.q + 1] * 4, eter: 8 * (i.q + 1) * 
 export const rollCost = i => ({ gems: min(60, 12 + 4 * (i.rr || 0)) });
 export const melt = i => ({ frag: SHARD[i.q], cash: round(D.RUN_CASH.neo(i.L) * 0.05 * (1 + i.q)) });
 export const CT = { gems: 40, n: 10, k: 6 }; // Contrato: por 10 lutas, a peça escolhida cai 6 vezes mais
-export const SLOT = { r3: 300, r4: 900 }; // vagas de relíquia abertas com gems
+export const SLOT = { 3: 400, 4: 1500 }; // vagas de relíquia abertas com gems
 export const essRun = L => 26 * pow(1 + L / 10, 1.25);
 // O poder que se espera de quem enfrenta a ameaça L de igual para igual.
 export const powAt = L => 300 * grow(L) * mult(L);
+// As telas e as contas do mundo antigo percorrem as tabelas inteiras. O que é daqui sai dessas voltas, mas continua achável pelo nome.
+export const NEW = { ITEMS: [], BOSSES: [], MOBS: [] };
+for (const t in NEW) for (const k of Object.keys(D[t])) if (D[t][k].neo) { NEW[t].push(k); Object.defineProperty(D[t], k, { value: D[t][k], enumerable: false }); }
+for (const k of NEW.BOSSES) if (POWER[k]) Object.defineProperty(POWER, k, { value: POWER[k], enumerable: false });

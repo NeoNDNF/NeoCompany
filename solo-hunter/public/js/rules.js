@@ -1,5 +1,6 @@
 // Regras de progressão: tudo que mexe no save do jogador passa por aqui.
 import * as D from './data.js';
+import { cleanNeo, card7 } from './neorules.js';
 import { EVO, EVO_COST, evoOf } from './evolve.js';
 export { evoOf };
 
@@ -56,7 +57,7 @@ export function cleanSave(raw, name) {
   S.pts = left;
   if (Array.isArray(raw.inv)) {
     const seen = new Set();
-    S.inv = raw.inv.filter(i => i && Object.hasOwn(ITEMS, i.k) && typeof i.id === 'string' && i.id.length < 24 && !seen.has(i.id) && seen.add(i.id)).slice(0, 200).map(i => ({
+    S.inv = raw.inv.filter(i => i && Object.hasOwn(ITEMS, i.k) && !ITEMS[i.k].neo && typeof i.id === 'string' && i.id.length < 24 && !seen.has(i.id) && seen.add(i.id)).slice(0, 200).map(i => ({
       id: i.id, k: i.k, star: int(i.star, 0, 2, 0), plus: int(i.plus, 0, 10, 0),
       aff: Array.isArray(i.aff) ? i.aff.filter(a => Array.isArray(a) && Object.hasOwn(D.AFFIX, a[0])).slice(0, 3).map(a => [a[0], int(a[1], 1, D.AFFIX[a[0]][2] * 1.5)]) : [], ...(i.fv ? { fv: 1 } : {}), ...(ITEMS[i.k].t === 'w' && int(i.aw, 0, AW_MAX, 0) ? { aw: int(i.aw, 0, AW_MAX, 0) } : {}), ...cleanLive(i)
     }));
@@ -99,6 +100,7 @@ export function cleanSave(raw, name) {
   S.sets = [0, 1, 2].map(i => { const z = raw.sets?.[i]; if (!z || typeof z !== 'object') return null; const id = v => typeof v === 'string' && v.length < 24 ? v : null; return { n: String(z.n || '').replace(/[<>&"']/g, '').slice(0, 14), eq: Object.fromEntries(['w', 'a', 's', 'r'].map(k => [k, id(z.eq?.[k])])), team: (Array.isArray(z.team) ? z.team : []).map(id).filter(Boolean).slice(0, 6), slots: [0, 1, 2].map(j => Object.hasOwn(SKILLS, z.slots?.[j]) ? z.slots[j] : null), look: z.look ? cleanLook(z.look, S.col) : null }; });
   for (const k in raw.flags || {}) if (/^\w{1,12}$/.test(k)) if (!STORY_FLAGS.has(k)) S.flags[k] = 1;
   const P = raw.past; if (S.re && P && typeof P === 'object') S.past = { look: cleanLook(P.look, S.col), wk: Object.hasOwn(ITEMS, P.wk) && ITEMS[P.wk].t === 'w' ? P.wk : 'faca', ak: Object.hasOwn(ITEMS, P.ak) && ITEMS[P.ak].t === 'a' ? P.ak : 'trapos', wstar: (v => v - v % 10 + Math.min(2, v % 10))(int(P.wstar, 0, 539, 0)) };
+  if (raw.neo && S.re > 2 && F.lista) { S.neo = cleanNeo(raw.neo, S); if (S.neo) { S.shadows = []; S.team = []; S.souls = []; if (S.crown === 'sombras') S.crown = 'lamina'; } }
   S.look = cleanLook(raw.look, S.col);
   S.prof = {
     title: titles(S).includes(raw.prof?.title) ? raw.prof.title : '', frame: int(raw.prof?.frame, 0, D.FRAMES.length - 1, 0),
@@ -559,8 +561,10 @@ export const pending = S => (S.daily?.q.filter(q => !q.done && q.n >= questGoal(
 
 // Ficha pública que outros jogadores veem.
 export function publicCard(S) {
+  if (S.neo) return card7(S);
   const st = derive(S), w = item(S, S.eq.w);
   const fav = S.shadows.find(z => z.id === S.prof.fav) || S.shadows.find(z => z.id === S.team[0]);
   return { name: S.name, lvl: S.lvl, rank: S.rank, re: S.re, power: st.power, look: S.look, prof: { ...S.prof, fav: undefined }, w: itemName(w), a: itemName(item(S, S.eq.a)), wk: w.k, wstar: itemLook(w), w2: st.w2 && { k: st.w2.k, star: st.w2.star }, ak: st.ak, wcls: st.cls, fav: fav ? { b: fav.b, star: fav.star, lv: fav.lv } : null, stats: { kills: S.stats.kills, bosses: S.stats.bosses, awake: S.stats.awake, coop: S.stats.coop }, abyss: S.abyss };
 }
-export const fmt = n => { n = Math.round(n); if (n < 1e4) return n.toLocaleString('pt-BR'); for (const [v, s] of [[1e12, ' tri'], [1e9, ' bi'], [1e6, ' mi'], [1e3, ' mil']]) if (n >= v) { const q = n / v; return (q >= 100 ? Math.floor(q) : Math.floor(q * 10) / 10).toLocaleString('pt-BR') + s; } };
+const UN = [[1e33, ' dec'], [1e30, ' non'], [1e27, ' oct'], [1e24, ' sep'], [1e21, ' sex'], [1e18, ' qui'], [1e15, ' qua'], [1e12, ' tri'], [1e9, ' bi'], [1e6, ' mi'], [1e3, ' mil']];
+export const fmt = n => { n = Math.round(n); if (n < 1e4) return n.toLocaleString('pt-BR'); if (n >= 1e36) { const e = Math.floor(Math.log10(n)); return (Math.floor(n / 10 ** e * 10) / 10).toLocaleString('pt-BR') + 'e' + e; } for (const [v, s] of UN) if (n >= v) { const q = n / v; return (q >= 100 ? Math.floor(q) : Math.floor(q * 10) / 10).toLocaleString('pt-BR') + s; } };

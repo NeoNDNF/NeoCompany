@@ -3,6 +3,8 @@ import { randomUUID, randomBytes } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
+// Colunas que ordenam o ranking. O mundo novo conta como a quinta vida; o poder de lá não cabe em BIGINT, então a coluna guarda a ordem de grandeza.
+const row = m => ({ re: m.z ? 4 : m.re, rank: m.z ? Math.min(1e6, m.z.rk) : m.rank, power: m.z ? Math.round(Math.log10(Math.max(1, m.power)) * 1e6) : Math.min(9e15, m.power), abyss: Math.min(1e9, m.abyss) });
 export async function openStore(url = process.env.DATABASE_URL, file = process.env.SQLITE_FILE || 'data/solo-hunter.db') {
   let q, close, kind;
   // no Render o disco é apagado a cada reinício: sem banco externo, as contas sumiriam
@@ -59,12 +61,12 @@ export async function openStore(url = process.env.DATABASE_URL, file = process.e
     byId: async id => (await q('SELECT * FROM hunters WHERE id=$1', [id]))[0],
     async create(login, pass, recov, save, m) {
       const id = randomUUID(), t = Date.now();
-      try { await q('INSERT INTO hunters (id,login,name,pass,recov,save,power,card,created,seen,lvl,hrank,re,abyss) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$9,$10,$11,$12,$13)', [id, login.toLowerCase(), login, pass, recov, JSON.stringify(save), m.power, JSON.stringify(m), t, m.lvl, m.rank, m.re, m.abyss]); return id; }
+      try { await q('INSERT INTO hunters (id,login,name,pass,recov,save,power,card,created,seen,lvl,hrank,re,abyss) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$9,$10,$11,$12,$13)', [id, login.toLowerCase(), login, pass, recov, JSON.stringify(save), row(m).power, JSON.stringify(m), t, m.lvl, row(m).rank, row(m).re, row(m).abyss]); return id; }
       catch (e) { if (/unique|duplicate/i.test(e.message)) return null; throw e; }
     },
     // só grava se ninguém gravou depois da revisão que o cliente conhece
     async save(id, rev, save, m) {
-      const r = await q('UPDATE hunters SET save=$1, rev=rev+1, lvl=$2, hrank=$3, power=$4, abyss=$5, card=$6, seen=$7, re=$8 WHERE id=$9 AND rev=$10 RETURNING rev', [JSON.stringify(save), m.lvl, m.rank, m.power, m.abyss, JSON.stringify(m), Date.now(), m.re, id, rev]);
+      const r = await q('UPDATE hunters SET save=$1, rev=rev+1, lvl=$2, hrank=$3, power=$4, abyss=$5, card=$6, seen=$7, re=$8 WHERE id=$9 AND rev=$10 RETURNING rev', [JSON.stringify(save), m.lvl, row(m).rank, row(m).power, row(m).abyss, JSON.stringify(m), Date.now(), row(m).re, id, rev]);
       return r[0]?.rev ?? null;
     },
     setPass: (id, pass, recov) => q('UPDATE hunters SET pass=$1, recov=$2 WHERE id=$3', [pass, recov, id]),

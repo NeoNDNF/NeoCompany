@@ -4,7 +4,8 @@ import * as D from './data.js';
 import * as N from './neo.js';
 import { lootOf } from './neorules.js';
 import { clamp, rnd, pick } from './rules.js';
-import { POWER, unleash, HIT } from './legion.js';
+import { POWER } from './power.js';
+import { unleash } from './legion.js';
 import { W, H } from './engine.js';
 import * as Q from './quest.js';
 
@@ -66,7 +67,7 @@ export function mina(r, dt, f) {
   const V = r.en.filter(e => e.m.ai === 'still' && !e.dead).length; if ((q.vs -= dt) <= 0 && V < 5 + r.n) { q.vs = V < 3 ? 0.5 : 2.1; const rich = Math.random() < 0.08 + lv * 0.07, [x, y] = spots(r, 26), e = f.spawn(r, rich ? 'veiorico' : 'veio', { x, y, add: 1 }); e.thing = 1; e.elite = null; e.hp = e.max = D.MOB_HP.neo(r.neo.L) * (rich ? 3.4 : 1.5); }
   const foes = r.en.filter(e => !e.thing && !e.boss).length; if ((q.sp -= dt) <= 0 || r.queue.length && foes < 2) { q.sp = 7 - lv; const L = r.queue.shift() || Array.from({ length: 3 + r.n + lv }, () => pick(r.ros)); if (foes < 12) for (const k of L) f.spawn(r, k); }
   if ((q.rk -= dt) <= 0 && ps.length) { q.rk = q.t > 0 ? max(0.7, 3.4 - gone * 2.6) : 0.34; const p = pick(ps), n = q.t > 0 ? 1 + lv : 5; for (let i = 0; i < n; i++) f.addZone(r, { k: 'c', x: clamp(p.x + (i ? rnd(-190, 190) : rnd(-24, 24)), 26, W - 26), y: clamp(p.y + (i ? rnd(-190, 190) : rnd(-24, 24)), 50, H - 26), r: 44, tel: q.t > 0 ? 1.15 : 0.7, dmg: at * (q.t > 0 ? 1.2 : 2.4), foe: 1, col: '#ff5238', st: 'skyrock' }); }
-  const o = r.obj; if (o) { const inn = ps.filter(p => hyp(p.x - o.x, p.y - o.y) < o.r).length; o.hot = inn > 0 && inn < ps.length ? 1 : 0; o.p = clamp(o.p + (inn && inn === ps.length ? dt / EXIT : -dt / 2), 0, 1); if (o.p >= 1) { give(r, 0.6 * (0.3 + 0.7 * min(1, gone * 1.3))); for (const p of r.players) if (!p.gone) for (const i of lootOf({ ...r.neo }, p, gone > 0.45)) { p.loot.items.push(i); f.ev(r, 'drop', p.id, i.k, r1(p.x), r1(p.y), i.q); } r.state = 'won'; r.obj = null; r.en = []; r.zones = []; r.shots = []; f.ev(r, 'clr'); f.ev(r, 'won', ''); } }
+  const o = r.obj; if (o) { const inn = ps.filter(p => hyp(p.x - o.x, p.y - o.y) < o.r).length; o.hot = inn > 0 && inn < ps.length ? 1 : 0; o.p = clamp(o.p + (inn && inn === ps.length ? dt / EXIT : -dt / 2), 0, 1); if (o.p >= 1) { give(r, 0.6 * min(1, gone * 1.5)); for (const p of r.players) if (!p.gone) for (const i of lootOf({ ...r.neo }, p, gone > 0.45)) { p.loot.items.push(i); f.ev(r, 'drop', p.id, i.k, r1(p.x), r1(p.y), i.q); } r.state = 'won'; r.obj = null; r.en = []; r.zones = []; r.shots = []; f.ev(r, 'clr'); f.ev(r, 'won', ''); } }
   return true;
 }
 export const lost = r => { if (r.neo.pl === 'mina') for (const p of r.players) p.loot.cash *= 0.5; };
