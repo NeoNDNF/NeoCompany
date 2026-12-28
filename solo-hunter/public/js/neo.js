@@ -11,7 +11,7 @@ export const mult = L => (1 + L * 0.035) * (1 + L / (L + 60)) * pow(1 + L / 90, 
 // O que muda de um mundo para o outro: vida, dano, defesa, cash e EXP de uma partida na ameaça L.
 D.MOB_HP.neo = L => 46 * grow(L) * mult(L) * (0.42 + 4.4 * L / (L + 20)); D.MOB_ATK.neo = L => 9.5 * grow(L) * (1 + L * 0.004); D.DEF_K.neo = L => 14 * grow(L) * (1 + L * 0.008);
 D.RUN_CASH.neo = L => 120 * pow(1 + L / 4, 3.4); D.RUN_EXP.neo = L => 260 * pow(1 + L / 9, 1.9);
-export const runsFor = l => 0.075 + l * 0.0033 + pow(max(0, l - 60) / 260, 1.3);
+export const runsFor = l => 0.038 + l * 0.0018 + pow(max(0, l - 50) / 230, 1.25);
 export const expNeed = l => round(D.RUN_EXP.neo(l) * runsFor(l));
 
 // ---------- ranks ----------

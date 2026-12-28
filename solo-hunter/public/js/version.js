@@ -10,7 +10,7 @@ export const NEWS = [
       ['ranks', 'Nível sem limite', '30 ranks novos em seis famílias. Depois deles vem o Eterno, e o Eterno não acaba.'],
       ['poderes8', 'Devore o boss', 'Vença, coma o poder dele e lute com ele. São cem poderes, e cada um evolui.'],
       ['pecas', '78 peças novas', 'Do Comum ao Eterno, com atributos que você troca. Agora também tem elmo e manopla.'],
-      ['sozinho', 'Desta vez, sozinho', 'Você começa com um galho na mão. Em meia hora já está mais forte do que antes.']],
+      ['sozinho', 'Desta vez, sozinho', 'Você começa com um galho na mão. Em cerca de meia hora já está mais forte do que era.']],
     hi: [['up', 'Nível infinito', '30 ranks e o Eterno'], ['portal', 'Oito lugares', 'Cada um dá uma coisa'], ['claw', 'Poderes de boss', 'Cem para comer'], ['gems', 'Gems úteis', 'Contrato, reforja e visuais']],
     l: [
       ['Novo', 'Reencarnação: quem venceu o Número Um pode deixar o tempo passar e começar uma vida nova em um mundo diferente. É opcional, e quem ainda não chegou lá continua a história normalmente.'],

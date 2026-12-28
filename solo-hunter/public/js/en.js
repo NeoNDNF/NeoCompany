@@ -4048,7 +4048,7 @@ Vença, coma o poder dele e lute com ele. São cem poderes, e cada um evolui.|Wi
 78 peças novas|78 new pieces
 Do Comum ao Eterno, com atributos que você troca. Agora também tem elmo e manopla.|From Common to Eternal, with stats you can reroll. Helmets and gauntlets are here too.
 Desta vez, sozinho|This time, alone
-Você começa com um galho na mão. Em meia hora já está mais forte do que antes.|You start with a branch in your hand. In half an hour you are stronger than ever.
+Você começa com um galho na mão. Em cerca de meia hora já está mais forte do que era.|You start with a branch in your hand. In about half an hour you are stronger than you ever were.
 Nível infinito|Endless levels
 30 ranks e o Eterno|30 ranks and Eternal
 Oito lugares|Eight places
