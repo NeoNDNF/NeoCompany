@@ -33,7 +33,7 @@ export function drive(r, p, dt, skill = 1) {
   else if (e) { const want = CLASSES[p.st.cls].range * 0.72; if (bd > want) push(e.x - p.x, e.y - p.y, 1); else if (bd < want * 0.55) push(p.x - e.x, p.y - e.y, 0.7); else push(-(e.y - p.y), e.x - p.x, 0.35); }
   if (r.wx) { const C = r.fld.filter(q => q.k === 'coin'), n = C.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]; if (n && (r.wx.held || 0) + r.wx.bag < r.wx.need) { push(n.x - p.x, n.y - p.y, 1.6); p.coins = 1; } else p.coins = 0; if (r.wx.sh > 0.02) { const m = Math.hypot(x, y) || 1, k = wet(r, p.x, p.y) ? 6 : wet(r, p.x + x / m * 46, p.y + y / m * 46) ? 3.5 : 0, B = r.fld.find(q => q.k === 'boat' && !q.on && Math.hypot(q.x - p.x, q.y - p.y) < 190); if (k) push((B ? B.x : W / 2) - p.x, (B ? B.y : H / 2) - p.y, k); } }
   if (r.state === 'path') { if (r.paths && r.stT < 12) choosePath(r, r.paths.indexOf('descanso') >= 0 && p.hp < p.max * 0.6 ? r.paths.indexOf('descanso') : Math.floor(Math.random() * 3)); return; }
-  if (r.obj && !p.coins) { const o = r.obj, d = Math.hypot(o.x - p.x, o.y - p.y); if (d > o.r * 0.55) push(o.x - p.x, o.y - p.y, d > o.r ? 1.5 : 0.8); }
+  if (r.obj && !p.coins && !(r.kind === 'mina' && r.q.t > 26 && p.hp > p.max * 0.3)) { const o = r.obj, d = Math.hypot(o.x - p.x, o.y - p.y); if (d > o.r * 0.55) push(o.x - p.x, o.y - p.y, d > o.r ? 1.5 : 0.8); }
   for (const o of r.orbs) if (p.hp < p.max * 0.7 && Math.hypot(o.x - p.x, o.y - p.y) < 200) push(o.x - p.x, o.y - p.y, 0.9);
   if (r.kind === 'fuga' && r.q.v) { // corre das bocas e mira a brecha da próxima barreira
     if (p.y > H - 260) push(0, -1, p.y > H - 170 ? 5 : 2.2); if (p.y < 240) push(0, 1, 1.5);

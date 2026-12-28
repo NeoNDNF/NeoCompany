@@ -4,6 +4,7 @@
 import * as D from './data.js';
 import { clamp, rnd, pick } from './rules.js';
 import { W, H, PR } from './engine.js';
+import * as NF from './neofight.js';
 
 const TAU = Math.PI * 2, { hypot: hyp, atan2: atan, cos, sin, max, min, abs, round, floor } = Math, r1 = v => round(v * 10) / 10;
 const alive = r => r.players.filter(p => !p.down && !p.gone);
@@ -37,8 +38,9 @@ export function want(o) { if (o.mode && o.mode !== 'portal' || o.night) return {
 // ---------- começo ----------
 export function init(r, o) {
   const k = o.kind; r.kind = k; r.mi = o.mi ?? null; const M = mission(r); r.tw = M?.tw || ''; r.q = {}; r.obj = null;
-  r.target = M?.boss || pick(D.PORTAL_BOSS[r.tier]); r.waves = { onda: 3, caca: 2, fuga: 2, exped: 5, coliseu: 2, colosso: 1 }[k]; r.room = k === 'exped' ? 'luta' : ''; r.risk = 0; r.trod = ['luta'];
+  r.target = M?.boss || r.neo && 'golem' || pick(D.PORTAL_BOSS[r.tier]); r.waves = { onda: 3, caca: 2, fuga: 2, exped: 5, coliseu: 2, colosso: 1 }[k]; r.room = k === 'exped' ? 'luta' : ''; r.risk = 0; r.trod = ['luta'];
 }
+const ros = r => r.ros || D.PORTAL_MOBS[r.tier];
 export const mulOf = r => (PAY[r.kind] || 1) * (1 + 0.3 * (r.risk || 0)) * (r.room === 'escuro' ? 1.15 : 1);
 // Um lugar novo: pedras e cantos mudam de posição.
 export function scene(r, f) {
@@ -49,12 +51,12 @@ export function scene(r, f) {
 
 // ---------- cada etapa ----------
 export function plan(r, f) {
-  const w = r.wave, last = w > r.waves, q = r.q, k = r.kind, M = mission(r), roster = D.PORTAL_MOBS[r.tier]; q.trail = 0; q.v = 0; q.t = 0; r.things = 0;
-  if (r.risk) r.T += 0; const boss = b => { r.bossKey = b; r.total = 0; };
+  const w = r.wave, last = w > r.waves, q = r.q, k = r.kind, M = mission(r), roster = ros(r); q.trail = 0; q.v = 0; q.t = 0; r.things = 0;
+  if (k === 'mina') return NF.planMina(r, f); if (r.risk) r.T += 0; const boss = b => { r.bossKey = b; r.total = 0; };
   if (k === 'caca') { if (w > 1) scene(r, f); q.pk = 5; boss(r.target); }
   else if (k === 'fuga') { if (last) { scene(r, f); return boss(r.target); } q.dist = q.dist || 0; q.from = q.dist; q.need = 2700 + 600 * (w - 1); q.v = 84 + 14 * w; q.sp = 1; q.sl = 3; r.total = 16; r.base ||= r.ob.map(b => ({ ...b })); }
   else if (k === 'exped') { if (w > 1) scene(r, f); if (last) { r.room = 'covil'; return boss(r.target); } room(r, f, roster); }
-  else if (k === 'coliseu') { const C = M?.duels || ['campfogo', 'camplanca', 'campsombra', 'campcoroa']; if (w === 1) boss(C[0]); else if (w === 2) { boss(C[1]); r.duo = C[2]; } else boss(r.target || C[3]); q.fav ??= 20; }
+  else if (k === 'coliseu') { const C = M?.duels || r.duels || ['campfogo', 'camplanca', 'campsombra', 'campcoroa']; if (w === 1) boss(C[0]); else if (w === 2) { boss(C[1]); r.duo = C[2]; } else boss(r.target || C[3]); q.fav ??= 20; }
   else if (k === 'colosso') { if (last) { scene(r, f); return boss(r.target); } f.fill(r, roster, 12); }
   else { if (last) return boss(r.target); f.fill(r, roster, 9 + 2 * w); }
 }
@@ -106,7 +108,7 @@ function runner(r, dt, f, ps) {
     if (p.y > H - EDGE && !(p.ifr > 0)) { f.hitPlayer(r, p, atk * 1.35, null); f.ev(r, 'bite', r1(p.x)); if (!p.down) { p.y = H - 250; p.ifr = max(p.ifr, 1.1); f.ev(r, 'tp', p.id, r1(p.x), r1(p.y)); } continue; }
     for (const z of R) if (abs(p.y - z.y) < 20 && abs(p.x - z.g) > 92 && !(p.dashT > 0) && !(p.ifr > 0)) { f.hitPlayer(r, p, atk * 0.85, null); p.ifr = max(p.ifr, 0.8); break; }
   }
-  if ((q.sp -= dt) <= 0) { q.sp = 3; const L = D.PORTAL_MOBS[r.tier]; if (r.en.length < 9 + r.n) for (let i = 0; i < 3 + (r.n > 1 ? 1 : 0); i++) f.spawn(r, i === 0 && r.wave > 1 && Math.random() < 0.3 ? '*' + L[0] : pick(L.slice(0, 5)), { x: rnd(80, W - 80), y: rnd(60, 150) }); }
+  if ((q.sp -= dt) <= 0) { q.sp = 3; const L = ros(r); if (r.en.length < 9 + r.n) for (let i = 0; i < 3 + (r.n > 1 ? 1 : 0); i++) f.spawn(r, i === 0 && r.wave > 1 && Math.random() < 0.3 ? '*' + L[0] : pick(L.slice(0, 5)), { x: rnd(80, W - 80), y: rnd(60, 150) }); }
   if ((q.sl -= dt) <= 0) {
     q.sl = rnd(2.4, 3.6) - 0.3 * r.wave; const p = pick(ps); f.ev(r, 'roar', r1(p.x));
     if (Math.random() < 0.55) f.addZone(r, { k: 'l', x: p.x, y: H + 60, a: -Math.PI / 2, len: 470, w: 104, tel: 1.05, dmg: atk * 1.2, foe: 1, col: '#ff5238', st: 'q:arm' });
@@ -116,6 +118,7 @@ function runner(r, dt, f, ps) {
 
 // Devolve true quando a missão cuida do passo sozinha.
 export function fight(r, dt, f) {
+  if (r.kind === 'mina') return NF.mina(r, dt, f);
   const q = r.q, b = r.boss, ps = alive(r);
   if (r.tw === 'rival' && b && !q.rival && b.hp < b.max * 0.55 && !r.boss2 && r.wave > r.waves && r.kind !== 'colosso') { q.rival = 1; f.ev(r, 'rival'); f.spawnBoss(r, mission(r)?.rival || 'campsombra', 1); }
   if (r.kind === 'caca') {
@@ -127,7 +130,7 @@ export function fight(r, dt, f) {
       if (d < 34 || (q.ft -= dt) <= 0) { q.hp = b.hp / b.max; f.ev(r, 'fx', 'gate', r1(b.x), r1(b.y)); r.boss = null; for (const e of r.en) if (e !== b) f.ev(r, 'die', e.id, r1(e.x), r1(e.y), e.key, 0); r.en = []; r.shots = []; r.zones = []; f.ev(r, 'clr'); q.trail = 1; r.obj = { k: 21, x: round(clamp(x, 60, W - 60)), y: round(clamp(y, 80, H - 60)), r: 54, p: 0 }; }
       return true;
     }
-    if ((q.pk -= dt) <= 0) { q.pk = 10; if (r.en.length < 3 + r.n) for (let i = 0; i < 2 + r.n; i++) f.spawn(r, D.PORTAL_MOBS[r.tier][i % 3], { add: 1 }); }
+    if ((q.pk -= dt) <= 0) { q.pk = 10; if (r.en.length < 3 + r.n) for (let i = 0; i < 2 + r.n; i++) f.spawn(r, ros(r)[i % 3], { add: 1 }); }
     return false;
   }
   if (r.kind === 'fuga' && q.v) { if (q.dist - q.from >= q.need) { q.v = 0; for (const e of r.en) f.ev(r, 'die', e.id, r1(e.x), r1(e.y), e.key, 0); r.en = []; r.shots = []; r.zones = []; f.ev(r, 'clr'); done(r, f); } return true; }
@@ -137,7 +140,7 @@ export function fight(r, dt, f) {
     if (r.room === 'selo' && r.obj) {
       const o = r.obj, inn = ps.filter(p => hyp(p.x - o.x, p.y - o.y) < o.r).length, live = r.en.length; o.hot = r.en.some(e => hyp(e.x - o.x, e.y - o.y) < o.r) ? 1 : 0; o.p = clamp(o.p + (inn ? dt / 13 * (o.hot ? 0.7 : 1) * (1 + 0.35 * (inn - 1)) : -dt / 40), 0, 1);
       if (o.p >= 1) { r.obj = null; r.queue = []; for (const e of [...r.en]) f.kill(r, e, null); r.en = []; r.shots = []; r.zones = []; f.ev(r, 'clr'); f.ev(r, 'shake', 8); done(r, f); return true; }
-      r.pulse -= dt; if (r.queue.length ? live < 3 || r.pulse <= 0 : live < 3 && r.pulse <= 0) { const L = r.queue.shift() || D.PORTAL_MOBS[r.tier].slice(0, 3); for (const k of L) f.spawn(r, k); r.pulse = 6; } return true;
+      r.pulse -= dt; if (r.queue.length ? live < 3 || r.pulse <= 0 : live < 3 && r.pulse <= 0) { const L = r.queue.shift() || ros(r).slice(0, 3); for (const k of L) f.spawn(r, k); r.pulse = 6; } return true;
     }
   }
   if (r.kind === 'colosso' && b) giant(r, b, dt, f);
@@ -155,7 +158,7 @@ export function pay(r) {
   for (const p of r.players) if (!p.gone) { const L = p.loot; L.cash += C * 0.55 / n * p.st.cash * (1 + 0.3 * (p.bl.ganancia || 0)) * p.kCash; L.exp += X * 0.6 / n * p.st.exp * (1 + 0.2 * (p.bl.saber || 0)) * p.kExp; L.ess += E * 0.4 / n; }
 }
 // Um baú aberto: cash na hora.
-export function fallen(r, e, f) { if (e.key !== 'bau' || !r.kind) return; const C = D.curve(D.RUN_CASH, r.T) * r.lm; for (const p of r.players) if (!p.gone) p.loot.cash += C * 0.05 * p.st.cash * p.kCash; f.ev(r, 'fx', 'coin', r1(e.x), r1(e.y)); f.ev(r, 'chest', r1(e.x), r1(e.y)); }
+export function fallen(r, e, f) { if (e.key !== 'bau' || !r.kind) return; const C = D.curve(D.RUN_CASH, r.T) * (r.neo ? NF.pl(r)[1] : r.lm); for (const p of r.players) if (!p.gone) p.loot.cash += C * 0.05 * p.st.cash * p.kCash; f.ev(r, 'fx', 'coin', r1(e.x), r1(e.y)); f.ev(r, 'chest', r1(e.x), r1(e.y)); }
 
 // ---------- o Colosso ----------
 // Duas mãos que batem no chão. Quebradas as duas, ele se curva e o peito abre por alguns segundos.
@@ -164,7 +167,7 @@ function giant(r, b, dt, f) {
   if (!q.set) { q.set = 1; q.open = 0; b.shut = 1; hands(r, b, f); }
   if (q.open > 0) { q.open -= dt; b.y += (286 - b.y) * min(1, dt * 5); b.stag = 0.5; if (q.open <= 0) { b.shut = 1; b.lock = false; b.co = f.brain(r, b); b.wait = 1.2; hands(r, b, f); f.ev(r, 'giant', 0); f.ev(r, 'shake', 6); } return; }
   b.y += (150 - b.y) * min(1, dt * 3); b.x += (W / 2 - b.x) * min(1, dt * 3); const L = q.hs.filter(e => !e.dead && e.hp > 0);
-  if (!L.length) { q.open = 9; f.hush(r, b); b.shut = 0; b.lock = true; b.mv = null; b.co = (function* () { while (true) yield 1; })(); b.wait = 1; for (const s of r.shots) if (s.foe) s.life = 0; f.ev(r, 'giant', 1); f.ev(r, 'shake', 10); return; }
+  if (!L.length) { q.open = r.neo?.part === 'm' ? 3.2 : r.neo?.part === 'e' ? 7 : 9; if (r.neo?.part === 'm') { b.shut = 0; f.hitEnemy(r, b, b.max * 0.3, {}); if (b.dead) return; } f.hush(r, b); b.shut = 0; b.lock = true; b.mv = null; b.co = (function* () { while (true) yield 1; })(); b.wait = 1; for (const s of r.shots) if (s.foe) s.life = 0; f.ev(r, 'giant', 1); f.ev(r, 'shake', 10); return; }
   for (const e of L) {
     e.ht = (e.ht || 0) - dt; const t = alive(r)[e.side < 0 ? 0 : alive(r).length - 1]; if (!t) return;
     if (e.hs === 0) { const gx = clamp(t.x + e.side * 34, 60, W - 60), gy = clamp(t.y - 6, 190, H - 60), k = min(1, dt * 3.4); e.x += (gx - e.x) * k; e.y += (gy - e.y) * k; e.z = 78; if (e.ht <= 0) { e.hs = 1; e.ht = 0.85; f.addZone(r, { k: 'c', x: e.x, y: e.y, r: 84, tel: 0.85, dmg: atkOf(r) * 1.5, foe: 1, src: e, col: '#ff5238', st: 'quake' }); } }
@@ -176,7 +179,7 @@ function hands(r, b, f) { const L = []; for (const s of [-1, 1]) { const e = f.s
 
 // ---------- na tela ----------
 export function hud(r) {
-  if (!r.kind || r.state === 'bless') return null; const q = r.q || {}, K = KIND[r.kind];
+  if (!r.kind || r.state === 'bless') return null; if (r.kind === 'mina') return NF.hud(r); const q = r.q || {}, K = KIND[r.kind];
   if (r.kind === 'caca') return q.trail ? { n: 'Siga o rastro', s: 'Ele fugiu ferido. Corra até a marca', p: r.wave / 3 } : null;
   if (r.kind === 'fuga' && q.v) { const d = clamp((q.dist - q.from) / q.need, 0, 1); return { n: 'Corra!', s: `Faltam <b>${Math.ceil((1 - d) * q.need / 10)}</b> m`, p: d }; }
   if (r.kind === 'coliseu' && r.boss) return { n: 'Plateia', s: q.fav > 70 ? 'Eles estão de pé!' : 'Esquive no tempo certo para animar', p: (q.fav || 0) / 100, low: 1 };
@@ -184,8 +187,8 @@ export function hud(r) {
   if (r.kind === 'colosso' && r.boss) return q.open > 0 ? { n: 'O peito abriu!', s: 'Bata nele agora', p: q.open / 9, low: 1, hot: 0 } : { n: 'Quebre as mãos', s: 'O corpo dele não sente nada', p: 0, low: 1 };
   return null;
 }
-export const pack = r => { if (!r.kind) return 0; const q = r.q; return { k: r.kind, mi: r.mi, tw: r.tw, rm: r.room, tr: r.trod.length, pt: r.state === 'path' ? r.paths : 0, tg: r.target, v: q.v || 0, d: r1(q.dist || 0), fr: r1(q.from || 0), nd: q.need || 0, t: r1(q.t || 0), tl: q.trail ? 1 : 0, fv: round(q.fav || 0), op: r1(q.open || 0) }; };
-export function unpack(r, m) { if (!m) return; r.kind = m.k; r.mi = m.mi; r.tw = m.tw; r.room = m.rm; r.trod = { length: m.tr }; r.target = m.tg; r.paths = m.pt || null; const q = r.q ||= { dist: m.d }; q.v = m.v; if (abs((q.dist || 0) - m.d) > 30) q.dist = m.d; else q.dist += (m.d - q.dist) * 0.2; q.from = m.fr; q.need = m.nd; q.t = m.t; q.trail = m.tl; q.fav = m.fv; q.open = m.op; if (m.v && !r.base) r.base = r.ob.map(b => ({ ...b })); }
+export const pack = r => { if (!r.kind) return 0; const q = r.q; return { k: r.kind, mi: r.mi, tw: r.tw, rm: r.room, tr: r.trod.length, pt: r.state === 'path' ? r.paths : 0, tg: r.target, v: q.v || 0, d: r1(q.dist || 0), fr: r1(q.from || 0), nd: q.need || 0, t: r1(q.t || 0), tl: q.trail ? 1 : 0, fv: round(q.fav || 0), op: r1(q.open || 0), ...(r.kind === 'mina' ? { m: q.m, al: q.all } : 0) }; };
+export function unpack(r, m) { if (!m) return; r.kind = m.k; r.mi = m.mi; r.tw = m.tw; r.room = m.rm; r.trod = { length: m.tr }; r.target = m.tg; r.paths = m.pt || null; const q = r.q ||= { dist: m.d }; q.v = m.v; if (abs((q.dist || 0) - m.d) > 30) q.dist = m.d; else q.dist += (m.d - q.dist) * 0.2; q.from = m.fr; q.need = m.nd; q.t = m.t; q.trail = m.tl; q.fav = m.fv; q.open = m.op; if (m.m) { q.m = m.m; q.all = m.al; } if (m.v && !r.base) r.base = r.ob.map(b => ({ ...b })); }
 
 // ---------- as três habilidades do Último Rank ----------
 export function cast7(r, p, s, f) {

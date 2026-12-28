@@ -48,8 +48,8 @@ export const HIT = { slam: [3.1, 1], ring: [2.5, 1], rain: [0.95, 5], fan: [1.35
 export const GAP = 1.4; // sombras do mesmo dono nunca soltam tudo junto
 
 // f: { zone, shoot, ev, taunt } do motor. Devolve false se não há em quem usar.
-export function unleash(r, s, p, pow, f) {
-  const z = POWER[s.b]; if (!z) return false; const L = Aim.live(r).filter(e => hyp(e.x - p.x, e.y - p.y) < 300 && hyp(e.x - s.x, e.y - s.y) - e.r < 330); if (!L.length) return false;
+export function unleash(r, s, p, pow, f, z = POWER[s.b]) {
+  if (!z) return false; const L = Aim.live(r).filter(e => hyp(e.x - p.x, e.y - p.y) < 300 && hyp(e.x - s.x, e.y - s.y) - e.r < 330); if (!L.length) return false;
   const n = 1 + 0.12 * s.star, m = pow * mulOf(s.q || 0), at = (R, tel) => Aim.spot(r, s, R, m * 3, { reach: 320, tel }) || L[0], mk = c => Aim.marks(r, s, c, m, 320, 1.5), O = { own: s.own, col: z.col, st: 'lg', f: z.k + ':' + z.f, sh: 1, kind: 4 };
   const C = (x, y, R, tel, d) => f.zone({ ...O, k: 'c', x, y, r: Math.round(R * n), tel, dmg: m * d }), near = L.reduce((a, e) => hyp(e.x - s.x, e.y - s.y) < hyp(a.x - s.x, a.y - s.y) ? e : a, L[0]);
   let a = atan2(near.y - s.y, near.x - s.x);

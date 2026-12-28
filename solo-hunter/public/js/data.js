@@ -22,6 +22,7 @@ export const RUNS_PER_RANK = [5, 8, 10, 11, 12, 13, 14, 15, 15, 4, 3.8, 3.7, 3.6
 export const SHADOW_ATK = [7, 19, 34, 60, 104, 180, 310, 540, 900, 1450, 2300, 3650, 5800, 9200, 1.32e4, 1.85e4, 2.6e4, 3.6e4, 5e4, 6.6e4, 9.4e4, 1.34e5, 1.9e5, 2.7e5, 3.8e5, 5.4e5, 7.6e5];
 
 export const curve = (arr, t) => {
+  if (t >= 100 && arr.neo) return arr.neo(t - 100); // o mundo novo tem as próprias contas (neo.js)
   if (t <= 0) return arr[0] * Math.pow(arr[1] / arr[0], t);
   const n = arr.length - 1;
   if (t >= n) return arr[n] * Math.pow(arr[n] / arr[n - 1], t - n);
