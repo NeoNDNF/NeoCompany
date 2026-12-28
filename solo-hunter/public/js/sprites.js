@@ -5,6 +5,7 @@ import { CAPES, FITS, WS, skinWeapon, throneCrown } from './style.js';
 import { BEYOND, SELF } from './beyond.js';
 import { emperorCrown } from './ruinstyle.js';
 import { RUINART, cracks } from './ruinart.js';
+import { NEOART } from './neoart.js';
 import { LASTART } from './lastart.js';
 import { PROPS, hasPlan, vista } from './lands.js';
 export { drawItem, drawWeapon, animated } from './gear.js';
@@ -291,7 +292,7 @@ function head(c, k, { sk, hc, cc, ec, V, w, f = 0 }) {
   if (helm) { S(c, `M-10 ${y + 8}C-14 ${y - 13} 11 ${y - 17} 12 ${y - 1}L11.6 ${y + 7}L7 ${y + 9.6}L6.4 ${y + 3}L-1 ${y + 3}L-1.4 ${y + 11}z`, '#b9c4c9'); F(c, `M-1.6 ${y - 1.6}L12 ${y - 2.4}L12 ${y + 2.8}L-1.6 ${y + 2.8}z`, INK); for (const x of [2.4, 7.8]) F(c, el(x, y + 0.6, 1.7, 1.5), ec); S(c, `M-1 ${y - 12}C-5 ${y - 23} -18 ${y - 18} -19 ${y - 7}C-14 ${y - 13} -8 ${y - 13} 2 ${y - 10}z`, cc); }
 }
 
-const FN = { hum, beast, serp, golem, ghost, bat, bird, skull, frog, scorp, dragon, hero: (c, p, f) => { hero(c, { look: { hood: 1, cape: 3 }, f, void: p.void }); c.save(); c.translate(11, -15); c.rotate(-0.8); drawWeapon(c, 'nulidade'); c.restore(); }, ...BEYOND, ...RUINART, ...LASTART };
+const FN = { hum, beast, serp, golem, ghost, bat, bird, skull, frog, scorp, dragon, hero: (c, p, f) => { hero(c, { look: { hood: 1, cape: 3 }, f, void: p.void }); c.save(); c.translate(11, -15); c.rotate(-0.8); drawWeapon(c, 'nulidade'); c.restore(); }, ...BEYOND, ...RUINART, ...LASTART, ...NEOART };
 // Quem é "você" para o reflexo e para a última luta. Trocar limpa só esses dois desenhos.
 export function setSelf(me, past) { const k = JSON.stringify([me, past]); if (setSelf.k === k) return; setSelf.k = k; SELF.me = me; SELF.past = past || me; for (const id of [...cache.keys()]) if (/^(SIL)?(copia|voce)\b/.test(id)) cache.delete(id); }
 // 'bau#' é o baú fechado, antes de mostrar os dentes
@@ -349,7 +350,7 @@ function post(src, variant, w, h, q, ey) {
 const BIG = [78, 106, 26], TALL = new Set(['caosz', 'primeiro', 'guardiao', 'estandarteb', 'mercador', 'levvidro', 'rainhar', 'relojoeira', 'torre', 'arqverd', 'carrasco', 'carregador', 'torrinha', 'voce', 'monarcac', 'rainharosa', 'jardineiro', 'cervinho', 'pedagio', 'elefante', 'pedestal', 'semaforo']), HUGE = [104, 156, 30], VAST = new Set(Object.keys(BOSSES).filter(k => BOSSES[k].t >= 14));
 export function sprite(key, frame, variant = '', s = 1) {
   const id = key + '|' + frame + '|' + variant + '|' + s; let r = cache.get(id); if (r) return r;
-  const n = key.replace('#', ''), b = VAST.has(n) ? HUGE : TALL.has(n) ? BIG : null, [X, U, V] = b || BOX, q = Math.min(Q * s, Math.max(s, 5)) * (variant === 'w' ? 0.5 : 1), w = Math.ceil(X * 2 * q), h = Math.ceil((U + V) * q);
+  const n = key.replace('#', ''), b = VAST.has(n) || BOSSES[n]?.neo ? HUGE : TALL.has(n) ? BIG : null, [X, U, V] = b || BOX, q = Math.min(Q * s, Math.max(s, 5)) * (variant === 'w' ? 0.5 : 1), w = Math.ceil(X * 2 * q), h = Math.ceil((U + V) * q);
   if (variant) { const o = sprite(key, frame, '', s); r = { cv: post(o.cv, variant, w, h, Math.max(1, q / s), o.eyes), s, b }; if (variant === 'n') cache.old(key + '|' + frame + '||' + s); } else { const v = mk(w, h), c = v.getContext('2d'); c.scale(q, q); c.translate(X, U); eyes = []; setFx(false); creature(c, key, frame / FRAMES); setFx(true); r = { cv: v, s, eyes, b }; eyes = null; }
   cache.set(id, r); return r;
 }
