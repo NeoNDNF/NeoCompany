@@ -8,6 +8,7 @@ import { F, L, at, lum, el, twin } from './ruinlands.js';
 import { hunterBig } from './scenes.js';
 import { fire, vgrad } from './ruintale.js';
 import { MARKS } from './neoforge.js';
+import { seal } from './kit.js';
 
 const { sin, cos, min, max, abs, PI, floor } = Math, TAU = PI * 2, { mix, dark, lite, alpha, INK } = S, f1 = v => +v.toFixed(1);
 

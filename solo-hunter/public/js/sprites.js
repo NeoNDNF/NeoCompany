@@ -1,6 +1,6 @@
 // Todo o elenco, armas e cenários são desenhados em vetor. Origem nos pés (0,0), olhando para a direita.
 import { MOBS, BOSSES, BIOMES, LOOK, ITEMS, SHC } from './data.js';
-import { drawWeapon, armorBack, armorBody, pauldron, armored, setFx } from './gear.js';
+import { drawItem, drawWeapon, armorBack, armorBody, pauldron, armored, setFx } from './gear.js';
 import { CAPES, FITS, WS, skinWeapon, throneCrown } from './style.js';
 import { BEYOND, SELF } from './beyond.js';
 import { emperorCrown } from './ruinstyle.js';
