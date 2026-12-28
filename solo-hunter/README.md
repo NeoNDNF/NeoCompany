@@ -84,3 +84,7 @@ Fontes: Grenze Gotisch e Barlow, licença OFL.
 Quem está em grupo recebe um aviso, joga mais 20 segundos (`DRAIN_MS`) e fica com o saque. Quem está sozinho não percebe nada e atualiza pela faixa na Base ou ao abrir o jogo de novo.
 
 Desenhos animados dos menus passam por `tickLive` em `kit.js`. Ele aceita relógios diferentes (luta e menus); não suponha que o tempo só anda para a frente.
+
+## O mundo novo (8.0)
+
+O progresso de quem reencarna fica em `save.neo`, à parte do antigo. As contas estão em `neo.js` e `neorules.js`, as lutas em `neofight.js` e a conferência do servidor em `neoguard.js`. Para medir o ritmo: `node tools/neosim.js 40 0.7 5` (minutos de jogo, habilidade, intervalo dos relatos).
