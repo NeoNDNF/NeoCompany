@@ -4074,4 +4074,8 @@ As armas vivas do Pesadelo agora lutam sozinhas: cada uma é de uma mão (mais r
 Armas da Cidade Sem Portais em diante não servem mais de comida para as armas vivas. De lá para a frente a arma viva cresce com o seu rank. Se a sua comeu uma dessas, a arma comida voltou para a mochila.|Weapons from the City Without Portals onward no longer feed living weapons. From there on the living weapon grows with your rank. If yours ate one of those, the eaten weapon is back in your bag.
 O caminho até o final da história ficou mais rápido.|The road to the end of the story is faster.
 O jogo se atualiza sozinho antes de mostrar o seu caçador.|The game updates itself before showing your hunter.
+Você já venceu aqui. Toque em AUTO na luta.|You already won here. Tap AUTO during the fight.
+O automático libera aqui depois da sua primeira vitória neste lugar.|Auto unlocks here after your first win in this place.
+AUTO de volta|AUTO is back
+No mundo novo, o AUTO sumia porque a ameaça sugerida sobe a cada vitória. Agora basta vencer uma vez em um lugar para ele ficar liberado ali em qualquer ameaça. A luta contra quem manda em cada reino continua na sua mão.|In the new world, AUTO kept vanishing because the suggested threat rises with every win. Now one win in a place unlocks it there at any threat. The fight against each realm's ruler is still yours to play.
 `;

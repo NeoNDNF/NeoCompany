@@ -123,10 +123,10 @@ export const awOf = i => max(0, i.q - 1), lookOf = i => min(2, floor(i.plus / 10
 export const power7 = S => derive7(S).power;
 // A ameaça que casa com a força dele agora.
 export function fairOf(S, st = derive7(S)) { const v = st.power; let a = 1, b = 4; while (N.powAt(b) < v && b < 1e7) b *= 2; while (b - a > 0.5) { const m = (a + b) / 2; if (N.powAt(m) < v) a = m; else b = m; } return max(1, floor(a)); }
-// Luta automática: só na ameaça que ele já venceu ali. O traidor pede a mão dele.
+// Luta automática: venceu uma vez naquele lugar, vale lá em qualquer ameaça (a sugerida sobe a cada vitória). O traidor pede a mão dele.
 // O corpo do rei velho: a cara é a de quem ele foi, a força é a do primeiro dia.
 export function old7(S) { const st = derive7({ ...S, neo: newNeo() }); st.spd *= 0.56; st.aspd *= 0.62; st.atk *= 1.4; st.hp *= 0.7; st.skills = []; return st; }
-export const auto7 = (Z, o) => !!Z && !!o && o.pl !== 'rito' && (Z.best[o.pl] || 0) >= o.L;
+export const auto7 = (Z, o) => !!Z && !!o && o.pl !== 'rito' && (Z.best[o.pl] || 0) > 0;
 export const topOf = Z => max(0, ...N.PK.map(p => Z.best[p] || 0), Z.king ? N.RITE[Z.king - 1] : 0);
 export const reach7 = Z => N.reachOf(topOf(Z));
 

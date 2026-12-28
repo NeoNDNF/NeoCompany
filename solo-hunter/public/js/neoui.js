@@ -119,7 +119,7 @@ function placeSheet(keep) {
   sheet(`<div class="hero-land h7" style="--c:${P.c}">${pl === 'pesadelo' ? cv(`nland:${bioOf(o)}:${bossOf(o)}`, '', 1) : cv(`land:${bioOf(o)}:${bossOf(o)}`, '', 1)}<h2>${kg ? Kg.n : pl === 'caca' ? P.n : placeName(o)}</h2><span class="gv7">${ic(P.i)}${P.g}</span></div>${seg}<p class="lead">${P.d}</p>${tomb}
   ${rite ? riteRow(Z) : ''}${pick}<div id="th7">${threat(o)}</div><input class="rg7" type="range" min="${a}" max="${b}" value="${o.L}" style="--z:${zones(a, b, J)}" data-rg7 aria-label="Ameaça"><div class="row qk7"><button data-a="n7fair">Justo <b>${fmt(min(J, b))}</b></button><button data-a="n7max">Máximo <b>${fmt(b)}</b></button></div>
   ${L.length ? `<div class="sec">${L.length > 1 ? 'Pode cair' : 'Relíquia rara daqui'}</div><div class="grid dr7">${L.map(k => tile7({ k, q: (Z.col[k] || 1) - 1 }, { cat: 1, ct: Z.ct?.k === k, off: !Z.col[k] })).join('')}</div>` : ''}
-  ${au ? `<div class="aut-row">${ic('auto')}<span class="grow"><b>Luta automática liberada</b><small>Você já venceu esta ameaça. Toque em AUTO na luta.</small></span></div>` : `<p class="hint">${ic('auto')} O automático libera aqui depois que você vencer esta ameaça uma vez.</p>`}
+  ${au ? `<div class="aut-row">${ic('auto')}<span class="grow"><b>Luta automática liberada</b><small>Você já venceu aqui. Toque em AUTO na luta.</small></span></div>` : `<p class="hint">${ic('auto')} O automático libera aqui depois da sua primeira vitória neste lugar.</p>`}
   <div class="row">${btn('Grupo', 'n7coop', { i: 'people' })}${btn('Entrar', 'n7go', { c: 'red', i: 'sword' })}</div>`, { c: 'pl7' }); if (y) $('#sheet .card').scrollTop = y;
   $('#sheet [data-rg7]').oninput = e => { pk.L[pl] = +e.target.value; $('#th7').innerHTML = threat(makeO()); };
 }
