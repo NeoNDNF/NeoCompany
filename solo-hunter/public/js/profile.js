@@ -1,4 +1,6 @@
 // Perfil do caçador: o cartão que os outros veem, os títulos em ordem de raridade e a carreira.
+import * as N7 from './neo.js';
+import { sealOf } from './neomap.js';
 import * as D from './data.js';
 import * as R from './rules.js';
 import * as K from './kit.js';
@@ -11,8 +13,8 @@ const land = () => document.querySelector('#stage').classList.contains('land');
 
 // ---------- o cartão ----------
 export function licence(c, id, small) {
-  const me = id === 'me'; if (!me) cards.set(id, c); const nx = me && D.expNeed(A.S.lvl), T = titleTag(c.prof.title) || '<span class="dim">Sem título</span>';
-  return `<div class="lic ${small ? 'sm' : ''} ${c.re ? 're' + c.re : ''}${frm(c)}"><div><div class="pt">${cv(`body:${id}`, '', 1)}<span class="em">${ic(D.EMBLEMS[c.prof.emblem])}</span>${seal(c.rank, small ? 2.6 : 3.8)}${c.re ? `<span class="rbp rbp${c.re}">${ic('phoenix')}<b>Renascido</b><i>${'I'.repeat(c.re)}</i></span>` : ''}</div><div class="nm"><h2 class="cut">${who(c.name)}</h2><span class="ttl">${T}</span><q>${esc(R.QUOTES[c.prof.quote] || '')}</q>${small ? '' : `${me ? `<div class="xp"><b>Nível ${c.lvl}</b>${bar(A.S.exp, nx, 't')}<small>${Math.min(100, Math.floor(A.S.exp / nx * 100))}%</small></div>` : ''}<div class="g4">${me ? '' : `<span><b>${c.lvl}</b><small>nível</small></span>`}<span><b>${fmt(c.power)}</b><small>poder</small></span><span><b>${fmt(c.stats.bosses)}</b><small>bosses</small></span><span><b>${c.abyss || 0}</b><small>abismo</small></span></div>`}</div></div></div>`;
+  const me = id === 'me'; if (!me) cards.set(id, c); const Z = me && A.S.neo, xp = Z ? Z.exp : A.S.exp, nx = me && (Z ? N7.expNeed(Z.lvl) : D.expNeed(A.S.lvl)), T = titleTag(c.prof.title) || '<span class="dim">Sem título</span>';
+  return `<div class="lic ${small ? 'sm' : ''} ${c.re ? 're' + c.re : ''}${frm(c)}"><div><div class="pt">${cv(`body:${id}`, '', 1)}<span class="em">${ic(D.EMBLEMS[c.prof.emblem])}</span>${sealOf(c, small ? 2.6 : 3.8)}${c.z ? `<span class="rbp rbp4" style="--c:${N7.rankCol(c.z.rk)}">${ic('claw')}<b>${N7.rankName(c.z.rk)}</b></span>` : c.re ? `<span class="rbp rbp${c.re}">${ic('phoenix')}<b>Renascido</b><i>${'I'.repeat(c.re)}</i></span>` : ''}</div><div class="nm"><h2 class="cut">${who(c.name)}</h2><span class="ttl">${T}</span><q>${esc(R.QUOTES[c.prof.quote] || '')}</q>${small ? '' : `${me ? `<div class="xp"><b>Nível ${c.lvl}</b>${bar(xp, nx, 't')}<small>${Math.min(100, Math.floor(xp / nx * 100))}%</small></div>` : ''}<div class="g4">${me ? '' : `<span><b>${c.lvl}</b><small>nível</small></span>`}<span><b>${fmt(c.power)}</b><small>poder</small></span><span><b>${fmt(c.stats.bosses)}</b><small>bosses</small></span><span><b>${c.abyss || 0}</b><small>abismo</small></span></div>`}</div></div></div>`;
 }
 
 // ---------- títulos: sempre do mais raro ao mais comum ----------

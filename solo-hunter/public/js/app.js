@@ -2,6 +2,7 @@
 import { newSave, cleanSave, rollDaily, rollWeek, publicCard, derive, clock, now, today, week, newId } from './rules.js';
 import { vol, setVol } from './audio.js';
 import { opts } from './view.js';
+import { card7, power7 } from './neorules.js';
 import { VERSION } from './version.js';
 import { guess } from './i18n.js';
 
@@ -67,10 +68,10 @@ globalThis.addEventListener?.('storage', e => { if (e.key === 'sh.' + key()) { i
 // Quem já atravessou escolhe de que lado fica a Base: 1 = Outro Lado, 0 = mundo antigo.
 // Na quarta vida o outro lado é a Origem, e só abre depois dos portais fundidos.
 export const farOpen = s => !!s?.flags.lado && (s.re < 3 || s.rank > 18);
-export const beyond = () => farOpen(A.S) && A.set.side !== 0;
+export const beyond = () => !A.S?.neo && farOpen(A.S) && A.set.side !== 0;
 // a música da base conta em que momento da história o caçador está
-export const tune = () => { const s = A.S, f = s?.flags; return !beyond() ? 'menu' : s.re > 2 ? s.rank >= 22 && !f.lista ? 'last0' : 'dawn' : f.ruina ? 'throne' : f.queda ? 'ashes' : f.coroa ? 'party' : 'throne'; };
-export const card = () => publicCard(A.S), power = () => derive(A.S).power;
+export const tune = () => { const s = A.S, f = s?.flags; return s?.neo ? 'neo0' : !beyond() ? 'menu' : s.re > 2 ? s.rank >= 22 && !f.lista ? 'last0' : 'dawn' : f.ruina ? 'throne' : f.queda ? 'ashes' : f.coroa ? 'party' : 'throne'; };
+export const card = () => A.S.neo ? card7(A.S) : publicCard(A.S), power = () => A.S.neo ? power7(A.S) : derive(A.S).power;
 
 let tm = null, busy = false, again = false;
 const mark = d => { if (A.acc.dirty !== d) { A.acc.dirty = d; ls.set('acc', A.acc); } }; // 1 = há progresso que a nuvem ainda não tem

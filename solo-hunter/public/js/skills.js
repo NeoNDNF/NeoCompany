@@ -10,6 +10,7 @@ import { View } from './view.js';
 import { createRun, makePlayer, step, castSkill } from './engine.js';
 import { save } from './screens.js';
 import { PIECE } from './ruinstyle.js';
+import { derive7, evoZ } from './neorules.js';
 import { EVO, EVO_COST, PACE, paceOf } from './evolve.js';
 
 const { ic, btn, sheet, shut, toast, ask, actions } = K, { fmt } = R;
@@ -77,8 +78,9 @@ export function newSkill(L) {
 // ---------- demonstração: o próprio motor do jogo, com alvos que não revidam ----------
 const LAP = { ecos: 6, frenesi: 6, buraco: 4.6, tempestade: 5.6, tempo: 5.4, decreto: 4.6, mare: 4.2, solar: 4.4, dragao: 4.2, chuva: 3.6 }, FOES = [[74, -52], [112, 6], [58, 44], [-84, -30]];
 let view = null;
+K.hooks.demo = demo;
 function demo(cv, k) {
-  if (!cv) return; const s = A.S, st = R.derive(s); const E = R.evoOf(s, k); st.skills = [{ k, lv: s.skills[k] || 1, ...(E ? { ev: { ...E.z, c: E.c } } : {}) }, null, null]; if (k !== 'decreto') st.team = []; st.boon = 0; st.w2 = null;
+  if (!cv) return; const s = A.S, Z = s.neo, st = Z ? derive7(s) : R.derive(s); const E = Z ? evoZ(Z, k) : R.evoOf(s, k); st.pw = []; st.mix = []; st.skills = [{ k, lv: Z ? 5 : s.skills[k] || 1, ...(E ? { ev: { ...E.z, c: E.c } } : {}) }, null, null]; if (k !== 'decreto') st.team = []; st.boon = 0; st.w2 = null;
   const p = makePlayer('eu', '', { ...card().look, gate: 0 }, st, 0); let r = null, t = 0, last = 0, hit = 0, fresh = true; const LAPT = LAP[k] || 3.2;
   try { r = createRun({ mode: 'portal', tier: Math.min(s.rank, 5), players: [p] }); } catch { return; }
   r.ob = []; r.t = 3; const home = () => { p.x = 340; p.y = 480; p.ifr = p.dashT = p.guard = p.storm = p.fren = 0; p.cds = [0, 0, 0]; r.zones = []; r.shots = []; r.still = 0; r.sh = r.sh.filter(z => !z.life); r.en.forEach((e, i) => { [e.x, e.y] = [p.x + FOES[i][0], p.y + FOES[i][1]]; e.kx = e.ky = e.fz = e.burn = 0; }); };

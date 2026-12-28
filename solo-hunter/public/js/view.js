@@ -18,6 +18,7 @@ import * as NV from './neoview.js';
 import * as RV from './ruinview.js';
 import { sfx, buzz, ear, warmSfx } from './audio.js';
 import { LAND, HOTM, body } from './foley.js';
+const SUF = ['k', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'], short = v => { if (v < 1e5) return String(v); const i = Math.min(10, Math.floor(Math.log10(v) / 3 + 1e-9) - 1), q = v / 1000 ** (i + 1); return (q < 100 && i ? q.toFixed(1) : Math.round(q)) + SUF[i]; };
 
 const TAU = Math.PI * 2, { sin, cos, abs, min, max, hypot } = Math, rnd = (a, b) => a + Math.random() * (b - a);
 const VW = 322, GLY = '0123456789+!kM.';
@@ -81,7 +82,7 @@ export class View {
   smoke(x, y, c, n = 6, o = {}) { for (let i = 0; i < n; i++) this.p({ k: 'smoke', x: x + rnd(-9, 9), y: y + rnd(-9, 9), vx: rnd(-26, 26), vy: rnd(-55, -8), c, l: rnd(0.4, 0.95), s: rnd(6, 13), ...o }); }
   ring(x, y, r, c, l = 0.35, w = 5) { this.p({ k: 'ring', x, y, s: r, c, l, w }); }
   shake(v) { this.sh = min(14, max(this.sh, v)); }
-  num(x, y, v, kind) { if (!opts.nums && kind !== 3) return; if (this.nums.length > 46) this.nums.shift(); this.nums.push({ x: x + rnd(-9, 9), y, v: v >= 1e8 ? Math.round(v / 1e6) + 'M' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e5 ? Math.round(v / 1e3) + 'k' : String(v), k: kind, t: 0, vx: rnd(-16, 16) }); }
+  num(x, y, v, kind) { if (!opts.nums && kind !== 3) return; if (this.nums.length > 46) this.nums.shift(); this.nums.push({ x: x + rnd(-9, 9), y, v: short(v), k: kind, t: 0, vx: rnd(-16, 16) }); }
 
   // Eventos de quando ninguém estava olhando: só esquece quem morreu e o tempo parado que acabou.
   skip(evs) { for (const e of evs) if (e[0] === 'die') { this.pos.delete(e[1]); this.last.delete(e[1]); } else if (e[0] === 'still' && !e[1]) this.still = null; }

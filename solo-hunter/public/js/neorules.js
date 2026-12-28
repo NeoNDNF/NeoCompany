@@ -51,7 +51,7 @@ export function cleanNeo(raw, S) {
 // Cash, essência, nível e armas do mundo antigo ficam no save, congelados: é deles que o Túmulo do Rei tira o que devolve.
 export function reincarnate(S) {
   if (!canFall(S)) return false; S.neo = cleanNeo({}, S); S.team = []; S.shadows = []; S.souls = []; S.prof.fav = null; if (S.crown === 'sombras') S.crown = 'lamina';
-  for (const z of S.sets) if (z) z.team = []; S.look = { ...S.look, tw: '', ta: '', hood: 0, cape: 0, fit: 0 }; S.flags.neo = 1; fillJobs(S.neo); return true;
+  for (const z of S.sets) if (z) z.team = []; S.look = { ...S.look, tw: '', ta: '', hood: 0, cape: 0, fit: 0, ws: 0, au: 0, gate: 0 }; S.flags.neo = 1; fillJobs(S.neo); return true;
 }
 
 // ---------- habilidades ----------
@@ -117,10 +117,13 @@ export const awOf = i => max(0, i.q - 1), lookOf = i => min(2, floor(i.plus / 10
 export const power7 = S => derive7(S).power;
 // A ameaça que casa com a força dele agora.
 export function fairOf(S, st = derive7(S)) { const v = st.power; let a = 1, b = 4; while (N.powAt(b) < v && b < 1e7) b *= 2; while (b - a > 0.5) { const m = (a + b) / 2; if (N.powAt(m) < v) a = m; else b = m; } return max(1, floor(a)); }
+// Luta automática: só na ameaça que ele já venceu ali. O traidor pede a mão dele.
+export const auto7 = (Z, o) => !!Z && !!o && o.pl !== 'rito' && (Z.best[o.pl] || 0) >= o.L;
 export const topOf = Z => max(0, ...N.PK.map(p => Z.best[p] || 0), Z.king ? N.RITE[Z.king - 1] : 0);
 export const reach7 = Z => N.reachOf(topOf(Z));
 
 // O que vale uma peça: quanto o poder sobe com ela no lugar da que está em uso.
+export const whereT = t => ({ w: 'portal', r: 'castelo' })[t] || 'colosso';
 export const slotOf = i => typeOf(i.k);
 const withIt = (Z, i, at) => { const t = slotOf(i), eq = { ...Z.eq, r: [...Z.eq.r] }; if (t === 'r') { const same = eq.r.findIndex(id => id && gear(Z, id)?.k === i.k), j = at ?? (same >= 0 ? same : eq.r.indexOf(null) >= 0 ? eq.r.indexOf(null) : -1); if (j < 0) return null; eq.r[j] = i.id; } else { const k = at || t; if (k === 's' && eq.w === i.id) return null; if (k === 'w' && eq.s === i.id) eq.s = null; eq[k] = i.id; } return eq; };
 export function gainOf(S, i) {
@@ -167,10 +170,11 @@ export function bestAct(S) { const Z = S.neo, n = N.slotsAt(Z.rk), L = Object.ke
 // ---------- nível e rank ----------
 export function exp7(S, n) { const Z = S.neo; let up = 0; Z.exp += max(0, n); while (Z.exp >= N.expNeed(Z.lvl) && up < 5000) { Z.exp -= N.expNeed(Z.lvl); Z.lvl++; Z.pts += 3; Z.sp++; S.gems += Z.lvl <= 60 ? 1 : 2; up++; } return { up, skills: up ? learn7(Z) : [] }; }
 export const featNow = (Z, k) => k === 'poderes' ? Object.keys(Z.pw).length : k === 'q' ? max(0, ...Object.values(Z.col)) - 1 : k === 'rito' ? Z.king - 1 : Z.best[k] || 0;
-export const featText = f => !f ? '' : f[0] === 'poderes' ? `Devore ${f[1]} poderes diferentes` : f[0] === 'q' ? `Tenha uma peça ${N.RAR[f[1]].n}` : f[0] === 'rito' ? `Derrube ${BOSSES[N.KING[f[1]].b].n}` : `${N.PLACES[f[0]].n}: vença a ameaça ${f[1]}`;
+export const featText = f => !f ? '' : f[0] === 'poderes' ? `Devore ${f[1]} poderes diferentes` : f[0] === 'q' ? `Tenha um item ${N.RAR[f[1]].n}` : f[0] === 'rito' ? `Derrube ${BOSSES[N.KING[f[1]].b].n}` : `${N.PLACES[f[0]].n}: vença a ameaça ${f[1]}`;
 export function nextRank(Z) { const i = Z.rk + 1, l = N.rankLvl(i), f = N.featOf(i), v = f ? featNow(Z, f[0]) : 0, okL = Z.lvl >= l, okF = !f || v >= f[1]; return { i, l, f, v, okL, okF, ok: okL && okF }; }
 export function ascend(S) { const Z = S.neo, z = nextRank(Z); if (!z.ok) return null; Z.rk = z.i; const g = N.rankGems(z.i); S.gems += g; return { i: z.i, g }; }
 export const placeOpen = (Z, p) => Z.lvl >= N.PLACES[p].at;
+export const slotsNow = Z => N.slotsAt(Z.rk);
 export const kingsOpen = Z => min(6, Z.king + 1);
 export const riteReady = Z => Z.king < 6 && Z.rk === Z.king * 5 + 4 && Z.lvl >= N.rankLvl(Z.rk + 1); // o traidor só aparece quando você já é grande o bastante para incomodar
 export function kingDown(S, i) { const Z = S.neo; if (i !== Z.king) return false; Z.king++; Z.best.rito = N.RITE[i]; Z.fl['rei' + i] = 1; eat(S, N.KING[i].b); return true; }
@@ -222,7 +226,7 @@ export const wanted = Z => { const n = Z.st.bosses + Z.st.eaten, R = [], pool = 
 // O cartão que os outros veem. `z` diz que ele vive no mundo novo; o resto tem o mesmo formato de publicCard.
 // o corpo mostra o que ele veste e o que ele já devorou
 export const look7 = (S, st = derive7(S)) => ({ ...S.look, hk: S.neo.fl.semelmo ? '' : st.hk, gk: st.gk, pw: S.neo.fl.sempoder ? [] : [...new Set(st.pw.map(p => p.el))] });
-export const card7 = S => { const Z = S.neo, st = derive7(S), w = gear(Z, Z.eq.w); return { name: S.name, lvl: Z.lvl, rank: S.rank, re: S.re, power: st.power, look: look7(S, st), prof: { ...S.prof, fav: undefined }, w: nameOf(w), a: nameOf(gear(Z, Z.eq.p)), wk: st.wk, wstar: st.wstar, w2: st.w2 && { k: st.w2.k, star: st.w2.star }, ak: st.ak, hk: st.hk, gk: st.gk, wcls: st.cls, fav: null, stats: { kills: S.stats.kills + Z.st.kills, bosses: S.stats.bosses + Z.st.bosses, awake: S.stats.awake, coop: S.stats.coop + Z.st.coop }, abyss: Z.best.abismo || 0, z: { rk: Z.rk, king: Z.king, top: topOf(Z), pw: st.pw.map(p => p.b), els: st.pw.map(p => p.el) } }; };
+export const card7 = S => { const Z = S.neo, st = derive7(S), w = gear(Z, Z.eq.w); return { name: S.name, lvl: Z.lvl, rank: S.rank, re: S.re, power: st.power, look: look7(S, st), prof: { ...S.prof, fav: undefined }, w: nameOf(w), a: nameOf(gear(Z, Z.eq.p)), wk: st.wk, wstar: st.wstar, w2: st.w2 && { k: st.w2.k, star: st.w2.star }, ak: st.ak, hk: st.hk, gk: st.gk, wcls: st.cls, fav: null, stats: { kills: S.stats.kills, bosses: S.stats.bosses, awake: S.stats.awake, coop: S.stats.coop }, abyss: Z.best.abismo || 0, z: { rk: Z.rk, king: Z.king, top: topOf(Z), pw: st.pw.map(p => p.b), els: st.pw.map(p => p.el) } }; };
 export const spend7 = (Z, k, n = 1) => { n = min(n, Z.pts); if (n < 1) return false; Z.at[k] += n; Z.pts -= n; return true; };
 export function autoPts(Z) { while (Z.pts > 0) for (const [k, w] of [['str', 3], ['vit', 2], ['def', 1], ['agi', 1], ['dom', 2]]) { const n = min(w, Z.pts); Z.at[k] += n; Z.pts -= n; } }
 export const respec7 = S => { if (!pay7(S, { gems: 40 })) return false; const Z = S.neo; Z.pts = 3 * (Z.lvl - 1); for (const k in Z.at) Z.at[k] = 0; Z.sp = Z.lvl - 1; for (const k in Z.sk) Z.sk[k] = 1; Z.evo = {}; return true; };

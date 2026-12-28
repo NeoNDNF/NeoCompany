@@ -93,3 +93,6 @@ export function hud(r) { const q = r.q; if (r.kind !== 'mina' || r.state !== 'fi
 
 // Quanto cada lugar engorda o próprio boss, para a luta durar o que tem que durar.
 export const bossK = r => ({ rito: 5.5, abismo: 0.9, caca: 3.4, castelo: 1.4, colosso: 2.2, pesadelo: 1.5, tumulo: r.duo ? 0.9 : 1.6, mina: 1 }[r.neo.pl] || 1.3) * (r.neo.v === 'coliseu' && r.neo.pl === 'portal' ? 0.8 : 1);
+
+// os desenhos que a luta vai pedir, preparados enquanto a porta abre
+export const roster7 = r => r.neo.pl === 'rito' ? [] : r.neo.pl === 'abismo' ? N.KING.slice(0, r.neo.kn).flatMap(k => k.mobs.slice(0, 2)) : r.ros;
