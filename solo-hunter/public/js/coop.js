@@ -5,6 +5,7 @@ import { A, flush } from './app.js';
 import { NET } from './version.js';
 import { ruled, world, unpack } from './ruin.js';
 import * as Q from './quest.js';
+import { biomeOf } from './neofight.js';
 
 const def = k => D.MOBS[k] || D.BOSSES[k], hyp = Math.hypot;
 export const net = { ws: null, ready: false, room: null, rooms: [], pop: {}, id: null, err: '', run: null, lost: 0, tries: 0, on: {} };
@@ -55,10 +56,10 @@ const H_ = {
 };
 
 function mirror(m) {
-  const bio = m.mode === 'castle' ? D.CASTLES[m.castle].biome : m.mode === 'abyss' ? 8 : m.tier;
+  const bio = m.mode === 'castle' ? D.CASTLES[m.castle].biome : m.mode === 'abyss' ? 8 : m.z ? biomeOf(m.z) : m.tier;
   const wx = !m.k && ruled({ mode: m.mode, biome: bio }) ? { wx: world(), fld: [] } : {};
   const r = {
-    ...wx, rid: m.rid, mode: m.mode, tier: m.tier, castle: m.castle, mod: null, night: m.night || 0, co: true, n: m.players.length, biome: bio, ob: m.ob, waves: m.waves, floor: m.floor, wave: 0, state: 'ready', stT: 1, t: 0, me: m.me, n0: 0,
+    ...wx, ...(m.z ? { neo: m.z } : {}), rid: m.rid, mode: m.mode, tier: m.tier, castle: m.castle, mod: null, night: m.night || 0, co: true, n: m.players.length, biome: bio, ob: m.ob, waves: m.waves, floor: m.floor, wave: 0, state: 'ready', stT: 1, t: 0, me: m.me, n0: 0,
     players: m.players.map(p => Object.assign(makePlayer(p.id, p.name, p.look, p.st, p.slot), { x: p.x, y: p.y, tx: p.x, ty: p.y, bl: p.bl, gone: p.gone, remote: p.id !== m.me })),
     en: [], sh: [], shots: [], zones: [], orbs: [], ev: [], obj: null, offers: {}, boss: null, bossKey: null, off: 0, arena: m.arena || 0
   }; Q.unpack(r, m.k); r.host = net.room?.hostId; return r;

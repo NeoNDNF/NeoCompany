@@ -38,7 +38,7 @@ export function plan(r, f) {
 }
 export const pl = r => N.PLACES[r.neo.pl]?.pay || [1.2, 1, 1]; // o rito paga como um portal caprichado
 const boost = r => (1 + N.heatPay[r.neo.heat]) * (1 + 0.12 * (r.n - 1)) * (1 + 0.3 * (r.risk || 0));
-const give = (r, k) => { const P = pl(r), L = r.T - N.T0, C = D.RUN_CASH.neo(L) * P[1] * k * boost(r), X = D.RUN_EXP.neo(L) * P[0] * k * boost(r), E = N.essRun(L) * P[2] * k * boost(r); for (const p of r.players) if (!p.gone) { const l = p.loot; l.cash += C * p.st.cash * (1 + 0.3 * (p.bl.ganancia || 0)); l.exp += X * p.st.exp * (1 + 0.2 * (p.bl.saber || 0)); l.ess += E; } };
+const give = (r, k) => { const P = pl(r), L = r.T - N.T0, C = D.RUN_CASH.neo(L) * P[1] * k * boost(r), X = D.RUN_EXP.neo(L) * P[0] * k * boost(r), E = N.essRun(L) * P[2] * k * boost(r); for (const p of r.players) if (!p.gone) { const l = p.loot; l.cash += C * p.st.cash * (1 + 0.3 * (p.bl.ganancia || 0)) * p.kCash; l.exp += X * p.st.exp * (1 + 0.2 * (p.bl.saber || 0)) * p.kExp; l.ess += E; } };
 export const pay = r => give(r, 0.6 / (r.kind === 'caca' || r.kind === 'coliseu' ? 3 : r.waves)); // etapa vencida
 // Um inimigo caiu. O boss do fim paga 40% da partida e solta o que o lugar promete.
 export function fallen(r, e, f) {
@@ -60,7 +60,7 @@ export function floorDone(r) { const L = r.T - N.T0, k = r.bossKey ? 1.6 : 1; gi
 export const EXIT = 1.7;
 function spots(r, R) { for (let i = 0; i < 40; i++) { const x = rnd(80, W - 80), y = rnd(120, H - 130); if (!r.ob.some(b => hyp(b.x - x, b.y - y) < b.r + R + 14) && !r.en.some(e => e.thing && hyp(e.x - x, e.y - y) < 110) && !(r.obj && hyp(r.obj.x - x, r.obj.y - y) < 120)) return [round(x), round(y)]; } return [W / 2, H / 2]; }
 export function planMina(r, f) { r.obj = { k: 22, x: W / 2, y: 120, r: 58, p: 0 }; f.fill(r, r.ros, 8); r.things = 0; }
-function vein(r, e, f) { const q = r.q, rich = e.key === 'veiorico'; const L = r.T - N.T0, C = D.RUN_CASH.neo(L) * pl(r)[1] * boost(r) * (rich ? 0.13 : 0.036) * q.m; for (const p of r.players) if (!p.gone) { p.loot.cash += C * p.st.cash * (1 + 0.3 * (p.bl.ganancia || 0)); p.loot.veins = (p.loot.veins || 0) + 1; } f.ev(r, 'fx', 'coin', r1(e.x), r1(e.y)); f.ev(r, 'chest', r1(e.x), r1(e.y)); q.br = (q.br || 0) + 1; }
+function vein(r, e, f) { const q = r.q, rich = e.key === 'veiorico'; const L = r.T - N.T0, C = D.RUN_CASH.neo(L) * pl(r)[1] * boost(r) * (rich ? 0.13 : 0.036) * q.m; for (const p of r.players) if (!p.gone) { p.loot.cash += C * p.st.cash * (1 + 0.3 * (p.bl.ganancia || 0)) * p.kCash; p.loot.veins = (p.loot.veins || 0) + 1; } f.ev(r, 'fx', 'coin', r1(e.x), r1(e.y)); f.ev(r, 'chest', r1(e.x), r1(e.y)); q.br = (q.br || 0) + 1; }
 export function mina(r, dt, f) {
   const q = r.q, ps = alive(r), at = N.T0 && D.MOB_ATK.neo(r.T - N.T0) * r.ease; q.t -= dt; const gone = 1 - q.t / q.all, lv = min(3, floor(gone * 4)); if (lv > (q.lv || 0)) { q.lv = lv; q.m = 1 + lv * 0.5; f.ev(r, 'deep', lv); f.ev(r, 'shake', 7); }
   if (r.boss?.dead) { r.boss = null; } if (lv > 1 && !q.cap) { q.cap = 1; f.spawnBoss(r, 'capataz', 1); r.boss = r.boss2; r.boss2 = null; }
