@@ -32,7 +32,7 @@ function push(r) { all(r, { t: 'room', ...info(r), pub: r.pub, hostId: r.host, m
 // rank E a N do nosso lado; domínio I a V nas regiões do Outro Lado
 const asks = q => q < D.OUT ? 'Você precisa ser ' + D.rankName(q) : 'Exige ' + D.rankName(q), lacks = q => (q < D.OUT ? 'ainda não é ' : 'ainda não chegou ao ') + D.rankName(q);
 function goal(o) {
-  if (o?.mode === 'neo') { const z = askFor({ ...(o.z || {}), kn: 6 }); if (z.pl === 'rito') z.pl = 'portal'; if (z.pl === 'caca' && !N.HUNT.includes(z.b)) z.b = 'golem'; return { mode: 'neo', z, night: 0, tier: N.NB + z.k, kind: '', mi: null, castle: null, pub: o.pub !== false }; }
+  if (o?.mode === 'neo') { const z = askFor({ ...(o.z || {}), kn: 6 }); if (z.pl === 'rito' || z.pl === 'velho') z.pl = 'portal'; if (z.pl === 'caca' && !N.HUNT.includes(z.b)) z.b = 'golem'; return { mode: 'neo', z, night: 0, tier: N.NB + z.k, kind: '', mi: null, castle: null, pub: o.pub !== false }; }
   const mode = ['portal', 'fuse', 'castle', 'abyss'].includes(o?.mode) ? o.mode : 'portal', tier = clamp(Math.floor(+o?.tier || 0), 0, mode === 'fuse' ? D.TOP : D.END);
   const night = mode === 'portal' && o.night && tier < D.RUI ? 1 : 0;
   return { mode, z: null, night, tier, kind: '', mi: null, ...want({ mode, tier, night, kind: o?.kind, mi: o?.mi }), castle: mode === 'castle' ? (Object.hasOwn(D.CASTLES, o.castle) ? o.castle : 'sombrio') : null, pub: o?.pub !== false };

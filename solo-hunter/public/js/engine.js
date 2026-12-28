@@ -757,7 +757,7 @@ export function chooseBoon(r, pid, i) {
   const o = r.offers[pid], p = byId(r, pid); if (!o || !p || !o[i]) return;
   giveBoon(r, p, o[i]); if (r.wx && Z.owes(r)) { if ((p.bl[o[i]] || 0) < D.BOONS[o[i]].max || o[i] === 'cura') { giveBoon(r, p, o[i]); ev(r, 'boon2', pid, o[i]); } Z.charge(r, p, i, F); } delete r.offers[pid]; ev(r, 'boon', pid, o[i]);
 }
-function boonDue(r) { if (r.kind) return Q.boon(r); if (port(r)) return true; if (r.mode === 'queda' || r.neo?.pl === 'rito') return false; return r.wave % 2 === 0; }
+function boonDue(r) { if (r.neo?.pl === 'velho') return false; if (r.kind) return Q.boon(r); if (port(r)) return true; if (r.mode === 'queda' || r.neo?.pl === 'rito') return false; return r.wave % 2 === 0; }
 
 // ---------- fluxo ----------
 function fightStart(r) {
@@ -814,6 +814,7 @@ export function step(r, dt) {
 function endWave(r) {
   r.state = 'clear'; r.stT = 0.9; if (r.neo) r.kind ? NF.pay(r) : NF.floorDone(r); else if (r.kind) Q.pay(r); ev(r, 'clear', r.wave, r.floor);
   for (const p of r.players) if (!p.gone) { if (!p.down) heal(r, p, p.max * (port(r) ? 0.1 : 0.07), true); if (!port(r) && r.mode !== 'queda') p.loot.floors++; if (p.shT > 500) p.shield = 0; }
+  if (r.neo?.pl === 'velho' && r.wave >= r.waves) { r.state = 'won'; ev(r, 'won', null); }
   if (r.mode === 'castle' && r.floor >= D.CASTLES[r.castle].floors) { r.state = 'won'; ev(r, 'won', r.lastBoss); }
 }
 const POT_FLOORS = 10;

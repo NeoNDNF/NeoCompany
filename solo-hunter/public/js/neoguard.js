@@ -26,9 +26,9 @@ export function limits7(P, S, t, x, cut) {
   const cash = B.cash + D.RUN_CASH.neo(T) * (LIM7.cash * m + 8) + C.cash * 1.02 + melted.cash; let used = 0; for (const i of Z.inv) { const w = was.get(i.id), from = w ? w.plus : max(0, ...S.inv.filter(o => o.k === i.k).map(o => o.plus)), L = min(i.L, w?.L ?? i.L); if (i.plus <= from) continue; const c = cost(0, from, i.plus, v => N.upCost({ ...i, L, plus: v }).cash, cash); if (used + c > cash) { cut('cash'); i.plus = from; } else used += c; }
   if (Z.cash + used > cash) { cut('cash'); Z.cash = max(0, floor(cash - used)); }
   // poderes: um por boss, e a força deles sai da essência
-  const ess = B.ess + N.essRun(T) * (LIM7.ess * m + 8) + C.ess * 1.02; let eat = floor(LIM7.pw * m) + 3 + C.n * 3, ue = 0;
+  const ess = B.ess + N.essRun(T) * (LIM7.ess * m + 8) + C.ess * 1.02; let eat = floor(LIM7.pw * m) + 3 + 3 * max(0, Z.king - B.king) + C.n * 3, ue = 0;
   for (const b in Z.pw) { const w = B.pw[b], g = Z.pw[b].n - (w?.n || 0); if (g > eat) { cut('poderes'); if (!w && eat < 1) { delete Z.pw[b]; continue; } Z.pw[b].n = (w?.n || 0) + max(0, eat); } eat -= max(0, min(g, eat)); const c = cost(0, w?.lv || 1, Z.pw[b].lv, v => N.pwCost({ n: Z.pw[b].n, lv: v }), ess); if (ue + c > ess) { cut('ess'); Z.pw[b].lv = w?.lv || 1; } else ue += c; }
   Z.act = Z.act.filter(b => Z.pw[b]); if (Z.ess + ue > ess) { cut('ess'); Z.ess = max(0, floor(ess - ue)); }
-  const et = B.eter + (LIM7.eter + T * 0.4) * m + 60 + T * 0.1 + C.n * 60, fr = B.frag + melted.frag + (LIM7.frag * m + 200) * Math.pow(1 + T / 60, 1.5); if (Z.eter > et) { cut('eter'); Z.eter = floor(et); } if (Z.frag > fr) { cut('eter'); Z.frag = floor(fr); }
-  let gems = LIM7.gems * m + 20 + 2 * max(0, Z.lvl - B.lvl); for (let i = B.rk + 1; i <= Z.rk; i++) gems += N.rankGems(i); return floor(gems);
+  const et = B.eter + (LIM7.eter + T * 0.4) * m + 60 + T * 0.1 + C.n * 60 + 240 * max(0, Z.king - B.king), fr = B.frag + melted.frag + (LIM7.frag * m + 200) * Math.pow(1 + T / 60, 1.5); if (Z.eter > et) { cut('eter'); Z.eter = floor(et); } if (Z.frag > fr) { cut('eter'); Z.frag = floor(fr); }
+  let gems = LIM7.gems * m + 20 + 2 * max(0, Z.lvl - B.lvl); for (let i = B.rk + 1; i <= Z.rk; i++) gems += N.rankGems(i); gems += 60 * max(0, Z.king - B.king); return floor(gems);
 }

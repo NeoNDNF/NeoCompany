@@ -254,6 +254,7 @@ export function hero(c, o) {
   if (fit) { if (!o.dual) sh(-1); fit.body(c, w * 0.35, f); } else { armorBody(c, ak, A1, A2, w * 0.35); if (!o.dual) sh(-1); } // com duas armas, quem desenha este ombro é o braço (offArm)
   if (k.cape === 2) { S(c, `M-7 -30C-16 -30 ${n1(-24 - w)} ${n1(-30 + w)} ${n1(-31 - w)} ${n1(-24 + w * 1.6)}L${n1(-27 - w)} ${n1(-20 + w * 1.6)}C${n1(-20 - w)} ${n1(-24 + w)} -14 -24 -6 -25z`, cc); S(c, 'M-8 -31.4C-3 -28 6 -28 9.6 -31.4L9 -25.6C4 -23.4 -4 -23.4 -8 -26z', cc); }
   if (fit?.head) { head(c, { ...k, hood: k.hood === 2 ? 2 : 0, hair: k.fit >= 7 ? k.hair : 0 }, { sk, hc, cc, ec, V, w, f }); fit.head(c, -38, ec, w * 0.5, f); } else head(c, k, { sk, hc, cc, ec, V, w, f });
+  if (k.velho) { S(c, 'M-6 -35C-7 -27 -4 -20 3 -14C8 -20 12 -27 11.600 -34.500C8 -31.500 1 -31 -6 -35z', hc, { lw: 1.5 }); L(c, 'M-2 -29L2 -19M3 -29L3.600 -18M8 -29L6 -20', dark(hc, 0.25), 1); L(c, 'M1 -32.600C3 -34 5.600 -34 7 -32.800C8.400 -34 10 -34 11.400 -32.800', dark(hc, 0.12), 2.2); }
   if (k.hk && !V && !fit?.head && HELMS[k.hk]) HELMS[k.hk](c, -38, ec, w * 0.5, f);
   // braço da frente (a arma é desenhada pelo jogo, girando na mão)
   if (!o.noArm) { S(c, `M6 -27C11.6 -26 ${n1(13.6 + st * 0.4)} -20 ${n1(12.6 + st * 0.6)} -15L${n1(8.4 + st * 0.6)} -14.4C7.6 -18 6 -21 5 -24z`, tunic); S(c, el(n1(10.8 + st * 0.6), -13.4, 3, 3), fit?.glove || (k.hood === 5 && !fit ? a1 : dark(sk, 0.05)), { lw: 1.5 }); }

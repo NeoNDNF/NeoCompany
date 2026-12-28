@@ -166,4 +166,4 @@ export const FILM = {
   re3: { T: 20, music: 'rebirth3', paint: re3, cues: [[0.2, 'chant'], [3.2, 'gate6'], [5.3, 'fuse', [40, 40, 160]], [8.2, 'soulup'], [11, 'ki:crown'], [14, 'awake', [40, 60, 220]], [17, 'ki:chain'], [17.4, 'rank']] },
   final: { T: 31, music: 'ending', paint: final, cues: [[0.3, 'ki:door'], [8.2, 'stoneslide'], [9, 'kneel'], [13.15, 'doorshut', [80, 40, 300]], [14.7, 'ki:peace'], [18.4, 'cheer'], [25.2, 'rank']] }
 };
-export { seg, lin, out };
+export { seg, lin, out, hall };

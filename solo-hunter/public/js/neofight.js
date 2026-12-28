@@ -16,16 +16,17 @@ const TW = { portal: ['', '', 'raio'], castelo: [''] };
 
 // Confere o pedido: tudo que vem de fora passa por aqui antes de virar luta.
 export function askFor(o) {
-  const pl = Object.hasOwn(N.PLACES, o.pl) || o.pl === 'rito' ? o.pl : 'portal', kn = clamp(floor(+o.kn || 1), 1, 6), k = clamp(floor(+o.k || 0), 0, 5), L = pl === 'rito' ? N.RITE[k] : clamp(floor(+o.L || 1), 1, 1e6);
+  const pl = Object.hasOwn(N.PLACES, o.pl) || o.pl === 'rito' || o.pl === 'velho' ? o.pl : 'portal', kn = clamp(floor(+o.kn || 1), 1, 6), k = clamp(floor(+o.k || 0), 0, 5), L = pl === 'rito' ? N.RITE[k] : clamp(floor(+o.L || 1), 1, 1e6);
   return { pl, kn, k, L, part: Object.hasOwn(N.PARTS, o.part) ? o.part : 'p', b: Object.hasOwn(D.BOSSES, o.b) && POWER[o.b] ? o.b : 'golem', heat: clamp(floor(+o.heat || 0), 0, 4), v: ['onda', 'fuga', 'coliseu'].includes(o.v) ? o.v : Math.random() < 0.7 ? 'onda' : 'fuga' };
 }
-export const biomeOf = o => N.LAND[o.pl] ?? (o.pl === 'abismo' ? 8 : o.pl === 'caca' ? clamp(floor(D.BOSSES[o.b]?.t || 0), 0, D.BIOMES.length - 1) : N.NB + o.k);
+export const biomeOf = o => N.LAND[o.pl] ?? (o.pl === 'velho' ? D.LAST : o.pl === 'abismo' ? 8 : o.pl === 'caca' ? clamp(floor(D.BOSSES[o.b]?.t || 0), 0, D.BIOMES.length - 1) : N.NB + o.k);
 export function init(r, o) {
   r.neo = o; r.biome = biomeOf(o); r.tier = r.biome; const K = N.KING[o.k], pl = o.pl; r.ros = K.mobs; r.night = pl === 'pesadelo' ? 1 : 0; r.waves = 0; r.stage = 0;
   if (pl === 'caca') { const t = clamp(floor(D.BOSSES[o.b].t), 0, 26); r.ros = D.PORTAL_MOBS[t] || K.mobs; }
   const kind = { portal: o.v, caca: 'caca', castelo: 'exped', colosso: 'colosso', pesadelo: 'onda', tumulo: 'coliseu', mina: 'mina' }[pl];
   if (kind === 'mina') { r.kind = 'mina'; r.mi = null; r.tw = ''; r.q = { t: 84, all: 84, m: 1, sp: 2.5, vs: 0, rk: 4, in: 0 }; r.waves = 1; r.ros = ['mineiro', 'carrinho', ...K.mobs.slice(0, 3)]; r.trod = []; return; }
   if (kind) { Q.init(r, { kind }); r.target = pl === 'caca' ? o.b : pl === 'castelo' ? K.cap : pl === 'colosso' ? pick(N.TITANS.slice(0, 3 + min(4, o.kn))) : pl === 'tumulo' ? LOYAL[2] : pick([K.cap, ...N.HUNT.slice(0, 12 + min(60, floor(o.L / 4)))]); if (pl === 'pesadelo') r.target = pick([K.cap, K.cap, ...N.HUNT.slice(0, 40)]); if (pl === 'tumulo') r.duels = LOYAL; return; }
+  if (pl === 'velho') { r.ros = ['perdido', 'perdido', 'escudeiro']; r.waves = 3; r.slow7 = 1; return; } // a última luta do rei: só gente, e ele mal aguenta
   if (pl === 'rito') { r.foe = K.b; return; } r.waves = 9999; // abismo
 }
 export const stepOf = L => max(1, L * 0.035); // quanto cada andar do Abismo piora
@@ -33,6 +34,7 @@ export const levelOf = r => r.neo.pl === 'abismo' ? r.neo.L + (max(1, r.floor) -
 // Ondas do que não é missão: o Abismo e o rito do traidor.
 export function plan(r, f) {
   if (r.neo.pl === 'rito') { r.bossKey = r.foe; r.total = 0; return; }
+  if (r.neo.pl === 'velho') return f.fill(r, r.wave > 2 ? r.ros : r.ros.slice(0, r.wave + 1), [4, 5, 6][min(2, r.wave - 1)] || 4);
   r.floor = r.floor ? r.floor + 1 : 1; r.T = N.T0 + levelOf(r); if (r.floor % 4 === 0) { r.bossKey = pick(N.HUNT.slice(0, 16 + min(60, floor(levelOf(r) / 3)))); r.total = 0; return; }
   const k = pick(N.KING.slice(0, r.neo.kn)); f.fill(r, k.mobs, 8 + min(6, floor(r.floor / 3)));
 }
@@ -95,4 +97,4 @@ export function hud(r) { const q = r.q; if (r.kind !== 'mina' || r.state !== 'fi
 export const bossK = r => ({ rito: 5.5, abismo: 0.9, caca: 3.4, castelo: 1.4, colosso: 2.2, pesadelo: 1.5, tumulo: r.duo ? 0.9 : 1.6, mina: 1 }[r.neo.pl] || 1.3) * (r.neo.v === 'coliseu' && r.neo.pl === 'portal' ? 0.8 : 1);
 
 // os desenhos que a luta vai pedir, preparados enquanto a porta abre
-export const roster7 = r => r.neo.pl === 'rito' ? [] : r.neo.pl === 'abismo' ? N.KING.slice(0, r.neo.kn).flatMap(k => k.mobs.slice(0, 2)) : r.ros;
+export const roster7 = r => r.neo.pl === 'velho' ? r.ros : r.neo.pl === 'rito' ? [] : r.neo.pl === 'abismo' ? N.KING.slice(0, r.neo.kn).flatMap(k => k.mobs.slice(0, 2)) : r.ros;

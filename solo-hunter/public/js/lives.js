@@ -1,4 +1,6 @@
 // As três vidas: cartas da história, Renascer, travessia, senhores das regiões e o mapa do Outro Lado.
+import * as X from './neorules.js';
+import { n7, fallen7 } from './neofilm.js';
 import * as D from './data.js';
 import * as R from './rules.js';
 import * as K from './kit.js';
@@ -27,13 +29,13 @@ function reel(html, paint, cls = '') {
   $('#tale')?.remove(); const e = document.createElement('div'); e.id = 'tale'; e.className = cls; e.innerHTML = `<canvas></canvas>${html}`; $('#stage').append(e); const q = e.firstChild, c = q.getContext('2d'), t0 = performance.now(); let W = 0, H = 0, odd = 0;
   const f = () => { if (!e.isConnected) return; requestAnimationFrame(f); if (odd ^= 1) return; const w = q.clientWidth, h = q.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w) return; if (w !== W || h !== H) { W = w; H = h; q.width = w * d; q.height = h * d; } c.setTransform(d, 0, 0, d, 0, 0); paint(c, w, h, (performance.now() - t0) / 1000, e); }; f(); return e;
 }
-// Um filme curto. Um toque pula para o fim.
+// Um filme curto. Um toque pula para o fim, menos quando cine é 2: esse só acaba no fim.
 function film(paint, dur, done, cues = [], cine) {
-  let over = false, n = 0; const fin = () => { if (over) return; over = true; onEnd = null; done(); }; onEnd = fin;
-  reel(cine ? '<button class="link skipf" data-a="taleEnd">Pular</button>' : '<div class="tap" data-a="taleEnd"></div>', (c, w, h, t) => { while (cues[n] && t >= cues[n][0]) cues[n++][1](); paint(c, w, h, Math.min(t, dur)); if (t >= dur) fin(); }, cine ? 'film cine' : 'film');
+  let over = false, n = 0; const fin = () => { if (over) return; over = true; onEnd = null; done(); }; onEnd = cine === 2 ? null : fin;
+  reel(cine === 2 ? '' : cine ? '<button class="link skipf" data-a="taleEnd">Pular</button>' : '<div class="tap" data-a="taleEnd"></div>', (c, w, h, t) => { while (cues[n] && t >= cues[n][0]) cues[n++][1](); paint(c, w, h, Math.min(t, dur)); if (t >= dur) fin(); }, cine ? 'film cine' : 'film');
 }
 actions.taleEnd = () => onEnd?.();
-const fade = () => { const e = $('#tale'); if (!e) return; e.id = ''; e.classList.add('tout'); setTimeout(() => e.remove(), 460); };
+export const fade = () => { const e = $('#tale'); if (!e) return; e.id = ''; e.classList.add('tout'); setTimeout(() => e.remove(), 460); };
 
 // ---------- cartas da história ----------
 export const seen = k => !!A.S?.flags['s_' + k];
@@ -50,8 +52,8 @@ actions.taleNext = () => {
 actions.taleSkip = () => { const q = tale; if (!q) return; tale = null; q.done?.(); fade(); };
 // A próxima história que o caçador já viveu e ainda não viu.
 const lived = { re1: s => s.re > 0, limiar: s => s.flags.limiar, re2: s => s.re > 1, o9: s => s.flags.lado, o10: s => s.rank > 9, o11: s => s.rank > 10, o12: s => s.rank > 11, o13: s => s.rank > 12, o23: s => s.rank > 22, o24: s => s.rank > 23, o25: s => s.rank > 24, o26: s => s.rank > 25, fim: s => s.flags.trono };
-const mark = k => { if (A.S && !seen(k)) { A.S.flags['s_' + k] = 1; commit(); } };
-export function nextTale() { const k = Object.keys(lived).find(q => lived[q](A.S) && !seen(q)); if (!k) return false; tell(k, () => go('hub', null, true)); return true; }
+export const mark = k => { if (A.S && !seen(k)) { A.S.flags['s_' + k] = 1; commit(); } };
+export function nextTale() { if (X.canFall(A.S) && A.S.flags.rei7) { fallen7(); return true; } const k = Object.keys(lived).find(q => lived[q](A.S) && !seen(q)); if (!k) return false; tell(k, () => go('hub', null, true)); return true; }
 scr.tales = () => `${skin}${head('Memórias')}<div class="body"><div class="cols">${Object.entries(D.STORY).map(([k, z]) => { const on = seen(k); return `<button class="gate ${on ? '' : 'lock'}" ${on ? `data-a="retell" data-v="${k}"` : 'disabled'}>${cv(`land:${z.art[0]}${on && z.art[1] !== 'hero' ? ':' + z.art[1] : ''}`)}<div><h3>${on ? z.t : 'Ainda não vivida'}</h3><p>${on ? z.L[0] || z.sub : `${ic('lock')} Continue a sua história`}</p></div></button>`; }).join('')}</div></div>`;
 actions.retell = k => tell(k, () => go('tales', null, true));
 
@@ -67,6 +69,7 @@ export function goal(upd) {
   const big = { exam: ['Prova de Rank', 'crown', 'gold'], re: ['Renascer', 'phoenix', 'gold'], porta: ['Enfrentar o Guardião', 'phoenix', 'gold'], cross: s.re > 2 ? ['Entrar na Origem', 'portal', 'gold'] : ['Atravessar o portal', 'portal', 'red'], lord: ['Desafio de domínio', 'crown', 'gold'], throne: ['A última luta', 'crown', 'gold'], coroa: ['Coroação', 'crown', 'gold'], queda: ['Começar a festa', 'crown', 'gold'], ruina: ['Enfrentar a Ruína', 'flame', 'red'], origem: ['A última porta', 'crown', 'gold'], fuse: ['Subir de rank', 'crown', 'gold'], bate: ['Alguém está batendo', 'portal', 'gold'] }[z?.k];
   const idle = far ? s.flags.lista ? 'A porta ficou aberta. Cace à vontade' : s.re > 2 ? 'A Origem está em paz. Cace à vontade' : 'O trono é seu. Cace à vontade' : fz ? 'Os portais são seus' : 'O último portal';
   const cardB = `<button class="next" data-a="${fz ? 'fgate' : 'gate'}" data-v="${fz ? g : t}">${fz ? cv(`fuse:${g}`) : cv(`land:${t}:${D.PORTAL_BOSS[t][0]}`)}<span class="grow"><small>${far ? t >= D.ULT ? 'O Último Rank' : `Região ${D.RANKS[t]}` : 'Próximo alvo'}</small><b class="cut">${fz ? D.FUSE[g].n : D.BIOMES[t].n}</b>${here && z.n != null ? pend(z.n, z.of) : ''}<small>${here ? nextT(z) : idle}</small></span>${ic('next')}</button>`;
+  if (X.canFall(s)) return `<div class="goal">${upd}<button class="fall7" data-a="fallInfo">${cv('hall')}<span><small>Um mundo inteiro novo</small><b>O tempo passa</b><i>Nível sem limite, ranks novos, seis reinos</i></span></button><div class="row">${btn('Jogar em grupo', 'coop', { c: 'mint', i: 'people' })}${btn('Caçar', 'gate', { c: 'red', v: t, i: 'sword' })}</div></div>`;
   return `<div class="goal">${upd}${here && z.ok ? btn(big[0], 'step', { c: big[2] + ' big', k: 'exam', i: big[1] }) : cardB}<div class="row">${btn('Jogar em grupo', 'coop', { c: 'mint', i: 'people' })}${btn('Caçar', fz ? 'fgate' : 'gate', { c: 'red', v: fz ? g : t, i: 'sword' })}</div></div>`;
 }
 
@@ -172,11 +175,13 @@ export function lordRow(q) {
 
 // ---------- As quatro cenas ----------
 // o = quem aparece: me (agora), was (antes), past (a primeira vida), team (sombras em campo)
-function cine(k, o, done) {
+// Dois botões por cima da última imagem do filme
+export function choice(L, fn) { const e = $('#tale'), d = document.createElement('div'); if (!e) return fn(L[0][0]); $('.skipf', e)?.remove(); d.className = 'pick7'; d.innerHTML = L.map(([k, n, s, i]) => `<button data-a="pick7" data-v="${k}">${ic(i)}<b>${n}</b><small>${s}</small></button>`).join(''); e.append(d); actions.pick7 = k => { actions.pick7 = null; sfx('tap'); fn(k); }; }
+export function cine(k, o, done) {
   const s = A.S, F = FILM[k], team = o.team || s.team.map(id => s.shadows.find(z => z.id === id)?.b).filter(Boolean); shut(true); music(F.music || null);
-  film((c, w, h, t) => F.paint(c, w, h, t, { ...o, team }), F.T, done, F.cues.map(([at, f, b]) => [at, () => { if (f) sfx(f); if (b) buzz(b); }]), 1);
+  film((c, w, h, t) => F.paint(c, w, h, t, { ...o, team }), F.T, done, F.cues.map(([at, f, b]) => [at, () => { if (f) sfx(f); if (b) buzz(b); }]), o.lock ? 2 : 1);
 }
-const emperor = () => { const c = structuredClone(card()); Object.assign(c.look, { fit: 9, cape: 12, hood: 7, ta: '' }); return c; };
+export const emperor = () => { const c = structuredClone(card()); Object.assign(c.look, { fit: 9, cape: 12, hood: 7, ta: '' }); return c; };
 const ragged = () => { const c = structuredClone(card()); Object.assign(c.look, { fit: 10, cape: 1, hood: 0, ta: '' }); return c; };
 // Rever nas Memórias
 const FILMS = {
@@ -185,7 +190,8 @@ const FILMS = {
   re3: d => cine('re3', { me: card(), was: emperor(), crown: A.S.crown || 'sombras' }, () => { d?.(); fade(); }),
   final: d => cine('final', { me: card() }, () => { d?.(); fade(); }),
   batida: d => cine('batida', { me: card() }, () => { d?.(); fade(); }),
-  lista: d => cine('lista', { me: card() }, () => { d?.(); fade(); })
+  lista: d => cine('lista', { me: card() }, () => { d?.(); fade(); }),
+  velho: d => n7.film('velho', d), traicao: d => n7.film('traicao', d), trono7: d => n7.film('trono7', d)
 };
 actions.coronaInfo = () => sheet(`<div class="hero-land">${cv('hall', '', 1)}<h2>A Coroação</h2></div><p class="lead">O trono está vazio e todo mundo está olhando para você. As sombras já se ajoelharam.</p><div class="box gold" style="margin:.8rem 0"><b>Quem senta aqui vira ${titleTag('Imperador')}</b><p>Traje, manto e coroa de Imperador · a Forma de Imperador na luta · nível até ${D.RUI_LVL}</p></div>${btn('Subir ao trono', 'coronaGo', { c: 'gold big', k: 'w100', i: 'crown' })}`);
 actions.coronaGo = () => {

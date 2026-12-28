@@ -22,6 +22,7 @@ import * as N from './neo.js';
 import * as X from './neorules.js';
 import { roster7 } from './neofight.js';
 import * as NU from './neoui.js';
+import * as NF7 from './neofilm.js';
 
 const { ic, btn, bar, seal, cv, tile, esc, sheet, shut, ask, actions, $ } = K, { fmt } = R, clamp = R.clamp, { A, applySet, commit, keepRun } = App;
 export const play = { run: null, co: false, me: null, paused: false, after: null, auto: false, o: null };
@@ -41,6 +42,7 @@ play.start = o => {
 };
 // No mundo novo, a ficha, o corpo e o contrato vêm do save novo.
 function start7(o) {
+  if (o.pl === 'velho') { const me = NF7.oldCard(), p = makePlayer('me', A.S.name, me.look, X.old7(A.S), 0); p.ult = 100; Object.assign(p.st, pick4(me)); p.st.cls = me.wcls || p.st.cls; S.setSelf({ look: me.look, ...pick4(me) }, A.S.past); play.o = o; const run = createRun({ ...o, L: 1, players: [p] }); run.rid = R.newId(); NF7.old7.begin(run); return begin(run, 'me', false); }
   const s = A.S, Z = s.neo; if (!Z) return; const st = X.derive7(s), p = makePlayer('me', s.name, X.look7(s, st), st, 0); p.ct = Z.ct?.k || null; S.setSelf({ look: p.look, ...pick4(st) }, s.past);
   play.o = { ...o, kn: X.kingsOpen(Z), heat: o.pl === 'rito' ? 0 : N.heatOf(o.L, X.fairOf(s, st)) }; const run = createRun({ ...play.o, players: [p] }); run.rid = R.newId(); begin(run, 'me', false);
 }
@@ -54,7 +56,7 @@ function begin(run, id, co, again) {
   const cvs = $('#game'); view ||= new View(cvs); view.reset(); S.trimCache(24); stage().classList.add('play'); build(); play.layout(true); hold = again ? 0 : performance.now() + (co ? 700 : 1500); if (hold) opening(run); else iris(); view.warm(run, roster(run), id); tut = !co && !A.S.flags.tut && run.mode === 'portal' ? { i: -1, walk: 0, x: play.me.x, y: play.me.y } : null; if (tut) nextTip();
   song(run, run.mode === 'lord' || run.neo?.pl === 'rito'); try { navigator.wakeLock?.request('screen').then(w => { wake = w; }, () => {}); } catch { /* sem suporte */ }
 }
-const song = (r, boss) => { ambient(r.biome); music(r.neo ? r.neo.pl === 'rito' ? 'traitor' : boss ? 'boss' : r.night ? 'night' : 'neo' : r.mode === 'lord' || r.mode === 'queda' && boss ? 'final' : boss ? 'boss' : r.night ? 'night' : r.biome >= D.ULT && r.biome <= D.ULT_LAST ? 'last' : r.biome >= D.ORI && r.biome <= D.ORI_LAST ? 'origin' : r.biome >= D.RUI && r.biome <= D.RUI_LAST ? 'ruin' : r.biome >= D.OUT && r.biome <= D.LAST ? 'beyond' : 'battle', Math.round((r.biome || 0) % 5) - 2); };
+const song = (r, boss) => { ambient(r.biome); music(r.neo ? r.neo.pl === 'velho' ? 'oldking' : r.neo.pl === 'rito' ? 'traitor' : boss ? 'boss' : r.night ? 'night' : 'neo' : r.mode === 'lord' || r.mode === 'queda' && boss ? 'final' : boss ? 'boss' : r.night ? 'night' : r.biome >= D.ULT && r.biome <= D.ULT_LAST ? 'last' : r.biome >= D.ORI && r.biome <= D.ORI_LAST ? 'origin' : r.biome >= D.RUI && r.biome <= D.RUI_LAST ? 'ruin' : r.biome >= D.OUT && r.biome <= D.LAST ? 'beyond' : 'battle', Math.round((r.biome || 0) % 5) - 2); };
 // Enquanto o portal abre, os desenhos da partida são preparados. Assim a luta começa sem engasgar.
 const roster = r => r.neo ? roster7(r) : r.mode === 'castle' ? D.CASTLES[r.castle].mobs : r.mode === 'portal' ? D.PORTAL_MOBS[r.tier] : r.mode === 'fuse' ? D.FUSE[D.fuseOf(r.tier)].of.flatMap(q => D.PORTAL_MOBS[q].slice(0, 5)) : r.mode === 'queda' ? ['cinzaviva', 'carbon', 'coroafome', 'ruina'] : [];
 const placeName = r => r.neo ? NU.placeName(r.neo) : r.mode === 'fuse' ? D.FUSE[D.fuseOf(r.tier)].n : r.mode === 'queda' ? 'O Trono' : D.BIOMES[r.biome].n;
@@ -64,10 +66,10 @@ function iris() { const e = document.createElement('div'); e.className = 'iris' 
 play.layout = q => { const e = $('#stage'); e.classList.toggle('left', A.set.left); if (view && play.run) { opts.fix = A.set.aq === false; if (opts.fix) opts.cut = 1; view.resize(e.clientWidth, e.clientHeight); if (q) view.floor = null; place(root()); joyFixed(); marks(); } };
 const joyFixed = () => { const j = hud.joy; if (!j || joy) return; j.style.display = A.set.move === 'flut' || desk() ? 'none' : 'block'; j.firstChild.style.transform = ''; j.dataset.v = ''; place(root()); };
 
-const canAuto = () => !play.co && (play.o?.mode === 'neo' ? X.auto7(A.S.neo, play.o) : R.canAuto(A.S, play.o));
+const canAuto = () => !play.co && (play.o?.mode === 'neo' ? play.o.pl !== 'velho' && X.auto7(A.S.neo, play.o) : R.canAuto(A.S, play.o));
 const cap = a => desk() ? `<kbd>${keyName(keyOf(a))}</kbd>` : '';
 // O mesmo desenho serve à luta e à tela de arrumar os botões.
-function hudHTML(sk, ul, demo, kg = A.S && !A.S.neo && R.formOf(A.S) && play.o?.mode !== 'week', fu = demo ? !!A.S?.neo : play.me?.st.neo) {
+function hudHTML(sk, ul, demo, kg = A.S && !A.S.neo && R.formOf(A.S) && play.o?.mode !== 'week', fu = demo ? !!A.S?.neo : play.me?.st.neo && play.o?.pl !== 'velho') {
   const arrows = A.set.move === 'setas', all = demo && !desk();
   return `<div class="hp"><span class="ava">${cv('face:me')}</span><div class="grow"><div class="bar red"><i class="lag"></i><i></i><i class="sd"></i><span></span></div><div class="bar x"><i></i></div></div></div>
   <div class="pz">${demo || canAuto() ? `<button class="rnd aut ${play.auto && !demo ? 'on' : ''}" data-a="auto" aria-label="Luta automática" aria-pressed="${!!play.auto && !demo}">${ic('auto')}<b>AUTO</b>${cap('auto')}</button>` : ''}${play.co && !demo ? `<button class="rnd" data-a="talk" aria-label="Falar com o grupo">${ic('people')}</button>` : ''}<button class="rnd" data-a="pause" aria-label="Pausar">${ic('pause')}</button></div>
@@ -121,6 +123,7 @@ input.resume = () => { if (!play.run || !play.paused || $('#hued')) return false
 function press(k, dir) {
   const r = play.run, p = play.me; if (!r || play.paused || over) return; const moving = aim(); if (dir && !moving && (dir[0] || dir[1])) [p.mx, p.my] = dir;
   if (k === 'd') { if (play.co ? net.dodge(r) : startDodge(r, p)) { if (tut?.i === 2) nextTip(); } else if (p.dodge < 1) sfx('deny'); return; }
+  if (k === 'u' && r.neo?.pl === 'velho') { if (p.ult < 100) return; p.ult = 0; ban('Levantem-se!'); sfx('hush'); setTimeout(() => play.run === r && ban('Nenhuma se moveu', 'As suas sombras só olham'), 2100); return; }
   if (k === 'u') { if (play.co) { if (p.ult >= 100) net.send({ t: 'ult' }); } else castUlt(r, p); return; }
   if (!p.st.skills[+k]) return; if (play.co) { if (p.cds[+k] <= 0) net.send({ t: 'sk', i: +k }); } else if (castSkill(r, p, +k) && tut?.i === 3) nextTip();
 }
@@ -143,7 +146,7 @@ play.frame = (dt, far) => {
     else {
       const n = Math.max(1, Math.ceil(d / 0.02)); for (let i = 0; i < n; i++) { if (play.auto && !hand) drive(r, me, d / n, 0.8); else if (A.set.autos.some(Boolean)) autoCast(r, me, A.set.autos); step(r, d / n); }
     }
-    flow(r, me, dt); if (play.run !== r) return;
+    if (r.wit) NF7.old7.tick(r, view, me, dt); flow(r, me, dt); if (play.run !== r) return;
   }
   const ev = r.ev; r.ev = []; for (const e of ev) hear(r, e); if (far) return view.skip(ev); view.paint(r, ev, play.paused && !play.co ? 0 : dt, me.id); tick(r, me);
 };
@@ -180,7 +183,7 @@ function tick(r, me) {
   const b = hud.hp.children, Z7 = r.neo && A.S.neo, need = Z7 ? N.expNeed(Z7.lvl) : D.expNeed(A.S.lvl);
   put('hp', Math.round(clamp(me.hp / me.max, 0, 1) * 1000) / 10, v => { b[0].style.width = b[1].style.width = v + '%'; }); put('sd', Math.round(clamp(me.shield / me.max, 0, 1) * 100), v => { b[2].style.width = v + '%'; }); put('ht', `${fmt(me.hp)} / ${fmt(me.max)}`, v => { b[3].textContent = v; });
   put('xp', Math.round(clamp(((Z7 ? Z7.exp : A.S.exp) + me.loot.exp) / need, 0, 1) * 100), v => { hud.x.style.width = v + '%'; });
-  put('wv', `${r.wave}|${r.floor}|${r.bossKey || ''}|${r.state === 'fight'}|${r.trod?.length || 0}`, () => { hud.wv.innerHTML = r.kind === 'exped' ? Array.from({ length: r.waves + 1 }, (_, i) => { const k = i === r.waves ? 'covil' : r.trod[i]; return `<span class="rm ${i + 1 < r.wave ? 'on' : i + 1 === r.wave ? 'now' : ''}" style="--k:${k ? Q.ROOMS[k].c : '#8a9a98'}">${k ? ic(Q.ROOMS[k].i) : ''}</span>`; }).join('') : r.kind === 'mina' || r.neo?.pl === 'rito' ? '' : r.neo && !r.kind ? `Andar ${r.floor} <small>ameaça ${Math.floor(r.T - N.T0)}</small>` : r.mode === 'portal' || r.mode === 'fuse' || r.neo ? Array.from({ length: r.waves }, (_, i) => `<i class="${i + 1 < r.wave ? 'on' : i + 1 === r.wave ? 'now' : ''}"></i>`).join('') + `<i class="b ${r.wave > r.waves ? 'now' : ''}"></i>` : ['exam', 'week', 'lord', 'queda'].includes(r.mode) ? '' : `${r.mode === 'abyss' ? 'Profundidade' : 'Andar'} ${r.floor}${r.mode === 'castle' ? ' de ' + r.waves : ''}`; });
+  put('wv', `${r.wave}|${r.floor}|${r.bossKey || ''}|${r.state === 'fight'}|${r.trod?.length || 0}`, () => { hud.wv.innerHTML = r.kind === 'exped' ? Array.from({ length: r.waves + 1 }, (_, i) => { const k = i === r.waves ? 'covil' : r.trod[i]; return `<span class="rm ${i + 1 < r.wave ? 'on' : i + 1 === r.wave ? 'now' : ''}" style="--k:${k ? Q.ROOMS[k].c : '#8a9a98'}">${k ? ic(Q.ROOMS[k].i) : ''}</span>`; }).join('') : r.kind === 'mina' || r.neo?.pl === 'rito' ? '' : r.neo?.pl === 'velho' ? 'A última luta do rei' : r.neo && !r.kind ? `Andar ${r.floor} <small>ameaça ${Math.floor(r.T - N.T0)}</small>` : r.mode === 'portal' || r.mode === 'fuse' || r.neo ? Array.from({ length: r.waves }, (_, i) => `<i class="${i + 1 < r.wave ? 'on' : i + 1 === r.wave ? 'now' : ''}"></i>`).join('') + `<i class="b ${r.wave > r.waves ? 'now' : ''}"></i>` : ['exam', 'week', 'lord', 'queda'].includes(r.mode) ? '' : `${r.mode === 'abyss' ? 'Profundidade' : 'Andar'} ${r.floor}${r.mode === 'castle' ? ' de ' + r.waves : ''}`; });
   if (r.mode === 'week' && r.t0) put('wkt', Math.floor(weekScore(r, me) / 100), v => { hud.wv.innerHTML = `<span class="wkt">${ic('clock')} ${wclock(v * 100)}${me.hurts ? `<small>+${me.hurts * 2} s de golpes</small>` : ''}</span>`; });
   put('pot', play.pots.map(q => q[0] + Math.max(0, q[2] - (me.loot.pots || 1) + 1)).join(), () => { hud.pots.innerHTML = play.pots.map(([k, m, n]) => { const l = Math.max(1, n - (me.loot.pots || 1) + 1); return `<span class="po ${k}" aria-label="Poção de ${D.POTIONS[k].n}">${ic('potion')}<b>×${String(m).replace('.', ',')}</b><small>${l} ${l > 1 ? 'usos' : 'uso'}</small></span>`; }).join(''); });
   const B = r.boss; const B2 = B && r.boss2; put('bo', B ? `${B.id}|${B2 ? B2.id : ''}` : 0, () => { hud.boss.hidden = !B; root().classList.toggle('hasboss', !!B); root().classList.toggle('nm', !!r.night); if (B) { hud.boss.classList.toggle('two', !!B2); hud.boss.innerHTML = [B, B2].filter(Boolean).map(b => { const z = D.BOSSES[b.key], c = z.p3 ? [34, 67] : [50]; return `<div><b>${z.n}</b><div class="bar red"><i class="lag"></i><i></i>${c.map(q => `<u style="left:${q}%"></u>`).join('')}</div></div>`; }).join(''); cache.bh = cache.bh2 = null; } });
@@ -219,16 +222,16 @@ function pathSheet(r, me) {
 actions.way = i => { const r = play.run; if (!r?.paths) return; shut(true); paths = false; if (play.co) net.send({ t: 'path', i: +i }); else choosePath(r, +i); sfx('boonok'); buzz(15); };
 
 // ---------- pausa ----------
-play.pause = () => { if (!play.run || over || $('#sheet').className) return; play.paused = true; joy = null; joyFixed(); const L = play.me.loot, B = Object.entries(play.me.bl).filter(([, n]) => n > 0); sheet(`<h2>${play.co ? 'Menu' : 'Pausado'}</h2>${play.co ? '<p class="lead">A luta continua enquanto este menu está aberto.</p>' : ''}<div class="loot" style="margin:.8rem 0">${lootBox(L)}</div>${B.length ? `<div class="row" style="flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem">${B.map(([k, n]) => `<span class="tag" style="color:${D.BOON_COL[D.BOONS[k].r]}">${D.BOONS[k].n}${n > 1 ? ' ×' + n : ''}</span>`).join('')}</div>` : ''}${btn('Continuar', 'resume', { c: 'red big', k: 'w100' })}<div class="row" style="margin-top:.6rem">${btn('Ajustes', 'runConf', { i: 'gear' })}${btn('Sair\u200b', 'quit', { i: 'logout' })}</div>`, { shut: () => { play.paused = false; } }); };
+play.pause = () => { if (!play.run || over || $('#sheet').className) return; play.paused = true; joy = null; joyFixed(); const L = play.me.loot, B = Object.entries(play.me.bl).filter(([, n]) => n > 0); sheet(`<h2>${play.co ? 'Menu' : 'Pausado'}</h2>${play.co ? '<p class="lead">A luta continua enquanto este menu está aberto.</p>' : ''}<div class="loot" style="margin:.8rem 0">${lootBox(L)}</div>${B.length ? `<div class="row" style="flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem">${B.map(([k, n]) => `<span class="tag" style="color:${D.BOON_COL[D.BOONS[k].r]}">${D.BOONS[k].n}${n > 1 ? ' ×' + n : ''}</span>`).join('')}</div>` : ''}${btn('Continuar', 'resume', { c: 'red big', k: 'w100' })}<div class="row" style="margin-top:.6rem">${btn('Ajustes', 'runConf', { i: 'gear' })}${play.o.pl === 'velho' ? '' : btn('Sair\u200b', 'quit', { i: 'logout' })}</div>`, { shut: () => { play.paused = false; } }); };
 const lootBox = L => L.eter ? `${lootBox0(L)}<div>${ic('eter')}<b data-n="${Math.round(L.eter)}">${fmt(L.eter)}</b><small>éter</small></div>` : lootBox0(L);
 const lootBox0 = L => `<div>${ic('cash')}<b data-n="${Math.round(L.cash)}">${fmt(L.cash)}</b><small>cash</small></div><div>${ic('star', 'mint')}<b data-n="${Math.round(L.exp)}">${fmt(L.exp)}</b><small>EXP</small></div><div>${ic('ess')}<b data-n="${Math.round(L.ess)}">${fmt(L.ess)}</b><small>essência</small></div>`;
 actions.pause = () => play.pause(); actions.resume = () => { shut(true); play.paused = false; };
 actions.runConf = () => { sheet(`<h2>Ajustes</h2>${play.conf()}<div style="margin-top:.6rem">${btn('Voltar à luta', 'resume', { c: 'red', k: 'w100' })}</div>`, { shut: () => { play.paused = false; } }); };
-actions.quit = () => ask('Sair da partida?', 'Você fica com o que ganhou até aqui, mas não com a vitória.', 'Sair\u200b', () => { play.paused = false; if (play.co) { const r = play.run, me = play.me; net.send({ t: 'leave' }); net.run = null; net.room = null; end(false, { loot: me.loot, secs: r.t, floor: r.floor, n: r.n, run: r, me, note: 'Você saiu da partida' }); } else end(false, { loot: play.me.loot, secs: play.run.t, floor: play.run.floor, n: 1, run: play.run, me: play.me, note: 'Você saiu da partida' }); }, { no: 'Ficar' });
+actions.quit = () => play.o?.pl === 'velho' ? 0 : ask('Sair da partida?', 'Você fica com o que ganhou até aqui, mas não com a vitória.', 'Sair\u200b', () => { play.paused = false; if (play.co) { const r = play.run, me = play.me; net.send({ t: 'leave' }); net.run = null; net.room = null; end(false, { loot: me.loot, secs: r.t, floor: r.floor, n: r.n, run: r, me, note: 'Você saiu da partida' }); } else end(false, { loot: play.me.loot, secs: play.run.t, floor: play.run.floor, n: 1, run: play.run, me: play.me, note: 'Você saiu da partida' }); }, { no: 'Ficar' });
 actions.auto = (v, b) => { if (!play.run || !canAuto()) return; play.auto = !play.auto; A.set.auto = play.auto; applySet(); A.S.flags.auto = 1; $('.tipa', root())?.remove(); b.classList.toggle('on', play.auto); b.setAttribute('aria-pressed', play.auto); ban(play.auto ? 'Automático' : 'Manual', ''); };
 actions.talk = () => { const o = $('.says.hud', root()); if (o) return o.remove(); const e = document.createElement('div'); e.className = 'says hud'; e.innerHTML = D.PHRASES.map((p, i) => `<button data-a="sayHud" data-v="${i}">${p}</button>`).join(''); root().append(e); };
 actions.sayHud = v => { net.send({ t: 'say', i: +v }); $('.says.hud', root())?.remove(); };
-const stash = () => { const r = play.run, L = play.me?.loot; if (!r || play.co || r.mode === 'week' || !(L.exp || L.cash || L.items.length)) return; keepRun({ rid: r.rid, o: play.o, won: r.state === 'won', loot: L, secs: r.t, floor: r.floor, biome: r.biome, lastBoss: r.lastBoss || null }); };
+const stash = () => { const r = play.run, L = play.me?.loot; if (!r || r.neo?.pl === 'velho' || play.co || r.mode === 'week' || !(L.exp || L.cash || L.items.length)) return; keepRun({ rid: r.rid, o: play.o, won: r.state === 'won', loot: L, secs: r.t, floor: r.floor, biome: r.biome, lastBoss: r.lastBoss || null }); };
 // O Android pode fechar o jogo em segundo plano. Na volta, o que já tinha sido ganho é entregue.
 play.recover = () => {
   if (play.run || !A.S || ext) return false;
@@ -264,6 +267,7 @@ function end(won, x) {
 function finish(won, x) {
   const dup = x.run?.rid && (App.paid ? App.paid(x.run.rid) : A.S.ran.includes(x.run.rid)); if (dup) { shut(true); play.run = null; play.paused = false; root().innerHTML = ''; hud = {}; close(); return uiGo('hub'); }
   if (A.stale && App.takeOver) App.takeOver(); // outra aba salvou antes: o saque entra no progresso mais novo
+  if (play.o.pl === 'velho') { shut(true); play.run = null; play.paused = false; over = 0; joy = null; root().innerHTML = ''; hud = {}; close(); return NF7.fallen7(); }
   const neo = play.o.mode === 'neo', g = neo ? NU.bank(won, x, play.o, play.co) : bank(won, x); if (neo && !play.co) keepRun(null); shut(true); play.run = null; play.paused = false; over = 0; joy = null; try { wake?.release(); } catch { /* já solto */ } wake = null;
   root().innerHTML = ''; hud = {}; rez = { won, x, g, o: play.o, got: [] };
   if (neo) { const f = $('#full'), o = play.o, co = play.co; rez = null; stage().classList.add('play'); return NU.finale(won, o, g, () => { ext = null; music(App.tune()); NU.results(f, { won, x, g, o, co, close }); }); }

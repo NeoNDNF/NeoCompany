@@ -34,9 +34,9 @@ export function theme() {
 
 // ---------- nomes dos lugares ----------
 const EYE = o => o.pl === 'rito' ? '#ff4a5a' : N.PLACES[o.pl].c;
-export const placeName = o => o.pl === 'rito' ? B(N.KING[o.k].b).n : o.pl === 'portal' ? N.KING[o.k].n : o.pl === 'castelo' ? `Castelo de ${B(N.KING[o.k].b).n}` : o.pl === 'pesadelo' ? `Pesadelo de ${B(N.KING[o.k].b).n}` : o.pl === 'caca' ? B(o.b).n : o.pl === 'colosso' || o.pl === 'mina' ? N.PLACES[o.pl].n : o.pl === 'tumulo' ? 'O Túmulo do Rei' : 'O Abismo';
+export const placeName = o => o.pl === 'velho' ? 'A última luta do rei' : o.pl === 'rito' ? B(N.KING[o.k].b).n : o.pl === 'portal' ? N.KING[o.k].n : o.pl === 'castelo' ? `Castelo de ${B(N.KING[o.k].b).n}` : o.pl === 'pesadelo' ? `Pesadelo de ${B(N.KING[o.k].b).n}` : o.pl === 'caca' ? B(o.b).n : o.pl === 'colosso' || o.pl === 'mina' ? N.PLACES[o.pl].n : o.pl === 'tumulo' ? 'O Túmulo do Rei' : 'O Abismo';
 export const biomeName = o => N.PLACES[o.pl]?.n || 'O traidor';
-export const openText = r => { const o = r.neo, h = N.HEAT[o.heat || 0]; return o.pl === 'rito' ? B(N.KING[o.k].b).ttl : `Ameaça ${fmt(o.L)} <b style="color:${h.c}">${h.n}</b>`; };
+export const openText = r => { const o = r.neo, h = N.HEAT[o.heat || 0]; return o.pl === 'velho' ? 'Uns jovens vieram buscar a coroa' : o.pl === 'rito' ? B(N.KING[o.k].b).ttl : `Ameaça ${fmt(o.L)} <b style="color:${h.c}">${h.n}</b>`; };
 export const wonText = r => ({ mina: 'Você saiu vivo', castelo: 'Castelo tomado', colosso: 'O gigante caiu', caca: 'Presa abatida', rito: 'De joelhos', pesadelo: 'Você acordou', tumulo: 'A tampa se abriu' })[r.neo.pl] || 'Vitória';
 export const bioOf = o => ({ mina: N.LAND.mina, colosso: N.LAND.colosso, tumulo: N.LAND.tumulo, abismo: 8 })[o.pl] ?? (o.pl === 'caca' ? B(o.b)?.t ?? 0 : N.NB + (o.k || 0));
 const bossOf = o => o.pl === 'castelo' ? N.KING[o.k].cap : o.pl === 'caca' ? o.b : o.pl === 'mina' ? 'capataz' : o.pl === 'colosso' ? 'titanico' : o.pl === 'rito' ? N.KING[o.k].b : o.pl === 'abismo' ? 'primeiro' : o.pl === 'tumulo' ? '' : N.KING[o.k].cap;

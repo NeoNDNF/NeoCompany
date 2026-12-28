@@ -22,9 +22,10 @@ export function ground(c, V, r) {
   c.save(); c.translate(o.x, o.y); c.scale(1, 0.74); lum(c, 0, 0, o.r * 2.1, col, 0.55 + 0.25 * k); c.fillStyle = S.alpha(col, 0.13); c.beginPath(); c.arc(0, 0, o.r, 0, TAU); c.fill(); if (o.p > 0) { c.fillStyle = S.alpha(col, 0.34); c.beginPath(); c.arc(0, 0, o.r * o.p, 0, TAU); c.fill(); }
   c.setLineDash([16, 10]); c.lineDashOffset = -t * 30; for (const [w, q] of [[7, 'rgba(10,8,4,.6)'], [3, col]]) { c.strokeStyle = q; c.lineWidth = w; c.beginPath(); c.arc(0, 0, o.r, 0, TAU); c.stroke(); } c.setLineDash([]); if (o.p > 0) { c.strokeStyle = '#fff'; c.lineWidth = 6; c.beginPath(); c.arc(0, 0, o.r, -PI / 2, -PI / 2 + TAU * o.p); c.stroke(); } c.restore();
 }
-export const things = r => r.obj?.k === 22 ? [[r.obj.y - 26, 6, { ...r.obj, lift: 1 }]] : [];
+export const things = r => r.wit ? r.wit.map(w => [w.y, 6, { ...w, wit: 1 }]) : r.obj?.k === 22 ? [[r.obj.y - 26, 6, { ...r.obj, lift: 1 }]] : [];
 // a gaiola do elevador, com roda e corrente
 export function stand(c, V, o, r) {
+  if (o.wit) { const P = r.players[0], sp = S.sprite(o.b, Math.floor(V.t * 2 + o.x) % 8, S.shVar(1, 0), 1.6); c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(o.x, o.y, 24, 7, 0, 0, TAU); c.fill(); S.blit(c, sp, o.x, o.y, P.x < o.x ? -1 : 1, 1, 1); return true; } // as sombras só olham
   if (!o.lift) return false; const t = V.t, sp = o.p > 0 ? 5 : 0.6, y = o.y - 26; at(c, o.x, y, 0, () => {
     lum(c, 0, -36, 74, '#ffcf6a', 0.8); for (const d of [1, -1]) { c.save(); c.scale(d, 1); metal(c, 'M22 4L25 -92L32 -92L31 4z', '#7a5230', { v: 1, x0: 22, x1: 32, lw: 1.8 }); metal(c, 'M23 -8L1 -46L1 -53L25 -18z', '#5f3f24', { y0: -50, y1: -8, lw: 1.4 }); c.restore(); }
     metal(c, 'M-38 -90L38 -90L36 -80L-36 -80z', '#8a5f38', { y0: -90, y1: -80, lw: 1.8 }); at(c, 0, -94, t * sp, () => { metal(c, 'M-15 0a15 15 0 1 0 30 0a15 15 0 1 0 -30 0z', '#a8b0b8', { y0: -15, y1: 15, lw: 1.8 }); flat(c, 'M-10 0a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z', '#2a2016', 1.2); for (let i = 0; i < 3; i++) at(c, 0, 0, i * PI / 3, () => line(c, 'M-12 0L12 0', '#a8b0b8', 3)); flat(c, 'M-3.4 0a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0z', '#e0b050', 1.2); });

@@ -1028,6 +1028,9 @@ export const STORY = {
   o25: { t: 'O Coliseu dos Ω', art: [25, 'campeaz'], L: ['“Eu só anoto”, diz o Arquivista. “Quem decide assiste.”', 'Debaixo do Arquivo há aplausos.', 'Os mais fortes de cada mundo lutam lá, todo dia, até esquecerem por quê.', 'O portão abre. O seu nome já está no placar.'] },
   o26: { t: 'O Trono dos Juízes', art: [26, 'numeroum'], L: ['A Campeã larga a espada. “Me lembrei. Tinha um rio perto de casa.”', 'A plateia fica em silêncio pela primeira vez.', 'Lá em cima, três cadeiras. Duas ocupadas.', 'Na do meio, alguém conta em voz alta. Só sabe um número.'] },
   lista: { t: 'O fim da lista', film: 'lista', art: [26, 'numeroum'], L: [] },
+  velho: { t: 'O tempo passa', film: 'velho', art: [13, 'hero'], L: [] },
+  traicao: { t: 'A traição', film: 'traicao', art: [28, 'vesga'], L: [] },
+  trono7: { t: 'A cadeira', film: 'trono7', art: [33, 'caim'], L: [] },
   fim: { t: 'Dono do Trono', art: [13, 'hero'], L: ['Ele baixa a arma primeiro. Sorri com o seu sorriso.', 'As portas das casas se abrem, devagar. Ninguém corre.', 'O trono está livre. Os portais também.', 'Pela primeira vez, só existe um de você.'] }
 };
 

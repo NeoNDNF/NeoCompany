@@ -105,7 +105,7 @@ setInterval(() => { if (!document.hidden && !play.run) check(); }, 6e4);
 async function update() { if (play.run) return; if (A.S) { commit(); if (A.acc) await Promise.race([push(), new Promise(r => setTimeout(r, 4000))]); } location.reload(); }
 K.actions.update = (v, b) => { b.disabled = true; update(); };
 A.onNew = v => {
-  let k = null; try { k = sessionStorage.getItem('sh.upd'); if (ui.name === 'title' && k !== v && !$('#sheet').className && !play.run) { sessionStorage.setItem('sh.upd', v); return update(); } } catch { /* sem armazenamento: só avisa */ }
+  let k = null; try { k = sessionStorage.getItem('sh.upd'); if ((ui.name === 'title' || ['hub', 'hunter', 'gates', 'army', 'forge'].includes(ui.name) && performance.now() < 120000) && !telling() && !document.hidden && k !== v && !$('#sheet').className && !play.run) { sessionStorage.setItem('sh.upd', v); return update(); } } catch { /* sem armazenamento: só avisa */ }
   if (!play.run && ['hub', 'conf'].includes(ui.name) && !$('#sheet').className) draw();
 };
 
