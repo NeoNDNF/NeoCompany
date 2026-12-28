@@ -5,7 +5,7 @@ import * as K from './kit.js';
 import * as S from './sprites.js';
 import * as App from './app.js';
 import { createRun, makePlayer, step, startDodge, castSkill, castUlt, chooseBoon, choosePath, weekScore } from './engine.js';
-import { drive, autoCast } from './bot.js';
+import { pilot, autoCast } from './bot.js';
 import { ready } from './aim.js';
 import { View, opts } from './view.js';
 import { sfx, buzz, music, place as ambient } from './audio.js';
@@ -144,7 +144,7 @@ play.frame = (dt, far) => {
     const hand = aim(); let d = dt; if (view.stop > 0) { view.stop -= dt; if (!play.co) d = dt * 0.08; }
     if (play.co) { if (me.down) me.mx = me.my = 0; net.step(r, dt); if (A.set.autos.some(Boolean) && r.state === 'fight') autoNet(r, me); }
     else {
-      const n = Math.max(1, Math.ceil(d / 0.02)); for (let i = 0; i < n; i++) { if (play.auto && !hand) drive(r, me, d / n, 0.8); else if (A.set.autos.some(Boolean)) autoCast(r, me, A.set.autos); step(r, d / n); }
+      const n = Math.max(1, Math.ceil(d / 0.02)); for (let i = 0; i < n; i++) { if (play.auto && !hand) pilot(r, me, d / n); else if (A.set.autos.some(Boolean)) autoCast(r, me, A.set.autos); step(r, d / n); }
     }
     if (r.wit) NF7.old7.tick(r, view, me, dt); flow(r, me, dt); if (play.run !== r) return;
   }

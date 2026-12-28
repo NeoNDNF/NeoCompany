@@ -7,7 +7,7 @@ import { createRun, makePlayer, step, chooseBoon, castSkill, castUlt, startDodge
 import * as Aim from '../public/js/aim.js';
 import * as Lg from '../public/js/legion.js';
 import * as Q from '../public/js/quest.js';
-import { drive } from '../public/js/bot.js';
+import { drive, pilot } from '../public/js/bot.js';
 
 const hero = (S, i = 0) => makePlayer(i, 'p' + i, S.look, R.derive(S), i);
 function sim(o, n, boost, max = 240, see) {
@@ -232,4 +232,13 @@ test('cada arma viva solta o seu poder na luta', async () => {
     const S = R.newSave('v'); S.lvl = 110; S.rank = 6; const food = R.makeItem(Object.values(D.ITEMS).filter(z => z.t === 'w' && z.r === 6 && !z.live)[0].k, 2), live = R.makeItem(k, 2); S.attr.str = 130; S.attr.agi = 90; S.attr.vit = 110; S.inv.push(live, food); if (R.canEat(S, live, food)) R.devour(S, live.id, food.id); S.eq.w = live.id;
     const seen = new Set(); for (let n = 0; n < 6 && !seen.has(mark[k]); n++) play(S, { mode: 'portal', tier: 6 }, 0.9, 240, r => { for (const z of r.zones) z.st && seen.add('z:' + z.st); for (const s of r.shots) s.st && seen.add('s:' + s.st); for (const e of r.ev) e[0] === 'lv' && seen.add('e:' + e[1]); }); assert.ok(seen.has(mark[k]), `${k}: ${[...seen]}`);
   }
+});
+test('AUTO do jogador: vence, vira a direção em curva e não dribla tudo', () => {
+  let dry = 0, hurts = 0, t = 0;
+  for (let i = 0; i < 4; i++) {
+    const p = hero(R.newSave('t')); p.st.atk *= B[5] * 3; p.hp = p.max = p.st.hp = 1e9; const r = createRun({ mode: 'portal', tier: 5, players: [p] }); let ax = 0, ay = 0, q = 0;
+    while (r.state !== 'won' && q < 240) { pilot(r, p, 1 / 60); assert.ok(Number.isFinite(p.mx + p.my) && Math.hypot(p.mx, p.my) < 1.01); const n = Math.hypot(p.mx, p.my), o = Math.hypot(ax, ay); if (n > 0.12 && o > 0.12 && (p.mx * ax + p.my * ay) / n / o < 0.3) dry++; ax = p.mx; ay = p.my; step(r, 1 / 60); r.ev.length = 0; q += 1 / 60; if (r.offers[0]) chooseBoon(r, 0, 0); }
+    assert.equal(r.state, 'won'); t += q; hurts += p.hurts;
+  }
+  assert.ok(dry / t * 60 < 30, 'treme demais: ' + dry); assert.ok(hurts > 0, 'não levou nenhum golpe em quatro lutas');
 });
