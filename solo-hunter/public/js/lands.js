@@ -3,6 +3,7 @@ import { BIOMES } from './data.js';
 import { S, P, mix, dark, lite, alpha, glow, INK } from './sprites.js';
 import { PROPS6, FLOORS6, WALLS6, PLAN6, TILED6 } from './ruinlands.js';
 import { PROPS7, FLOORS7, WALLS7, PLAN7, TILED7 } from './lastlands.js';
+import { PROPS8, FLOORS8, WALLS8, PLAN8, TILED8 } from './neolands.js';
 const TAU = Math.PI * 2, { sin, cos, PI, abs, max, min } = Math, n = v => v.toFixed(1);
 const F = (c, d, col) => { c.fillStyle = col; c.fill(P(d)); }, L = (c, d, col, w = 1.4) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(P(d)); };
 const el = (x, y, rx, ry) => `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0z`;
@@ -22,7 +23,7 @@ export const PROPS = {
 
 // ---------- chão: desenhado uma vez, por cima da textura ----------
 const poly = (c, x, y, s, m, a0, R, sq = 0.72) => { c.beginPath(); for (let j = 0; j < m; j++) { const a = a0 + j * TAU / m, d = s * (0.72 + R() * 0.45); c[j ? 'lineTo' : 'moveTo'](x + cos(a) * d, y + sin(a) * d * sq); } c.closePath(); };
-export const TILED = [10, 12, 13, ...TILED6, ...TILED7];
+export const TILED = [10, 12, 13, ...TILED6, ...TILED7, ...TILED8];
 export const FLOORS = {
   9(c, W, H, R, b, f1, f2) { for (let i = 0; i < 26; i++) { const x = R() * W, y = R() * H; c.strokeStyle = dark(f2, 0.35); c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 14, y + 8 * R()); c.lineTo(x + 30, y - 4); c.stroke(); if (i % 5 === 0) { c.strokeStyle = alpha(b.glow, 0.55); c.lineWidth = 1.1; c.stroke(); } } c.globalAlpha = 0.85; for (let i = 0; i < 22; i++) { const x = 20 + R() * (W - 40), y = 60 + R() * (H - 90), k = i % 4; at(c, x, y, R() * TAU, () => { if (k === 0) { S(c, 'M-15 -2L8 -2.4L14 0L8 2.4L-15 2z', '#8f8794', { lw: 1.1 }); S(c, 'M-17 -5L-14 -5L-14 5L-17 5z', '#6a4a3a', { lw: 1 }); } else if (k === 1) F(c, 'M-12 -5L6 -8L13 -2L9 7L2 4L-6 8L-13 3z', alpha('#8a2430', 0.6)); else if (k === 2) { S(c, 'M-8 5C-9 -7 9 -8 9 4z', '#7a7684', { lw: 1.2 }); L(c, 'M-3 0L6 0', INK, 1.6); } else for (let j = 0; j < 4; j++) F(c, el(j * 7 - 10, (j % 2) * 5, 3.2, 1.9), alpha('#1a0c12', 0.4)); }, 0.9); } c.globalAlpha = 1; },
   10(c, W, H, R, b) { for (const [x, y, w, h, r, k] of [[W * 0.24, H * 0.24, 116, 58, -0.12, '#8a2a4a'], [W * 0.74, H * 0.5, 124, 60, 0.16, '#3a4a9a'], [W * 0.3, H * 0.74, 128, 60, 0.08, '#8a5a1a']]) at(c, x, y, r, () => { c.globalAlpha = 0.62; c.fillStyle = dark(k, 0.35); c.fillRect(-w / 2, -h / 2, w, h); c.fillStyle = k; c.fillRect(-w / 2 + 5, -h / 2 + 5, w - 10, h - 10); c.strokeStyle = '#ffd98a'; c.lineWidth = 2; c.strokeRect(-w / 2 + 9, -h / 2 + 9, w - 18, h - 18); for (let i = -2; i < 3; i++) { c.beginPath(); c.moveTo(i * 19, -11); c.lineTo(i * 19 + 8, 0); c.lineTo(i * 19, 11); c.lineTo(i * 19 - 8, 0); c.closePath(); c.stroke(); } for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(-w / 2, -h / 2 + 4 + i * h / 9.4); c.lineTo(-w / 2 - 6, -h / 2 + 4 + i * h / 9.4); c.moveTo(w / 2, -h / 2 + 4 + i * h / 9.4); c.lineTo(w / 2 + 6, -h / 2 + 4 + i * h / 9.4); c.stroke(); } }); c.globalAlpha = 1; for (let i = 0; i < 34; i++) { const x = R() * W, y = R() * H; if (i % 3) S(c, el(x, y, 3.4, 2.4), '#ffce5a', { lw: 1, dk: 0.3 }); else at(c, x, y, R() * TAU, () => { L(c, 'M-6 0L6 0', INK, 4.4); L(c, 'M-6 0L6 0', '#e8dcc4', 2.6); for (const q of [-7, 7]) { F(c, el(q, -1.6, 2.2, 2), '#e8dcc4'); F(c, el(q, 1.6, 2.2, 2), '#e8dcc4'); } }); } },
@@ -78,11 +79,11 @@ const PLAN = {
     else { const col = k === 1 ? '#1a1e48' : '#080a1e', y = h * (k === 1 ? 0.86 : 0.97); c.fillStyle = col; for (let i = 0; i < 4 + k; i++) { const x = w * ((i * 0.27 + k * 0.1) % 1), yy = y - ((i * 37) % 50) * q * (k === 1 ? 1 : 0.25) + sin(t * 0.7 + i) * 2 * q; if (abs(x - sx) < sr * 1.5) continue; c.beginPath(); c.moveTo(x - 24 * q, yy); for (let j = 0; j < 4; j++) { c.lineTo(x - (24 - j * 11) * q, yy - (j + 1) * 5 * q); c.lineTo(x - (13 - j * 11) * q, yy - (j + 1) * 5 * q); } c.lineTo(x + 20 * q, yy + 2 * q); c.lineTo(x + 3 * q, yy + 17 * q); c.lineTo(x - 14 * q, yy + 7 * q); c.fill(); } if (k === 2) { c.beginPath(); c.moveTo(0, h + 2); c.lineTo(0, h * 0.95); c.quadraticCurveTo(w / 2, h * 0.88, w, h * 0.95); c.lineTo(w, h + 2); c.fill(); } }
   }
 };
-Object.assign(PROPS, PROPS6, PROPS7); Object.assign(FLOORS, FLOORS6, FLOORS7); Object.assign(WALLS, WALLS6, WALLS7); Object.assign(PLAN, PLAN6, PLAN7);
+Object.assign(PROPS, PROPS6, PROPS7, PROPS8); Object.assign(FLOORS, FLOORS6, FLOORS7, FLOORS8); Object.assign(WALLS, WALLS6, WALLS7, WALLS8); Object.assign(PLAN, PLAN6, PLAN7, PLAN8);
 export const hasPlan = tier => !!PLAN[tier];
 export function vista(c, w, h, tier, t, R, bossAt) {
   const b = BIOMES[tier], q = h / 150, sx = w * 0.68, sy = h * 0.4, sr = h * (tier === 13 ? 0.29 : tier === 12 ? 0.25 : tier === 21 ? 0.2 : tier === 22 || tier === 24 ? 0.24 : 0.27); let g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, b.sky[0]); g.addColorStop(0.72, b.sky[1]); g.addColorStop(1, lite(b.sky[1], 0.2)); c.fillStyle = g; c.fillRect(0, 0, w, h);
-  if (tier !== 27) { lum(c, sx, sy, sr * 2.7, lite(b.glow, 0.25), 0.7); c.fillStyle = lite(b.glow, tier === 13 ? 0.1 : 0.62); c.beginPath(); c.arc(sx, sy, sr, 0, TAU); c.fill(); }
+  if (tier === 34) lum(c, sx, sy, sr * 3, b.glow, 0.5); else if (tier !== 27) { lum(c, sx, sy, sr * 2.7, lite(b.glow, 0.25), 0.7); c.fillStyle = lite(b.glow, tier === 13 ? 0.1 : 0.62); c.beginPath(); c.arc(sx, sy, sr, 0, TAU); c.fill(); }
   c.fillStyle = alpha(lite(b.sky[1], 0.3), 0.28); for (let i = 0; i < 4; i++) { const y = h * (0.12 + i * 0.13), x = ((R() * w + t * (3 + i)) % (w * 1.4)) - w * 0.2, l = (60 + R() * 60) * q; c.beginPath(); c.ellipse(x, y, l, (2 + R() * 2.4) * q, 0, 0, TAU); c.fill(); }
   for (let k = 0; k < 3; k++) { PLAN[tier](c, w, h, t, R, b, q, sx, sy, sr, k); if (k === 0) bossAt?.(sx); }
 }
